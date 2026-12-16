@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>krockworks — Official Site</title>
+<meta name="description" content="krockworks（ケーロックワークス）公式サイト。世界を書き換える準備はいい？ YouTubeにて24時間ライブ放送中。">
+<meta property="og:title" content="krockworks — Official Site">
+<meta property="og:description" content="世界を書き換える準備はいい？ krockworks official website">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#07060e; --panel:#12101f; --line:#3b2d6e; --text:#f2efff;
+    --muted:#a79fd1; --accent:#8b5cf6; --accent2:#38bdf8; --live:#ff3b5c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.7}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 80px}
+  header.hero{text-align:center;padding:84px 20px 56px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(ellipse 80% 55% at 20% 0%,rgba(56,189,248,.28),transparent 60%),
+      radial-gradient(ellipse 80% 60% at 85% 15%,rgba(139,92,246,.38),transparent 60%),
+      linear-gradient(180deg,#0b0820,var(--bg))}
+  .hero .kicker{letter-spacing:.45em;font-size:12px;color:var(--muted);text-transform:uppercase}
+  .hero h1{font-size:clamp(44px,10vw,84px);margin:10px 0 6px;font-weight:900;letter-spacing:.02em;
+    background:linear-gradient(92deg,#fff,#c4b5fd 55%,#7dd3fc);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .tagline{font-size:clamp(16px,3.4vw,22px);margin:0 0 6px}
+  .hero .sub{color:var(--muted);margin:0 0 28px}
+  .live-badge{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);
+    background:rgba(18,16,31,.75);border-radius:999px;padding:9px 20px;font-weight:700}
+  .live-dot{width:11px;height:11px;border-radius:50%;background:var(--live);
+    animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  nav.sns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+  nav.sns a{border:1px solid var(--line);border-radius:999px;padding:7px 18px;
+    font-size:14px;background:rgba(18,16,31,.6);transition:.2s}
+  nav.sns a:hover{border-color:var(--accent);background:rgba(139,92,246,.22)}
+  section{margin-top:64px}
+  h2{font-size:15px;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);
+    border-bottom:1px solid var(--line);padding-bottom:10px;margin:0 0 24px}
+  h2 .jp{letter-spacing:.12em;color:var(--text);font-size:20px;margin-right:14px}
+  .player{aspect-ratio:16/9;width:100%;border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;background:#000}
+  .player iframe{width:100%;height:100%;border:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;transition:.2s;display:block}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+  .card .body{padding:14px 16px}
+  .card .title{font-weight:700;font-size:15px;line-height:1.5}
+  .card .date,.article .date{color:var(--muted);font-size:12.5px;margin-top:6px}
+  .article{display:block;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:16px 20px;margin-bottom:12px;transition:.2s}
+  .article:hover{border-color:var(--accent)}
+  .article .title{font-weight:700}
+  .albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+  .album{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .album .no{color:var(--accent2);font-size:12px;letter-spacing:.25em}
+  .album .name{font-size:24px;font-weight:900;margin:4px 0 2px}
+  .album .year{color:var(--muted);font-size:13px}
+  .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .link{display:block;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:18px 20px;transition:.2s}
+  .link:hover{border-color:var(--accent);background:rgba(139,92,246,.14)}
+  .link .name{font-weight:800;font-size:17px}
+  .link .desc{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .embeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .embeds iframe{width:100%;height:380px;border:1px solid var(--line);border-radius:14px}
+  .empty{color:var(--muted)}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:80px;
+    border-top:1px solid var(--line);padding-top:28px}
+  #updated{font-size:12px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="kicker">Official Site</div>
+  <h1>krockworks</h1>
+  <p class="tagline">世界を書き換える準備はいい？</p>
+  <p class="sub">krockworks（ケーロックワークス）official website</p>
+  <a class="live-badge" href="https://youtube.com/@krockworks" target="_blank" rel="noopener">
+    <span class="live-dot"></span>YouTubeにて24時間ライブ放送中！
+  </a>
+  <nav class="sns">
+    <a href="https://youtube.com/@krockworks" target="_blank" rel="noopener">YouTube</a>
+    <a href="https://www.instagram.com/krockworks/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://twitter.com/krockworks" target="_blank" rel="noopener">X</a>
+    <a href="https://www.tiktok.com/@krockworks" target="_blank" rel="noopener">TikTok</a>
+    <a href="https://www.threads.com/@krockworks" target="_blank" rel="noopener">Threads</a>
+    <a href="https://note.com/krockworks" target="_blank" rel="noopener">note</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <section id="live">
+    <h2><span class="jp">ライブ</span>24/7 Live</h2>
+    <div class="player">
+      <iframe src="https://www.youtube.com/embed/live_stream?channel=UCXVgj0M2_GnebmirsoKm21g"
+        title="krockworks 24時間ライブ" allowfullscreen
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+    </div>
+    <p class="empty">気軽に遊びにきてね！</p>
+  </section>
+
+  <section id="videos">
+    <h2><span class="jp">新着動画</span>Latest Videos</h2>
+    <div class="grid" id="video-grid"><p class="empty">読み込み中…</p></div>
+  </section>
+
+  <section id="news">
+    <h2><span class="jp">お知らせ</span>News / note</h2>
+    <div id="article-list"><p class="empty">読み込み中…</p></div>
+  </section>
+
+  <section id="discography">
+    <h2><span class="jp">作品</span>Discography</h2>
+    <div class="albums">
+      <div class="album"><div class="no">8th ALBUM</div><div class="name">Project θ</div><div class="year">2026</div></div>
+      <div class="album"><div class="no">7th ALBUM</div><div class="name">Project η</div><div class="year">2026</div></div>
+      <div class="album"><div class="no">6th ALBUM</div><div class="name">Project ζ</div><div class="year">2025</div></div>
+      <div class="album"><div class="no">5th ALBUM</div><div class="name">Project ε</div><div class="year">2025</div></div>
+      <div class="album"><div class="no">4th ALBUM</div><div class="name">Project Δ</div><div class="year">2025</div></div>
+      <div class="album"><div class="no">3rd ALBUM</div><div class="name">Project γ</div><div class="year">2025</div></div>
+      <div class="album"><div class="no">2nd ALBUM</div><div class="name">Project β</div><div class="year">2025</div></div>
+      <div class="album"><div class="no">1st ALBUM</div><div class="name">Project α</div><div class="year">2024 —— 再起動（Reboot）、そして進化。</div></div>
+    </div>
+    <div class="embeds" style="margin-top:22px">
+      <iframe src="https://open.spotify.com/embed/artist/0Yp5JpJ0rIy8kN2r2k3W6x"
+        title="krockworks on Spotify" loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      <iframe src="https://embed.music.apple.com/mv/album/project-%CE%B8/6797452703"
+        title="Project θ on Apple Music" loading="lazy"
+        allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"></iframe>
+    </div>
+  </section>
+
+  <section id="links">
+    <h2><span class="jp">リンク</span>Links</h2>
+    <div class="links">
+      <a class="link" href="https://suzuri.jp/krockworks/digital_products/169613" target="_blank" rel="noopener">
+        <div class="name">『KILL me』Vol.1</div><div class="desc">ファッションスナップマガジン</div></a>
+      <a class="link" href="https://patreon.com/krockworks" target="_blank" rel="noopener">
+        <div class="name">Patreon</div><div class="desc">創作活動を支える限定コミュニティ</div></a>
+      <a class="link" href="https://suzuri.jp/krockworks" target="_blank" rel="noopener">
+        <div class="name">SUZURI</div><div class="desc">公式グッズショップ</div></a>
+      <a class="link" href="https://line.me/S/sticker/37569879" target="_blank" rel="noopener">
+        <div class="name">LINEスタンプ</div><div class="desc">キルミーちゃんのスタンプ発売中！</div></a>
+      <a class="link" href="https://www.pixiv.net/users/88566642" target="_blank" rel="noopener">
+        <div class="name">pixiv</div><div class="desc">4コマ漫画、イラスト掲載</div></a>
+      <a class="link" href="https://room.rakuten.co.jp/room_1d8dd496aa/items" target="_blank" rel="noopener">
+        <div class="name">楽天ROOM</div><div class="desc">ファッションアイテムを紹介！</div></a>
+      <a class="link" href="https://distrokid.com/hyperfollow/krockworks/project--2" target="_blank" rel="noopener">
+        <div class="name">Project α 配信</div><div class="desc">1st ALBUM『Project α』各配信サービス</div></a>
+      <a class="link" href="https://lit.link/krockworks-music" target="_blank" rel="noopener">
+        <div class="name">lit.link</div><div class="desc">リンクまとめ</div></a>
+    </div>
+  </section>
+
+  <footer>
+    <div>© krockworks</div>
+    <div id="updated"></div>
+  </footer>
+</div>
+
+<script>
+const fmt = s => {
+  const d = new Date(s);
+  return isNaN(d) ? "" : d.toLocaleDateString("ja-JP", {year:"numeric",month:"long",day:"numeric"});
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+fetch("data.json", {cache:"no-cache"})
+  .then(r => r.json())
+  .then(data => {
+    const vg = document.getElementById("video-grid");
+    vg.innerHTML = (data.videos?.length ? data.videos.map(v => `
+      <a class="card" href="${esc(v.url)}" target="_blank" rel="noopener">
+        <img src="${esc(v.thumbnail)}" alt="" loading="lazy">
+        <div class="body"><div class="title">${esc(v.title)}</div>
+        <div class="date">${fmt(v.published)}</div></div>
+      </a>`).join("")
+      : '<p class="empty">動画はYouTubeチャンネルでどうぞ。</p>');
+
+    const al = document.getElementById("article-list");
+    al.innerHTML = (data.articles?.length ? data.articles.map(a => `
+      <a class="article" href="${esc(a.url)}" target="_blank" rel="noopener">
+        <div class="title">${esc(a.title)}</div>
+        <div class="date">${fmt(a.published)} ・ note</div>
+      </a>`).join("")
+      : '<p class="empty">記事はnoteでどうぞ。</p>');
+
+    if (data.updated_at)
+      document.getElementById("updated").textContent =
+        "最終自動更新：" + new Date(data.updated_at).toLocaleString("ja-JP");
+  })
+  .catch(() => {
+    document.getElementById("video-grid").innerHTML =
+      '<p class="empty"><a href="https://youtube.com/@krockworks">YouTubeチャンネル</a>で最新動画をどうぞ。</p>';
+    document.getElementById("article-list").innerHTML =
+      '<p class="empty"><a href="https://note.com/krockworks">note</a>で最新記事をどうぞ。</p>';
+  });
+</script>
+</body>
+</html>

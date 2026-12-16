@@ -66,7 +66,32 @@ def note_articles(limit=6):
     return articles
 
 
+def ensure_assets():
+    """Materialize og.jpg / favicon.png from base64 text in assets/.
+
+    The images are stored as text because they were added through a
+    text-only channel; this runs in GitHub Actions, which can then
+    commit the real binary files. Returns True if anything was created.
+    """
+    import base64
+    import subprocess
+
+    root = OUT.parent
+    created = []
+    for name in ("og.jpg", "favicon.png"):
+        target = root / name
+        source = root / "assets" / f"{name}.b64"
+        if not target.exists() and source.exists():
+            target.write_bytes(base64.b64decode(source.read_text()))
+            created.append(name)
+    if created:
+        subprocess.run(["git", "add", *created], cwd=root, check=False)
+        print(f"Created assets: {', '.join(created)}")
+    return bool(created)
+
+
 def main():
+    assets_created = ensure_assets()
     old = {}
     if OUT.exists():
         try:
@@ -79,7 +104,7 @@ def main():
     }
     # Only stamp a new time when content actually changed, so the
     # scheduled workflow does not create empty commits.
-    if data.get("videos") == old.get("videos") and data.get("articles") == old.get("articles"):
+    if not assets_created and data.get("videos") == old.get("videos") and data.get("articles") == old.get("articles"):
         print("No changes.")
         return
     data["updated_at"] = datetime.now(timezone.utc).isoformat()

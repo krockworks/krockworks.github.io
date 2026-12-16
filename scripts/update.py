@@ -23,6 +23,8 @@ def fetch(url):
 
 
 def youtube_videos(limit=9):
+    # Fetch extra entries so filtering old 24/7 live broadcasts
+    # (only the newest one is kept) still leaves a full list.
     root = ET.fromstring(fetch(YOUTUBE_RSS))
     ns = {
         "atom": "http://www.w3.org/2005/Atom",
@@ -30,7 +32,7 @@ def youtube_videos(limit=9):
         "media": "http://search.yahoo.com/mrss/",
     }
     videos = []
-    for entry in root.findall("atom:entry", ns)[:limit]:
+    for entry in root.findall("atom:entry", ns)[: limit + 6]:
         vid = entry.findtext("yt:videoId", namespaces=ns)
         thumb = entry.find("media:group/media:thumbnail", ns)
         videos.append({
@@ -40,7 +42,16 @@ def youtube_videos(limit=9):
             "published": entry.findtext("atom:published", namespaces=ns),
             "thumbnail": thumb.get("url") if thumb is not None else f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
         })
-    return videos
+    # Keep only the newest 24/7 live broadcast; drop older ones.
+    seen_live = False
+    kept = []
+    for v in videos:
+        is_live = "24/7" in v["title"] or "Non-stop Radio" in v["title"]
+        if is_live and seen_live:
+            continue
+        seen_live = seen_live or is_live
+        kept.append(v)
+    return kept[:limit]
 
 
 def note_articles(limit=6):

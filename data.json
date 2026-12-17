@@ -1,6 +1,13 @@
 {
   "videos": [
     {
+      "id": "YoOGrC_RLv4",
+      "title": "【24/7】Krockworks Non-stop Radio",
+      "url": "https://www.youtube.com/watch?v=YoOGrC_RLv4",
+      "published": "2026-12-17T13:18:18+00:00",
+      "thumbnail": "https://i2.ytimg.com/vi/YoOGrC_RLv4/hqdefault.jpg"
+    },
+    {
       "id": "jW6aQySV4b8",
       "title": "SMASHING THE SUN / SOFT BALLET cover Re-mix",
       "url": "https://www.youtube.com/watch?v=jW6aQySV4b8",
@@ -50,13 +57,6 @@
       "thumbnail": "https://i2.ytimg.com/vi/ISdpb36n0uQ/hqdefault.jpg"
     },
     {
-      "id": "LNor9hqpnBs",
-      "title": "【24/7】Krockworks Non-stop Radio",
-      "url": "https://www.youtube.com/watch?v=LNor9hqpnBs",
-      "published": "2026-12-11T16:50:37+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/LNor9hqpnBs/hqdefault.jpg"
-    },
-    {
       "id": "Lqk07sfNz2s",
       "title": "alpha / krockworks",
       "url": "https://www.youtube.com/watch?v=Lqk07sfNz2s",
@@ -96,5 +96,5 @@
       "published": "Fri, 04 Dec 2026 11:33:42 +0900"
     }
   ],
-  "updated_at": "2026-12-17T12:57:27.551949+00:00"
+  "updated_at": "2026-12-17T22:01:08.541603+00:00"
 }

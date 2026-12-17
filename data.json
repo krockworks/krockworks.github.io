@@ -1,6 +1,13 @@
 {
   "videos": [
     {
+      "id": "jW6aQySV4b8",
+      "title": "SMASHING THE SUN / SOFT BALLET cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=jW6aQySV4b8",
+      "published": "2026-12-17T09:00:38+00:00",
+      "thumbnail": "https://i3.ytimg.com/vi/jW6aQySV4b8/hqdefault.jpg"
+    },
+    {
       "id": "yioydZnY5sY",
       "title": "krockworks人気ランキング20261216",
       "url": "https://www.youtube.com/watch?v=yioydZnY5sY",
@@ -13,13 +20,6 @@
       "url": "https://www.youtube.com/watch?v=8Hkm96ORf78",
       "published": "2026-12-16T09:00:01+00:00",
       "thumbnail": "https://i1.ytimg.com/vi/8Hkm96ORf78/hqdefault.jpg"
-    },
-    {
-      "id": "Ts8wxTPGGc4",
-      "title": "【24/7】Krockworks Non-stop Radio",
-      "url": "https://www.youtube.com/watch?v=Ts8wxTPGGc4",
-      "published": "2026-12-15T22:23:58+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/Ts8wxTPGGc4/hqdefault.jpg"
     },
     {
       "id": "9VMW3ySE3K4",
@@ -50,18 +50,18 @@
       "thumbnail": "https://i2.ytimg.com/vi/ISdpb36n0uQ/hqdefault.jpg"
     },
     {
+      "id": "LNor9hqpnBs",
+      "title": "【24/7】Krockworks Non-stop Radio",
+      "url": "https://www.youtube.com/watch?v=LNor9hqpnBs",
+      "published": "2026-12-11T16:50:37+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/LNor9hqpnBs/hqdefault.jpg"
+    },
+    {
       "id": "Lqk07sfNz2s",
       "title": "alpha / krockworks",
       "url": "https://www.youtube.com/watch?v=Lqk07sfNz2s",
       "published": "2026-12-11T10:00:23+00:00",
       "thumbnail": "https://i1.ytimg.com/vi/Lqk07sfNz2s/hqdefault.jpg"
-    },
-    {
-      "id": "-T6fj7ioCkI",
-      "title": "Passion / BUCK-TICK cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=-T6fj7ioCkI",
-      "published": "2026-12-11T09:00:09+00:00",
-      "thumbnail": "https://i2.ytimg.com/vi/-T6fj7ioCkI/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Fri, 04 Dec 2026 11:33:42 +0900"
     }
   ],
-  "updated_at": "2026-12-16T21:00:31.733925+00:00"
+  "updated_at": "2026-12-17T12:57:27.551949+00:00"
 }

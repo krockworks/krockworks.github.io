@@ -3644,6 +3644,129 @@
         74% { opacity: 1; }
         100% { transform: scale(1.04); opacity: 0; }
       }
+
+      /* ---------- developer mode (hidden command) ----------
+         Title credit x7 taps (or D-E-V keys) opens the panel;
+         until then nothing here shows. The DEV badge stays
+         small in the corner while dev mode is on, and the
+         pause screen gains its dev row only then. */
+      .title-credit { touch-action: manipulation; cursor: pointer; padding-top: 8px; }
+      #devBadge {
+        position: absolute; z-index: 60;
+        left: 8px;
+        bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        appearance: none; cursor: pointer;
+        min-height: 28px; padding: 4px 10px 4px 13px;
+        border: 1px solid rgba(255, 217, 77, 0.8); border-radius: 999px;
+        background: rgba(20, 12, 4, 0.82); color: var(--gold);
+        font-family: Oswald, sans-serif; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.28em; touch-action: manipulation;
+        box-shadow: 0 0 12px rgba(255, 201, 61, 0.45);
+      }
+      #devBadge[hidden] { display: none; }
+      #devPanel { position: absolute; inset: 0; z-index: 70; display: none; }
+      #devPanel.open { display: block; }
+      .dev-backdrop {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        appearance: none; border: 0; padding: 0; cursor: pointer;
+        background: rgba(5, 2, 10, 0.66);
+      }
+      .dev-sheet {
+        position: absolute; left: 0; right: 0; bottom: 0;
+        width: min(100%, 560px); margin: 0 auto;
+        max-height: 88dvh; overflow-y: auto;
+        touch-action: pan-y; overscroll-behavior: contain;
+        padding: 15px 18px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        border-radius: 18px 18px 0 0;
+        border-top: 1px solid rgba(255, 217, 77, 0.65);
+        background:
+          radial-gradient(70% 40% at 20% 0%, rgba(255, 201, 61, 0.14), transparent 70%),
+          linear-gradient(180deg, #241a10 0%, #17102a 55%, #0d0518 100%);
+        box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.7);
+        animation: variantSheetUp 0.24s ease-out;
+      }
+      @media (prefers-reduced-motion: reduce) { .dev-sheet { animation: none; } }
+      .dev-title {
+        margin: 0; text-align: center;
+        font-family: Oswald, sans-serif; font-size: 21px; font-weight: 700;
+        letter-spacing: 0.34em; text-indent: 0.34em; color: var(--gold);
+        text-shadow: 0 0 16px rgba(255, 201, 61, 0.6);
+      }
+      .dev-sub {
+        margin: 5px 0 0; text-align: center; font-size: 11.5px; font-weight: 700;
+        letter-spacing: 0.06em; color: var(--muted);
+      }
+      .dev-status {
+        margin-top: 13px; padding: 11px 14px;
+        border: 1px solid rgba(255, 217, 77, 0.35); border-radius: 12px;
+        background: rgba(0, 0, 0, 0.38);
+        font-size: 12.5px; font-weight: 700; line-height: 1.85;
+        letter-spacing: 0.03em; color: var(--pink-soft);
+        white-space: pre-line; font-variant-numeric: tabular-nums;
+      }
+      .dev-group { margin-top: 15px; }
+      .dev-group-head {
+        margin: 0 0 8px; font-size: 12px; font-weight: 900;
+        letter-spacing: 0.22em; color: var(--cyan);
+      }
+      .dev-group.danger .dev-group-head { color: #ff9db0; }
+      .dev-toggle, .dev-btn {
+        appearance: none; cursor: pointer; width: 100%;
+        min-height: 46px; padding: 9px 14px; border-radius: 12px;
+        border: 1px solid rgba(167, 120, 255, 0.45);
+        background: linear-gradient(150deg, rgba(52, 28, 88, 0.75), rgba(18, 9, 34, 0.85));
+        color: #fff; font-family: inherit;
+        font-size: 14px; font-weight: 900; letter-spacing: 0.06em;
+        touch-action: manipulation;
+      }
+      .dev-toggle {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        text-align: left; margin-top: 8px;
+      }
+      .dev-toggle small {
+        display: block; margin-top: 2px; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.03em; color: var(--muted);
+      }
+      .dev-state {
+        flex: none; min-width: 52px; text-align: center;
+        padding: 3px 10px; border-radius: 999px;
+        background: #3a2b33; color: var(--muted);
+        font-family: Oswald, sans-serif; font-size: 12px; font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+      .dev-toggle.on { border-color: rgba(255, 217, 77, 0.85); }
+      .dev-toggle.on .dev-state {
+        background: linear-gradient(100deg, #ffb93d, var(--gold)); color: #2a1802;
+        box-shadow: 0 0 12px rgba(255, 201, 61, 0.65);
+      }
+      .dev-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .dev-btn:active, .dev-toggle:active { transform: scale(0.985); }
+      .dev-btn.danger { border-color: rgba(255, 39, 72, 0.65); color: #ffb3c2; }
+      .dev-confirm {
+        margin-top: 9px; padding: 12px 14px; border-radius: 12px;
+        border: 1px solid rgba(255, 39, 72, 0.7);
+        background: rgba(60, 6, 20, 0.55);
+        font-size: 13px; font-weight: 700; line-height: 1.75; color: #ffd3dc;
+      }
+      .dev-confirm[hidden] { display: none; }
+      .dev-note {
+        margin: 13px 0 0; min-height: 20px; text-align: center;
+        font-size: 13px; font-weight: 900; letter-spacing: 0.05em; color: var(--gold);
+      }
+      .dev-close { width: 100%; margin-top: 8px; }
+      .pause-dev { display: none; margin-top: 16px; }
+      #stage.dev-on .pause-dev { display: block; }
+      .pause-dev-head {
+        margin: 0 0 8px; text-align: center;
+        font-family: Oswald, sans-serif; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.34em; text-indent: 0.34em; color: var(--gold);
+      }
+      .pause-dev-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+      .pause-dev-row .dev-toggle, .pause-dev-row .dev-btn {
+        width: auto; flex: 1 1 30%; min-height: 42px; margin-top: 0;
+        padding: 7px 10px; font-size: 12.5px; justify-content: center; gap: 8px;
+      }
+      .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
     </style>
   <script src="assets1.js"></script><script src="assets2.js"></script><script src="assets3.js"></script><script src="assets4.js"></script></head>
   <body>
@@ -3763,7 +3886,7 @@
             <button id="menuManualBtn" class="menu-btn" type="button"><span class="menu-main">操作説明書</span><span class="menu-sub">HOW TO PLAY</span></button>
           </nav>
           <p class="title-note">音が出ます。イヤホン推奨。</p>
-          <p class="title-credit">presented by <span>krockworks</span></p>
+          <p class="title-credit" id="titleCredit">presented by <span>krockworks</span></p>
         </div>
       </section>
 
@@ -3994,6 +4117,16 @@
           <div class="pause-sound">
             <button class="sound-toggle" type="button" aria-pressed="true" aria-label="タッチ音の切り替え">タッチ音<span class="state">ON</span></button>
           </div>
+          <div class="pause-dev" id="pauseDev">
+            <p class="pause-dev-head">DEV MODE</p>
+            <div class="pause-dev-row">
+              <button class="dev-toggle" type="button" data-dev="auto" aria-pressed="false"><span>オート</span><span class="dev-state">OFF</span></button>
+              <button class="dev-toggle" type="button" data-dev="invincible" aria-pressed="false"><span>無敵</span><span class="dev-state">OFF</span></button>
+              <button class="dev-btn" type="button" data-dev-skip="10">+10秒</button>
+              <button class="dev-btn" type="button" data-dev-skip="30">+30秒</button>
+              <button class="dev-btn" type="button" id="pauseDevPanelBtn">DEVパネル</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -4116,6 +4249,55 @@
             <button class="confirm-start" id="confirmStartBtn" type="button">GO！</button>
             <button class="ghost-btn confirm-cancel" id="confirmCancelBtn" type="button">やめる</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Developer mode: hidden until the title credit is
+           tapped 7 times (or D-E-V is typed on the title).
+           Unlocks, autoplay / invincible, song skip and a
+           progress reset for debugging HELL and friends. -->
+      <button id="devBadge" type="button" hidden aria-label="開発者パネルを開く">DEV</button>
+      <div id="devPanel" role="dialog" aria-modal="true" aria-labelledby="devTitle">
+        <button class="dev-backdrop" id="devBackdrop" type="button" aria-label="開発者パネルを閉じる"></button>
+        <div class="dev-sheet">
+          <div class="variant-grip" aria-hidden="true"></div>
+          <h3 class="dev-title" id="devTitle">DEV MODE</h3>
+          <p class="dev-sub">開発者パネル（オート・無敵は再訪時にOFFへ戻ります）</p>
+          <div class="dev-status" id="devStatus"></div>
+          <div class="dev-group">
+            <p class="dev-group-head">解放</p>
+            <button class="dev-toggle" type="button" data-dev="hell" aria-pressed="false"><span>HELL解放<small>即時反映。OFFでロック状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
+            <div class="dev-btn-row">
+              <button class="dev-btn" type="button" id="devUnlockTitlesBtn">全称号解放</button>
+              <button class="dev-btn" type="button" id="devUnlockArtworkBtn">全アートワーク解放</button>
+            </div>
+            <div class="dev-btn-row">
+              <button class="dev-btn" type="button" id="devUnlockCollectionBtn" style="grid-column:1/-1">全コレクション解放（機材・ラグ・額縁）</button>
+            </div>
+          </div>
+          <div class="dev-group">
+            <p class="dev-group-head">プレイ補助</p>
+            <button class="dev-toggle" type="button" data-dev="auto" aria-pressed="false"><span>オートプレイ<small>全ノーツ・連打・シンバルを自動で叩きます</small></span><span class="dev-state">OFF</span></button>
+            <button class="dev-toggle" type="button" data-dev="invincible" aria-pressed="false"><span>無敵<small>ミスしてもコンボ・レーンが切れません</small></span><span class="dev-state">OFF</span></button>
+            <div class="dev-btn-row">
+              <button class="dev-btn" type="button" data-dev-skip="10">+10秒スキップ</button>
+              <button class="dev-btn" type="button" data-dev-skip="30">+30秒スキップ</button>
+            </div>
+            <p class="dev-sub" style="margin-top:8px">スキップはプレイ中（ポーズ画面・DEVバッジから）に使えます。飛ばした区間はPERFECT扱いで進みます。<br />オート／無敵／スキップを使ったプレイはランキング登録・進行記録の対象外です。</p>
+          </div>
+          <div class="dev-group danger">
+            <p class="dev-group-head">初期化</p>
+            <button class="dev-btn danger" type="button" id="devResetBtn">進行リセット</button>
+            <div class="dev-confirm" id="devResetConfirm" hidden>
+              解放（HELL・称号・コレクション・アートワーク）、統計、端末内ハイスコアをすべて初期化します。元に戻せません。
+              <div class="dev-btn-row">
+                <button class="dev-btn danger" type="button" id="devResetYesBtn">初期化する</button>
+                <button class="dev-btn" type="button" id="devResetNoBtn">やめる</button>
+              </div>
+            </div>
+          </div>
+          <p class="dev-note" id="devNote" aria-live="polite"></p>
+          <button class="ghost-btn dev-close" id="devCloseBtn" type="button">閉じる</button>
         </div>
       </div>
     </div>
@@ -4475,6 +4657,21 @@
           }
         } catch (e) {}
       }
+      /* Dev mode can also lock HELL again: an explicit false on
+         the device wins over the seeding below, so the locked
+         state stays locked until HARD is full-comboed again
+         (settleHellUnlock saves true) or dev mode re-opens it. */
+      function saveHellLocked() {
+        hellUnlockedCache = false;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(HELL_KEY, JSON.stringify({
+              unlocked: false, song: null,
+              date: new Date().toISOString()
+            }));
+          }
+        } catch (e) {}
+      }
       function hellUnlocked() {
         if (hellUnlockedCache !== null) return hellUnlockedCache;
         var unlocked = false;
@@ -4482,7 +4679,10 @@
           var raw = window.localStorage &&
             window.localStorage.getItem(HELL_KEY);
           var data = raw ? JSON.parse(raw) : null;
-          unlocked = !!(data && data.unlocked);
+          if (data && typeof data.unlocked === "boolean") {
+            hellUnlockedCache = data.unlocked;
+            return data.unlocked;
+          }
         } catch (e) {}
         if (!unlocked) {
           try {
@@ -8151,6 +8351,8 @@
           root.nextHoldIdx = -1;
         });
         accents = 0; runEmptyTaps = 0;
+        devAssistedRun = devAutoplay || devInvincible;
+        devMashNextAt = 0;
         score = 0; combo = 0; maxCombo = 0; finished = false;
         counts = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
         effects = []; particles = []; specialFx = [];
@@ -9287,6 +9489,7 @@
           timer: 0, fadeTimer: 0, jumpTimers: [],
           leaving: false, skipped: false,
           hellWasUnlocked: !!result.hellWasUnlocked,
+          devAssisted: !!result.devAssisted,
           newRoomItems: result.newRoomItems || []
         };
         var f = finale;
@@ -9446,11 +9649,11 @@
         /* A HARD full combo may just have opened HELL: flame
            banner + burst first, so the artwork burst below
            queues behind it instead of stacking. */
-        settleHellUnlock(f.full, f.hellWasUnlocked);
+        settleHellUnlock(f.full && !f.devAssisted, f.hellWasUnlocked);
         /* A NORMAL-or-better full combo also wins the jacket: the
            banner lands with the result, and a first win's burst
            follows a breath later, on this side of the fade. */
-        settleArtworkGet(f.full);
+        settleArtworkGet(f.full && !f.devAssisted);
       }
 
       function finishGame() {
@@ -9509,7 +9712,8 @@
            the cheers; the result screen announces any piece
            it just earned. */
         var hellWasUnlocked = hellUnlocked();
-        var newRoomItems = recordRoomProgress(rank, counts.MISS === 0);
+        var newRoomItems = devAssistedRun ? []
+          : recordRoomProgress(rank, counts.MISS === 0);
         /* And the run is judged for titles, from the counters
            the game already keeps. The announcement itself waits
            for the result screen, after the finale beat. */
@@ -9517,7 +9721,7 @@
           return n.trace && n.kind === "hold";
         });
         var ownedNow = loadCollection();
-        evaluateTitles({
+        if (!devAssistedRun) evaluateTitles({
           song: songId, diff: difficulty, rank: rank, acc: acc,
           full: counts.MISS === 0, maxCombo: maxCombo,
           counts: counts, total: total, emptyTaps: runEmptyTaps,
@@ -9544,6 +9748,7 @@
         startFinale({
           full: counts.MISS === 0, rank: rank, msg: msg, acc: acc,
           hellWasUnlocked: hellWasUnlocked,
+          devAssisted: devAssistedRun,
           newRoomItems: newRoomItems.map(function (item) {
             return item.name;
           })
@@ -9939,7 +10144,14 @@
         if (box) box.classList.remove("show");
         if (done) done.classList.remove("show");
         if (btn) { btn.disabled = false; btn.textContent = "登録する"; }
-        if (score > 0) {
+        if (devAssistedRun) {
+          /* Autoplay / invincible / skip: no online record and
+             no local high score, said out loud on the result. */
+          if (done) {
+            done.textContent = "開発者モードのため登録不可（オンライン・この端末とも）";
+            done.classList.add("show");
+          }
+        } else if (score > 0) {
           var entries = scoreList(songId, difficulty);
           var pos = entries.filter(function (en) { return en.score > score; }).length + 1;
           pendingRecord = {
@@ -11053,11 +11265,15 @@
         note.judgment = j;
         counts[j]++;
         if (j === "MISS") {
-          combo = 0;
+          /* Dev invincible: the miss still counts (no full
+             combo), but combo, lanes, troupe and cheer hold. */
+          if (!devInvincible) {
+            combo = 0;
+            /* The cheer dies with the combo; syncHype() below
+               drops the crowd and lighting back to calm. */
+            stopCrowdCheer(0.28, "miss");
+          }
           lastMissAt = performance.now();
-          /* The cheer dies with the combo; syncHype() below
-             drops the crowd and lighting back to calm. */
-          stopCrowdCheer(0.28, "miss");
         } else {
           combo++;
           if (combo > maxCombo) maxCombo = combo;
@@ -11086,7 +11302,7 @@
         syncTroupe(j !== "MISS");
         syncLanes();
         syncHype();
-        if (j !== "MISS") {
+        if (j !== "MISS" && !devSettling) {
           if (combo >= CHART.length) { fullFlashAt = performance.now(); showComboBurst(combo, true); }
           else if (COMBO_MILESTONES.indexOf(combo) >= 0 || isLaneUpCombo(combo)) showComboBurst(combo, false);
           /* Every 15 combo Kill Me cheers the next line in
@@ -11953,6 +12169,7 @@
         if (state === "countin") return;
         updateMashCymbal(t);
         assignStages(t);
+        devAutoplayStep(t);
         expireReleasedTraces(t);
         if (slideIntent) {
           var sn = notes[slideIntent.idx];
@@ -14260,6 +14477,474 @@
         syncSongStartConfirm();
       });
 
+
+      /* ---------- developer mode (hidden command) ----------
+         Title credit tapped 7 times within 3 seconds, or the
+         D-E-V keys in order on the title screen, opens the dev
+         panel: HELL lock/unlock, every title / collection piece
+         / artwork, autoplay, invincible, song skip and a full
+         progress reset, for debugging HELL without earning it
+         first. Dev mode and the play assists live in memory
+         only -- a fresh visit starts clean, assists OFF -- while
+         unlocks write through the normal progress records, so
+         the reset below can always take them back. A run that
+         used autoplay, invincible or a skip is marked assisted:
+         no online record, no local high score, and no room /
+         title / artwork / HELL progression from it either. */
+      var devMode = false, devAutoplay = false, devInvincible = false;
+      var devAssistedRun = false, devSettling = false;
+      var devMashNextAt = 0, devStatusTimer = 0;
+      var devCreditTaps = [], devKeySeq = [], devKeyAt = 0;
+      function devEl(id) { return document.getElementById(id); }
+      function devFlash(msg) {
+        var note = devEl("devNote");
+        if (note) note.textContent = msg || "";
+      }
+      function devMarkAssisted() {
+        if (state === "playing" || state === "paused" ||
+            state === "countin") devAssistedRun = true;
+      }
+      function syncDevUi() {
+        var badge = devEl("devBadge");
+        if (badge) badge.hidden = !devMode;
+        stage.classList.toggle("dev-on", devMode);
+        var values = { hell: hellUnlocked(), auto: devAutoplay,
+                       invincible: devInvincible };
+        document.querySelectorAll("[data-dev]").forEach(function (btn) {
+          var on = !!values[btn.getAttribute("data-dev")];
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          var st = btn.querySelector(".dev-state");
+          if (st) st.textContent = on ? "ON" : "OFF";
+        });
+      }
+      function devStatusLines() {
+        var room = loadRoomStats();
+        var titles = loadTitleData();
+        var owned = loadCollection();
+        var songs = collectionSongs();
+        var gear = ROOM_ITEMS.filter(function (item) {
+          return roomItemUnlocked(item, room);
+        }).length;
+        var scoreRows = 0, scores = loadScores();
+        Object.keys(scores).forEach(function (song) {
+          Object.keys(scores[song] || {}).forEach(function (diff) {
+            scoreRows += (scores[song][diff] || []).length;
+          });
+        });
+        var worn = equippedTitleName();
+        var lines = [
+          "HELL：" + (hellUnlocked() ? "解放済み" : "未解放") +
+            "　称号：" + Object.keys(titles.unlocked).length +
+            "/" + TITLES.length + (worn ? "（装備『" + worn + "』）" : ""),
+          "アートワーク：" +
+            songs.filter(function (sg) { return owned[sg.id]; }).length +
+            "/" + songs.length + "　機材：" + gear + "/" +
+            ROOM_ITEMS.length + "　端末内スコア：" + scoreRows + "件",
+          "プレイ " + room.plays + "回 / クリア " + room.clears +
+            " / フルコンボ " + room.fullCombos + " / Sランク " +
+            room.sRanks,
+          "ベストコンボ " + titles.stats.bestCombo + " / 連打ベスト " +
+            titles.stats.bestMash + " / 空タップ " +
+            titles.stats.emptyTaps + " / ロゴタップ " +
+            titles.stats.logoTaps,
+          "オートプレイ " + (devAutoplay ? "ON" : "OFF") +
+            " ・ 無敵 " + (devInvincible ? "ON" : "OFF") +
+            (devAssistedRun &&
+             (state === "playing" || state === "paused")
+              ? "（このプレイは登録不可）" : "")
+        ];
+        if (state === "playing" || state === "paused" ||
+            state === "countin") {
+          lines.push("現在：" + currentSong().title + " / " +
+            difficulty + " / " + state + " / " +
+            Math.max(0, songTime()).toFixed(1) + "秒 / " +
+            laneStage + "レーン / " + combo + "コンボ");
+        } else {
+          lines.push("選択中：" + currentSong().title + " / " +
+            difficulty);
+        }
+        return lines;
+      }
+      function renderDevStatus() {
+        var box = devEl("devStatus");
+        var panel = devEl("devPanel");
+        if (!box || !panel || !panel.classList.contains("open")) return;
+        box.textContent = devStatusLines().join("\n");
+      }
+      function openDevPanel() {
+        devMode = true;
+        /* Opening mid-song pauses first, so the panel (and its
+           skip buttons) never races the chart. */
+        if (state === "playing") pauseGame();
+        syncDevUi();
+        devEl("devPanel").classList.add("open");
+        renderDevStatus();
+        clearInterval(devStatusTimer);
+        devStatusTimer = setInterval(renderDevStatus, 600);
+      }
+      function closeDevPanel() {
+        devEl("devPanel").classList.remove("open");
+        clearInterval(devStatusTimer);
+        devStatusTimer = 0;
+        var confirm = devEl("devResetConfirm");
+        if (confirm) confirm.hidden = true;
+      }
+      function setDevHell(on) {
+        if (on) saveHellUnlock(null);
+        else {
+          saveHellLocked();
+          if (difficulty === "HELL" &&
+              (state === "title" || state === "result")) {
+            difficulty = "HARD";
+          }
+        }
+        syncHellButtons();
+        if (state === "title" || state === "result") applySelection();
+        syncDevUi();
+        renderDevStatus();
+        devFlash(on ? "HELLを解放しました" : "HELLをロックしました");
+      }
+      function setDevAutoplay(on) {
+        devAutoplay = !!on;
+        if (devAutoplay) devMarkAssisted();
+        syncDevUi();
+        renderDevStatus();
+      }
+      function setDevInvincible(on) {
+        devInvincible = !!on;
+        if (devInvincible) devMarkAssisted();
+        syncDevUi();
+        renderDevStatus();
+      }
+      function devUnlockTitles() {
+        var data = loadTitleData();
+        TITLES.forEach(function (t) { data.unlocked[t.id] = true; });
+        saveTitleData(data);
+        syncEquippedTitleDisplays();
+        if (menuScreen === "collection") renderTitles();
+        renderDevStatus();
+        devFlash("全称号（" + TITLES.length + "種）を解放しました");
+      }
+      function devUnlockArtwork() {
+        var owned = loadCollection();
+        collectionSongs().forEach(function (song) {
+          if (!owned[song.id]) {
+            owned[song.id] = { difficulty: "NORMAL",
+              date: new Date().toISOString() };
+          }
+        });
+        saveCollection(owned);
+        syncCollectionMenu();
+        syncSongArtwork();
+        renderDevStatus();
+        devFlash("全アートワークを解放しました");
+      }
+      function devUnlockCollection() {
+        var stats = loadRoomStats();
+        ROOM_ITEMS.forEach(function (item) {
+          stats[item.stat] = Math.max(stats[item.stat] || 0, item.need);
+        });
+        saveRoomStats(stats);
+        devUnlockArtwork();
+        if (menuScreen === "collection") renderCollection();
+        renderDevStatus();
+        devFlash("全コレクション（機材・ラグ・額縁）を解放しました");
+      }
+      function devResetProgress() {
+        try {
+          [HELL_KEY, COLLECTION_KEY, ROOM_KEY, VARIANT_KEY,
+           TITLES_KEY, SCORE_KEY].forEach(function (key) {
+            if (window.localStorage) window.localStorage.removeItem(key);
+          });
+        } catch (e) {}
+        hellUnlockedCache = false;
+        pendingRecord = null;
+        registeredEntryId = null;
+        registeredOnlineId = null;
+        if (difficulty === "HELL" &&
+            (state === "title" || state === "result")) {
+          difficulty = "HARD";
+        }
+        syncHellButtons();
+        syncCollectionMenu();
+        syncEquippedTitleDisplays();
+        if (state === "title" || state === "result") applySelection();
+        if (menuScreen === "collection") renderCollection();
+        var confirm = devEl("devResetConfirm");
+        if (confirm) confirm.hidden = true;
+        syncDevUi();
+        renderDevStatus();
+        devFlash("進行を初期化しました");
+      }
+      /* One note's stage freeze, the same mapping assignStages
+         applies at spawn, for a tube the skip lands inside. */
+      function devAssignStage(n) {
+        if (n.stage !== null) return;
+        n.stage = laneStage;
+        if (laneStage === 3) {
+          n.lane = Number(LANES_3[n.srcIdx]);
+          if (n.kind === "slide") n.toLane = Number(LANES_3_TO[n.srcIdx]);
+        } else if (laneStage === 4) {
+          n.lane = Number(LANES_4[n.srcIdx]);
+          if (n.kind === "slide") n.toLane = Number(LANES_4_TO[n.srcIdx]);
+        } else if (laneStage === 5) {
+          n.lane = Number(LANES_5[n.srcIdx]);
+          if (n.kind === "slide") n.toLane = Number(LANES_5_TO[n.srcIdx]);
+        }
+        if (n.kind !== "slide") n.toLane = n.lane;
+      }
+      /* Jump forward inside the song. Everything skipped settles
+         as PERFECT, so combo and lane count arrive where the
+         chart would have taken them -- the point is reaching a
+         later section (HELL's five lanes included) in the state
+         it is actually played in. A tube spanning the landing
+         point is grabbed and runs to its end; mash and cymbals
+         settle too. The run becomes assisted (no records). */
+      function devSkip(seconds) {
+        if (state !== "playing" && state !== "paused") {
+          devFlash("スキップはプレイ中（ポーズ画面）に使えます");
+          return false;
+        }
+        var from = audio.currentTime;
+        var target = Math.min(74.5, from + seconds);
+        if (target <= from + 0.01) {
+          devFlash("これ以上進めません");
+          return false;
+        }
+        devAssistedRun = true;
+        devSettling = true;
+        stopAllHoldRisers();
+        var spanning = [];
+        notes.forEach(function (n) {
+          if (n.state === "holding") {
+            if (n.end <= target) {
+              var sess = sessionForRoot(n);
+              if (sess) traceSessions.delete(sess.inputId);
+              applyJudgment(n, "PERFECT", false);
+            }
+            return;
+          }
+          if (n.state !== "pending" || n.finalized) return;
+          if (n.kind === "hold" && n.time < target && n.end > target) {
+            spanning.push(n);
+            return;
+          }
+          if (n.time < target) applyJudgment(n, "PERFECT", false);
+        });
+        spanning.forEach(function (n) {
+          devAssignStage(n);
+          startHold(n, target, "PERFECT", "devAuto" + n.idx,
+            (n.lane + 0.5) / (n.stage || laneStage), judgeY);
+        });
+        if (mashDef && !mashDone && target >= mashDef.to) {
+          if (devAutoplay) {
+            var autoHits = Math.max(mashCount, 72);
+            score += (autoHits - mashCount) * 100 *
+              multiplierFor(combo);
+            mashCount = autoHits;
+            mashActive = true;
+            endMash();
+          } else {
+            mashActive = false;
+            mashDone = true;
+            el.mashWrap.className = "";
+          }
+        }
+        cymbalDefs.forEach(function (c) {
+          if ((c.state === "waiting" || c.state === "active") &&
+              c.t < target) {
+            if (devAutoplay) {
+              c.state = "hit";
+              score += (c.finish ? 6000 : 3000) * multiplierFor(combo);
+            } else c.state = "missed";
+            if (activeCymbal === c) {
+              activeCymbal = null;
+              el.cymbalBtn.className = "";
+            }
+          }
+        });
+        slideIntent = null;
+        slideLanding = null;
+        devMashNextAt = 0;
+        try { audio.currentTime = target; } catch (e) {}
+        assignStages(target);
+        syncLanes();
+        syncTroupe(false);
+        syncHype();
+        updateHud(true);
+        if (state === "paused") stopAllHoldRisers();
+        devSettling = false;
+        devFlash("+" + seconds + "秒スキップ → " +
+          target.toFixed(1) + "秒");
+        renderDevStatus();
+        return true;
+      }
+      /* Autoplay: every note is hit on its beat through the
+         same judgment paths a finger takes -- taps and hold
+         heads pressed, standalone slides flicked, trace
+         checkpoints traced, mash alternated, cymbals tapped --
+         so lane growth, sounds and effects all run for real. */
+      function devAutoplayStep(t) {
+        if (!devAutoplay || state !== "playing") return;
+        devAssistedRun = true;
+        if (mashActive && mashDef) {
+          if (devMashNextAt < mashDef.from || devMashNextAt > t + 0.2) {
+            devMashNextAt = t;
+          }
+          var guard = 0;
+          while (devMashNextAt <= t && guard++ < 40) {
+            mashHit(mashLastSide === 0 ? 1 : 0);
+            devMashNextAt += 0.085;
+          }
+        }
+        if (activeCymbal &&
+            activeCymbal.expiresAt - performance.now() <
+              activeCymbal.dur * 720) {
+          hitCymbal();
+        }
+        for (var i = 0; i < notes.length; i++) {
+          var n = notes[i];
+          if (n.state !== "pending" || n.finalized) continue;
+          if (n.time > t + 0.001) {
+            if (n.time - t > APPROACH + 1 && n.kind !== "hold") break;
+            continue;
+          }
+          if (n.kind === "slide" && n.trace) {
+            completeCheckpoint(n, t, n.time);
+          } else if (n.kind === "slide") {
+            completeSlide(n, "PERFECT", undefined);
+          } else if (n.kind === "hold") {
+            laneFlash[n.lane] = performance.now();
+            blinkLane(n.lane, n.stage || laneStage, 1, "press");
+            laneTouchSound(n.lane);
+            startHold(n, t, "PERFECT", "devAuto" + n.idx,
+              (n.lane + 0.5) / (n.stage || laneStage), judgeY);
+          } else {
+            laneFlash[n.lane] = performance.now();
+            blinkLane(n.lane, n.stage || laneStage, 1, "press");
+            laneTouchSound(n.lane);
+            applyJudgment(n, "PERFECT");
+            spawnHit(n.lane, true, null, n.stage);
+            var partner = n.partnerIdx >= 0 ? notes[n.partnerIdx] : null;
+            if (n.chord && partner && !n.accentFired &&
+                ((partner.state === "done" &&
+                  partner.judgment !== "MISS") ||
+                 partner.state === "holding")) {
+              n.accentFired = true;
+              partner.accentFired = true;
+              accents++;
+              accentFlashAt = performance.now();
+              playTouchSound("accent", n.lane, "chord", 1);
+              spawnHit(partner.lane, true, null, partner.stage);
+            }
+          }
+        }
+      }
+      /* Hidden commands. The credit row does nothing else, so
+         seven quick taps on it can never fight a menu button;
+         D-E-V only counts on the title screen, where D alone
+         judges nothing. */
+      devEl("titleCredit").addEventListener("pointerdown", function () {
+        if (state !== "title" || menuScreen !== "title") return;
+        var now = performance.now();
+        devCreditTaps = devCreditTaps.filter(function (at) {
+          return now - at <= 3000;
+        });
+        devCreditTaps.push(now);
+        if (devCreditTaps.length >= 7) {
+          devCreditTaps = [];
+          playSelectClick("dev-open");
+          openDevPanel();
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        var panel = devEl("devPanel");
+        if (panel && panel.classList.contains("open")) {
+          /* The panel owns the keyboard while it is up: Space /
+             Enter / arrows must not start the game behind it. */
+          if (e.code === "Escape") closeDevPanel();
+          if (e.code !== "Tab") e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (e.repeat || state !== "title" || menuScreen !== "title") {
+          return;
+        }
+        if (e.target && (e.target.tagName === "INPUT" ||
+            e.target.tagName === "TEXTAREA")) return;
+        var now = performance.now();
+        if (now - devKeyAt > 2000) devKeySeq = [];
+        devKeyAt = now;
+        var want = ["KeyD", "KeyE", "KeyV"][devKeySeq.length];
+        if (e.code === want) {
+          devKeySeq.push(e.code);
+          if (devKeySeq.length >= 3) {
+            devKeySeq = [];
+            playSelectClick("dev-open");
+            openDevPanel();
+          }
+        } else {
+          devKeySeq = e.code === "KeyD" ? ["KeyD"] : [];
+        }
+      }, true);
+      devEl("devBadge").addEventListener("click", function () {
+        if (state === "countin" || state === "finale") return;
+        playSelectClick("dev-badge");
+        openDevPanel();
+      });
+      devEl("devBackdrop").addEventListener("click", closeDevPanel);
+      devEl("devCloseBtn").addEventListener("click", function () {
+        playSelectClick("dev-close");
+        closeDevPanel();
+      });
+      document.querySelectorAll("[data-dev]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var kind = btn.getAttribute("data-dev");
+          playSelectClick("dev-" + kind);
+          if (kind === "hell") setDevHell(!hellUnlocked());
+          else if (kind === "auto") setDevAutoplay(!devAutoplay);
+          else if (kind === "invincible") {
+            setDevInvincible(!devInvincible);
+          }
+        });
+      });
+      document.querySelectorAll("[data-dev-skip]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          playSelectClick("dev-skip");
+          devSkip(Number(btn.getAttribute("data-dev-skip")));
+        });
+      });
+      devEl("pauseDevPanelBtn").addEventListener("click", function () {
+        playSelectClick("dev-panel");
+        openDevPanel();
+      });
+      devEl("devUnlockTitlesBtn").addEventListener("click", function () {
+        playSelectClick("dev-unlock");
+        devUnlockTitles();
+      });
+      devEl("devUnlockArtworkBtn").addEventListener("click", function () {
+        playSelectClick("dev-unlock");
+        devUnlockArtwork();
+      });
+      devEl("devUnlockCollectionBtn").addEventListener("click", function () {
+        playSelectClick("dev-unlock");
+        devUnlockCollection();
+      });
+      devEl("devResetBtn").addEventListener("click", function () {
+        playSelectClick("dev-reset");
+        devEl("devResetConfirm").hidden = false;
+      });
+      devEl("devResetNoBtn").addEventListener("click", function () {
+        playSelectClick("dev-reset-cancel");
+        devEl("devResetConfirm").hidden = true;
+      });
+      devEl("devResetYesBtn").addEventListener("click", function () {
+        playSelectClick("dev-reset-yes");
+        devResetProgress();
+      });
+      syncDevUi();
+
       /* Small handle for automated checks. */
       window.alphaGame = {
         audio: audio,
@@ -14712,7 +15397,29 @@
             loadedAudio: Object.assign({}, loadedAudio)
           };
         },
-        clearSoundLog: function () { soundLog = []; lastTouchSoundAt = -Infinity; }
+        clearSoundLog: function () { soundLog = []; lastTouchSoundAt = -Infinity; },
+        dev: function () {
+          return {
+            mode: devMode, autoplay: devAutoplay,
+            invincible: devInvincible, assisted: devAssistedRun,
+            panel: devEl("devPanel").classList.contains("open"),
+            badge: !devEl("devBadge").hidden,
+            hell: hellUnlocked(),
+            mash: mashCount,
+            cymbals: cymbalDefs.map(function (c) { return c.state; }),
+            status: devStatusLines()
+          };
+        },
+        openDevPanel: openDevPanel,
+        closeDevPanel: closeDevPanel,
+        setDevHell: setDevHell,
+        setDevAutoplay: setDevAutoplay,
+        setDevInvincible: setDevInvincible,
+        devSkip: devSkip,
+        devUnlockTitles: devUnlockTitles,
+        devUnlockArtwork: devUnlockArtwork,
+        devUnlockCollection: devUnlockCollection,
+        devResetProgress: devResetProgress
       };
     </script>
   <script>(function(){document.querySelectorAll('[data-asset-src]').forEach(function(e){e.src=window.__A[e.getAttribute('data-asset-src')]});document.querySelectorAll('[data-asset-href]').forEach(function(e){e.href=window.__A[e.getAttribute('data-asset-href')]});document.querySelectorAll('[data-asset-poster]').forEach(function(e){e.poster=window.__A[e.getAttribute('data-asset-poster')]});Object.keys(window.__A).forEach(function(h){document.documentElement.style.setProperty('--a-'+h,'url("'+window.__A[h]+'")')});})();</script></body>

@@ -2538,6 +2538,95 @@
         .carousel-dot i { transition: none; }
       }
       #selectScreen .back-to-title { margin-top: 4px; }
+      /* Start confirmation cushion: tapping the centred,
+         selected artwork card does not launch the game -- it
+         raises this sheet (jacket, title, difficulty) and only
+         its スタート button runs the same start as
+         "Are you ready?". やめる / an outside tap returns to
+         song select untouched. While the song is still
+         LOADING the start button stays disabled in step with
+         the main one and lights up the moment it is ready. */
+      #songStartConfirm {
+        position: absolute; inset: 0; z-index: 40;
+        display: none; align-items: center; justify-content: center;
+        padding: max(env(safe-area-inset-top, 0px), 18px) 22px
+          calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: rgba(5, 2, 10, 0.64);
+        backdrop-filter: blur(3px);
+        touch-action: manipulation;
+      }
+      #songStartConfirm.open { display: flex; animation: getFadeIn 0.2s ease-out; }
+      .confirm-panel {
+        width: min(100%, 360px); text-align: center;
+        padding: 22px 22px 20px;
+        clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px,
+          100% 100%, 18px 100%, 0 calc(100% - 18px));
+        border: 1.5px solid rgba(255, 92, 216, 0.65);
+        background: linear-gradient(160deg,
+          rgba(52, 18, 78, 0.97), rgba(14, 6, 28, 0.98));
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7),
+          0 0 34px rgba(255, 79, 216, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        animation: confirmPop 0.34s cubic-bezier(0.16, 1.3, 0.3, 1);
+      }
+      @keyframes confirmPop {
+        0% { transform: scale(0.86) translateY(14px); opacity: 0; }
+        100% { transform: scale(1) translateY(0); opacity: 1; }
+      }
+      .confirm-artwork {
+        display: block; margin: 0 auto 14px;
+        width: min(58vw, 190px); aspect-ratio: 4 / 5;
+        object-fit: cover; pointer-events: none;
+        border: 1px solid rgba(255, 214, 234, 0.4);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6),
+          0 0 26px rgba(255, 79, 216, 0.45);
+      }
+      .confirm-artwork[hidden] { display: none; }
+      .confirm-title {
+        margin: 0;
+        font-family: Oswald, "Zen Kaku Gothic New", sans-serif;
+        font-size: clamp(24px, 7vw, 31px); font-weight: 700;
+        letter-spacing: 0.05em; line-height: 1.15; color: #fff;
+        text-shadow: 0 0 18px rgba(255, 79, 216, 0.75);
+      }
+      .confirm-sub {
+        margin: 7px 0 0; font-size: 12.5px; font-weight: 700;
+        letter-spacing: 0.08em; color: var(--pink-soft);
+        white-space: nowrap;
+      }
+      .confirm-question {
+        margin: 13px 0 0; font-size: 19px; font-weight: 900;
+        letter-spacing: 0.14em; text-indent: 0.14em; color: #fff;
+      }
+      .confirm-actions {
+        display: flex; flex-direction: column; gap: 10px; margin-top: 17px;
+      }
+      .confirm-start {
+        appearance: none; border: 0; cursor: pointer;
+        width: 100%; min-height: 60px;
+        clip-path: polygon(2.5% 0, 100% 0, 97.5% 100%, 0 100%);
+        font-family: inherit; font-size: 20px; font-weight: 900;
+        letter-spacing: 0.3em; text-indent: 0.3em; color: #fff;
+        background: linear-gradient(100deg, #ff2f96, #c026d3 55%, #7c3aed);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        filter: drop-shadow(0 8px 24px rgba(255, 47, 150, 0.55));
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .confirm-start:active { transform: scale(0.98); }
+      .confirm-start:disabled {
+        filter: grayscale(0.7) brightness(0.65); cursor: wait;
+        font-size: 16px; letter-spacing: 0.14em; text-indent: 0.14em;
+        animation: startLoadingBlink 1.1s ease-in-out infinite;
+      }
+      .confirm-start:focus-visible, .confirm-cancel:focus-visible {
+        outline: 2px solid rgba(255, 92, 216, 0.95); outline-offset: 3px;
+      }
+      .confirm-cancel { min-height: 50px; touch-action: manipulation; }
+      @media (prefers-reduced-motion: reduce) {
+        #songStartConfirm.open, .confirm-panel,
+        .confirm-start:disabled { animation: none; }
+      }
       .demo-rank {
         font-family: Oswald, sans-serif; font-size: 36px; font-weight: 700; line-height: 1;
         color: #ffd94d; text-shadow: 0 0 16px rgba(255, 200, 40, 0.85);
@@ -3430,7 +3519,7 @@
               <div class="picker">
                 <div class="picker-label-row">
                   <span class="picker-label">曲</span>
-                  <span class="picker-hint">◀ スワイプで選曲 ▶</span>
+                  <span class="picker-hint">◀ スワイプ選曲・中央タップ確認 ▶</span>
                 </div>
                 <div class="song-carousel-wrap">
                   <button class="carousel-arrow prev" id="songPrevBtn" type="button" aria-label="前の曲">‹</button>
@@ -3738,6 +3827,24 @@
           <a class="wallpaper-btn" id="wallpaperBtn" href="#" download>壁紙ダウンロード</a>
           <p class="viewer-note">絵を長押ししても保存できます。<br />保存した画像はスマホの壁紙にどうぞ。</p>
           <button id="viewerCloseBtn" class="ghost-btn viewer-close" type="button">コレクションへ戻る</button>
+        </div>
+      </div>
+
+      <!-- Start confirmation: raised by tapping the centred,
+           selected song card. スタート alone begins the
+           countdown; やめる / an outside tap goes back to
+           choosing. -->
+      <div id="songStartConfirm" role="dialog" aria-modal="true"
+           aria-labelledby="confirmQuestion" aria-describedby="confirmSub">
+        <div class="confirm-panel">
+          <img class="confirm-artwork" id="confirmArtwork" alt="" draggable="false" />
+          <p class="confirm-title" id="confirmTitle"></p>
+          <p class="confirm-sub" id="confirmSub"></p>
+          <p class="confirm-question" id="confirmQuestion">スタートする？</p>
+          <div class="confirm-actions">
+            <button class="confirm-start" id="confirmStartBtn" type="button">スタート</button>
+            <button class="ghost-btn confirm-cancel" id="confirmCancelBtn" type="button">やめる</button>
+          </div>
         </div>
       </div>
     </div>
@@ -5690,6 +5797,7 @@
         el.startBtn.classList.add("loading");
         el.startBtn.classList.remove("ready", "ready-pop");
         el.startWrap.classList.remove("ready");
+        syncSongStartConfirm();
       }
       /* Flip to ready. `sparkle` sounds the short キラッ only on a
          real loading -> ready flip the player is looking at; a
@@ -5720,6 +5828,7 @@
            watchSongLoad) must not set the video, voices and
            other songs competing with the song still loading. */
         if (loadedAudio[currentSong().audio]) startDecorativeDownloads();
+        syncSongStartConfirm();
       }
       function applySelection() {
         var song = currentSong(), d = DIFFICULTIES[difficulty];
@@ -8055,6 +8164,7 @@
       }
 
       function showScreen(name) {
+        if (name !== "select") closeSongStartConfirm(false);
         titleVideoWanted = name === "title";
         syncTitleVideo();
         if (name === "select") {
@@ -11390,7 +11500,7 @@
         if (e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "ArrowUp") {
           e.preventDefault();
           if (state === "title" && menuScreen === "select" &&
-              e.code !== "ArrowUp") {
+              e.code !== "ArrowUp" && !songStartConfirmOpen()) {
             /* Song select: ←/→ walk the carousel. */
             if (!e.repeat) stepSongCarousel(e.code === "ArrowLeft" ? -1 : 1);
           } else if (!e.repeat) {
@@ -11400,7 +11510,10 @@
           e.preventDefault();
           if (!e.repeat) inputDown(KEY_LANES[e.code], "k" + e.code);
         } else if (e.code === "Escape") {
-          if (document.getElementById("artworkViewer").classList.contains("open")) {
+          if (songStartConfirmOpen()) {
+            playSelectClick("key-escape"); closeSongStartConfirm(true);
+          }
+          else if (document.getElementById("artworkViewer").classList.contains("open")) {
             playSelectClick("key-escape"); closeArtworkViewer();
           }
           else if (state === "playing") pauseGame();
@@ -11414,7 +11527,8 @@
             if (!e.repeat) hitCymbal();
           } else if (state === "title" && menuScreen === "title") {
             e.preventDefault(); playSelectClick("key-enter"); showScreen("select");
-          } else if (state === "title" && menuScreen === "select" && !el.startBtn.disabled) {
+          } else if (state === "title" && menuScreen === "select" &&
+                     !el.startBtn.disabled && !songStartConfirmOpen()) {
             e.preventDefault(); playSelectClick("key-enter"); startGame();
           }
           else if (state === "finale") {
@@ -12768,7 +12882,11 @@
          card in the middle) that song becomes the selection --
          only then does applySelection switch the audio, so
          flicking past a song never starts loading it. Tapping
-         a side card centres and selects it at once. The row
+         a side card centres and selects it at once; tapping
+         the centred, selected card raises the start
+         confirmation cushion (never the game itself, and
+         never off a swipe / drag -- only a near-still tap
+         counts). The row
          stops at both ends; the arrows grey out there. Cards
          are read from the DOM, so a new song's card joins the
          row (and the dots) by being added to the track. */
@@ -12777,6 +12895,101 @@
         document.querySelectorAll("#songTrack [data-song]"));
       var carouselSettleTimer = 0;
       var carouselSuppressClick = false;
+
+      /* ---------- start confirmation cushion ----------
+         The centred card's tap lands here, not in startGame:
+         the sheet names the song and difficulty and waits.
+         Its スタート button is the one that starts (the same
+         startGame the "Are you ready?" button runs, countdown
+         and all); やめる and an outside tap simply close it
+         and hand the player back to choosing, selection and
+         difficulty untouched. While the song is LOADING the
+         sheet may open but its start stays disabled, in step
+         with the main button (setStartLoading / setStartReady
+         / the load-error retry all call syncSongStartConfirm),
+         so it lights up the moment the song is ready. In the
+         load-error state the button offers the same reload
+         the main button would. */
+      var songStartConfirm = document.getElementById("songStartConfirm");
+      var confirmStartBtn = document.getElementById("confirmStartBtn");
+      function songStartConfirmOpen() {
+        return !!(songStartConfirm &&
+          songStartConfirm.classList.contains("open"));
+      }
+      function syncSongStartConfirm() {
+        if (!confirmStartBtn || !el.startBtn) return;
+        if (startBtnRetry) {
+          confirmStartBtn.disabled = false;
+          confirmStartBtn.textContent = "再読み込み";
+        } else if (el.startBtn.disabled) {
+          confirmStartBtn.disabled = true;
+          confirmStartBtn.textContent = "LOADING…";
+        } else {
+          confirmStartBtn.disabled = false;
+          confirmStartBtn.textContent = "スタート";
+        }
+      }
+      function openSongStartConfirm() {
+        if (state !== "title" || menuScreen !== "select") return;
+        var song = currentSong();
+        var img = document.getElementById("confirmArtwork");
+        img.hidden = !song.artwork;
+        if (song.artwork) {
+          if (img.getAttribute("src") !== song.artwork) {
+            img.setAttribute("src", song.artwork);
+          }
+          img.style.objectPosition = song.artworkPosition || "50% 50%";
+        }
+        document.getElementById("confirmTitle").textContent = song.title;
+        document.getElementById("confirmSub").textContent =
+          difficulty + "・BPM " + song.bpm + "・" +
+          CHART.length + "ノーツ";
+        syncSongStartConfirm();
+        songStartConfirm.classList.add("open");
+        /* Land keyboard focus on the decision: start when it
+           can be pressed, otherwise cancel. */
+        var target = confirmStartBtn.disabled
+          ? document.getElementById("confirmCancelBtn") : confirmStartBtn;
+        try { target.focus({ preventScroll: true }); } catch (e) {}
+      }
+      function closeSongStartConfirm(refocus) {
+        if (!songStartConfirmOpen()) return;
+        songStartConfirm.classList.remove("open");
+        if (refocus) {
+          var card = songCards[carouselIndex()];
+          if (card) {
+            try { card.focus({ preventScroll: true }); } catch (e) {}
+          }
+        }
+      }
+      confirmStartBtn.addEventListener("click", function () {
+        if (confirmStartBtn.disabled) return;
+        /* A load still in flight never starts from here; the
+           retry state reloads instead, exactly like the main
+           button. Closing first keeps the sheet off the
+           countdown / loading screen either way. */
+        if (el.startBtn.disabled && !startBtnRetry) return;
+        closeSongStartConfirm(false);
+        startGame();
+      });
+      document.getElementById("confirmCancelBtn")
+        .addEventListener("click", function () {
+          closeSongStartConfirm(true);
+        });
+      /* Outside tap closes -- but only a tap that both began
+         and ended on the backdrop, so dragging out of the
+         panel cannot dismiss it, and the closing click can
+         never fall through to the select screen beneath. */
+      var confirmDownOnBackdrop = false;
+      songStartConfirm.addEventListener("pointerdown", function (e) {
+        confirmDownOnBackdrop = e.target === songStartConfirm;
+      });
+      songStartConfirm.addEventListener("click", function (e) {
+        if (confirmDownOnBackdrop && e.target === songStartConfirm) {
+          closeSongStartConfirm(true);
+        }
+        confirmDownOnBackdrop = false;
+      });
       function carouselIndex() {
         for (var i = 0; i < songCards.length; i++) {
           if (songCards[i].getAttribute("data-song") === songId) return i;
@@ -12882,13 +13095,54 @@
           dots.appendChild(dot);
           card.addEventListener("click", function () {
             if (carouselSuppressClick) return;
-            selectSongIndex(i, true);
+            /* The centred, selected card asks first; any other
+               card (a neighbour, or the selected one still
+               off-centre mid-swipe) only centres and selects,
+               and the next tap on it asks. */
+            if (i === carouselIndex() && i === carouselNearest()) {
+              openSongStartConfirm();
+            } else {
+              selectSongIndex(i, true);
+            }
           });
         });
         document.getElementById("songPrevBtn")
           .addEventListener("click", function () { stepSongCarousel(-1); });
         document.getElementById("songNextBtn")
           .addEventListener("click", function () { stepSongCarousel(1); });
+        /* Tap vs swipe, for touch and pen (the mouse drag
+           below already suppresses its own click): remember
+           where the finger landed and how far it travelled,
+           and swallow the click a swipe leaves behind, so
+           scrolling the row can neither select by accident
+           nor raise the confirmation. Only a near-still tap
+           (under 12px, row barely moved) reaches the card. */
+        var carouselTap = null;
+        songCarousel.addEventListener("pointerdown", function (e) {
+          carouselTap = {
+            id: e.pointerId, x: e.clientX, y: e.clientY,
+            left: songCarousel.scrollLeft, moved: 0
+          };
+        });
+        songCarousel.addEventListener("pointermove", function (e) {
+          if (!carouselTap || e.pointerId !== carouselTap.id) return;
+          var dx = e.clientX - carouselTap.x;
+          var dy = e.clientY - carouselTap.y;
+          carouselTap.moved = Math.max(carouselTap.moved,
+            Math.sqrt(dx * dx + dy * dy));
+        });
+        function endCarouselTap(e) {
+          if (!carouselTap || e.pointerId !== carouselTap.id) return;
+          var swiped = carouselTap.moved > 12 ||
+            Math.abs(songCarousel.scrollLeft - carouselTap.left) > 12;
+          carouselTap = null;
+          if (swiped) {
+            carouselSuppressClick = true;
+            setTimeout(function () { carouselSuppressClick = false; }, 160);
+          }
+        }
+        songCarousel.addEventListener("pointerup", endCarouselTap);
+        songCarousel.addEventListener("pointercancel", endCarouselTap);
         var visualQueued = false;
         songCarousel.addEventListener("scroll", function () {
           if (!visualQueued) {
@@ -13194,6 +13448,7 @@
         el.startBtn.removeAttribute("aria-label");
         el.startBtn.classList.remove("loading", "ready", "ready-pop");
         el.startWrap.classList.remove("ready");
+        syncSongStartConfirm();
       });
 
       /* Small handle for automated checks. */

@@ -13,6 +13,23 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#14081f" />
     <title>オトゲゲ部</title>
+    <script>
+      /* Language, decided before first paint: the saved choice,
+         else EN unless the browser is Japanese. The translation
+         layer at the end of the body does the rest. */
+      (function () {
+        var lang = null;
+        try {
+          lang = window.localStorage &&
+            window.localStorage.getItem("otogegebu.lang.v1");
+        } catch (e) {}
+        if (lang !== "jp" && lang !== "en") {
+          lang = /^ja\b/i.test(navigator.language || "") ? "jp" : "en";
+        }
+        window.__otogegeLang = lang;
+        if (lang === "en") document.documentElement.lang = "en";
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -4218,6 +4235,51 @@
         padding: 7px 10px; font-size: 12.5px; justify-content: center; gap: 8px;
       }
       .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
+
+      /* ---------- JP / EN toggle (title, top right) ---------- */
+      #langToggle {
+        position: absolute; z-index: 6;
+        top: calc(max(env(safe-area-inset-top, 0px), 0px) + 10px);
+        right: 12px;
+        display: flex; gap: 2px; padding: 3px;
+        border-radius: 999px;
+        background: rgba(8, 5, 18, 0.82);
+        box-shadow: inset 0 0 0 1.5px rgba(167, 120, 255, 0.65),
+          0 6px 18px rgba(0, 0, 0, 0.55);
+      }
+      #langToggle button {
+        appearance: none; cursor: pointer; border: 0;
+        min-width: 46px; min-height: 34px; padding: 4px 12px;
+        border-radius: 999px; background: transparent;
+        font-family: Oswald, sans-serif; font-size: 13px; font-weight: 700;
+        letter-spacing: 0.14em; text-indent: 0.14em;
+        color: rgba(220, 205, 255, 0.78);
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #langToggle button.selected {
+        color: #fff;
+        background: linear-gradient(120deg, rgba(255, 47, 150, 0.9), rgba(124, 58, 237, 0.9));
+        box-shadow: 0 0 14px rgba(255, 79, 216, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      /* English runs longer than Japanese: ease the wide tracking
+         on headings and shrink the big one-word bursts so nothing
+         clips on a phone. Japanese keeps its exact look. */
+      html[lang="en"] .screen-title { letter-spacing: 0.12em; text-indent: 0.12em; font-size: 27px; }
+      html[lang="en"] .menu-btn:not(.primary) .menu-main { letter-spacing: 0.16em; text-indent: 0.16em; }
+      html[lang="en"] .pause-title { letter-spacing: 0.18em; text-indent: 0.18em; }
+      html[lang="en"] .back-to-title, html[lang="en"] .ghost-btn { letter-spacing: 0.08em; }
+      html[lang="en"] .donmai-text { font-size: clamp(38px, 10.5vw, 84px); }
+      html[lang="en"] .hell-title { font-size: clamp(30px, 8.6vw, 52px); }
+      html[lang="en"] .get-title { font-size: clamp(26px, 7.6vw, 44px); }
+      html[lang="en"] .cymbal-label { font-size: 8.5px; letter-spacing: 0.08em; }
+      html[lang="en"] #chainGuide { font-size: clamp(10.5px, 3.2vw, 14px); gap: 5px; padding: 7px 11px; }
+      html[lang="en"] .howto-row small { line-height: 1.55; }
+      html[lang="en"] .picker-hint { letter-spacing: 0.02em; }
+      html[lang="en"] .title-official-main { letter-spacing: 0.08em; text-indent: 0.08em; }
+      html[lang="en"] #mashSub { letter-spacing: 0.02em; }
+      html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
   <script src="assets1.js?v=a3ca00c8"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=ac86ce1b"></script><script src="assets5.js?v=9014f183"></script></head>
   <body>
@@ -4266,7 +4328,7 @@
             <div id="score">0</div>
           </div>
           <div id="hudTitle">オトゲゲ部<small id="hudSong">alpha — krockworks</small></div>
-          <button id="pauseBtn" type="button" aria-label="一時停止">
+          <button id="pauseBtn" type="button" aria-label="一時停止" data-en-aria-label="Pause">
             <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1.5" width="3.4" height="11" rx="1"/><rect x="8.6" y="1.5" width="3.4" height="11" rx="1"/></svg>
           </button>
         </div>
@@ -4318,7 +4380,7 @@
       <div id="mashFx" aria-hidden="true"></div>
       <div id="mashWrap" aria-hidden="true">
         <div id="mashTitle">連打！</div>
-        <div><span id="mashCount">0</span><span id="mashCountUnit">回</span></div>
+        <div><span id="mashCount">0</span><span id="mashCountUnit" data-en=" hits">回</span></div>
         <div class="mash-gauge"><div id="mashGaugeFill"></div><span class="mash-tick" style="left:33.33%"></span><span class="mash-tick" style="left:66.66%"></span></div>
         <div class="mash-ticks"><span style="left:33.33%">20</span><span style="left:66.66%">40</span><span style="left:98%">60</span></div>
         <div class="mash-time"><div id="mashTimeFill"></div></div>
@@ -4334,6 +4396,10 @@
 
       <!-- Title -->
       <section id="titleScreen" class="overlay open">
+        <div id="langToggle" role="group" aria-label="Language / 言語">
+          <button type="button" data-lang="jp" aria-pressed="true">JP</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
         <div class="sheet title-sheet">
           <div class="title-art">
             <h1 class="sr-only">オトゲゲ部</h1>
@@ -4346,10 +4412,10 @@
             <button id="menuCollectionBtn" class="menu-btn" type="button"><span class="menu-main">コレクション</span><span class="menu-sub" id="menuCollectionSub">COLLECTION ROOM</span></button>
             <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター</span><span class="menu-sub" id="menuCharacterSub">CHARACTER ・ キルミー</span></button>
             <button id="menuScoresBtn" class="menu-btn" type="button"><span class="menu-main">ハイスコア</span><span class="menu-sub">ONLINE TOP 10</span></button>
-            <button id="menuManualBtn" class="menu-btn" type="button"><span class="menu-main">操作説明書</span><span class="menu-sub">HOW TO PLAY</span></button>
+            <button id="menuManualBtn" class="menu-btn" type="button"><span class="menu-main">操作説明書</span><span class="menu-sub" data-en="MANUAL">HOW TO PLAY</span></button>
           </nav>
           <p class="title-note">音が出ます。イヤホン推奨。</p>
-          <a class="title-official-link" href="https://lit.link/krockworks-music" target="_blank" rel="noopener noreferrer"><span class="title-official-main">krockworks 公式リンク ↗</span><span class="title-official-sub">OFFICIAL LINKS</span></a>
+          <a class="title-official-link" href="https://lit.link/krockworks-music" target="_blank" rel="noopener noreferrer"><span class="title-official-main">krockworks 公式リンク ↗</span><span class="title-official-sub" data-en="LIT.LINK">OFFICIAL LINKS</span></a>
           <p class="title-credit" id="titleCredit">presented by <span>krockworks</span></p>
         </div>
       </section>
@@ -8198,12 +8264,27 @@
          q1 halves canvas glow, caps particles, stills decorative
          loops and drives bulbs at half rate; q2 also drops the
          canvas resolution and the crystal/background layers.
-         Weak hardware starts at q1. */
-      var qualityTier =
-        ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
-         (navigator.deviceMemory && navigator.deviceMemory <= 2)) ? 1 : 0;
-      var shadowScale = qualityTier >= 1 ? 0.15 : 0.55;
-      var particleCap = qualityTier >= 1 ? 120 : 240;
+         Weak hardware starts at q1. Android always starts light
+         (play stuttered there before the watchdog could step
+         down): q1 from the first frame, q2 on weak hardware,
+         with lower particle and canvas-resolution caps and at
+         most five dancers -- the watchdog can still step it
+         down further mid-song. iOS and PC are untouched. */
+      var isAndroid = /Android/i.test(navigator.userAgent || "") ||
+        !!(navigator.userAgentData &&
+           /Android/i.test(navigator.userAgentData.platform || ""));
+      var weakHardware =
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 2);
+      var qualityTier = isAndroid ? (weakHardware ? 2 : 1)
+        : weakHardware ? 1 : 0;
+      function particleCapFor() {
+        return isAndroid
+          ? (qualityTier >= 2 ? 64 : 96)
+          : (qualityTier >= 2 ? 80 : qualityTier >= 1 ? 120 : 240);
+      }
+      var shadowScale = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.15 : 0.55;
+      var particleCap = particleCapFor();
       var frameAvgMs = 16.7, frameSampleCount = 0, frameSampleSum = 0;
       var frameLongCount = 0;
       var lastFrameAt = 0, frameCount = 0;
@@ -8213,7 +8294,7 @@
       var frameStats = { workMaxMs: 0, deltaMaxMs: 0, long: [] };
       function applyQuality() {
         shadowScale = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.15 : 0.55;
-        particleCap = qualityTier >= 2 ? 80 : qualityTier >= 1 ? 120 : 240;
+        particleCap = particleCapFor();
         stage.classList.toggle("q1", qualityTier >= 1);
         stage.classList.toggle("q2", qualityTier >= 2);
         laneBgKey = "";
@@ -8228,9 +8309,12 @@
       function resize() {
         /* 1.5x is plenty for glow-heavy art and cuts canvas pixels
            by 44% vs 2x on a 3x phone; q1 eases to 1.3x and q2 to
-           1.15x, so a tier step actually sheds fill rate. */
-        var dpr = Math.min(window.devicePixelRatio || 1,
-          qualityTier >= 2 ? 1.15 : qualityTier >= 1 ? 1.3 : 1.5);
+           1.15x, so a tier step actually sheds fill rate. Android
+           caps lower still (1.2x / 1.05x): fill rate is where its
+           play stuttered, and the glow art hides the difference. */
+        var dpr = Math.min(window.devicePixelRatio || 1, isAndroid
+          ? (qualityTier >= 2 ? 1.05 : 1.2)
+          : (qualityTier >= 2 ? 1.15 : qualityTier >= 1 ? 1.3 : 1.5));
         var newW = stage.clientWidth, newH = stage.clientHeight;
         var pxW = Math.round(newW * dpr), pxH = Math.round(newH * dpr);
         /* Reallocating the canvas (even to the same size) clears it
@@ -11771,6 +11855,15 @@
       function buildShareText() {
         if (!resultShare) return "";
         var worn = equippedTitleName();
+        if (window.__otogegeLang === "en") {
+          return "Played " + resultShare.songTitle +
+            " (" + resultShare.difficulty + ") in Otogegebu! Score " +
+            pad(resultShare.score) + " / Rank " + resultShare.rank +
+            " / Max combo " + resultShare.maxCombo +
+            (resultShare.full ? " / FULL COMBO!" : "") +
+            (worn ? " / Title 『" + worn + "』" : "") +
+            " #オトゲゲ部 #krockworks";
+        }
         return "『オトゲゲ部』で " + resultShare.songTitle +
           "（" + resultShare.difficulty + "）をプレイ！ スコア " +
           pad(resultShare.score) + " / ランク" + resultShare.rank +
@@ -12482,7 +12575,9 @@
         for (var i = 0; i < COMBO_MILESTONES.length; i++) {
           if (c >= COMBO_MILESTONES[i]) n++;
         }
-        return Math.min(n, 7);
+        /* Seven animated dancers are a decode/composite load
+           Android felt; five still fill the stage there. */
+        return Math.min(n, isAndroid ? 5 : 7);
       }
       var SPARK_GLYPHS = ["✦", "♪", "✧", "♬"];
       var SPARK_COLORS = ["#ffd94d", "#ff8fc0", "#9fd8ff", "#ffffff"];
@@ -15293,7 +15388,8 @@
             ctx.stroke();
             ctx.restore();
             if (root.state === "holding" && endDt < 0.85 && endDt > -0.1) {
-              guidePill(ep.x, ep.y - ery - 22 * ep.scale - 8, "ここで離す",
+              guidePill(ep.x, ep.y - ery - 22 * ep.scale - 8,
+                window.__otogegeLang === "en" ? "RELEASE HERE" : "ここで離す",
                 spawnAlpha(endDt), endDt < 0.4, broken);
             }
           }
@@ -15812,6 +15908,7 @@
         ctx.clearRect(0, 0, W, H);
       }
       if (qualityTier >= 1) stage.classList.add("q1");
+      if (qualityTier >= 2) stage.classList.add("q2");
       requestAnimationFrame(frame);
 
       /* ---------- song carousel ----------
@@ -17422,7 +17519,9 @@
         setTouchSound: setTouchSound,
         perf: function () {
           return {
-            tier: qualityTier, shadowScale: shadowScale,
+            tier: qualityTier, android: isAndroid,
+            dancerCap: isAndroid ? 5 : 7, dpr: canvasDpr,
+            shadowScale: shadowScale,
             particleCap: particleCap, particles: particles.length,
             frameAvgMs: Math.round(frameAvgMs * 10) / 10,
             workMaxMs: Math.round(frameStats.workMaxMs * 10) / 10,
@@ -17456,6 +17555,660 @@
         devUnlockCollection: devUnlockCollection,
         devResetProgress: devResetProgress
       };
+    </script>
+    <script>
+      /* ---------- JP / EN language ----------
+         The game itself always speaks Japanese internally; this
+         layer translates what reaches the screen. In EN it walks
+         the DOM once, then a MutationObserver translates every
+         text node / label the game writes from then on (menus,
+         manual, results, collection, titles, bursts), remembering
+         each node's Japanese original so JP restores the page
+         exactly -- a node the game rewrites while translated is
+         re-read as a fresh original, never restored stale.
+         Song titles and title (achievement) names stay Japanese
+         on purpose; their hints and conditions are translated.
+         Player names in the rankings and the hidden dev panel are
+         never touched. The choice is saved on this device; a
+         first visit starts in EN unless the browser is Japanese
+         (decided in the head, before first paint). Canvas text
+         and the SNS post read window.__otogegeLang directly. */
+      (function () {
+        "use strict";
+        var LANG_KEY = "otogegebu.lang.v1";
+        var JP_RE = /[\u3040-\u30ff\u3400-\u9fff\uff01\uff08\uff09\u30fb]/;
+        var EXACT = {
+          "オトゲゲ部": "OTOGEGEBU",
+          "一時停止": "PAUSED",
+          "スコア倍率": "Score multiplier",
+          "ブー": "BOO", "ブーブー": "BOOO", "ブー…": "BOO…",
+          "どんまい": "SO CLOSE…",
+          "Cランク以上でクリアだよ": "Rank C or better to clear!",
+          "タップで結果へ": "Tap for results",
+          "アートワークをゲットしました": "You got an artwork",
+          "アートワーク GET！": "ARTWORK GET!",
+          "コレクションルームに飾られました": "It's now hanging in the collection room",
+          "タップで閉じる": "Tap to close",
+          "HELLモードを解放しました": "HELL mode unlocked",
+          "HELLモード解放！": "HELL UNLOCKED!",
+          "HARDフルコンボ達成！": "HARD full combo!",
+          "2レーン開始、75コンボで最大5レーン。16分刻みの地獄譜面です。":
+            "Starts at 2 lanes, up to 5 at 75 combo. A hellish chart of 16th notes.",
+          "楽曲選択でHELLを選べるようになりました":
+            "You can now pick HELL on the song select screen",
+          "新キャラクター、ギターが参戦しました": "A new character, Guitar, has joined",
+          "『ギター』参戦！": "GUITAR JOINS!",
+          "黒いフードとペストマスクでギターを抱えたギター":
+            "Guitar, in a black hood and plague mask, holding a guitar",
+          "3曲クリア達成！ タイトルの「キャラクター」で選べます":
+            "All 3 songs cleared! Choose Guitar under CHARACTER on the title screen",
+          "3曲クリア達成！ タイトルの「キャラクター」で選べるようになりました":
+            "All 3 songs cleared! Guitar can now be chosen under CHARACTER on the title screen",
+          "連打！": "MASH!",
+          "回": "",
+          "◀ 左": "◀ LEFT", "右 ▶": "RIGHT ▶", "左": "LEFT", "右": "RIGHT",
+          "左右交互に叩け！ 20・40・60回でボーナス":
+            "Hit left and right alternately! Bonuses at 20 / 40 / 60",
+          "シンバル（タップでボーナス）": "Cymbal (tap for a bonus)",
+          "シンバル": "CYMBAL",
+          "押す": "PRESS", "押しっぱなしでなぞる": "HOLD & TRACE",
+          "終端で離す": "RELEASE AT END",
+          "『オトゲゲ部』ロゴとヘッドホンのキルミー":
+            "The Otogegebu logo and Kill Me in headphones",
+          "オトゲゲ部のロゴ（タップで「オトゲゲブー」）":
+            "Otogegebu logo (tap to hear “Otogegebuu”)",
+          "オトゲゲ部（タップで「オトゲゲブー」）":
+            "Otogegebu (tap to hear “Otogegebuu”)",
+          "メインメニュー": "Main menu",
+          "楽曲選択へ": "SONG SELECT",
+          "コレクション": "COLLECTION",
+          "キャラクター": "CHARACTER",
+          "ハイスコア": "HIGH SCORES",
+          "操作説明書": "HOW TO PLAY",
+          "音が出ます。イヤホン推奨。": "Sound on — headphones recommended.",
+          "krockworks 公式リンク ↗": "krockworks OFFICIAL LINKS ↗",
+          "楽曲選択": "SONG SELECT",
+          "曲": "SONG",
+          "◀ スワイプ選曲・中央タップ確認 ▶":
+            "◀ Swipe to pick · tap center to confirm ▶",
+          "前の曲": "Previous song", "次の曲": "Next song",
+          "曲のカルーセル（横スクロールで選曲）":
+            "Song carousel (scroll sideways to pick)",
+          "曲の位置": "Song position",
+          "難易度": "DIFFICULTY",
+          "HARDフルコンボで解放": "Unlock: HARD full combo",
+          "HELLは、どの曲でもHARDフルコンボ（ミス0）で解放":
+            "HELL unlocks when you full-combo HARD (0 misses) on any song",
+          "HELL解放済み：2レーン開始、75コンボで5レーン！":
+            "HELL unlocked: starts at 2 lanes, 5 lanes at 75 combo!",
+          "最大5レーン": "Up to 5 lanes", "最大4レーン": "Up to 4 lanes",
+          "2レーン固定": "2 lanes",
+          "2→4レーン": "2→4 lanes", "2→5レーン": "2→5 lanes",
+          "（75秒）": " (75 sec)",
+          "ノーツ・": " notes · ", "・": " · ",
+          "音源を読み込み中": "Loading audio",
+          "タッチ音": "Touch sounds",
+          "タッチ音の切り替え": "Toggle touch sounds",
+          "タイトルへ戻る": "BACK TO TITLE",
+          "オンライン": "ONLINE", "この端末": "THIS DEVICE",
+          "ランキング切替": "Switch ranking",
+          /* Manual */
+          "タップ": "Tap",
+          "画面を等分割したレーンにノーツが流れます。判定リングに重なった瞬間、そのレーンをタップ。左KICK／右SNAREから開始します":
+            "Notes flow down lanes that split the screen evenly. Tap a lane the moment a note overlaps its judgment ring. You start with KICK on the left and SNARE on the right.",
+          "同時押し": "Simultaneous notes",
+          "左右同時にノーツが来たら、両手（両指）で同時にタップ。片方だけでは両方ミスになります":
+            "When notes arrive on both sides at once, tap with both fingers together. Tapping only one side misses both.",
+          "スライド（左右・上）": "Slides (left / right / up)",
+          "青い矢印ノーツは矢印の方向へフリック。左右は内側へ、上矢印は上へ。画面のどこからでもOKです（PCは ← → ↑）":
+            "Flick blue arrow notes in the direction of the arrow — left and right arrows point inward, up arrows go up. Anywhere on the screen works (on PC: ← → ↑).",
+          "長押しスライド（虹色・マゼンタの帯）": "Trace holds (rainbow / magenta ribbons)",
+          "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。途中で指が離れてもミスにはならず、帯は最後まで完走します。途中の頭はなく、帯の間はタップも出ません。終端でパーンと弾けます":
+            "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Even if your finger slips off, it never counts as a miss — the ribbon runs to the end. There are no heads in the middle and no taps during a ribbon. It bursts with a pop at the end.",
+          "連打（ZETAのオイ区間）": "Mash (ZETA's shout section)",
+          "「連打！」が出たら画面の左半分・右半分を交互に叩きまくれ。交互の分だけカウントされ、20・40・60回でボーナス。PCはF/J（D/Kも可）":
+            "When MASH! appears, hammer the left and right halves of the screen alternately. Only alternating hits count, with bonuses at 20 / 40 / 60. On PC: F/J (D/K also work).",
+          "シンバル（ZETAのキメ）": "Cymbal (ZETA's accents)",
+          "右上に金色のシンバルが出たら、リングが消える前にタップ（PCはSpace）。クラッシュ音と高ボーナス。逃してもコンボは切れません":
+            "When a golden cymbal appears at the top right, tap it before its ring runs out (Space on PC). A crash and a big bonus — and missing it never breaks your combo.",
+          "コンボでレーンとキャラが増加": "Combos grow lanes and dancers",
+          "コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります":
+            "Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes.",
+          "2レーン固定でノーツも少なめ。判定は広め、流れる速さもゆっくりです。左キック／右スネア":
+            "Fixed at 2 lanes with fewer notes, wide judgment windows and a gentle speed. Kick on the left, snare on the right.",
+          "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります":
+            "Starts with kick on the left and snare on the right. Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes.",
+          "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります":
+            "Starts at 2 lanes: 3 lanes at 25 combo, 4 at 75. More notes than NORMAL (offbeats and simultaneous notes), faster, and stricter judgments. A miss folds you back to 2 lanes.",
+          "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）":
+            "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
+          "節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります":
+            "The dancers on stage multiply at every milestone, too. A miss sends everyone but one home.",
+          "3曲すべてCランク以上でクリアすると新キャラ『ギター』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます":
+            "Clear all 3 songs with rank C or better and a new character, Guitar, joins. Choose under CHARACTER on the title screen. The collection-room character is changed separately, by tapping in the room.",
+          "10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります":
+            "Every 10 combo doubles your score multiplier (×2 at 10 combo, ×4 at 20, ×8 at 30…). A miss breaks the combo and drops it back to ×1.",
+          "HELLモード": "HELL mode",
+          "どの曲でもHARDをフルコンボ（ミス0）でクリアすると解放。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、流れる速さも判定もHARDより厳しめです":
+            "Unlocked by clearing any song's HARD with a full combo (0 misses). Starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75 — and a miss folds you back to 2. Far more notes (16ths, offbeats, simultaneous notes), faster and stricter than HARD.",
+          "PCは D / F / J / K": "On PC: D / F / J / K",
+          "2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞります（途中で離れてもミスにはなりません）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ":
+            "2 lanes = F/J, 3 lanes = D/F/J, 4 lanes = D/F/J/K, HELL's 5 lanes = S/D/F/J/K. Trace ribbons with ← → ↑ while holding the lane key (letting go midway is never a miss). Space / Enter to start (ZETA's cymbal is Space too), Esc to pause.",
+          "判定とランク": "Judgments and ranks",
+          "判定は PERFECT／GREAT／GOOD／MISS の4段階。正確さ95%以上でS、88%以上でA、78%以上でB、65%以上でC、それ未満はD。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
+            "Four judgments: PERFECT / GREAT / GOOD / MISS. Accuracy 95%+ is S, 88%+ A, 78%+ B, 65%+ C, below that D. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",
+          "アートワーク・コレクション": "Artwork & collection",
+          "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材も増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
+            "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room — touch gear or frames to choose colors and patterns. Your play style also earns titles; equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",
+          /* Collection / characters / pause */
+          "部屋と称号の切替": "Switch between room and titles",
+          "部屋": "ROOM", "称号": "TITLE",
+          "紫グレーの壁の部屋で、床に座る黒フードのちびキルミー":
+            "Chibi Kill Me in a black hood, sitting on the floor of a purple-grey room",
+          "部屋のキャラクターを選ぶ": "Choose the room character",
+          "部屋の機材": "Room gear",
+          "タッチで種類変更": " tap to change style",
+          "称号コレクション": "Title collection",
+          "NORMAL以上でフルコンボすると、その曲のアートワークが壁に飾られます。":
+            "Full-combo a song on NORMAL or above and its artwork hangs on the wall.",
+          "機材や額縁をタッチすると、種類（色・模様）を選べます。額縁からは壁紙ダウンロードもできます。":
+            "Touch gear or frames to choose their style (color / pattern). Frames also offer a wallpaper download.",
+          "遊ぶほど、部屋にバンド機材が増えていきます。":
+            "The more you play, the more band gear fills the room.",
+          "ステージで踊るキャラを選べます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。":
+            "Choose who dances on stage. Clearing a song stamps that character's face on its song card.",
+          "再開する": "RESUME", "最初から": "RESTART",
+          "キルミー": "Kill Me",
+          "未解放のキャラクター": "Locked character",
+          "選択中 ・ ステージで踊ります": "Selected · dances on stage",
+          "タップで選択": "Tap to select",
+          "？？？（3曲クリアで参戦）": "??? (clear all 3 songs)",
+          "プレイ": "Plays", "回 ・ クリア": "· Clears",
+          "回 ・ フルコンボ": "· Full combos", "回 ・ Sランク": "· S ranks",
+          /* Result / record / share */
+          "HARDフルコンボ達成。最大5レーンの地獄が開いた…":
+            "HARD full combo. A hell of up to 5 lanes has opened…",
+          "称号 GET！": "TITLE GET!",
+          "名前（12文字まで）": "Name (up to 12 characters)",
+          "ランキングに登録する名前（12文字まで）":
+            "Name for the ranking (up to 12 characters)",
+          "登録する": "REGISTER",
+          "装備する称号を変更する": "Change your equipped title",
+          "称号なし": "No title",
+          "変更 ›": "Change ›",
+          "オンラインランキングとこの端末に登録されます":
+            "Saved to the online ranking and this device",
+          "Xに投稿": "Post to X", "シェア": "Share",
+          "もう一回": "PLAY AGAIN",
+          "種類選択を閉じる": "Close style picker",
+          "壁紙ダウンロード": "Download wallpaper",
+          "閉じる": "CLOSE",
+          "部屋のキャラクター": "Room character",
+          "コレクションルームにいるキャラを選べます（ステージのキャラとは別です）":
+            "Choose who lives in the collection room (separate from the stage character)",
+          "部屋のキャラクター選択を閉じる": "Close room character picker",
+          "称号選択を閉じる": "Close title picker",
+          "称号を選ぶ": "Choose a title",
+          "絵を長押ししても保存できます。": "You can also long-press the picture to save it.",
+          "保存した画像はスマホの壁紙にどうぞ。":
+            "Use the saved image as your phone wallpaper.",
+          "コレクションへ戻る": "BACK TO COLLECTION",
+          "やめる": "CANCEL", "再読み込み": "RELOAD",
+          "タップで再読み込み": "Tap to reload",
+          "音源を再生できませんでした。もう一度タップしてみてください。":
+            "The audio couldn't play. Please tap once more.",
+          "音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。":
+            "The audio couldn't load. Check your connection, then tap the button to load it again.",
+          "オンラインランキングに接続できませんでした（Museのプレビューでは外部通信が制限される場合があります。公開版では表示できます）":
+            "Couldn't connect to the online ranking. (External connections may be restricted in the Muse preview; the public version can show it.)",
+          "オンラインランキングに接続できませんでした（この端末には保存しました）。Museのプレビューでは外部通信が制限される場合があります。公開版では登録できます。":
+            "Couldn't connect to the online ranking (saved on this device). External connections may be restricted in the Muse preview; the public version can register it.",
+          "読み込み中…": "Loading…",
+          "まだ記録がありません": "No records yet",
+          "登録中…": "Registering…",
+          "もう一度登録": "Register again",
+          "★ スコア登録": "★ REGISTER SCORE",
+          "★ オンラインに登録しました": "★ Registered online",
+          "★ オンラインに登録しました（TOP10圏外）":
+            "★ Registered online (outside the TOP 10)",
+          "開発者モードのため登録不可（オンライン・この端末とも）":
+            "Dev mode: registration disabled (online and this device)",
+          "コピーしました": "Copied!",
+          "コピーできませんでした": "Couldn't copy",
+          "あと一歩でアートワーク": "So close to the artwork",
+          "アートワーク ゲット済み": "Artwork already yours",
+          "最高のライブだった。": "That was the best live show.",
+          "いいライブ！ その調子。": "Great show! Keep it up.",
+          "まだまだいける。": "You've got more in you.",
+          "次はもっと熱く。": "Hotter next time.",
+          "リベンジしよう。": "Time for a rematch.",
+          "どんまい… クリアならず": "SO CLOSE… NOT CLEARED",
+          "ミスなし完走！": "No misses, start to finish!",
+          "いい感じ！": "Nice!", "いい調子！": "On a roll!",
+          "止まらない！": "Unstoppable!", "熱い！": "On fire!",
+          "伝説級！！！": "Legendary!!!", "止まらない！！": "Unstoppable!!",
+          "神がかってる！！！": "Godlike!!!", "あと少し！": "Almost there!",
+          "ドカッ！": "BAM!",
+          "20回でボーナス！次はもっと叩け":
+            "20 hits for a bonus! Mash harder next time",
+          /* Titles UI */
+          "装備中": "Equipped",
+          "装備中・外す": "Equipped · remove",
+          "装備する": "Equip",
+          "装備中：": "Equipped: ",
+          "（結果画面とハイスコアに付きます）":
+            " (shown on the result screen and high scores)",
+          "称号を装備すると、結果画面とハイスコアに付きます。":
+            "Equip a title and it shows on the result screen and high scores.",
+          "称号を付けずに登録する": "Register without a title",
+          "まだ解放した称号がありません。プレイでゲットしよう！":
+            "No titles unlocked yet. Play to earn some!",
+          "解放条件：NORMAL以上でフルコンボ\n解放されると額縁の種類を選べます":
+            "Unlock: full combo on NORMAL or above\nOnce unlocked, you can choose the frame style",
+          /* Artwork alt text */
+          "alphaのアートワーク（砂時計と虹色の渦）":
+            "alpha artwork (an hourglass and a rainbow swirl)",
+          "KILL Me BaBYのアートワーク（黒フードのちびキルミーが路地に立つ絵）":
+            "KILL Me BaBY artwork (chibi Kill Me in a black hood, standing in an alley)",
+          "ZETAのアートワーク（ピンクと青の髪の顔アップ）":
+            "ZETA artwork (a close-up face with pink and blue hair)",
+          /* Gear, conditions, finishes */
+          "マイク": "Mic", "ラグ": "Rug", "ケーブル＆ケース": "Cables & case",
+          "ギター": "Guitar", "ギターアンプ": "Guitar amp",
+          "キーボード": "Keyboard", "ドラムセット": "Drum kit",
+          "壁掛けギター": "Wall guitars", "ベース": "Bass",
+          "スピーカー": "Speakers", "エフェクター": "Effects pedals",
+          "アンプタワー": "Amp tower",
+          "プレイ1回": "Play 1 time", "プレイ2回": "Play 2 times",
+          "プレイ3回": "Play 3 times", "プレイ5回": "Play 5 times",
+          "プレイ10回": "Play 10 times",
+          "Cランク以上でクリア1回": "Clear with rank C or better once",
+          "Cランク以上でクリア5回": "Clear with rank C or better 5 times",
+          "フルコンボ1回": "Full combo once", "フルコンボ2回": "Full combo 2 times",
+          "Sランク1回": "Rank S once", "Sランク3回": "Rank S 3 times",
+          "Sランク5回": "Rank S 5 times",
+          "白ドクロ": "White skull", "黒ドクロ": "Black skull",
+          "ピンクドクロ": "Pink skull", "ヴィンテージ": "Vintage",
+          "無地": "Plain", "ペルシャ絨毯": "Persian rug",
+          "魔法陣": "Magic circle", "黒紫": "Black-purple",
+          "赤": "Red", "青": "Blue", "黒": "Black", "白": "White",
+          "ゴールド": "Gold", "金": "Gold", "ピンク": "Pink",
+          "サンバースト": "Sunburst", "ツイード": "Tweed",
+          "ワインレッド": "Wine red",
+          "赤＆ゴールド＆黒ベース": "Red, gold & black bass",
+          "黒＆サンバースト＆黒ベース": "Black, sunburst & black bass",
+          "赤＆黒＆サンバーストベース": "Red, black & sunburst bass",
+          "ゴールド＆サンバースト＆サンバーストベース":
+            "Gold, sunburst & sunburst bass",
+          "青・赤・黄": "Blue, red & yellow", "ピンク系": "Pinks",
+          "モノトーン": "Monochrome", "標準": "Standard",
+          /* Title conditions (names stay Japanese) */
+          "初めて完走する": "Finish a song for the first time",
+          "空打ち累計50回": "50 empty taps in total",
+          "連打40回以上": "Mash 40 or more",
+          "連打60回以上": "Mash 60 or more",
+          "シンバルを全部取る": "Take every cymbal",
+          "虹色トレースを全部完走": "Complete every rainbow trace",
+          "同時押しを全部取る": "Take every simultaneous note",
+          "GOOD25回以上でクリア": "Clear with 25 or more GOODs",
+          "ミス40回以上で完走": "Finish with 40 or more misses",
+          "ロゴを20回タップ": "Tap the logo 20 times",
+          "累計プレイ10回": "10 plays in total",
+          "深夜0〜4時に完走": "Finish a song between midnight and 4 a.m.",
+          "アートワーク3曲すべてGET": "Get all 3 songs' artwork",
+          "3曲すべてクリア": "Clear all 3 songs",
+          "NORMAL以上でフルコンボ": "Full combo on NORMAL or above",
+          "alphaをNORMAL以上でフルコンボ": "Full-combo alpha on NORMAL or above",
+          "KILL Me BaBYをNORMAL以上でフルコンボ":
+            "Full-combo KILL Me BaBY on NORMAL or above",
+          "ZETAをNORMAL以上でフルコンボ": "Full-combo ZETA on NORMAL or above",
+          "3曲すべてNORMAL以上でフルコンボ":
+            "Full-combo all 3 songs on NORMAL or above",
+          "PERFECT率90%以上": "90% or more PERFECTs",
+          "Sランクを取る": "Earn rank S",
+          "150コンボ到達": "Reach a 150 combo",
+          "HARDでフルコンボ": "Full combo on HARD",
+          "全ノーツPERFECT": "Every note PERFECT",
+          "HARDで3曲すべてフルコンボ": "Full-combo all 3 songs on HARD",
+          "累計プレイ25回": "25 plays in total",
+          "Sランク累計3回": "Rank S 3 times in total",
+          "HARDでクリア": "Clear on HARD",
+          "連打70回以上": "Mash 70 or more",
+          "深夜0〜4時に5回完走":
+            "Finish 5 songs between midnight and 4 a.m.",
+          "HARDで2曲クリア": "Clear 2 songs on HARD",
+          "ZETAで100コンボ到達": "Reach a 100 combo on ZETA",
+          "累計プレイ50回": "50 plays in total",
+          "空打ち累計200回": "200 empty taps in total",
+          "シンバル全ヒットを3回": "Hit every cymbal, 3 times",
+          "3曲すべてNORMAL以上でSランク":
+            "Rank S on all 3 songs, NORMAL or above",
+          "HARDで3曲すべてクリア": "Clear all 3 songs on HARD",
+          "HELLでクリア": "Clear on HELL",
+          "HELLでフルコンボ": "Full combo on HELL",
+          "GREAT判定を通算100,000回": "100,000 GREAT judgments in total",
+          "PERFECT判定を通算100,000回": "100,000 PERFECT judgments in total",
+          "どんまい（Dランク完走）を通算100回":
+            "100 so-close finishes (rank D) in total",
+          "どんまい（Dランク完走）を通算500回":
+            "500 so-close finishes (rank D) in total",
+          "全てミスで最大コンボ0のまま1曲完走":
+            "Finish a song missing everything, max combo 0",
+          /* Title hints */
+          "まずは一曲、最後まで": "First, one song, all the way to the end",
+          "当たらないタップにも、愛がある": "Even taps that hit nothing carry love",
+          "ZETAの連打で、ドカッを積み上げろ": "Stack up the BAMs in ZETA's mash",
+          "ZETAの連打、限界まで叩き続けろ": "ZETA's mash, hammered to the limit",
+          "金のシンバルは、ひとつも逃さない": "Not one golden cymbal escapes",
+          "虹色の帯を、最後まで旅する": "Travel the rainbow ribbons to the end",
+          "同時押しの嵐を、全部さばく": "Weather the whole storm of simultaneous notes",
+          "GOODだらけでも、クリアはクリア": "A clear full of GOODs is still a clear",
+          "ミスだらけでも、ステージを降りない": "Full of misses, but never leaves the stage",
+          "ロゴを叩くと、あの声がする": "Tap the logo and that voice answers",
+          "ライブハウスに、通い詰める": "Haunt the live house",
+          "深夜のライブは、格別だ": "A late-night show is something special",
+          "壁の額縁を、全部埋める": "Fill every frame on the wall",
+          "どの曲も、ちゃんとクリアする": "Every song, properly cleared",
+          "ミスなし完走の、職人技": "The craft of a miss-free run",
+          "alphaを、ミスなく守り切る": "Guard alpha without a single miss",
+          "路地裏のちびキルミーと、ミスなく": "Miss-free, with chibi Kill Me in the alley",
+          "ZETAの速さに、ミスなく追いつく": "Keep up with ZETA's speed, miss-free",
+          "3曲すべて、ミスなしで制す": "All 3 songs, conquered without a miss",
+          "判定リングの、ど真ん中だけを叩く": "Hit nothing but the dead center of the ring",
+          "最高ランクの、証": "Proof of the highest rank",
+          "コンボを、150まで積み上げる": "Stack the combo all the way to 150",
+          "HARDの譜面を、ミスなく制す": "Conquer a HARD chart without a miss",
+          "すべてのノーツが、PERFECT": "Every note, PERFECT",
+          "HARD全曲ミスなし。伝説の域": "Every song on HARD, miss-free. Legend territory",
+          "我が名は闇に仕える者。通い詰めるほど、闇は深まる":
+            "I am one who serves the darkness. The more you haunt this place, the deeper it grows",
+          "紅き瞳に宿る血の力、幾度も証明してみせよ":
+            "Prove, again and again, the blood power in those crimson eyes",
+          "封印は解かれた。最難関の譜面を、制してみせよ":
+            "The seal is broken. Now conquer the hardest chart",
+          "爆炎を統べる指先は、限界を超えて連打する":
+            "Fingertips that command the blast flames mash beyond the limit",
+          "悪魔との契約は、深夜に交わされるものだ":
+            "Contracts with demons are signed late at night",
+          "堕ちた翼は漆黒。最難関を、もう一曲堕としてみせよ":
+            "Fallen wings are pitch black. Bring down one more of the hardest",
+          "深淵を覗く時、ZETAもまたこちらを覗いている":
+            "When you gaze into the abyss, ZETA gazes back",
+          "我が名を、ライブハウスの歴史に刻み込め":
+            "Carve my name into the history of this live house",
+          "当たらぬタップも、闇への供物である":
+            "Taps that hit nothing are offerings to the darkness too",
+          "エクスプロージョン！ 金のシンバルを幾度も撃ち落とせ":
+            "EXPLOSION! Shoot down the golden cymbals, again and again",
+          "終焉を告げる使者は、全曲を最高ランクで染め上げる":
+            "The messenger of the end dyes every song in the highest rank",
+          "世界に終焉を。最難関の全曲制覇、その先に待つ名だ":
+            "An end to the world. The name that waits beyond conquering every hardest chart",
+          "地獄の門は開かれた。五つのレーンを、統べてみせよ":
+            "The gates of hell are open. Command the five lanes",
+          "地獄をミスなく制する者。その名は、伝説となる":
+            "One who conquers hell without a miss. That name becomes legend",
+          "GREATを積み重ねた先に、その一言がある":
+            "Beyond a mountain of GREATs waits that one line",
+          "完璧な人間は、PERFECTの積み重ねでできている":
+            "A perfect human is made of stacked PERFECTs",
+          "ブーイングの数だけ、強くなれる": "Every boo makes you stronger",
+          "500回負けても、ステージを降りない。それが負け犬の矜持":
+            "Lose 500 times and still never leave the stage. That is the loser's pride",
+          "何も取らず、何も掴まず。零の境地を知る者だけが、その名を名乗れる":
+            "Take nothing, grasp nothing. Only one who knows the realm of zero may bear that name"
+        };
+        function T(s) {
+          return Object.prototype.hasOwnProperty.call(EXACT, s) ? EXACT[s] : s;
+        }
+        /* Composed strings: numbers, song / gear / title names and
+           counts folded into a sentence by the game. */
+        var PATTERNS = [
+          [/^ヒント：(.+)$/, function (m, a) { return "Hint: " + T(a); }],
+          [/^解放条件：(.+)（あと(\d+)回）\n解放されると種類を選べます$/,
+            function (m, a, n) {
+              return "Unlock: " + T(a) + " (" + n + " to go)\n" +
+                "Once unlocked, you can choose its style";
+            }],
+          [/^(.+)（あと(\d+)回）$/,
+            function (m, a, n) { return T(a) + " (" + n + " to go)"; }],
+          [/^★ (.+)・タッチで種類変更$/,
+            function (m, a) { return "★ " + T(a) + " · tap to change style"; }],
+          [/^種類を選んでください（現在：(.+)）$/,
+            function (m, a) { return "Choose a style (now: " + T(a) + ")"; }],
+          [/^額縁の種類を選んでください（現在：(.+)）\n壁紙ダウンロードもここからどうぞ$/,
+            function (m, a) {
+              return "Choose a frame style (now: " + T(a) + ")\n" +
+                "The wallpaper download is here too";
+            }],
+          [/^(.+)（(.+)）の種類を選ぶ$/,
+            function (m, a, b) {
+              return "Choose a style for " + T(a) + " (" + T(b) + ")";
+            }],
+          [/^(.+)の額縁の種類を選ぶ・壁紙ダウンロード$/,
+            function (m, a) {
+              return "Choose " + a + "'s frame style · wallpaper download";
+            }],
+          [/^(.+)のアートワークの解放条件を見る$/,
+            function (m, a) { return "See how to unlock " + a + "'s artwork"; }],
+          [/^(.+)の解放条件を見る$/,
+            function (m, a) { return "See how to unlock " + T(a); }],
+          [/^(.+) の額縁$/, function (m, a) { return a + " frame"; }],
+          [/^(.+)のアートワーク$/,
+            function (m, a) { return a + " artwork"; }],
+          [/^部屋のキャラクター（(.+)）を選ぶ$/,
+            function (m, a) { return "Choose the room character (" + T(a) + ")"; }],
+          [/^(.+)でクリア済み$/,
+            function (m, a) { return "Cleared with " + T(a); }],
+          [/^(.+)でプレイ$/, function (m, a) { return "Played with " + T(a); }],
+          [/^(.+)を選ぶ$/, function (m, a) { return "Choose " + T(a); }],
+          [/^3曲すべてクリアで参戦（(\d+) \/ 3曲クリア済み）$/,
+            function (m, n) {
+              return "Joins when all 3 songs are cleared (" + n + " / 3 cleared)";
+            }],
+          [/^称号 (\d+)\/(\d+)$/,
+            function (m, a, b) { return "TITLES " + a + "/" + b; }],
+          [/^称号『(.+)』も一緒に登録されます（オンラインランキングとこの端末）$/,
+            function (m, a) {
+              return "Your title 『" + a + "』 is registered too " +
+                "(online ranking and this device)";
+            }],
+          [/^称号『(.+)』$/, function (m, a) { return "Title 『" + a + "』"; }],
+          [/^解放済み (\d+)種。選んだ称号は装備として保存され、このスコアにも付きます$/,
+            function (m, n) {
+              return n + " unlocked. The title you pick is saved as your " +
+                "equipped title and rides on this score too";
+            }],
+          [/^NORMAL以上でフルコンボすると、(.+) のアートワークをゲットできます。$/,
+            function (m, a) {
+              return "Full-combo it on NORMAL or above to get " + a + "'s artwork.";
+            }],
+          [/^(.+) の絵はコレクションルームに飾られています。$/,
+            function (m, a) {
+              return a + "'s picture is hanging in the collection room.";
+            }],
+          [/^(.+) の絵がコレクションルームに飾られました。タイトルの「コレクション」から壁紙ダウンロードもできます。$/,
+            function (m, a) {
+              return a + "'s picture now hangs in the collection room. " +
+                "You can download the wallpaper from COLLECTION on the title screen.";
+            }],
+          [/^コレクションルームに(.+)が増えたよ$/, function (m, a) {
+              var names = a.split("」「").map(function (s) {
+                return T(s.replace(/^[「]|[」]$/g, ""));
+              });
+              return "New in the collection room: " + names.join(", ");
+            }],
+          [/^★ (\d+) \/ (\d+) GET ・ 機材 (\d+)\/(\d+)$/,
+            function (m, a, b, c, d) {
+              return "★ " + a + " / " + b + " GET · Gear " + c + "/" + d;
+            }],
+          [/^★ NEW RECORD! (\d+)位$/,
+            function (m, n) { return "★ NEW RECORD! #" + n; }],
+          [/^★ オンライン (\d+)位に登録しました（この端末 (\d+)位）$/,
+            function (m, a, b) {
+              return "★ Registered online at #" + a +
+                " (this device #" + b + ")";
+            }],
+          [/^★ オンライン (\d+)位に登録しました$/,
+            function (m, a) { return "★ Registered online at #" + a; }],
+          [/^(\d+)回！$/, function (m, n) { return n + " HITS!"; }],
+          [/^ボーナス \+(.+)$/, function (m, a) { return "BONUS +" + a; }],
+          [/^CHARACTER ・ (.+)$/,
+            function (m, a) { return "CHARACTER · " + T(a); }]
+        ];
+        function translateString(s) {
+          var core = s.trim();
+          if (!core) return s;
+          var out = null;
+          if (Object.prototype.hasOwnProperty.call(EXACT, core)) {
+            out = EXACT[core];
+          } else {
+            for (var i = 0; i < PATTERNS.length; i++) {
+              if (PATTERNS[i][0].test(core)) {
+                out = core.replace(PATTERNS[i][0], PATTERNS[i][1]);
+                break;
+              }
+            }
+          }
+          if (out === null) {
+            /* Song / difficulty lines and the like: counts and
+               punctuation around names that stay as they are. */
+            out = core
+              .replace(/(\d+)ノーツ/g, "$1 notes")
+              .replace(/壁紙 /g, "Wallpaper ")
+              .replace(/\s*・\s*/g, " · ")
+              .replace(/（/g, " (").replace(/）/g, ")")
+              .replace(/！/g, "!");
+            if (JP_RE.test(out)) return s; // unknown: leave Japanese
+          }
+          var lead = (s.match(/^\s*/) || [""])[0];
+          var tail = (s.match(/\s*$/) || [""])[0];
+          return lead + out + tail;
+        }
+        var ATTRS = ["aria-label", "placeholder", "title", "alt"];
+        var textState = new WeakMap();  // node -> {jp, en}
+        var attrState = new WeakMap();  // el -> {attr: {jp, en}}
+        var liveTexts = new Set(), liveAttrs = new Set();
+        var lang = window.__otogegeLang === "en" ? "en" : "jp";
+        function skipped(node) {
+          var el = node.nodeType === 1 ? node : node.parentElement;
+          return !el || !!el.closest(
+            "script, style, #devPanel, #pauseDev, #devBadge, " +
+            ".rank-name, #langToggle");
+        }
+        function translateText(node) {
+          if (skipped(node)) return;
+          var cur = node.data;
+          var st = textState.get(node);
+          if (st && cur === st.en) return;      // our own write
+          if (st) { textState.delete(node); liveTexts.delete(node); }
+          var parent = node.parentElement;
+          var en = null;
+          if (parent && parent.childNodes.length === 1 &&
+              parent.hasAttribute("data-en")) {
+            en = parent.getAttribute("data-en");
+          } else if (JP_RE.test(cur)) {
+            en = translateString(cur);
+          }
+          if (en === null || en === cur) return;
+          textState.set(node, { jp: cur, en: en });
+          liveTexts.add(node);
+          node.data = en;
+        }
+        function translateAttrs(el) {
+          if (skipped(el)) return;
+          ATTRS.forEach(function (attr) {
+            var cur = el.getAttribute(attr);
+            if (cur === null) return;
+            var all = attrState.get(el) || {};
+            var st = all[attr];
+            if (st && cur === st.en) return;
+            if (st) { delete all[attr]; attrState.set(el, all); }
+            var en = el.hasAttribute("data-en-" + attr)
+              ? el.getAttribute("data-en-" + attr)
+              : JP_RE.test(cur) ? translateString(cur) : null;
+            if (en === null || en === cur) return;
+            all[attr] = { jp: cur, en: en };
+            attrState.set(el, all);
+            liveAttrs.add(el);
+            el.setAttribute(attr, en);
+          });
+        }
+        function walk(root) {
+          if (!root) return;
+          if (root.nodeType === 3) { translateText(root); return; }
+          if (root.nodeType !== 1) return;
+          if (skipped(root)) return;
+          translateAttrs(root);
+          var walker = document.createTreeWalker(root,
+            NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.nodeType === 3) translateText(n);
+            else translateAttrs(n);
+          }
+        }
+        var observer = new MutationObserver(function (records) {
+          if (lang !== "en") return;
+          records.forEach(function (r) {
+            if (r.type === "characterData") translateText(r.target);
+            else if (r.type === "attributes") translateAttrs(r.target);
+            else r.addedNodes.forEach(walk);
+          });
+        });
+        function applyEnglish() {
+          walk(document.body);
+          observer.observe(document.body, {
+            childList: true, subtree: true, characterData: true,
+            attributes: true, attributeFilter: ATTRS
+          });
+        }
+        function restoreJapanese() {
+          observer.disconnect();
+          liveTexts.forEach(function (node) {
+            var st = textState.get(node);
+            if (st && node.data === st.en) node.data = st.jp;
+          });
+          liveAttrs.forEach(function (el) {
+            var all = attrState.get(el) || {};
+            Object.keys(all).forEach(function (attr) {
+              if (el.getAttribute(attr) === all[attr].en) {
+                el.setAttribute(attr, all[attr].jp);
+              }
+            });
+          });
+          liveTexts.clear(); liveAttrs.clear();
+          textState = new WeakMap(); attrState = new WeakMap();
+        }
+        function setLang(next, save) {
+          lang = next === "en" ? "en" : "jp";
+          window.__otogegeLang = lang;
+          document.documentElement.lang = lang === "en" ? "en" : "ja";
+          document.title = lang === "en" ? "Otogegebu" : "オトゲゲ部";
+          document.querySelectorAll("#langToggle [data-lang]")
+            .forEach(function (btn) {
+              var on = btn.getAttribute("data-lang") === lang;
+              btn.classList.toggle("selected", on);
+              btn.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+          if (lang === "en") applyEnglish(); else restoreJapanese();
+          if (save) {
+            try {
+              if (window.localStorage) {
+                window.localStorage.setItem(LANG_KEY, lang);
+              }
+            } catch (e) {}
+          }
+        }
+        document.querySelectorAll("#langToggle [data-lang]")
+          .forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              setLang(btn.getAttribute("data-lang"), true);
+            });
+          });
+        window.__otogegeSetLang = function (next) { setLang(next, true); };
+        setLang(lang, false);
+      })();
     </script>
   <script>(function(){document.querySelectorAll('[data-asset-src]').forEach(function(e){e.src=window.__A[e.getAttribute('data-asset-src')]});document.querySelectorAll('[data-asset-href]').forEach(function(e){e.href=window.__A[e.getAttribute('data-asset-href')]});document.querySelectorAll('[data-asset-poster]').forEach(function(e){e.poster=window.__A[e.getAttribute('data-asset-poster')]});Object.keys(window.__A).forEach(function(h){document.documentElement.style.setProperty('--a-'+h,'url("'+window.__A[h]+'")')});})();</script></body>
 </html>

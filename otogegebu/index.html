@@ -5110,6 +5110,72 @@
             return ["alpha", "killme", "zeta"].every(function (id) {
               return c.stats.hardFcSongs[id];
             });
+          } },
+        /* The chuunibyou line: grand Crimson-Demon-style
+           self-proclamations, mid-to-high rewards. Every
+           condition reads a cumulative counter, and the
+           counters are seeded from the records already on
+           the device, so a feat earned before these titles
+           existed still unlocks at the next result. */
+        { id: "yami-shito", name: "闇の使徒",
+          hint: "我が名は闇に仕える者。通い詰めるほど、闇は深まる",
+          cond: "累計プレイ25回",
+          test: function (c) { return c.room.plays >= 25; } },
+        { id: "kouma", name: "紅魔の血脈",
+          hint: "紅き瞳に宿る血の力、幾度も証明してみせよ",
+          cond: "Sランク累計3回",
+          test: function (c) { return c.room.sRanks >= 3; } },
+        { id: "fuuin", name: "封印されし力",
+          hint: "封印は解かれた。最難関の譜面を、制してみせよ",
+          cond: "HARDでクリア",
+          test: function (c) {
+            return Object.keys(c.stats.hardClearedSongs).length >= 1;
+          } },
+        { id: "bakuen", name: "爆炎の支配者",
+          hint: "爆炎を統べる指先は、限界を超えて連打する",
+          cond: "連打70回以上",
+          test: function (c) { return c.stats.bestMash >= 70; } },
+        { id: "akuma", name: "悪魔の契約者",
+          hint: "悪魔との契約は、深夜に交わされるものだ",
+          cond: "深夜0〜4時に5回完走",
+          test: function (c) { return c.stats.nightClears >= 5; } },
+        { id: "shikkoku", name: "漆黒の堕天使",
+          hint: "堕ちた翼は漆黒。最難関を、もう一曲堕としてみせよ",
+          cond: "HARDで2曲クリア",
+          test: function (c) {
+            return Object.keys(c.stats.hardClearedSongs).length >= 2;
+          } },
+        { id: "shinen", name: "深淵を覗く者",
+          hint: "深淵を覗く時、ZETAもまたこちらを覗いている",
+          cond: "ZETAで100コンボ到達",
+          test: function (c) { return c.stats.zetaBestCombo >= 100; } },
+        { id: "waganakizamu", name: "我が名を刻む者",
+          hint: "我が名を、ライブハウスの歴史に刻み込め",
+          cond: "累計プレイ50回",
+          test: function (c) { return c.room.plays >= 50; } },
+        { id: "yaminomare", name: "闇に呑まれし者",
+          hint: "当たらぬタップも、闇への供物である",
+          cond: "空打ち累計200回",
+          test: function (c) { return c.stats.emptyTaps >= 200; } },
+        { id: "bakuretsu", name: "爆裂の申し子",
+          hint: "エクスプロージョン！ 金のシンバルを幾度も撃ち落とせ",
+          cond: "シンバル全ヒットを3回",
+          test: function (c) { return c.stats.cymbalPerfects >= 3; } },
+        { id: "shuuen", name: "終焉の使者",
+          hint: "終焉を告げる使者は、全曲を最高ランクで染め上げる",
+          cond: "3曲すべてNORMAL以上でSランク",
+          test: function (c) {
+            return ["alpha", "killme", "zeta"].every(function (id) {
+              return c.stats.sSongs[id];
+            });
+          } },
+        { id: "sekai-shuuen", name: "世界に終焉をもたらす者",
+          hint: "世界に終焉を。最難関の全曲制覇、その先に待つ名だ",
+          cond: "HARDで3曲すべてクリア",
+          test: function (c) {
+            return ["alpha", "killme", "zeta"].every(function (id) {
+              return c.stats.hardClearedSongs[id];
+            });
           } }
       ];
       function titleById(id) {
@@ -5123,7 +5189,8 @@
           unlocked: {}, equipped: null, pending: [],
           stats: { emptyTaps: 0, logoTaps: 0, bestMash: 0,
             bestCombo: 0, clearedSongs: {}, fcSongs: {},
-            hardFcSongs: {} },
+            hardFcSongs: {}, hardClearedSongs: {}, sSongs: {},
+            zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0 },
           onlineTitles: {}
         };
         try {
@@ -5136,13 +5203,15 @@
             if (Array.isArray(saved.pending)) data.pending = saved.pending;
             if (saved.onlineTitles) data.onlineTitles = saved.onlineTitles;
             if (saved.stats) {
-              ["emptyTaps", "logoTaps", "bestMash", "bestCombo"]
+              ["emptyTaps", "logoTaps", "bestMash", "bestCombo",
+               "zetaBestCombo", "nightClears", "cymbalPerfects"]
                 .forEach(function (k) {
                   if (typeof saved.stats[k] === "number") {
                     data.stats[k] = Math.floor(saved.stats[k]);
                   }
                 });
-              ["clearedSongs", "fcSongs", "hardFcSongs"]
+              ["clearedSongs", "fcSongs", "hardFcSongs",
+               "hardClearedSongs", "sSongs"]
                 .forEach(function (k) {
                   if (saved.stats[k]) data.stats[k] = saved.stats[k];
                 });
@@ -5157,6 +5226,46 @@
             data.stats.clearedSongs[id] = true;
           });
         } catch (e) {}
+        /* The chuunibyou counters, seeded from the records
+           already on the device (song, difficulty, rank,
+           combo and date are all in each row), so feats
+           earned before those titles existed are not lost.
+           Sets union in; counters take the larger of the
+           saved count and what the surviving rows prove. */
+        try {
+          var scores = loadScores();
+          var nightSeed = 0;
+          Object.keys(scores).forEach(function (song) {
+            var byDiff = scores[song] || {};
+            Object.keys(byDiff).forEach(function (diff) {
+              (byDiff[diff] || []).forEach(function (en) {
+                if (!en) return;
+                if (diff === "HARD" && en.rank && en.rank !== "D") {
+                  data.stats.hardClearedSongs[song] = true;
+                }
+                if (diff !== "EASY" && en.rank === "S") {
+                  data.stats.sSongs[song] = true;
+                }
+                if (song === "zeta" &&
+                    typeof en.maxCombo === "number") {
+                  data.stats.zetaBestCombo = Math.max(
+                    data.stats.zetaBestCombo, en.maxCombo);
+                }
+                var when = new Date(en.date);
+                if (!isNaN(when.getTime()) && when.getHours() < 5) {
+                  nightSeed++;
+                }
+              });
+            });
+          });
+          data.stats.nightClears = Math.max(
+            data.stats.nightClears, nightSeed);
+        } catch (e) {}
+        /* A cymbal sweep already proven by the older title
+           counts as the first of the three. */
+        if (data.unlocked.cymbal && data.stats.cymbalPerfects < 1) {
+          data.stats.cymbalPerfects = 1;
+        }
         if (data.equipped && !data.unlocked[data.equipped]) {
           data.equipped = null;
         }
@@ -5208,6 +5317,22 @@
         if (ctx.full && ctx.diff !== "EASY") {
           stats.fcSongs[ctx.song] = true;
           if (ctx.diff === "HARD") stats.hardFcSongs[ctx.song] = true;
+        }
+        if (ctx.rank && ctx.rank !== "D" && ctx.diff === "HARD") {
+          stats.hardClearedSongs[ctx.song] = true;
+        }
+        if (ctx.rank === "S" && ctx.diff !== "EASY") {
+          stats.sSongs[ctx.song] = true;
+        }
+        if (ctx.song === "zeta") {
+          stats.zetaBestCombo = Math.max(
+            stats.zetaBestCombo, ctx.maxCombo || 0);
+        }
+        if (typeof ctx.hour === "number" && ctx.hour < 5) {
+          stats.nightClears++;
+        }
+        if (ctx.cymbalTotal >= 4 && ctx.cymbalHit >= ctx.cymbalTotal) {
+          stats.cymbalPerfects++;
         }
         ctx.stats = stats;
         var fresh = [];

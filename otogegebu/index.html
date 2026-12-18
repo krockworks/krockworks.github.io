@@ -2421,6 +2421,47 @@
         text-shadow: 0 0 14px rgba(255, 217, 77, 0.7);
       }
       #recordDone.show { display: block; }
+      /* SNS post buttons, right under the record form so the
+         score can go out while it is still fresh: X opens its
+         compose screen in a new tab, シェア raises the OS share
+         sheet (or copies the text where there is none). Hidden
+         entirely for a dev-assisted run. */
+      #shareBox { margin: 12px 0 0; }
+      #shareBox[hidden] { display: none; }
+      .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .share-btn {
+        appearance: none; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 54px; padding: 8px 10px; border-radius: 14px;
+        font-family: inherit; font-size: 15.5px; font-weight: 900;
+        letter-spacing: 0.08em; white-space: nowrap; text-decoration: none;
+        color: #fff; touch-action: manipulation;
+      }
+      .share-btn:active { filter: brightness(1.3); }
+      .share-btn:focus-visible {
+        outline: 2px solid rgba(255, 92, 216, 0.95); outline-offset: 2px;
+      }
+      .share-x {
+        background: #000;
+        border: 1.5px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 255, 255, 0.18);
+      }
+      .share-x-mark {
+        font-family: Oswald, sans-serif; font-size: 20px; font-weight: 700;
+        line-height: 1;
+      }
+      .share-os {
+        border: 1.5px solid rgba(56, 182, 255, 0.85);
+        background: linear-gradient(120deg, rgba(18, 52, 110, 0.95), rgba(74, 20, 110, 0.95));
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(56, 182, 255, 0.4);
+      }
+      .share-os svg { width: 18px; height: 18px; flex: none; }
+      #shareNote {
+        margin: 9px 0 0; text-align: center;
+        font-size: 13px; font-weight: 900; letter-spacing: 0.06em;
+        color: var(--cyan); text-shadow: 0 0 12px rgba(56, 182, 255, 0.7);
+      }
+      #shareNote:empty { display: none; }
       /* The equipped title, changeable right in the record form:
          a full-width button under the name row raising a picker
          sheet of the unlocked titles (this run's new ones too). */
@@ -4599,6 +4640,13 @@
             <p id="recordNote">オンラインランキングとこの端末に登録されます</p>
           </div>
           <p id="recordDone"></p>
+          <div id="shareBox" hidden>
+            <div class="share-row">
+              <a id="shareXBtn" class="share-btn share-x" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer"><span class="share-x-mark" aria-hidden="true">X</span>Xに投稿</a>
+              <button id="shareBtn" class="share-btn share-os" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"></path></svg>シェア</button>
+            </div>
+            <p id="shareNote" role="status" aria-live="polite"></p>
+          </div>
           <div class="stat-grid">
             <div class="stat"><div class="v" id="maxComboVal">0</div><div class="k">MAX COMBO</div></div>
             <div class="stat"><div class="v" id="accuracyVal">0.0%</div><div class="k">ACCURACY</div></div>
@@ -6579,6 +6627,9 @@
           var node = document.getElementById(id);
           if (node) node.textContent = text;
         });
+        /* The SNS post text carries the equipped title too, so
+           a title picked in the record form lands in the post. */
+        refreshShareLink();
       }
       function setEquippedTitle(id) {
         var data = loadTitleData();
@@ -11094,6 +11145,13 @@
           roomNote.hidden = true;
         }
         setupRecord(f.rank);
+        /* SNS buttons for this exact run (none for a
+           dev-assisted one). */
+        setupShareResult({
+          songTitle: currentSong().title, difficulty: difficulty,
+          score: score, rank: f.rank, maxCombo: maxCombo,
+          full: !!f.full, devAssisted: !!f.devAssisted
+        });
         stopTitleBgm(0, "result");
         showScreen("result");
         /* The clear BGM starts as the result fades up, never
@@ -11664,6 +11722,114 @@
         }
         return attempt(Math.max(0, Math.floor(rec.score)), true);
       }
+      /* ---------- SNS post (result screen) ----------
+         X opens its compose screen in a new tab with the run
+         already written out; シェア raises the OS share sheet
+         where the Web Share API exists and copies the text
+         plus URL where it does not. The link always points at
+         the public game, never at wherever this copy is being
+         previewed. A dev-assisted run gets no buttons at all,
+         the same as it gets no record. The equipped title is
+         read when the text is built, so one picked in the
+         record form rides along (refreshShareLink runs from
+         syncEquippedTitleDisplays). */
+      var SHARE_GAME_URL = "https://krockworks.github.io/otogegebu/";
+      var resultShare = null; // snapshot of the finished run
+      function buildShareText() {
+        if (!resultShare) return "";
+        var worn = equippedTitleName();
+        return "『オトゲゲ部』で " + resultShare.songTitle +
+          "（" + resultShare.difficulty + "）をプレイ！ スコア " +
+          pad(resultShare.score) + " / ランク" + resultShare.rank +
+          " / 最大コンボ" + resultShare.maxCombo +
+          (resultShare.full ? " / FULL COMBO！" : "") +
+          (worn ? " / 称号『" + worn + "』" : "") +
+          " #オトゲゲ部 #krockworks";
+      }
+      function xPostUrl() {
+        return "https://twitter.com/intent/tweet?text=" +
+          encodeURIComponent(buildShareText()) +
+          "&url=" + encodeURIComponent(SHARE_GAME_URL);
+      }
+      function refreshShareLink() {
+        if (!resultShare || resultShare.devAssisted) return;
+        var link = document.getElementById("shareXBtn");
+        if (link) link.href = xPostUrl();
+      }
+      function setupShareResult(snapshot) {
+        resultShare = snapshot || null;
+        var box = document.getElementById("shareBox");
+        var note = document.getElementById("shareNote");
+        if (note) note.textContent = "";
+        if (box) box.hidden = !resultShare || !!resultShare.devAssisted;
+        refreshShareLink();
+      }
+      function copyShareText() {
+        var note = document.getElementById("shareNote");
+        var full = buildShareText() + "\n" + SHARE_GAME_URL;
+        var done = function (ok) {
+          if (note) {
+            note.textContent = ok
+              ? "コピーしました"
+              : "コピーできませんでした";
+          }
+        };
+        var legacy = function () {
+          var area = document.createElement("textarea");
+          area.value = full;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) {}
+          area.remove();
+          done(ok);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(full).then(function () {
+            done(true);
+          }).catch(legacy);
+        } else {
+          legacy();
+        }
+      }
+      function shareResult() {
+        if (!resultShare || resultShare.devAssisted) return;
+        var note = document.getElementById("shareNote");
+        if (note) note.textContent = "";
+        var data = {
+          title: "オトゲゲ部",
+          text: buildShareText(),
+          url: SHARE_GAME_URL
+        };
+        var can = false;
+        try {
+          can = !!navigator.share &&
+            (!navigator.canShare || navigator.canShare(data));
+        } catch (e) { can = false; }
+        if (!can) { copyShareText(); return; }
+        navigator.share(data).catch(function (err) {
+          /* Closing the sheet is not a failure; anything else
+             still leaves the player the text on the clipboard. */
+          if (err && err.name === "AbortError") return;
+          copyShareText();
+        });
+      }
+      document.getElementById("shareXBtn").addEventListener("click", function (e) {
+        if (!resultShare || resultShare.devAssisted) {
+          e.preventDefault();
+          return;
+        }
+        /* Rebuild on the spot (the title may just have changed),
+           then let the link open its new tab. An anchor is
+           outside the delegated button カチャッ, so it clicks
+           here; the シェア button gets its own from there. */
+        refreshShareLink();
+        playSelectClick("shareXBtn");
+      });
+      document.getElementById("shareBtn").addEventListener("click", shareResult);
       /* At the result: any scoring run can register (last name
          prefilled); a local top-10 run gets the NEW RECORD
          headline. Registration saves on this device and online. */
@@ -17199,6 +17365,18 @@
         openArtworkViewer: function (id) { if (SONGS[id]) openArtworkViewer(SONGS[id]); },
         scoreList: scoreList,
         pendingRecord: function () { return pendingRecord; },
+        share: function () {
+          return {
+            data: resultShare,
+            text: buildShareText(),
+            xUrl: resultShare ? xPostUrl() : null,
+            href: document.getElementById("shareXBtn").href,
+            hidden: document.getElementById("shareBox").hidden,
+            note: document.getElementById("shareNote").textContent,
+            gameUrl: SHARE_GAME_URL
+          };
+        },
+        setupShareResult: setupShareResult,
         onlineRanking: function () {
           return {
             mode: rankingMode,

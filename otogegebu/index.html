@@ -1696,6 +1696,80 @@
         100% { transform: scale(0.97); }
       }
 
+      /* ---------- どんまい (D rank: not cleared) ----------
+         The mirror of THANK YOU！: C rank or better clears and
+         the room cheers; D rank fails the clear, the lights
+         drop, the crowd sinks and boos, and どんまい sags onto
+         the stage instead. Same beat, same tap-to-skip. */
+      #donmaiBurst {
+        position: absolute; inset: 0; z-index: 20;
+        display: grid; place-items: center;
+        pointer-events: none; opacity: 0; overflow: hidden;
+      }
+      #donmaiBurst::before {
+        content: ""; position: absolute; inset: 0;
+        background: radial-gradient(82% 52% at 50% 44%,
+          rgba(16, 22, 44, 0.78), rgba(5, 8, 20, 0.62) 58%,
+          rgba(3, 4, 12, 0.45) 84%);
+      }
+      #donmaiBurst.show { animation: thankLife 3.2s ease-out forwards; }
+      .donmai-core { position: relative; text-align: center; margin-top: -6dvh; }
+      .donmai-text {
+        font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900;
+        font-size: clamp(52px, 16vw, 118px); line-height: 1.05;
+        letter-spacing: 0.06em; white-space: nowrap; color: #d7e2f2;
+        text-shadow:
+          0 0 10px rgba(190, 215, 255, 0.55),
+          0 0 42px rgba(90, 130, 220, 0.75),
+          0 0 96px rgba(50, 70, 160, 0.6),
+          0 5px 0 rgba(24, 34, 72, 0.95),
+          0 12px 30px rgba(0,0,0,0.95);
+      }
+      #donmaiBurst.show .donmai-core {
+        animation: donmaiSag 3.2s cubic-bezier(0.3, 0.9, 0.4, 1) forwards;
+      }
+      @keyframes donmaiSag {
+        0% { transform: translateY(-46px) scale(1.18) rotate(2deg); opacity: 0; }
+        12% { transform: translateY(6px) scale(1.02) rotate(-1deg); opacity: 1; }
+        22% { transform: translateY(0) scale(1) rotate(0deg); }
+        55% { transform: translateY(12px) rotate(-1.6deg); }
+        78% { transform: translateY(18px) rotate(-2.2deg); opacity: 1; }
+        100% { transform: translateY(26px) rotate(-2.6deg); opacity: 0.92; }
+      }
+      .donmai-sub {
+        margin-top: 10px; font-size: clamp(13px, 3.8vw, 17px);
+        font-weight: 900; letter-spacing: 0.14em; color: #aebfe0;
+        text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+      }
+      .boo-bubble {
+        position: absolute; bottom: 12%; left: var(--x, 50%);
+        font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900;
+        font-size: var(--s, 20px); color: rgba(178, 198, 232, 0.9);
+        text-shadow: 0 0 14px rgba(90, 130, 220, 0.8), 0 3px 10px rgba(0,0,0,0.9);
+        opacity: 0; pointer-events: none;
+      }
+      #donmaiBurst.show .boo-bubble {
+        animation: booRise 1.5s ease-out var(--w, 0s) forwards;
+      }
+      @keyframes booRise {
+        0% { transform: translate(-50%, 24px) rotate(-4deg) scale(0.7); opacity: 0; }
+        18% { opacity: 0.95; }
+        70% { opacity: 0.85; }
+        100% { transform: translate(calc(-50% + var(--drift, 0px)), -19dvh) rotate(5deg) scale(1.12); opacity: 0; }
+      }
+      /* The room deflates with the boos: crowd sinks and greys,
+         glow sticks die down with the hype level. */
+      #crowd { transition: transform 1.1s ease, filter 1.1s ease; }
+      #stage.finale-fail #crowd {
+        transform: translateY(18px);
+        filter: saturate(0.3) brightness(0.68);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #donmaiBurst.show .donmai-core { animation-name: thankCalm; }
+        #donmaiBurst.show .boo-bubble { animation: none; opacity: 0.7; }
+        #stage.finale-fail #crowd { transition: none; }
+      }
+
       /* ---------- finale beat (the 間 before the score) ----------
          The HUD and combo panel bow out so only the room is
          left: artwork screen, dancers, beams, crowd and
@@ -2487,6 +2561,26 @@
         border-radius: 999px; padding: 5px 18px; width: fit-content;
       }
       #fullCombo.show { display: block; }
+      /* Clear verdict under the rank: C or better is a clear,
+         D is どんまい (score registration still works). */
+      #clearBadge {
+        display: none; text-align: center; margin: 2px auto 6px;
+        font-family: Oswald, "Zen Kaku Gothic New", sans-serif;
+        font-size: 15px; font-weight: 700; letter-spacing: 0.3em;
+        text-indent: 0.3em; border-radius: 999px; padding: 6px 20px;
+        width: fit-content;
+      }
+      #clearBadge.show { display: block; }
+      #clearBadge.clear {
+        color: #06281a; background: linear-gradient(90deg, #7dffc4, #37e08b, #28d7ff);
+        box-shadow: 0 0 22px rgba(55, 224, 139, 0.55);
+      }
+      #clearBadge.fail {
+        color: #d7e2f2; background: linear-gradient(90deg, #2a3a63, #43598c);
+        border: 1px solid rgba(150, 180, 240, 0.55);
+        font-size: 14px; letter-spacing: 0.12em; text-indent: 0.12em;
+        white-space: nowrap;
+      }
       #resultMsg { text-align: center; margin: 4px 0 18px; font-size: 15px; font-weight: 900; letter-spacing: 0.06em; }
       #resultScore {
         text-align: center; white-space: nowrap;
@@ -4114,6 +4208,7 @@
       </div>
       <div id="countdown" aria-hidden="true"><div class="count-rays"></div><div class="count-ring2"></div><div class="count-ring"></div><span class="count-spark" style="--a:0deg;--d:150px;--spark:#ffe93c"></span><span class="count-spark" style="--a:25deg;--d:192px;--spark:#ff2f96"></span><span class="count-spark" style="--a:51deg;--d:234px;--spark:#28d7ff"></span><span class="count-spark" style="--a:77deg;--d:150px;--spark:#b26bff"></span><span class="count-spark" style="--a:102deg;--d:192px;--spark:#37e08b"></span><span class="count-spark" style="--a:128deg;--d:234px;--spark:#ff9f1c"></span><span class="count-spark" style="--a:154deg;--d:150px;--spark:#ffe93c"></span><span class="count-spark" style="--a:180deg;--d:192px;--spark:#ff2f96"></span><span class="count-spark" style="--a:205deg;--d:234px;--spark:#28d7ff"></span><span class="count-spark" style="--a:231deg;--d:150px;--spark:#b26bff"></span><span class="count-spark" style="--a:257deg;--d:192px;--spark:#37e08b"></span><span class="count-spark" style="--a:282deg;--d:234px;--spark:#ff9f1c"></span><span class="count-spark" style="--a:308deg;--d:150px;--spark:#ffe93c"></span><span class="count-spark" style="--a:334deg;--d:192px;--spark:#ff2f96"></span><div id="countText">3</div></div>
       <div id="thankYouBurst" aria-hidden="true"><div class="thank-rays"></div><span class="thank-spark" style="--a:-4deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.00s"></span><span class="thank-spark" style="--a:27deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.06s"></span><span class="thank-spark" style="--a:36deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.12s"></span><span class="thank-spark" style="--a:67deg;--d:150px;--c:#b26bff;--s:11px;--w:0.18s"></span><span class="thank-spark" style="--a:76deg;--d:208px;--c:#37e08b;--s:15px;--w:0.00s"></span><span class="thank-spark" style="--a:107deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.06s"></span><span class="thank-spark" style="--a:116deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.12s"></span><span class="thank-spark" style="--a:147deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.18s"></span><span class="thank-spark" style="--a:156deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.00s"></span><span class="thank-spark" style="--a:187deg;--d:150px;--c:#b26bff;--s:11px;--w:0.06s"></span><span class="thank-spark" style="--a:196deg;--d:208px;--c:#37e08b;--s:15px;--w:0.12s"></span><span class="thank-spark" style="--a:227deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.18s"></span><span class="thank-spark" style="--a:236deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.00s"></span><span class="thank-spark" style="--a:267deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.06s"></span><span class="thank-spark" style="--a:276deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.12s"></span><span class="thank-spark" style="--a:307deg;--d:150px;--c:#b26bff;--s:11px;--w:0.18s"></span><span class="thank-spark" style="--a:316deg;--d:208px;--c:#37e08b;--s:15px;--w:0.00s"></span><span class="thank-spark" style="--a:347deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.06s"></span><span class="thank-spark full-only" style="--a:11deg;--d:190px;--c:#28d7ff;--s:13px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:34deg;--d:256px;--c:#b26bff;--s:18px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:56deg;--d:322px;--c:#37e08b;--s:23px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:78deg;--d:190px;--c:#ff9f1c;--s:13px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:101deg;--d:256px;--c:#ffe93c;--s:18px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:124deg;--d:322px;--c:#ff2f96;--s:23px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:146deg;--d:190px;--c:#28d7ff;--s:13px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:168deg;--d:256px;--c:#b26bff;--s:18px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:191deg;--d:322px;--c:#37e08b;--s:23px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:214deg;--d:190px;--c:#ff9f1c;--s:13px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:236deg;--d:256px;--c:#ffe93c;--s:18px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:258deg;--d:322px;--c:#ff2f96;--s:23px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:281deg;--d:190px;--c:#28d7ff;--s:13px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:304deg;--d:256px;--c:#b26bff;--s:18px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:326deg;--d:322px;--c:#37e08b;--s:23px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:348deg;--d:190px;--c:#ff9f1c;--s:13px;--w:1.12s"></span><div class="thank-ring r1"></div><div class="thank-ring r2"></div><div class="thank-ring r3"></div><div id="fullFx" aria-hidden="true"></div><div class="thank-core"><div class="fullcombo-text">FULL COMBO！</div><div class="perfect-text">PERFECT！！</div><div class="thank-text">THANK YOU！</div></div></div>
+      <div id="donmaiBurst" aria-hidden="true"><span class="boo-bubble" style="--x:12%;--s:22px;--w:0.05s;--drift:-14px">ブー</span><span class="boo-bubble" style="--x:26%;--s:17px;--w:0.35s;--drift:10px">ブーブー</span><span class="boo-bubble" style="--x:74%;--s:20px;--w:0.2s;--drift:16px">ブー</span><span class="boo-bubble" style="--x:88%;--s:16px;--w:0.55s;--drift:-10px">ブーブー</span><span class="boo-bubble" style="--x:40%;--s:15px;--w:0.85s;--drift:-18px">ブー…</span><span class="boo-bubble" style="--x:62%;--s:18px;--w:1.05s;--drift:12px">ブー</span><div class="donmai-core"><div class="donmai-text">どんまい</div><div class="donmai-sub">Cランク以上でクリアだよ</div></div></div>
       <div id="finaleHint" aria-hidden="true">タップで結果へ</div>
       <div id="finaleFade" aria-hidden="true"></div>
       <div id="artworkGetBurst" role="dialog" aria-label="アートワークをゲットしました">
@@ -4334,7 +4429,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★★★</div></div>
-                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてクリアすると新キャラ『ギター』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
+                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてCランク以上でクリアすると新キャラ『ギター』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">HELL</div></div>
@@ -4346,11 +4441,11 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-rank">S</div></div>
-                <div>判定とランク<small>判定は PERFECT／GREAT／GOOD／MISS の4段階。正確さ95%以上でS、88%以上でA、78%以上でB、65%以上でC。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます</small></div>
+                <div>判定とランク<small>判定は PERFECT／GREAT／GOOD／MISS の4段階。正確さ95%以上でS、88%以上でA、78%以上でB、65%以上でC、それ未満はD。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★ GET</div></div>
-                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）すると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材も増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
+                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材も増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
               </div>
             </div>
             <button id="manualBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
@@ -4458,6 +4553,7 @@
             </figure>
             <div class="result-hero-main">
               <div id="rank">S</div>
+              <div id="clearBadge"></div>
               <div id="fullCombo">FULL COMBO</div>
               <p id="resultMsg"></p>
               <div id="resultScore">0000000</div>
@@ -6329,7 +6425,14 @@
         { id: "perfect-human", name: "I'm a perfect human",
           hint: "完璧な人間は、PERFECTの積み重ねでできている",
           cond: "PERFECT判定を通算100,000回",
-          test: function (c) { return c.stats.totalPerfect >= 100000; } }
+          test: function (c) { return c.stats.totalPerfect >= 100000; } },
+        /* The consolation grind: D-rank finishes (どんまい),
+           counted run by run; D rows already on the device
+           seed the count, like the night clears. */
+        { id: "donmai", name: "どんまい",
+          hint: "ブーイングの数だけ、強くなれる",
+          cond: "どんまい（Dランク完走）を通算100回",
+          test: function (c) { return c.stats.totalDonmai >= 100; } }
       ];
       function titleById(id) {
         for (var i = 0; i < TITLES.length; i++) {
@@ -6345,7 +6448,7 @@
             hardFcSongs: {}, hardClearedSongs: {}, sSongs: {},
             hellFcSongs: {}, hellClearedSongs: {},
             zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0,
-            totalGreat: 0, totalPerfect: 0 },
+            totalGreat: 0, totalPerfect: 0, totalDonmai: 0 },
           onlineTitles: {}
         };
         try {
@@ -6360,7 +6463,7 @@
             if (saved.stats) {
               ["emptyTaps", "logoTaps", "bestMash", "bestCombo",
                "zetaBestCombo", "nightClears", "cymbalPerfects",
-               "totalGreat", "totalPerfect"]
+               "totalGreat", "totalPerfect", "totalDonmai"]
                 .forEach(function (k) {
                   if (typeof saved.stats[k] === "number") {
                     data.stats[k] = Math.floor(saved.stats[k]);
@@ -6392,6 +6495,7 @@
         try {
           var scores = loadScores();
           var nightSeed = 0;
+          var donmaiSeed = 0;
           Object.keys(scores).forEach(function (song) {
             var byDiff = scores[song] || {};
             Object.keys(byDiff).forEach(function (diff) {
@@ -6416,14 +6520,18 @@
                     data.stats.zetaBestCombo, en.maxCombo);
                 }
                 var when = new Date(en.date);
-                if (!isNaN(when.getTime()) && when.getHours() < 5) {
+                if (!isNaN(when.getTime()) && when.getHours() < 5 &&
+                    en.rank && en.rank !== "D") {
                   nightSeed++;
                 }
+                if (en.rank === "D") donmaiSeed++;
               });
             });
           });
           data.stats.nightClears = Math.max(
             data.stats.nightClears, nightSeed);
+          data.stats.totalDonmai = Math.max(
+            data.stats.totalDonmai, donmaiSeed);
         } catch (e) {}
         /* A cymbal sweep already proven by the older title
            counts as the first of the three. */
@@ -6582,6 +6690,7 @@
         if (ctx.rank && ctx.rank !== "D") {
           stats.clearedSongs[ctx.song] = true;
         }
+        if (ctx.rank === "D") stats.totalDonmai++;
         if (ctx.full && ctx.diff !== "EASY") {
           stats.fcSongs[ctx.song] = true;
           if (ctx.diff === "HARD") stats.hardFcSongs[ctx.song] = true;
@@ -6602,7 +6711,8 @@
           stats.zetaBestCombo = Math.max(
             stats.zetaBestCombo, ctx.maxCombo || 0);
         }
-        if (typeof ctx.hour === "number" && ctx.hour < 5) {
+        if (typeof ctx.hour === "number" && ctx.hour < 5 &&
+            ctx.rank && ctx.rank !== "D") {
           stats.nightClears++;
         }
         if (ctx.cymbalTotal >= 4 && ctx.cymbalHit >= ctx.cymbalTotal) {
@@ -7429,6 +7539,7 @@
         judgment: document.getElementById("judgment"),
         comboBurst: document.getElementById("comboBurst"),
         thankYou: document.getElementById("thankYouBurst"),
+        donmai: document.getElementById("donmaiBurst"),
         finaleFade: document.getElementById("finaleFade"),
         burstNum: document.getElementById("burstNum"),
         burstWord: document.getElementById("burstWord"),
@@ -7638,16 +7749,15 @@
           Object.keys(stats.clearedSongs || {}).forEach(function (id) {
             data.finishedSongs[id] = true;
           });
-          Object.keys(stats.fcSongs || {}).forEach(function (id) {
-            data.finishedSongs[id] = true;
-          });
         } catch (e) {}
         if (!saved) try {
           var scores = loadScores();
           Object.keys(scores).forEach(function (song) {
             var byDiff = scores[song] || {};
             var any = Object.keys(byDiff).some(function (diff) {
-              return (byDiff[diff] || []).length > 0;
+              return (byDiff[diff] || []).some(function (en) {
+                return en && en.rank && en.rank !== "D";
+              });
             });
             if (any) data.finishedSongs[song] = true;
           });
@@ -9303,6 +9413,123 @@
         return playCrowdCheer(full ? FULL_FINISH_CHEER : FINISH_CHEER,
           "finish", 0, full);
       }
+      /* The D-rank counterpart: a massed ブーブー. A dozen-odd
+         detuned saw voices gliding down through a vowel-ish
+         band-pass, in three staggered waves, over a low murmur
+         of disappointed noise. It rides the same activeCheer
+         slot as the cheers, so skip / pause / leaving / sound
+         OFF stop it exactly the same way. */
+      function playBooing() {
+        if (!touchSoundOn || !actx) return false;
+        if (state !== "finale") return false;
+        if (actx.state !== "running") { actx.resume(); return false; }
+        stopCrowdCheer(0.25, "replaced");
+        var t = actx.currentTime;
+        var dur = 3.3;
+        var buffer = ensureCheerNoise();
+        var sources = [];
+        var master = actx.createGain();
+        master.gain.setValueAtTime(0.0001, t);
+        master.gain.exponentialRampToValueAtTime(0.8, t + 0.32);
+        master.gain.setValueAtTime(0.8, t + dur * 0.45);
+        master.gain.exponentialRampToValueAtTime(0.34, t + dur * 0.76);
+        master.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        master.connect(touchMaster);
+        function panned(node, pan) {
+          if (actx.createStereoPanner && pan) {
+            var p = actx.createStereoPanner();
+            p.pan.value = Math.max(-0.8, Math.min(0.8, pan));
+            node.connect(p);
+            p.connect(master);
+          } else { node.connect(master); }
+        }
+        /* Low murmur under the voices. */
+        [[420, 0.9, 0.4, -0.25], [760, 0.9, 0.3, 0.3]].forEach(function (v, i) {
+          var src = actx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+          src.playbackRate.value = 0.9 + i * 0.05;
+          var bp = actx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = v[0];
+          bp.Q.value = v[1];
+          var g = actx.createGain();
+          g.gain.value = v[2];
+          src.connect(bp);
+          bp.connect(g);
+          panned(g, v[3]);
+          src.start(t, Math.random() * 2.5);
+          src.stop(t + dur + 0.05);
+          sources.push(src);
+        });
+        /* ブー voices: three waves, each voice glides down a
+           step or so and wobbles, like a crowd going "booo". */
+        var voices = 0;
+        [0.02, 0.95, 1.9].forEach(function (waveAt, wave) {
+          var count = wave === 1 ? 6 : 5;
+          for (var i = 0; i < count; i++) {
+            var at = t + waveAt + Math.random() * 0.22;
+            var vdur = 0.85 + Math.random() * 0.45;
+            var base = 175 + Math.random() * 130;
+            var osc = actx.createOscillator();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(base * 1.18, at);
+            osc.frequency.exponentialRampToValueAtTime(base, at + vdur * 0.55);
+            osc.frequency.exponentialRampToValueAtTime(base * 0.92, at + vdur);
+            var vib = actx.createOscillator();
+            vib.type = "sine";
+            vib.frequency.value = 5 + Math.random() * 3;
+            var vibGain = actx.createGain();
+            vibGain.gain.value = base * 0.03;
+            vib.connect(vibGain);
+            vibGain.connect(osc.frequency);
+            var formant = actx.createBiquadFilter();
+            formant.type = "bandpass";
+            formant.frequency.value = 480 + Math.random() * 260;
+            formant.Q.value = 1.1;
+            var lp = actx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.frequency.value = 1400;
+            var g = actx.createGain();
+            var level = 0.16 + Math.random() * 0.1;
+            g.gain.setValueAtTime(0.0001, at);
+            g.gain.exponentialRampToValueAtTime(level, at + 0.12);
+            g.gain.setValueAtTime(level, at + vdur * 0.62);
+            g.gain.exponentialRampToValueAtTime(0.001, at + vdur);
+            osc.connect(formant);
+            formant.connect(lp);
+            lp.connect(g);
+            panned(g, Math.random() * 1.3 - 0.65);
+            osc.start(at);
+            osc.stop(at + vdur + 0.03);
+            vib.start(at);
+            vib.stop(at + vdur + 0.03);
+            sources.push(osc, vib);
+            voices++;
+          }
+        });
+        var cheer = {
+          kind: "boo", combo: 0, full: false,
+          gain: master, sources: sources, timer: 0,
+          clapToken: null,
+          duration: dur, peak: 0.8,
+          claps: 0, whistles: 0,
+          endsAt: performance.now() + dur * 1000
+        };
+        cheer.timer = setTimeout(function () {
+          if (activeCheer === cheer) activeCheer = null;
+          try { master.disconnect(); } catch (e) {}
+        }, dur * 1000 + 250);
+        activeCheer = cheer;
+        lastCheer = {
+          kind: "boo", combo: 0, full: false,
+          duration: dur, peak: 0.8, claps: 0,
+          whistles: 0, voices: voices, at: performance.now()
+        };
+        logSound({ type: "boo", lane: -1, source: "finale",
+          duration: dur, voices: voices });
+        return true;
+      }
 
       function playTouchSound(type, lane, source, velocity, dirSign) {
         if (!touchSoundOn || !actx) return false;
@@ -10477,6 +10704,8 @@
         el.comboBurst.className = "";
         el.edgeFlash.className = "";
         hideThankYou();
+        hideDonmai();
+        stage.classList.remove("finale-fail");
         el.troupe.classList.remove("full");
         setDancerCount(1, false);
         showScreen(screen || "title");
@@ -10499,6 +10728,21 @@
         void el.thankYou.getBoundingClientRect();
         el.thankYou.className = "show" + (full ? " full" : "");
         thankYouTimer = setTimeout(hideThankYou, full ? 4550 : 3250);
+      }
+      /* どんまい for a D rank (not cleared), in THANK YOU！'s
+         place and for the same beat. */
+      var donmaiTimer = 0;
+      function hideDonmai() {
+        clearTimeout(donmaiTimer);
+        donmaiTimer = 0;
+        if (el.donmai) el.donmai.className = "";
+      }
+      function showDonmai() {
+        hideDonmai();
+        hideThankYou();
+        void el.donmai.getBoundingClientRect();
+        el.donmai.className = "show";
+        donmaiTimer = setTimeout(hideDonmai, 3250);
       }
 
       /* ---------- FULL COMBO fireworks ----------
@@ -10653,6 +10897,7 @@
         if (finale) clearFinaleTimers(finale);
         finale = null;
         stage.classList.remove("finale");
+        stage.classList.remove("finale-fail");
         el.finaleFade.className = "";
       }
       function startFinale(result) {
@@ -10660,9 +10905,11 @@
         state = "finale";
         finale = {
           full: result.full, rank: result.rank, msg: result.msg,
+          cleared: result.rank !== "D",
           acc: result.acc, endT: audio.currentTime,
           startedAt: performance.now(),
-          durationMs: result.full ? FINALE_FULL_MS : FINALE_MS,
+          durationMs: result.full && result.rank !== "D"
+            ? FINALE_FULL_MS : FINALE_MS,
           timer: 0, fadeTimer: 0, jumpTimers: [],
           leaving: false, skipped: false,
           hellWasUnlocked: !!result.hellWasUnlocked,
@@ -10671,6 +10918,7 @@
         };
         var f = finale;
         stage.classList.add("finale");
+        stage.classList.toggle("finale-fail", !f.cleared);
         /* No finger is holding anything any more, and the last
            judgment / combo burst bow out so THANK YOU！ has the
            stage to itself. */
@@ -10689,19 +10937,23 @@
            notes were missed, and the whole troupe that appeared
            this run comes back for the curtain call. Score, combo
            and counts are already settled and untouched. */
-        hypeLevel = f.full ? 7 : Math.max(hypeLevel, 5);
+        hypeLevel = !f.cleared ? 0
+          : f.full ? 7 : Math.max(hypeLevel, 5);
         hypeDomLevel = hypeLevel;
         stage.setAttribute("data-hype", String(hypeLevel));
         el.crowd.setAttribute("data-hype", String(hypeLevel));
         /* FULL COMBO: rig, crowd and troupe all at their peak
            for the whole beat, whatever the last frames did. */
-        el.crowd.classList.toggle("full", f.full);
-        el.troupe.classList.toggle("full", f.full);
-        setDancerCount(maxDancerCount, true);
+        el.crowd.classList.toggle("full", f.full && f.cleared);
+        el.troupe.classList.toggle("full", f.full && f.cleared);
+        /* Cleared: the whole troupe returns. D rank: everyone
+           but the lead has quietly left the stage. */
+        setDancerCount(f.cleared ? maxDancerCount : 1, true);
         comboFlashTier = 3;
         /* The crowd jumps as one through the applause, the rig
            flaring with each jump, settling as the beat ends. */
-        (f.full ? [0, 650, 1300, 2000, 2800, 3550, 4200]
+        (!f.cleared ? []
+          : f.full ? [0, 650, 1300, 2000, 2800, 3550, 4200]
                 : [0, 650, 1300, 2000]).forEach(function (at, i) {
           f.jumpTimers.push(setTimeout(function () {
             if (finale !== f || f.leaving) return;
@@ -10716,9 +10968,14 @@
            whole stage, and Kill Me shouts 「パーフェクト！！」
            as PERFECT！！ slams in (touch-sound OFF keeps her
            quiet, like the rest of the finale sounds). */
-        playFinishCheer(f.full);
-        showThankYou(f.full);
-        if (f.full) {
+        if (f.cleared) {
+          playFinishCheer(f.full);
+          showThankYou(f.full);
+        } else {
+          playBooing();
+          showDonmai();
+        }
+        if (f.full && f.cleared) {
           startFullComboFx();
           f.jumpTimers.push(setTimeout(function () {
             if (finale !== f || f.leaving) return;
@@ -10767,13 +11024,16 @@
         var f = finale;
         if (!f) return;
         lastFinale = {
-          full: f.full, skipped: f.skipped,
+          full: f.full, rank: f.rank, cleared: f.cleared,
+          skipped: f.skipped,
           durationMs: f.durationMs,
           heldMs: Math.round(performance.now() - f.startedAt)
         };
         finale = null;
         stage.classList.remove("finale");
+        stage.classList.remove("finale-fail");
         hideThankYou();
+        hideDonmai();
         /* State first: setupRecord's online ranking fetch and
            the clear BGM both only act on the result screen. */
         state = "result";
@@ -10781,6 +11041,10 @@
         rankEl.textContent = f.rank;
         rankEl.className = "rank-" + f.rank.toLowerCase();
         document.getElementById("fullCombo").classList.toggle("show", f.full);
+        var clearBadge = document.getElementById("clearBadge");
+        clearBadge.textContent = f.cleared
+          ? "CLEAR！" : "どんまい… クリアならず";
+        clearBadge.className = "show " + (f.cleared ? "clear" : "fail");
         document.getElementById("resultMsg").textContent = f.msg;
         document.getElementById("resultScore").textContent = pad(score);
         document.getElementById("maxComboVal").textContent = maxCombo;
@@ -10829,12 +11093,12 @@
            banner + burst first, so the artwork burst below
            queues behind it instead of stacking. */
         var hellSettled = settleHellUnlock(
-          f.full && !f.devAssisted, f.hellWasUnlocked);
+          f.full && f.cleared && !f.devAssisted, f.hellWasUnlocked);
         /* A NORMAL-or-better full combo also wins the jacket: the
            banner lands with the result, and a first win's burst
            follows a breath later, on this side of the fade. */
         var artworkSettled = settleArtworkGet(
-          f.full && !f.devAssisted);
+          f.full && f.cleared && !f.devAssisted);
         /* The run that completes the three-song set brings
            Guitar in, queued behind the bursts above. */
         settleGuitarJoin(hellSettled === "new" ? 12800
@@ -10899,10 +11163,12 @@
         var hellWasUnlocked = hellUnlocked();
         var newRoomItems = devAssistedRun ? []
           : recordRoomProgress(rank, counts.MISS === 0);
-        /* The clear counts for whoever danced it, rank aside:
-           face mark on the card, and the third song brings
-           Guitar in (announced on the result screen). */
-        recordCharacterClear(songId, devAssistedRun);
+        /* C rank or better is a clear; D is not, however the
+           song ended. Only a clear counts for whoever danced
+           it: face mark on the card, and the third cleared
+           song brings Guitar in (announced on the result
+           screen). */
+        if (rank !== "D") recordCharacterClear(songId, devAssistedRun);
         /* And the run is judged for titles, from the counters
            the game already keeps. The announcement itself waits
            for the result screen, after the finale beat. */
@@ -10929,7 +11195,8 @@
           hour: new Date().getHours(),
           room: loadRoomStats(),
           ownedCount: Object.keys(ownedNow).length +
-            (counts.MISS === 0 && difficulty !== "EASY" &&
+            (counts.MISS === 0 && rank !== "D" &&
+             difficulty !== "EASY" &&
              !ownedNow[songId] ? 1 : 0)
         });
         /* Not the score yet: the finale beat first (cheers and
@@ -16029,7 +16296,8 @@
             titles.stats.emptyTaps + " / ロゴタップ " +
             titles.stats.logoTaps,
           "通算判定 PERFECT " + titles.stats.totalPerfect +
-            " / GREAT " + titles.stats.totalGreat,
+            " / GREAT " + titles.stats.totalGreat +
+            " / どんまい " + titles.stats.totalDonmai,
           "タイトルBGM：" + (titleBgm.paused ? "停止" : "再生中") +
             " " + titleBgm.currentTime.toFixed(1) + "秒" +
             (titleBgm.muted ? "（ミュート）" : "") +
@@ -16790,7 +17058,9 @@
           return {
             state: state,
             active: finale ? {
-              full: finale.full, durationMs: finale.durationMs,
+              full: finale.full, rank: finale.rank,
+              cleared: finale.cleared,
+              durationMs: finale.durationMs,
               elapsedMs: Math.round(performance.now() - finale.startedAt),
               leaving: finale.leaving, skipped: finale.skipped
             } : null,
@@ -16799,6 +17069,11 @@
             stageFinale: stage.classList.contains("finale"),
             inGame: stage.classList.contains("in-game"),
             thankYou: el.thankYou.className,
+            donmai: el.donmai.className,
+            finaleFail: stage.classList.contains("finale-fail"),
+            clearBadge: document.getElementById("clearBadge").className,
+            clearBadgeText:
+              document.getElementById("clearBadge").textContent,
             fullFxNodes: document.getElementById("fullFx").childElementCount,
             fullFxCap: fullFxCap(),
             troupeFull: el.troupe.classList.contains("full"),

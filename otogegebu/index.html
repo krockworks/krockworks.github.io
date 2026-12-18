@@ -2184,21 +2184,51 @@
         text-shadow: 0 0 12px rgba(255, 79, 216, 0.8);
       }
       .ranking-head .sub { color: var(--cyan); font-size: 12px; letter-spacing: 0.08em; }
+      /* Two lines at every width: with the face in the row a
+         12-character (full-width) name cannot share one line
+         with score/combo/grade/date, so the name keeps the full
+         flexible column on line 1 and combo/date drop to line 2,
+         the face spanning both -- instead of ellipsising. */
       .rank-row {
         display: grid;
-        grid-template-columns: 26px minmax(0, 1fr) auto auto 20px auto;
-        gap: 8px; align-items: baseline;
+        grid-template-columns: 26px 32px minmax(0, 1fr) auto auto;
+        grid-template-areas:
+          "pos face name score grade"
+          "pos face combo date date";
+        column-gap: 8px; row-gap: 1px; align-items: baseline;
         padding: 5px 6px; font-size: 12.5px; font-weight: 700;
         border-top: 1px solid rgba(167, 120, 255, 0.16);
         font-variant-numeric: tabular-nums;
       }
       .rank-row .rank-pos {
+        grid-area: pos; align-self: center;
         font-family: Oswald, sans-serif; font-size: 15px; font-weight: 700;
         color: var(--muted); text-align: center;
       }
+      .rank-row .rank-face { grid-area: face; }
+      .rank-row .rank-name { grid-area: name; }
+      .rank-row .rank-score { grid-area: score; }
+      .rank-row .rank-combo { grid-area: combo; }
+      .rank-row .rank-grade { grid-area: grade; }
+      .rank-row .rank-date { grid-area: date; text-align: right; }
       .rank-row:nth-child(1) .rank-pos { color: var(--gold); text-shadow: 0 0 10px rgba(255,217,77,0.8); }
       .rank-row:nth-child(2) .rank-pos { color: #e8e8f2; }
       .rank-row:nth-child(3) .rank-pos { color: #ffb37a; }
+      /* The character who played the record, face cut into a
+         circle left of the name (the song cards' clear-mark
+         faces, a touch larger). Guitar's ring runs cyan where
+         Kill Me's runs pink. */
+      .rank-row .rank-face {
+        width: 32px; height: 32px; border-radius: 50%;
+        object-fit: cover; display: block; align-self: center;
+        border: 1.5px solid rgba(255, 170, 220, 0.9);
+        background: radial-gradient(circle at 50% 38%, #3a1c5c, #140a24 78%);
+        box-shadow: 0 0 9px rgba(255, 79, 216, 0.4), 0 2px 6px rgba(0, 0, 0, 0.55);
+      }
+      .rank-row .rank-face.guitar {
+        border-color: rgba(120, 230, 255, 0.9);
+        box-shadow: 0 0 9px rgba(80, 200, 255, 0.4), 0 2px 6px rgba(0, 0, 0, 0.55);
+      }
       .rank-row .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
       /* The equipped title a record was registered with, under
          the name. Local rows carry it in the record itself;
@@ -2217,21 +2247,19 @@
         text-shadow: 0 0 14px rgba(255, 200, 60, 0.6), 0 2px 10px rgba(0,0,0,0.9);
       }
       .equipped-title-line:empty { display: none; }
-      /* Phone width: a 12-character (full-width) name cannot share one
-         line with score/combo/grade/date, so the row folds to two
-         lines -- name keeps the full flexible column on line 1 and
-         combo/date drop to line 2 -- instead of ellipsising the name. */
+      /* Phone width: the same two lines, tightened. */
       @media (max-width: 480px) {
         .ranking-panel { padding: 10px 10px 8px; }
         .rank-row {
-          grid-template-columns: 22px minmax(0, 1fr) auto auto;
+          grid-template-columns: 22px 30px minmax(0, 1fr) auto auto;
           grid-template-areas:
-            "pos name score grade"
-            "pos combo date date";
+            "pos face name score grade"
+            "pos face combo date date";
           column-gap: 6px; row-gap: 1px;
           padding: 5px 2px; font-size: 12px;
         }
         .rank-row .rank-pos { grid-area: pos; align-self: center; font-size: 14px; }
+        .rank-row .rank-face { grid-area: face; width: 30px; height: 30px; }
         .rank-row .rank-name { grid-area: name; }
         .rank-row .rank-score { grid-area: score; font-size: 13px; }
         .rank-row .rank-combo { grid-area: combo; font-size: 11px; }
@@ -10961,6 +10989,7 @@
          connection. */
       var SCORE_KEY = "otogegebu.highscores.v1";
       var NAME_KEY = "otogegebu.lastName";
+      var ONLINE_CHAR_KEY = "otogegebu.onlineChars.v1";
       var FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/otogegebu-198df/databases/(default)/documents";
       var FIRESTORE_KEY = "AIzaSyDGn-BUBmE-qmoYqUtViMF6z_IbSCmkqRY";
       var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta" };
@@ -10992,6 +11021,32 @@
         });
         return list.slice(0, 10);
       }
+      /* This device's memory of who played its own online
+         records, by document id. It covers the gap while the
+         Firestore rules do not know the char field yet (the
+         registration then goes through without it, below), so
+         a Guitar run still wears Guitar's face here. */
+      function loadOnlineChars() {
+        try {
+          var raw = window.localStorage &&
+            window.localStorage.getItem(ONLINE_CHAR_KEY);
+          var data = raw ? JSON.parse(raw) : null;
+          return data && typeof data === "object" ? data : {};
+        } catch (e) { return {}; }
+      }
+      function rememberOnlineChar(id, charId) {
+        if (!id || !CHARACTERS[charId]) return;
+        try {
+          var data = loadOnlineChars();
+          data[id] = charId;
+          var ids = Object.keys(data);
+          while (ids.length > 100) delete data[ids.shift()];
+          if (window.localStorage) {
+            window.localStorage.setItem(ONLINE_CHAR_KEY,
+              JSON.stringify(data));
+          }
+        } catch (e) {}
+      }
       function lastRecordName() {
         try {
           return (window.localStorage && window.localStorage.getItem(NAME_KEY)) || "";
@@ -11013,6 +11068,7 @@
           return;
         }
         var onlineTitles = loadTitleData().onlineTitles;
+        var onlineChars = loadOnlineChars();
         entries.forEach(function (en, i) {
           var row = document.createElement("div");
           row.className = "rank-row" + (en.id === highlightId ? " highlight" : "");
@@ -11024,7 +11080,27 @@
             ["rank-grade", en.rank],
             ["rank-date", formatRecordDate(en.date)]
           ];
+          /* Who played it: the record's own char (local record
+             or online char field), then this device's memory of
+             its own online records. A record from before
+             characters were kept shows Kill Me, the only dancer
+             there was when most of them were set, so every row
+             carries a face. */
+          var knownChar = CHARACTERS[en.char] ? en.char
+            : CHARACTERS[onlineChars[en.id]] ? onlineChars[en.id] : "";
+          var charId = knownChar || "killme";
+          var face = document.createElement("img");
+          face.className = "rank-face" +
+            (charId === "guitar" ? " guitar" : "");
+          face.src = CHARACTERS[charId].face;
+          face.alt = CHARACTERS[charId].name;
+          if (knownChar) {
+            face.title = CHARACTERS[charId].name + "でプレイ";
+          }
+          face.draggable = false;
+          face.setAttribute("data-char", charId);
           cells.forEach(function (cell) {
+            if (cell[0] === "rank-name") row.appendChild(face);
             var span = document.createElement("span");
             span.className = cell[0];
             span.textContent = cell[1];
@@ -11197,6 +11273,9 @@
             maxCombo: Number((f.maxCombo && f.maxCombo.integerValue) || 0),
             rank: (f.rank && f.rank.stringValue) || "",
             title: (f.title && f.title.stringValue) || "",
+            char: f.char && (f.char.stringValue === "killme" ||
+              f.char.stringValue === "guitar")
+              ? f.char.stringValue : "",
             date: (f.createdAt && f.createdAt.timestampValue) || ""
           });
         });
@@ -11256,7 +11335,14 @@
         while (titleName.length > 20) {
           titleName = Array.from(titleName).slice(0, -1).join("");
         }
-        function attempt(scoreValue) {
+        /* The character who danced the run rides along as char.
+           Until the Firestore rules allow that field they refuse
+           the whole write, so a refused attempt is resent once
+           in the old shape, without char -- the registration is
+           never lost to the new field, and this device remembers
+           the character for its own row either way. */
+        var charId = CHARACTERS[rec.char] ? rec.char : selectedCharacter();
+        function attempt(scoreValue, includeChar) {
           var fields = {
             name: { stringValue: name },
             song: { stringValue: ONLINE_SONG[rec.song] },
@@ -11266,6 +11352,7 @@
             rank: { stringValue: rec.rank }
           };
           if (titleName) fields.title = { stringValue: titleName };
+          if (includeChar) fields.char = { stringValue: charId };
           var body = {
             writes: [{
               update: {
@@ -11277,7 +11364,10 @@
             }]
           };
           return firestorePost(":commit", body).then(function (r) {
-            if (r.ok) return { id: docId, score: scoreValue };
+            if (r.ok) {
+              rememberOnlineChar(docId, charId);
+              return { id: docId, score: scoreValue, char: charId };
+            }
             var status = r.json && r.json.error && r.json.error.status;
             /* The rules cap score at 100M and a strong run can
                pass that under the combo multiplier; retry
@@ -11285,12 +11375,13 @@
                cap is raised later, the full score goes through
                on the first attempt. */
             if (status === "PERMISSION_DENIED" && scoreValue > ONLINE_SCORE_CAP) {
-              return attempt(ONLINE_SCORE_CAP);
+              return attempt(ONLINE_SCORE_CAP, includeChar);
             }
+            if (includeChar) return attempt(scoreValue, false);
             throw new Error("online submit failed: " + r.status + " " + (status || ""));
           });
         }
-        return attempt(Math.max(0, Math.floor(rec.score)));
+        return attempt(Math.max(0, Math.floor(rec.score)), true);
       }
       /* At the result: any scoring run can register (last name
          prefilled); a local top-10 run gets the NEW RECORD
@@ -11319,6 +11410,7 @@
           pendingRecord = {
             song: songId, diff: difficulty, score: score,
             maxCombo: maxCombo, rank: rankLetter, pos: pos,
+            char: selectedCharacter(),
             localSaved: false, localPos: 0, localName: "", registering: false
           };
           document.getElementById("recordTitle").textContent =
@@ -11337,6 +11429,7 @@
            -- including one just picked in the form, and on a
            retry after a failed online attempt. */
         rec.titleName = equippedTitleName();
+        if (!CHARACTERS[rec.char]) rec.char = selectedCharacter();
         var input = document.getElementById("recordName");
         var name = Array.from((input.value || "").trim()).slice(0, 12).join("") || "NO NAME";
         /* The rules' size() counts UTF-16 units, so an emoji
@@ -11349,7 +11442,7 @@
           var entry = {
             id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
             name: name, score: rec.score,
-            maxCombo: rec.maxCombo, rank: rec.rank,
+            maxCombo: rec.maxCombo, rank: rec.rank, char: rec.char,
             date: new Date().toISOString()
           };
           if (rec.titleName) entry.title = rec.titleName;
@@ -11378,6 +11471,7 @@
             list2.forEach(function (en) {
               if (en.id !== rec.localId) return;
               en.name = name;
+              en.char = rec.char;
               if (rec.titleName) en.title = rec.titleName;
               else delete en.title;
             });

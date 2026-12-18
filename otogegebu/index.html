@@ -8273,21 +8273,29 @@
          turns grey. */
       var RAINBOW_COLOR = { main: "#ff4fd8", light: "#ffffff", deep: "#7c3aed", glow: "rgba(255,79,216," };
       var CHAIN_GRAY = { main: "#6b5f68", light: "#a79aa2", deep: "#453c44", glow: "rgba(150,135,145," };
-      /* Prebuilt rainbow palette (720 steps, 0.5deg apart): the
-         tube strokes every segment in a flowing hue, and building
-         + parsing an hsl() string per segment per frame was pure
-         churn. Lookup lands within 0.25deg of the exact hue --
-         the flow, speed and colours read identically. */
-      var RAINBOW_PALETTE = [];
-      for (var rpi = 0; rpi < 720; rpi++) {
-        RAINBOW_PALETTE.push("hsl(" + (rpi / 2) + ",100%,64%)");
+      /* Staged rainbow for the long trace tube: 12 prebuilt steps
+         around the hue wheel (red -> orange -> yellow -> green ->
+         cyan -> blue -> violet -> magenta -> back to red), so the
+         tube's colour walks the rainbow in visible stages along
+         its length and over time instead of blending smoothly.
+         The strings are built once here; drawing only indexes the
+         palette, so no colour string is built or parsed per
+         segment per frame -- lighter than the old continuous
+         per-segment hsl() flow. NOTE: this must not be named
+         RAINBOW_PALETTE -- the burst palette further down already
+         owns that name in this scope, and sharing it overwrote
+         this table with 8 entries, so lookups past index 7 came
+         back undefined, the strokeStyle assignment was ignored,
+         and the tube kept the dark edge colour: a black band. */
+      var RAINBOW_STEPS = 12;
+      var RAINBOW_STEP_PALETTE = [];
+      for (var rpi = 0; rpi < RAINBOW_STEPS; rpi++) {
+        RAINBOW_STEP_PALETTE.push(
+          "hsl(" + (rpi * 360 / RAINBOW_STEPS) + ",100%,64%)");
       }
-      function rainbowCss(phase, alpha) {
-        var hue = ((phase % 1) + 1) % 1 * 360;
-        if (alpha === undefined) {
-          return RAINBOW_PALETTE[Math.round(hue * 2) % 720];
-        }
-        return "hsla(" + hue.toFixed(1) + ",100%,64%," + alpha + ")";
+      function rainbowCss(phase) {
+        var step = Math.floor((((phase % 1) + 1) % 1) * RAINBOW_STEPS);
+        return RAINBOW_STEP_PALETTE[step % RAINBOW_STEPS];
       }
       /* Short-trace tube hues (292deg +- 52deg), same palette trick
          at 0.5deg steps over the 240..344deg swing. */
@@ -17375,13 +17383,12 @@
           /* Passes: dark edge, one wide translucent glow stroke
              under the whole tube, rainbow body per segment (hue
              flows), white core. No shadowBlur anywhere. */
-          function tubeColor(phase, a) {
+          function tubeColor(phase) {
             if (broken) return CHAIN_GRAY.main;
-            if (isLong) return a === undefined ? rainbowCss(phase)
-              : rainbowCss(phase, a);
-            if (a === undefined) return shortTraceCss(phase);
-            var hue = 292 + 52 * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2));
-            return "hsla(" + hue.toFixed(1) + ",100%,66%," + a + ")";
+            /* Long tube: staged rainbow steps; short tube: the
+               magenta-violet swing. Both are palette lookups --
+               alpha rides on globalAlpha, never a built string. */
+            return isLong ? rainbowCss(phase) : shortTraceCss(phase);
           }
           function segWidth(pa, pb, mul) {
             return Math.max(2, ((pa.width + pb.width) / 2) * widthMul * mul);

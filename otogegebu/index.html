@@ -1473,7 +1473,7 @@
           rgba(30, 6, 40, 0.72), rgba(7, 5, 14, 0.42) 58%, transparent 82%);
       }
       #thankYouBurst.show { animation: thankLife 3.2s ease-out forwards; }
-      #thankYouBurst.full.show { animation-duration: 3.9s; }
+      #thankYouBurst.full.show { animation-duration: 4.5s; }
       @keyframes thankLife {
         0% { opacity: 0; } 7% { opacity: 1; }
         78% { opacity: 1; } 100% { opacity: 0; }
@@ -1495,7 +1495,7 @@
           rgba(255, 47, 150, 0.42) 24deg 29deg, transparent 29deg 36deg);
       }
       #thankYouBurst.show .thank-rays { animation: thankRays 3.2s ease-out forwards; }
-      #thankYouBurst.full.show .thank-rays { animation-duration: 3.9s; }
+      #thankYouBurst.full.show .thank-rays { animation-duration: 4.5s; }
       @keyframes thankRays {
         0% { transform: rotate(-26deg) scale(0.3); opacity: 0; }
         14% { opacity: 1; }
@@ -1515,21 +1515,122 @@
           0 5px 0 rgba(120, 4, 60, 0.92),
           0 10px 28px rgba(0,0,0,0.95);
       }
+      /* FULL COMBO finale: the rainbow moves up to FULL COMBO！
+         itself, PERFECT！！ slams in under it with the voice line,
+         and THANK YOU！ rises last, a little smaller, once the
+         fireworks have had their first breath. */
+      #thankYouBurst.full .thank-core { margin-top: -11dvh; }
       #thankYouBurst.full .thank-text {
-        background: linear-gradient(92deg, #ffe93c 0%, #ff9f1c 22%, #ff2f96 46%,
-          #b26bff 70%, #28d7ff 92%, #37e08b 100%);
+        margin-top: 14px;
+        font-size: clamp(27px, 8vw, 54px);
+      }
+      #thankYouBurst.full.show .thank-text {
+        animation: thankRise 0.75s cubic-bezier(0.16, 1.2, 0.3, 1) 2s both;
+      }
+      @keyframes thankRise {
+        0% { transform: translateY(34px) scale(0.7); opacity: 0; }
+        60% { transform: translateY(-4px) scale(1.06); opacity: 1; }
+        100% { transform: translateY(0) scale(1); opacity: 1; }
+      }
+      .fullcombo-text, .perfect-text { display: none; }
+      #thankYouBurst.full .fullcombo-text,
+      #thankYouBurst.full .perfect-text {
+        display: block; white-space: nowrap; line-height: 1.08;
+        font-family: Oswald, "Zen Kaku Gothic New", sans-serif; font-weight: 700;
+      }
+      .fullcombo-text {
+        font-size: clamp(35px, 10.6vw, 78px); letter-spacing: 0.01em;
+        background: linear-gradient(92deg, #ffe93c 0%, #ff9f1c 18%, #ff2f96 38%,
+          #b26bff 58%, #28d7ff 78%, #37e08b 92%, #ffe93c 100%);
+        background-size: 220% 100%;
         -webkit-background-clip: text; background-clip: text;
         -webkit-text-fill-color: transparent; color: transparent;
-        -webkit-text-stroke: 2px rgba(255, 255, 255, 0.85);
-        text-shadow: none;
+        -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.8);
         filter: drop-shadow(0 0 16px rgba(255, 233, 60, 0.9))
           drop-shadow(0 0 52px rgba(255, 47, 150, 0.9))
           drop-shadow(0 6px 16px rgba(0, 0, 0, 0.9));
       }
+      #thankYouBurst.full.show .fullcombo-text {
+        animation: fullComboPop 0.85s cubic-bezier(0.16, 1.35, 0.3, 1) both,
+          rainbowDrift 2.6s ease-in-out 0.85s infinite alternate;
+      }
+      @keyframes fullComboPop {
+        0% { transform: scale(0.15) rotate(-9deg); opacity: 0; }
+        45% { transform: scale(1.24) rotate(2.5deg); opacity: 1; }
+        68% { transform: scale(0.94) rotate(-1deg); }
+        85% { transform: scale(1.05) rotate(0.4deg); }
+        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      }
+      @keyframes rainbowDrift {
+        from { background-position: 0% 50%; }
+        to { background-position: 100% 50%; }
+      }
+      .perfect-text {
+        margin-top: 2px;
+        font-size: clamp(42px, 12.6vw, 92px); letter-spacing: 0.01em;
+        background: linear-gradient(180deg, #fffbe8 0%, #ffe93c 42%,
+          #ff9f1c 72%, #ff2f96 108%);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: transparent;
+        -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.85);
+        filter: drop-shadow(0 0 18px rgba(255, 210, 60, 0.95))
+          drop-shadow(0 0 58px rgba(255, 140, 40, 0.85))
+          drop-shadow(0 7px 18px rgba(0, 0, 0, 0.92));
+      }
+      /* Slams in at 0.42s, in the same breath as the
+         「パーフェクト！！」 voice line. */
+      #thankYouBurst.full.show .perfect-text {
+        animation: perfectSlam 0.8s cubic-bezier(0.16, 1.3, 0.3, 1) 0.42s both;
+      }
+      @keyframes perfectSlam {
+        0% { transform: scale(2.3) rotate(3deg); opacity: 0; }
+        38% { transform: scale(0.92) rotate(-1.6deg); opacity: 1; }
+        58% { transform: scale(1.09) rotate(0.8deg); }
+        78% { transform: scale(0.98) rotate(-0.3deg); }
+        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      }
+      /* Expanding light rings behind the lettering (FULL COMBO
+         only), one per beat of the choreography. */
+      .thank-ring {
+        display: none; position: absolute; left: 50%; top: 42%;
+        width: 120px; height: 120px; margin: -60px;
+        border-radius: 50%; pointer-events: none; opacity: 0;
+        border: 4px solid rgba(255, 233, 60, 0.9);
+        box-shadow: 0 0 26px rgba(255, 210, 60, 0.75),
+          inset 0 0 26px rgba(255, 210, 60, 0.5);
+      }
+      #thankYouBurst.full .thank-ring { display: block; }
+      .thank-ring.r2 { border-color: rgba(255, 47, 150, 0.9);
+        box-shadow: 0 0 26px rgba(255, 47, 150, 0.75),
+          inset 0 0 26px rgba(255, 47, 150, 0.5); }
+      .thank-ring.r3 { border-color: rgba(40, 215, 255, 0.9);
+        box-shadow: 0 0 26px rgba(40, 215, 255, 0.75),
+          inset 0 0 26px rgba(40, 215, 255, 0.5); }
+      #thankYouBurst.full.show .thank-ring.r1 { animation: thankRing 1.5s ease-out 0.05s both; }
+      #thankYouBurst.full.show .thank-ring.r2 { animation: thankRing 1.6s ease-out 0.42s both; }
+      #thankYouBurst.full.show .thank-ring.r3 { animation: thankRing 1.8s ease-out 1.15s both; }
+      @keyframes thankRing {
+        0% { transform: scale(0.25); opacity: 0; }
+        14% { opacity: 0.95; }
+        100% { transform: scale(6.2); opacity: 0; }
+      }
+      /* Fireworks / falling stars spawned by script, capped by
+         the adaptive quality tier. */
+      #fullFx { position: absolute; inset: 0; pointer-events: none; }
+      .fw-dot {
+        position: absolute; border-radius: 50%; pointer-events: none;
+        will-change: transform, opacity;
+      }
+      .fw-star {
+        position: absolute; pointer-events: none; opacity: 0;
+        clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+        will-change: transform, opacity;
+      }
+      #stage.q2 #thankYouBurst .thank-spark.full-only:nth-of-type(even) { display: none; }
       #thankYouBurst.show .thank-core {
         animation: thankZoom 3.2s cubic-bezier(0.16, 1.2, 0.3, 1) forwards;
       }
-      #thankYouBurst.full.show .thank-core { animation-duration: 3.9s; }
+      #thankYouBurst.full.show .thank-core { animation-duration: 4.5s; }
       @keyframes thankZoom {
         0% { transform: scale(0.14) rotate(-10deg); }
         13% { transform: scale(1.22) rotate(2.5deg); }
@@ -1540,15 +1641,7 @@
         74% { transform: scale(1) rotate(0deg); }
         100% { transform: scale(0.92) translateY(-14px); }
       }
-      .thank-sub {
-        display: none; margin-top: 10px;
-        font-family: Oswald, sans-serif; font-weight: 700;
-        font-size: clamp(17px, 5vw, 26px); letter-spacing: 0.34em; text-indent: 0.34em;
-        color: #ffe27a;
-        text-shadow: 0 0 18px rgba(255, 190, 60, 0.98), 0 0 46px rgba(255, 140, 40, 0.8),
-          0 3px 12px rgba(0,0,0,0.95);
-      }
-      #thankYouBurst.full .thank-sub { display: block; }
+
       .thank-spark {
         position: absolute; left: 50%; top: 46%; z-index: 1;
         width: var(--s, 13px); height: var(--s, 13px); margin: -7px;
@@ -1572,6 +1665,12 @@
         #thankYouBurst.show .thank-core { animation-name: thankCalm; }
         #thankYouBurst.show .thank-rays, #thankYouBurst.show .thank-spark { animation: none; }
         #thankYouBurst .thank-rays { opacity: 0.6; }
+        #thankYouBurst.full.show .fullcombo-text,
+        #thankYouBurst.full.show .perfect-text,
+        #thankYouBurst.full.show .thank-text {
+          animation: thankCalm 0.6s ease-out both;
+        }
+        #thankYouBurst.full.show .thank-ring { animation: none; }
       }
       @keyframes thankCalm {
         0% { transform: scale(0.88); }
@@ -2394,8 +2493,22 @@
       .menu-btn.primary .menu-sub { color: #ffe3f4; }
       .title-note {
         text-align: center; margin: 0;
-        padding: 12px 0 calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding: 12px 0 2px;
         font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--pink-soft);
+      }
+      /* Artist credit under the title menu, small neon. */
+      .title-credit {
+        text-align: center; margin: 0;
+        padding: 2px 0 calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        font-family: Oswald, sans-serif; font-size: 12px; font-weight: 500;
+        letter-spacing: 0.3em; text-indent: 0.3em;
+        color: rgba(167, 120, 255, 0.85);
+        text-shadow: 0 0 10px rgba(124, 58, 237, 0.65);
+      }
+      .title-credit span {
+        font-weight: 700; letter-spacing: 0.18em;
+        color: #ff8fc0;
+        text-shadow: 0 0 10px rgba(255, 47, 150, 0.8), 0 0 24px rgba(255, 47, 150, 0.45);
       }
       .screen-head { padding: max(env(safe-area-inset-top, 0px), 26px) 22px 2px; text-align: center; }
       .screen-title {
@@ -3457,7 +3570,7 @@
         <div class="burst-sub" id="burstSub"></div>
       </div>
       <div id="countdown" aria-hidden="true"><div class="count-rays"></div><div class="count-ring2"></div><div class="count-ring"></div><span class="count-spark" style="--a:0deg;--d:150px;--spark:#ffe93c"></span><span class="count-spark" style="--a:25deg;--d:192px;--spark:#ff2f96"></span><span class="count-spark" style="--a:51deg;--d:234px;--spark:#28d7ff"></span><span class="count-spark" style="--a:77deg;--d:150px;--spark:#b26bff"></span><span class="count-spark" style="--a:102deg;--d:192px;--spark:#37e08b"></span><span class="count-spark" style="--a:128deg;--d:234px;--spark:#ff9f1c"></span><span class="count-spark" style="--a:154deg;--d:150px;--spark:#ffe93c"></span><span class="count-spark" style="--a:180deg;--d:192px;--spark:#ff2f96"></span><span class="count-spark" style="--a:205deg;--d:234px;--spark:#28d7ff"></span><span class="count-spark" style="--a:231deg;--d:150px;--spark:#b26bff"></span><span class="count-spark" style="--a:257deg;--d:192px;--spark:#37e08b"></span><span class="count-spark" style="--a:282deg;--d:234px;--spark:#ff9f1c"></span><span class="count-spark" style="--a:308deg;--d:150px;--spark:#ffe93c"></span><span class="count-spark" style="--a:334deg;--d:192px;--spark:#ff2f96"></span><div id="countText">3</div></div>
-      <div id="thankYouBurst" aria-hidden="true"><div class="thank-rays"></div><span class="thank-spark" style="--a:-4deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.00s"></span><span class="thank-spark" style="--a:27deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.06s"></span><span class="thank-spark" style="--a:36deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.12s"></span><span class="thank-spark" style="--a:67deg;--d:150px;--c:#b26bff;--s:11px;--w:0.18s"></span><span class="thank-spark" style="--a:76deg;--d:208px;--c:#37e08b;--s:15px;--w:0.00s"></span><span class="thank-spark" style="--a:107deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.06s"></span><span class="thank-spark" style="--a:116deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.12s"></span><span class="thank-spark" style="--a:147deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.18s"></span><span class="thank-spark" style="--a:156deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.00s"></span><span class="thank-spark" style="--a:187deg;--d:150px;--c:#b26bff;--s:11px;--w:0.06s"></span><span class="thank-spark" style="--a:196deg;--d:208px;--c:#37e08b;--s:15px;--w:0.12s"></span><span class="thank-spark" style="--a:227deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.18s"></span><span class="thank-spark" style="--a:236deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.00s"></span><span class="thank-spark" style="--a:267deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.06s"></span><span class="thank-spark" style="--a:276deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.12s"></span><span class="thank-spark" style="--a:307deg;--d:150px;--c:#b26bff;--s:11px;--w:0.18s"></span><span class="thank-spark" style="--a:316deg;--d:208px;--c:#37e08b;--s:15px;--w:0.00s"></span><span class="thank-spark" style="--a:347deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.06s"></span><span class="thank-spark full-only" style="--a:11deg;--d:190px;--c:#28d7ff;--s:13px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:34deg;--d:256px;--c:#b26bff;--s:18px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:56deg;--d:322px;--c:#37e08b;--s:23px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:78deg;--d:190px;--c:#ff9f1c;--s:13px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:101deg;--d:256px;--c:#ffe93c;--s:18px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:124deg;--d:322px;--c:#ff2f96;--s:23px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:146deg;--d:190px;--c:#28d7ff;--s:13px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:168deg;--d:256px;--c:#b26bff;--s:18px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:191deg;--d:322px;--c:#37e08b;--s:23px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:214deg;--d:190px;--c:#ff9f1c;--s:13px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:236deg;--d:256px;--c:#ffe93c;--s:18px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:258deg;--d:322px;--c:#ff2f96;--s:23px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:281deg;--d:190px;--c:#28d7ff;--s:13px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:304deg;--d:256px;--c:#b26bff;--s:18px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:326deg;--d:322px;--c:#37e08b;--s:23px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:348deg;--d:190px;--c:#ff9f1c;--s:13px;--w:1.12s"></span><div class="thank-core"><div class="thank-text">THANK YOU！</div><div class="thank-sub">★ FULL COMBO ★</div></div></div>
+      <div id="thankYouBurst" aria-hidden="true"><div class="thank-rays"></div><span class="thank-spark" style="--a:-4deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.00s"></span><span class="thank-spark" style="--a:27deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.06s"></span><span class="thank-spark" style="--a:36deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.12s"></span><span class="thank-spark" style="--a:67deg;--d:150px;--c:#b26bff;--s:11px;--w:0.18s"></span><span class="thank-spark" style="--a:76deg;--d:208px;--c:#37e08b;--s:15px;--w:0.00s"></span><span class="thank-spark" style="--a:107deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.06s"></span><span class="thank-spark" style="--a:116deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.12s"></span><span class="thank-spark" style="--a:147deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.18s"></span><span class="thank-spark" style="--a:156deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.00s"></span><span class="thank-spark" style="--a:187deg;--d:150px;--c:#b26bff;--s:11px;--w:0.06s"></span><span class="thank-spark" style="--a:196deg;--d:208px;--c:#37e08b;--s:15px;--w:0.12s"></span><span class="thank-spark" style="--a:227deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.18s"></span><span class="thank-spark" style="--a:236deg;--d:150px;--c:#ffe93c;--s:11px;--w:0.00s"></span><span class="thank-spark" style="--a:267deg;--d:208px;--c:#ff2f96;--s:15px;--w:0.06s"></span><span class="thank-spark" style="--a:276deg;--d:266px;--c:#28d7ff;--s:19px;--w:0.12s"></span><span class="thank-spark" style="--a:307deg;--d:150px;--c:#b26bff;--s:11px;--w:0.18s"></span><span class="thank-spark" style="--a:316deg;--d:208px;--c:#37e08b;--s:15px;--w:0.00s"></span><span class="thank-spark" style="--a:347deg;--d:266px;--c:#ff9f1c;--s:19px;--w:0.06s"></span><span class="thank-spark full-only" style="--a:11deg;--d:190px;--c:#28d7ff;--s:13px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:34deg;--d:256px;--c:#b26bff;--s:18px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:56deg;--d:322px;--c:#37e08b;--s:23px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:78deg;--d:190px;--c:#ff9f1c;--s:13px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:101deg;--d:256px;--c:#ffe93c;--s:18px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:124deg;--d:322px;--c:#ff2f96;--s:23px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:146deg;--d:190px;--c:#28d7ff;--s:13px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:168deg;--d:256px;--c:#b26bff;--s:18px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:191deg;--d:322px;--c:#37e08b;--s:23px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:214deg;--d:190px;--c:#ff9f1c;--s:13px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:236deg;--d:256px;--c:#ffe93c;--s:18px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:258deg;--d:322px;--c:#ff2f96;--s:23px;--w:1.12s"></span><span class="thank-spark full-only" style="--a:281deg;--d:190px;--c:#28d7ff;--s:13px;--w:0.85s"></span><span class="thank-spark full-only" style="--a:304deg;--d:256px;--c:#b26bff;--s:18px;--w:0.94s"></span><span class="thank-spark full-only" style="--a:326deg;--d:322px;--c:#37e08b;--s:23px;--w:1.03s"></span><span class="thank-spark full-only" style="--a:348deg;--d:190px;--c:#ff9f1c;--s:13px;--w:1.12s"></span><div class="thank-ring r1"></div><div class="thank-ring r2"></div><div class="thank-ring r3"></div><div id="fullFx" aria-hidden="true"></div><div class="thank-core"><div class="fullcombo-text">FULL COMBO！</div><div class="perfect-text">PERFECT！！</div><div class="thank-text">THANK YOU！</div></div></div>
       <div id="finaleHint" aria-hidden="true">タップで結果へ</div>
       <div id="finaleFade" aria-hidden="true"></div>
       <div id="artworkGetBurst" role="dialog" aria-label="アートワークをゲットしました">
@@ -3504,6 +3617,7 @@
             <button id="menuManualBtn" class="menu-btn" type="button"><span class="menu-main">操作説明書</span><span class="menu-sub">HOW TO PLAY</span></button>
           </nav>
           <p class="title-note">音が出ます。イヤホン推奨。</p>
+          <p class="title-credit">presented by <span>krockworks</span></p>
         </div>
       </section>
 
@@ -8031,7 +8145,11 @@
         "ばよえーん！", "どんだけー！"];
       var VOICE_DEFS = [
         { id: "title", text: "オトゲゲブー", src: window.__A["55afaf788a"], gain: 1.45 },
-        { id: "start", text: "いっくよー！", src: window.__A["ce6520e7b9"], gain: 1.35 }
+        { id: "start", text: "いっくよー！", src: window.__A["ce6520e7b9"], gain: 1.35 },
+        /* FULL COMBO finale line, a touch louder than the combo
+           cheers (0.42); gated on the touch-sound toggle where
+           it is played, in startFinale. */
+        { id: "fullcombo", text: "PERFECT！！", src: window.__A["e9702ec3a1"], gain: 0.58, elementVolume: 0.34 }
       ];
       [window.__A["7d6b68665a"], window.__A["0753533c77"], window.__A["b9a02b2a6f"],
        window.__A["55f244f5ef"], window.__A["fc870d94fe"], window.__A["fe2e6ee171"],
@@ -8584,12 +8702,123 @@
         clearTimeout(thankYouTimer);
         thankYouTimer = 0;
         el.thankYou.className = "";
+        clearFullComboFx();
       }
       function showThankYou(full) {
         hideThankYou();
         void el.thankYou.getBoundingClientRect();
         el.thankYou.className = "show" + (full ? " full" : "");
-        thankYouTimer = setTimeout(hideThankYou, full ? 3950 : 3250);
+        thankYouTimer = setTimeout(hideThankYou, full ? 4550 : 3250);
+      }
+
+      /* ---------- FULL COMBO fireworks ----------
+         Script-spawned bursts and falling stars over the whole
+         stage during the finale beat, on top of the CSS sparks
+         and light rings. Node count is capped by the adaptive
+         quality tier (and near-zero under reduced motion), every
+         node animates transform/opacity only and removes itself,
+         and leaving the beat clears whatever is still up. */
+      var fullFxTimers = [];
+      var FULL_FX_COLORS = ["#ffe93c", "#ff2f96", "#28d7ff", "#b26bff",
+        "#37e08b", "#ff9f1c", "#ffffff"];
+      function fullFxCap() {
+        return reducedMotion ? 0
+          : qualityTier >= 2 ? 55 : qualityTier >= 1 ? 95 : 150;
+      }
+      function clearFullComboFx() {
+        fullFxTimers.forEach(clearTimeout);
+        fullFxTimers = [];
+        var box = document.getElementById("fullFx");
+        if (box) box.innerHTML = "";
+      }
+      function spawnFirework(box, xFrac, yFrac) {
+        var cap = fullFxCap();
+        if (!cap || box.childElementCount >= cap) return;
+        var rect = box.getBoundingClientRect();
+        var cx = rect.width * xFrac, cy = rect.height * yFrac;
+        var rays = qualityTier >= 2 ? 7 : qualityTier >= 1 ? 9 : 13;
+        var base = FULL_FX_COLORS[Math.floor(Math.random() * FULL_FX_COLORS.length)];
+        for (var i = 0; i < rays; i++) {
+          if (box.childElementCount >= cap) break;
+          var dot = document.createElement("span");
+          dot.className = "fw-dot";
+          var size = 5 + Math.random() * 4;
+          var color = Math.random() < 0.65 ? base
+            : FULL_FX_COLORS[Math.floor(Math.random() * FULL_FX_COLORS.length)];
+          dot.style.cssText = "left:" + cx + "px;top:" + cy + "px;width:" +
+            size + "px;height:" + size + "px;background:" + color +
+            ";box-shadow:0 0 10px " + color + ",0 0 22px " + color;
+          box.appendChild(dot);
+          var ang = (i / rays) * Math.PI * 2 + Math.random() * 0.35;
+          var dist = 70 + Math.random() * 110;
+          var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+          var anim = dot.animate([
+            { transform: "translate(-50%,-50%) scale(1.25)", opacity: 1 },
+            { transform: "translate(calc(-50% + " + dx * 0.82 + "px),calc(-50% + " +
+                (dy * 0.82 - 14) + "px)) scale(1)", opacity: 1, offset: 0.55 },
+            { transform: "translate(calc(-50% + " + dx + "px),calc(-50% + " +
+                (dy + 46) + "px)) scale(0.35)", opacity: 0 }
+          ], { duration: 950 + Math.random() * 450, easing: "cubic-bezier(0.16,0.8,0.3,1)" });
+          anim.onfinish = (function (node) {
+            return function () { node.remove(); };
+          })(dot);
+        }
+      }
+      function spawnFallingStars(box, count) {
+        var cap = fullFxCap();
+        if (!cap) return;
+        var rect = box.getBoundingClientRect();
+        for (var i = 0; i < count; i++) {
+          if (box.childElementCount >= cap) break;
+          var star = document.createElement("span");
+          star.className = "fw-star";
+          var size = 10 + Math.random() * 14;
+          var color = FULL_FX_COLORS[Math.floor(Math.random() * FULL_FX_COLORS.length)];
+          star.style.cssText = "left:" + (Math.random() * rect.width) +
+            "px;top:-30px;width:" + size + "px;height:" + size +
+            "px;background:" + color + ";filter:drop-shadow(0 0 7px " + color + ")";
+          box.appendChild(star);
+          var drift = (Math.random() - 0.5) * 90;
+          var anim = star.animate([
+            { transform: "translate(0,0) rotate(0deg)", opacity: 0 },
+            { opacity: 1, offset: 0.12 },
+            { transform: "translate(" + drift + "px," +
+                (rect.height * (0.55 + Math.random() * 0.5)) +
+                "px) rotate(" + (160 + Math.random() * 220) + "deg)", opacity: 0 }
+          ], { duration: 1900 + Math.random() * 1300,
+               delay: Math.random() * 900, easing: "ease-in" });
+          anim.onfinish = (function (node) {
+            return function () { node.remove(); };
+          })(star);
+        }
+      }
+      function startFullComboFx() {
+        clearFullComboFx();
+        if (reducedMotion) return;
+        var box = document.getElementById("fullFx");
+        if (!box) return;
+        /* Bursts land on the choreography: FULL COMBO！ pop,
+           PERFECT！！ slam, THANK YOU！ rise, then a settling
+           volley. Lower quality tiers drop the later bursts. */
+        var bursts = [
+          [60, 0.5, 0.3], [420, 0.22, 0.24], [560, 0.78, 0.22],
+          [1050, 0.5, 0.18], [1600, 0.16, 0.4], [1750, 0.84, 0.38],
+          [2050, 0.5, 0.26], [2750, 0.3, 0.2], [2900, 0.7, 0.2],
+          [3550, 0.5, 0.3]
+        ];
+        if (qualityTier >= 1) bursts = bursts.slice(0, 7);
+        if (qualityTier >= 2) bursts = bursts.slice(0, 4);
+        bursts.forEach(function (b) {
+          fullFxTimers.push(setTimeout(function () {
+            spawnFirework(box, b[1], b[2]);
+          }, b[0]));
+        });
+        fullFxTimers.push(setTimeout(function () {
+          spawnFallingStars(box, qualityTier >= 2 ? 8 : qualityTier >= 1 ? 14 : 24);
+        }, 500));
+        fullFxTimers.push(setTimeout(function () {
+          spawnFallingStars(box, qualityTier >= 2 ? 5 : qualityTier >= 1 ? 9 : 16);
+        }, 2300));
       }
 
       /* ---------- the finale beat (the 間 before the score) ----------
@@ -8612,7 +8841,7 @@
          sound, pause is inert (pauseGame only acts while
          playing), and lane input is refused, so nothing about
          the run can change once the song is over. */
-      var FINALE_MS = 3000, FINALE_FULL_MS = 4100;
+      var FINALE_MS = 3000, FINALE_FULL_MS = 4700;
       var FINALE_SKIP_AFTER_MS = 500;
       var finale = null;     // the beat in progress, with the settled result
       var lastFinale = null; // last beat, for automated checks
@@ -8672,11 +8901,15 @@
         hypeDomLevel = hypeLevel;
         stage.setAttribute("data-hype", String(hypeLevel));
         el.crowd.setAttribute("data-hype", String(hypeLevel));
+        /* FULL COMBO: rig, crowd and troupe all at their peak
+           for the whole beat, whatever the last frames did. */
+        el.crowd.classList.toggle("full", f.full);
+        el.troupe.classList.toggle("full", f.full);
         setDancerCount(maxDancerCount, true);
         comboFlashTier = 3;
         /* The crowd jumps as one through the applause, the rig
            flaring with each jump, settling as the beat ends. */
-        (f.full ? [0, 650, 1300, 2000, 2800, 3550]
+        (f.full ? [0, 650, 1300, 2000, 2800, 3550, 4200]
                 : [0, 650, 1300, 2000]).forEach(function (at, i) {
           f.jumpTimers.push(setTimeout(function () {
             if (finale !== f || f.leaving) return;
@@ -8686,9 +8919,20 @@
         });
         /* The room erupts -- a big cheer and applause, bigger,
            longer and with finger whistles for FULL COMBO -- and
-           THANK YOU！ bursts in the same breath. */
+           THANK YOU！ bursts in the same breath. A FULL COMBO
+           also throws fireworks and falling stars over the
+           whole stage, and Kill Me shouts 「パーフェクト！！」
+           as PERFECT！！ slams in (touch-sound OFF keeps her
+           quiet, like the rest of the finale sounds). */
         playFinishCheer(f.full);
         showThankYou(f.full);
+        if (f.full) {
+          startFullComboFx();
+          f.jumpTimers.push(setTimeout(function () {
+            if (finale !== f || f.leaving) return;
+            if (touchSoundOn) playVoice("fullcombo", { reason: "fullcombo" });
+          }, 420));
+        }
         f.timer = setTimeout(function () { leaveFinale(false); },
           f.durationMs);
       }
@@ -8700,6 +8944,8 @@
         clearTimeout(f.timer);
         f.jumpTimers.forEach(clearTimeout);
         f.timer = 0; f.jumpTimers = [];
+        clearFullComboFx();
+        if (activeVoice && activeVoice.id === "fullcombo") stopActiveVoice();
         /* The applause settles under the fade, so the clear BGM
            arrives on a quiet room even when the beat is skipped
            at its loudest. A skip fades a touch faster. */
@@ -13930,6 +14176,10 @@
             stageFinale: stage.classList.contains("finale"),
             inGame: stage.classList.contains("in-game"),
             thankYou: el.thankYou.className,
+            fullFxNodes: document.getElementById("fullFx").childElementCount,
+            fullFxCap: fullFxCap(),
+            troupeFull: el.troupe.classList.contains("full"),
+            crowdFull: el.crowd.classList.contains("full"),
             fade: el.finaleFade.className,
             resultOpen: el.result.classList.contains("open")
           };

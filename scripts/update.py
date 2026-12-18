@@ -67,23 +67,38 @@ def note_articles(limit=6):
 
 
 def ensure_assets():
-    """Materialize og.jpg / favicon.png from base64 text in assets/.
+    """Materialize binary images from base64 text in assets/.
 
     The images are stored as text because they were added through a
     text-only channel; this runs in GitHub Actions, which can then
-    commit the real binary files. Returns True if anything was created.
+    commit the real binary files. Covers the site og.jpg / favicon.png
+    and the オトゲゲ部 game icon / share-preview images under
+    otogegebu/. Returns True if anything was created or updated.
     """
     import base64
     import subprocess
 
     root = OUT.parent
+    # (base64 source in assets/, target path relative to repo root)
+    items = [
+        ("og.jpg.b64", "og.jpg"),
+        ("favicon.png.b64", "favicon.png"),
+        ("otogegebu-og.jpg.b64", "otogegebu/og.jpg"),
+        ("otogegebu-icon-180.png.b64", "otogegebu/icon-180.png"),
+        ("otogegebu-icon-192.png.b64", "otogegebu/icon-192.png"),
+        ("otogegebu-icon-512.png.b64", "otogegebu/icon-512.png"),
+    ]
     created = []
-    for name in ("og.jpg", "favicon.png"):
-        target = root / name
-        source = root / "assets" / f"{name}.b64"
-        if not target.exists() and source.exists():
-            target.write_bytes(base64.b64decode(source.read_text()))
-            created.append(name)
+    for source_name, target_name in items:
+        source = root / "assets" / source_name
+        target = root / target_name
+        if not source.exists():
+            continue
+        data = base64.b64decode(source.read_text())
+        if not target.exists() or target.read_bytes() != data:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            created.append(target_name)
     if created:
         subprocess.run(["git", "add", *created], cwd=root, check=False)
         print(f"Created assets: {', '.join(created)}")

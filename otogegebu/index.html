@@ -1925,6 +1925,102 @@
       #finaleFade.fast { transition-duration: 0.22s; }
 
       /* ---------- Overlays ---------- */
+
+      /* ---------- 2P versus (trial) ---------- */
+      #versusHud[hidden], #vsEntry[hidden], #vsLobby[hidden],
+      #vsResultPanel[hidden], #vsBackBtn[hidden] { display: none !important; }
+      #versusHud {
+        position: absolute; z-index: 6; pointer-events: none;
+        top: calc(max(env(safe-area-inset-top, 0px), 0px) + 66px);
+        left: 50%; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 8px;
+        max-width: 96vw; white-space: nowrap; overflow: hidden;
+        padding: 5px 14px; border-radius: 999px;
+        background: rgba(10, 5, 24, 0.78);
+        border: 1px solid rgba(255, 92, 216, 0.65);
+        box-shadow: 0 0 16px rgba(255, 79, 216, 0.4);
+        font-family: Oswald, "Zen Kaku Gothic New", sans-serif;
+        font-size: 13px; font-weight: 700; color: #fff;
+        font-variant-numeric: tabular-nums;
+      }
+      #versusHud .vs-hud-label { color: var(--cyan); letter-spacing: 0.18em; font-size: 11px; }
+      #versusHud .vs-name { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+      #vsHudScore { color: #ffe3f4; text-shadow: 0 0 10px rgba(255, 79, 216, 0.8); }
+      #vsHudCombo { color: var(--pink-soft); font-size: 11.5px; }
+      #vsHudLead.win { color: #37e08b; text-shadow: 0 0 10px rgba(55, 224, 139, 0.8); }
+      #vsHudLead.lose { color: #ff5c7a; text-shadow: 0 0 10px rgba(255, 47, 90, 0.8); }
+      #vsHudLead.even { color: #cfc4e8; }
+      .vs-note { text-align: center; margin: 0; font-size: 13px; font-weight: 700;
+        line-height: 1.7; color: var(--pink-soft); }
+      .vs-field-label { font-size: 11px; font-weight: 900; letter-spacing: 0.3em; color: var(--pink); }
+      .vs-input {
+        width: 100%; box-sizing: border-box; appearance: none;
+        background: rgba(10, 5, 24, 0.8); color: #fff;
+        border: 1px solid rgba(167, 120, 255, 0.55); border-radius: 12px;
+        padding: 12px 14px; font: inherit; font-size: 16px; font-weight: 700;
+        text-align: center; outline: none;
+      }
+      .vs-input:focus { border-color: rgba(255, 92, 216, 0.95);
+        box-shadow: 0 0 16px rgba(255, 79, 216, 0.45); }
+      #vsCodeInput { font-family: Oswald, sans-serif; font-size: 24px;
+        letter-spacing: 0.42em; text-indent: 0.42em; }
+      .vs-or { text-align: center; margin: 0; font-size: 12px; font-weight: 900;
+        letter-spacing: 0.3em; color: var(--muted); }
+      .vs-code-label { text-align: center; margin: 0; font-size: 11px; font-weight: 900;
+        letter-spacing: 0.34em; color: var(--pink); }
+      #vsCodeBig { text-align: center; font-family: Oswald, sans-serif;
+        font-size: 46px; font-weight: 700; line-height: 1.1;
+        letter-spacing: 0.3em; text-indent: 0.3em; color: #fff;
+        text-shadow: 0 0 22px rgba(56, 200, 245, 0.9); }
+      .vs-players { display: flex; flex-direction: column; gap: 8px; }
+      .vs-player {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 14px; border-radius: 13px;
+        background: linear-gradient(140deg, rgba(38, 16, 64, 0.88), rgba(14, 7, 28, 0.88));
+        border: 1px solid rgba(167, 120, 255, 0.4);
+        font-weight: 700; color: #fff;
+      }
+      .vs-player .vs-role { font-size: 10.5px; font-weight: 900;
+        letter-spacing: 0.24em; color: var(--cyan); flex: none; }
+      .vs-player .vs-name { flex: 1; min-width: 0; overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap; }
+      .vs-badge { flex: none; font-size: 11px; font-weight: 900;
+        letter-spacing: 0.12em; padding: 3px 10px; border-radius: 999px;
+        border: 1px solid rgba(167, 120, 255, 0.5); color: var(--muted); }
+      .vs-badge.ready { color: #0a1f14; background: #37e08b; border-color: #37e08b;
+        box-shadow: 0 0 14px rgba(55, 224, 139, 0.7); }
+      .pick-row.vs-diffs { grid-template-columns: 1fr 1fr 1fr; }
+      #versusScreen .pick-btn:disabled { opacity: 0.55; cursor: default; }
+      #vsStatus { text-align: center; margin: 0; min-height: 1.5em;
+        font-size: 13px; font-weight: 700; line-height: 1.6; color: #ffe3f4; }
+      #vsStatus.error { color: #ff8fa8; }
+      #vsResultPanel {
+        margin: 10px 0 4px; padding: 14px 16px 16px; border-radius: 16px;
+        background: linear-gradient(150deg, rgba(74, 20, 110, 0.55), rgba(14, 7, 28, 0.85));
+        border: 1px solid rgba(255, 92, 216, 0.6);
+        box-shadow: 0 0 22px rgba(255, 79, 216, 0.35);
+      }
+      #vsVerdict { text-align: center; margin: 0 0 8px;
+        font-family: Oswald, "Zen Kaku Gothic New", sans-serif;
+        font-size: clamp(30px, 9vw, 40px); font-weight: 700;
+        letter-spacing: 0.14em; text-indent: 0.14em; color: #fff;
+        text-shadow: 0 0 20px rgba(255, 79, 216, 0.85); }
+      #vsVerdict.win, #vsVerdict.lose, #vsVerdict.draw {
+        font-size: clamp(58px, 17vw, 84px); line-height: 1.05;
+        letter-spacing: 0.18em; text-indent: 0.18em; }
+      #vsVerdict.win { color: #ffe93c;
+        text-shadow: 0 0 34px rgba(255, 201, 61, 0.95),
+          0 0 70px rgba(255, 143, 28, 0.6); }
+      #vsVerdict.lose { color: #8fb8ff;
+        text-shadow: 0 0 30px rgba(56, 140, 255, 0.8); }
+      #vsVerdict.draw { color: #7df0ff;
+        text-shadow: 0 0 30px rgba(56, 200, 245, 0.85); }
+      .vs-result-row { display: flex; justify-content: space-between; gap: 12px;
+        padding: 4px 2px; font-weight: 700; color: #fff;
+        font-variant-numeric: tabular-nums; }
+      .vs-result-row .vs-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #vsResultNote { text-align: center; margin: 6px 0 10px;
+        font-size: 12.5px; font-weight: 700; color: var(--pink-soft); }
       .overlay {
         position: absolute; inset: 0; z-index: 10;
         display: none;
@@ -2876,13 +2972,13 @@
         100% { filter: brightness(1) saturate(1); }
       }
       .title-menu {
-        display: flex; flex-direction: column; gap: 12px;
+        display: flex; flex-direction: column; gap: 9px;
         width: min(100%, 460px);
-        margin: auto auto 0; padding: 20px 22px 4px;
+        margin: auto auto 0; padding: 12px 22px 4px;
       }
       .menu-btn {
         appearance: none; cursor: pointer; border: 0; color: #fff;
-        min-height: 62px; width: 100%;
+        min-height: 56px; width: 100%;
         clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
         background: linear-gradient(120deg, rgba(74, 20, 110, 0.85), rgba(18, 7, 34, 0.9));
@@ -2893,7 +2989,7 @@
       }
       .menu-btn:active { transform: scale(0.985); }
       .menu-btn.primary {
-        min-height: 74px;
+        min-height: 68px;
         background: linear-gradient(100deg, #ff2f96, #c026d3 55%, #7c3aed);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
         filter: drop-shadow(0 10px 28px rgba(255, 47, 150, 0.55));
@@ -4604,6 +4700,11 @@
           </button>
         </div>
       </div>
+      <div id="versusHud" hidden>
+        <span class="vs-hud-label">相手</span><span class="vs-name" id="vsHudName"></span>
+        <span id="vsHudScore">0</span><span id="vsHudCombo">0 COMBO</span>
+        <span id="vsHudLead" class="even"><span id="vsHudLeadWord">同点</span> <span id="vsHudLeadDiff"></span></span>
+      </div>
       <div id="comboWrap"><div id="comboNum">0</div><div id="comboMult" aria-label="スコア倍率">×1</div><div class="label">COMBO</div></div>
       <div id="judgment" aria-live="off"></div>
       <div id="edgeFlash" aria-hidden="true"></div>
@@ -4708,6 +4809,7 @@
           </div>
           <nav class="title-menu" aria-label="メインメニュー">
             <button id="menuStartBtn" class="menu-btn primary" type="button"><span class="menu-main">GAME START</span><span class="menu-sub">楽曲選択へ</span></button>
+            <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対戦</span><span class="menu-sub">オンライン2人対戦</span></button>
             <button id="menuCollectionBtn" class="menu-btn" type="button"><span class="menu-main">コレクション</span><span class="menu-sub" id="menuCollectionSub">COLLECTION ROOM</span></button>
             <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター</span><span class="menu-sub" id="menuCharacterSub">CHARACTER ・ キルミー</span></button>
             <button id="menuScoresBtn" class="menu-btn" type="button"><span class="menu-main">ハイスコア</span><span class="menu-sub">ONLINE TOP 10</span></button>
@@ -4791,6 +4893,63 @@
               <button class="sound-toggle" type="button" aria-pressed="true" aria-label="タッチ音の切り替え">タッチ音<span class="state">ON</span></button>
             </div>
             <button id="selectBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2P versus (trial): room code over Firestore -->
+      <section id="versusScreen" class="overlay">
+        <div class="sheet">
+          <div class="screen-head">
+            <p class="kicker">2P VERSUS</p>
+            <h2 class="screen-title">対戦</h2>
+          </div>
+          <div class="title-body">
+            <p class="vs-note">離れた相手と同時にスタートして、スコアで対戦！<br />部屋を作って6桁コードを伝えるか、コードを入れて入室してね。</p>
+            <div id="vsEntry">
+              <div class="picker">
+                <span class="vs-field-label">名前</span>
+                <input id="vsName" class="vs-input" type="text" placeholder="名前（12文字まで）"
+                       autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="対戦で表示する名前（12文字まで）" />
+              </div>
+              <div class="spacer"></div>
+              <button id="vsCreateBtn" class="start-btn" type="button">部屋を作る</button>
+              <p class="vs-or">または</p>
+              <input id="vsCodeInput" class="vs-input" type="text" inputmode="numeric" pattern="[0-9]*"
+                     placeholder="6桁コード" autocomplete="off" enterkeyhint="go" aria-label="部屋コード（6桁）" />
+              <div class="spacer"></div>
+              <button id="vsJoinBtn" class="ghost-btn" type="button">コードで入る</button>
+            </div>
+            <div id="vsLobby" hidden>
+              <p class="vs-code-label">部屋コード</p>
+              <div id="vsCodeBig">------</div>
+              <div class="vs-players">
+                <div class="vs-player"><span class="vs-role">ホスト</span><span class="vs-name" id="vsHostName"></span><span class="vs-badge" id="vsHostBadge">準備中</span></div>
+                <div class="vs-player"><span class="vs-role">ゲスト</span><span class="vs-name" id="vsGuestName"></span><span class="vs-badge" id="vsGuestBadge">待機中…</span></div>
+              </div>
+              <div class="picker">
+                <span class="picker-label">曲</span>
+                <div class="pick-row songs">
+                  <button class="pick-btn" type="button" data-vs-song="alpha" aria-pressed="false"><span class="pick-name">alpha</span><span class="pick-sub">BPM 135</span></button>
+                  <button class="pick-btn" type="button" data-vs-song="killme" aria-pressed="false"><span class="pick-name">KILL Me BaBY</span><span class="pick-sub">BPM 140</span></button>
+                  <button class="pick-btn" type="button" data-vs-song="zeta" aria-pressed="false"><span class="pick-name">ZETA</span><span class="pick-sub">BPM 200</span></button>
+                </div>
+              </div>
+              <div class="picker">
+                <span class="picker-label">難易度</span>
+                <div class="pick-row diffs vs-diffs">
+                  <button class="pick-btn" type="button" data-vs-diff="EASY" aria-pressed="false"><span class="pick-name">EASY</span></button>
+                  <button class="pick-btn" type="button" data-vs-diff="NORMAL" aria-pressed="false"><span class="pick-name">NORMAL</span></button>
+                  <button class="pick-btn" type="button" data-vs-diff="HARD" aria-pressed="false"><span class="pick-name">HARD</span></button>
+                </div>
+              </div>
+              <p class="vs-note" id="vsPickNote">曲と難易度を選んでね</p>
+              <button id="vsReadyBtn" class="start-btn" type="button">準備OK！</button>
+              <button id="vsLeaveBtn" class="ghost-btn" type="button">部屋を出る</button>
+            </div>
+            <p id="vsStatus" role="status" aria-live="polite"></p>
+            <div class="spacer"></div>
+            <button id="vsBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
           </div>
         </div>
       </section>
@@ -5037,6 +5196,16 @@
             <p class="title-get-list" id="titleGetList"></p>
           </div>
           <p id="roomItemNote" hidden></p>
+          <div id="vsResultPanel" hidden>
+            <p id="vsVerdict">勝敗判定中…</p>
+            <div class="vs-result-row"><span class="vs-name" id="vsMyName"></span><span id="vsMyScore">0</span></div>
+            <div class="vs-result-row"><span class="vs-name" id="vsOppName"></span><span id="vsOppScore">0</span></div>
+            <p id="vsResultNote"></p>
+            <div class="btn-row">
+              <button id="vsRematchBtn" class="start-btn" type="button">再戦</button>
+              <button id="vsExitBtn" class="ghost-btn" type="button">退出</button>
+            </div>
+          </div>
           <div id="recordBox">
             <p id="recordTitle">★ スコア登録</p>
             <div class="record-form">
@@ -8418,6 +8587,7 @@
         manual: document.getElementById("manualScreen"),
         collection: document.getElementById("collectionScreen"),
         character: document.getElementById("characterScreen"),
+        versus: document.getElementById("versusScreen"),
         pause: document.getElementById("pauseScreen"),
         result: document.getElementById("resultScreen"),
         startBtn: document.getElementById("startBtn"),
@@ -12363,7 +12533,8 @@
         if (name !== "result") { hideArtworkGet(); hideHellUnlock(); }
         if (name === "title" || name === "select" ||
             name === "scores" || name === "manual" ||
-            name === "collection" || name === "character") {
+            name === "collection" || name === "character" ||
+            name === "versus") {
           setBgmPhase("menu");
           menuScreen = name;
           /* Menus are title-BGM territory only: the clear BGM
@@ -12387,6 +12558,7 @@
         el.manual.classList.toggle("open", name === "manual");
         el.collection.classList.toggle("open", name === "collection");
         el.character.classList.toggle("open", name === "character");
+        el.versus.classList.toggle("open", name === "versus");
         el.pause.classList.toggle("open", name === "pause");
         el.result.classList.toggle("open", name === "result");
         stage.classList.toggle("in-game", name === "game" || name === "pause");
@@ -19914,6 +20086,737 @@
         devUnlockCollection: devUnlockCollection,
         devResetProgress: devResetProgress
       };
+
+      /* ---------- 2P versus (trial) ----------
+         Two players, one Firestore room document (rooms/{6-digit
+         code}) over the same REST path as the online ranking.
+         The host picks song/difficulty; when both are ready the
+         host stamps a shared startAt a few seconds ahead and each
+         client begins its own 3-2-1 countdown so GO! lands on
+         startAt. During play each side PATCHes its score/combo a
+         couple of times a second (fire-and-forget, one in flight)
+         and polls the room for the rival's -- a few tiny requests,
+         nothing in the render loop. Any failure leaves the run
+         itself untouched: the HUD notes the lost contact and the
+         song plays out as a normal solo run, still registrable
+         on the ranking. Versus offers the three base songs on
+         EASY/NORMAL/HARD only, so both players can always play
+         the host's pick (no locked HELL / hidden song). */
+      var VS_SONGS = ["alpha", "killme", "zeta"];
+      var VS_DIFFS = ["EASY", "NORMAL", "HARD"];
+      var VS = null; // live session, null when not in a room
+      var vsEl = {};
+      ["versusHud", "vsHudName", "vsHudScore", "vsHudCombo", "vsHudLead",
+       "vsHudLeadWord", "vsHudLeadDiff", "vsEntry", "vsLobby", "vsName",
+       "vsCodeInput", "vsCreateBtn", "vsJoinBtn", "vsCodeBig", "vsHostName",
+       "vsGuestName", "vsHostBadge", "vsGuestBadge", "vsPickNote",
+       "vsReadyBtn", "vsLeaveBtn", "vsStatus", "vsBackBtn", "vsResultPanel",
+       "vsVerdict", "vsMyName", "vsMyScore", "vsOppName", "vsOppScore",
+       "vsResultNote", "vsRematchBtn", "vsExitBtn"].forEach(function (id) {
+        vsEl[id] = document.getElementById(id);
+      });
+
+      function vsStatus(text, isError) {
+        vsEl.vsStatus.textContent = text || "";
+        vsEl.vsStatus.classList.toggle("error", !!isError);
+      }
+      function vsFmt(n) {
+        return Math.max(0, Math.floor(Number(n) || 0))
+          .toLocaleString("en-US");
+      }
+      function vsMyName() {
+        var name = String(vsEl.vsName.value || "").trim();
+        name = Array.from(name).slice(0, 12).join("");
+        return name || "PLAYER";
+      }
+      /* Firestore field codecs for the flat room document. */
+      function vsEncode(obj) {
+        var fields = {};
+        Object.keys(obj).forEach(function (k) {
+          var v = obj[k];
+          if (typeof v === "boolean") fields[k] = { booleanValue: v };
+          else if (typeof v === "number") {
+            fields[k] = { integerValue: String(Math.floor(v)) };
+          } else fields[k] = { stringValue: String(v) };
+        });
+        return fields;
+      }
+      function vsDecode(doc) {
+        var out = { _updateTime: (doc && doc.updateTime) || "" };
+        var f = (doc && doc.fields) || {};
+        Object.keys(f).forEach(function (k) {
+          var v = f[k];
+          if (v.stringValue !== undefined) out[k] = v.stringValue;
+          else if (v.integerValue !== undefined) out[k] = Number(v.integerValue);
+          else if (v.booleanValue !== undefined) out[k] = !!v.booleanValue;
+          else if (v.timestampValue !== undefined) out[k] = v.timestampValue;
+        });
+        return out;
+      }
+      function vsRequest(method, path, body) {
+        var sep = path.indexOf("?") >= 0 ? "&" : "?";
+        return fetchWithTimeout(FIRESTORE_BASE + path + sep +
+          "key=" + FIRESTORE_KEY, {
+          method: method,
+          headers: { "Content-Type": "application/json" },
+          body: body ? JSON.stringify(body) : undefined
+        }, 6000).then(function (res) {
+          return res.json().catch(function () { return null; })
+            .then(function (json) {
+              return { status: res.status, ok: res.ok, json: json };
+            });
+        });
+      }
+      function vsGetRoom(code) {
+        return vsRequest("GET", "/rooms/" + code).then(function (r) {
+          if (r.ok) return vsDecode(r.json);
+          var err = new Error("room get " + r.status);
+          err.status = r.status;
+          throw err;
+        });
+      }
+      function vsPatch(fields, updateTime) {
+        if (!VS) return Promise.resolve(null);
+        var mask = Object.keys(fields).map(function (k) {
+          return "updateMask.fieldPaths=" + encodeURIComponent(k);
+        }).join("&");
+        var path = "/rooms/" + VS.code + "?" + mask;
+        if (updateTime) {
+          path += "&currentDocument.updateTime=" +
+            encodeURIComponent(updateTime);
+        }
+        return vsRequest("PATCH", path, { fields: vsEncode(fields) });
+      }
+      function vsErrorText(err) {
+        return err && err.status === 403
+          ? "対戦のサーバー設定がまだ有効になっていません"
+          : "通信エラー。電波のいいところで試してね";
+      }
+      function vsPrefix() { return VS.role === "host" ? "host" : "guest"; }
+      function vsOtherPrefix() { return VS.role === "host" ? "guest" : "host"; }
+      function vsRoomDefaults() {
+        return {
+          hostId: "", guestId: "", hostName: "", guestName: "",
+          hostChar: "killme", guestChar: "killme",
+          song: "alpha", diff: "NORMAL", phase: "lobby",
+          hostReady: false, guestReady: false,
+          hostScore: 0, guestScore: 0, hostCombo: 0, guestCombo: 0,
+          hostMaxCombo: 0, guestMaxCombo: 0,
+          hostDone: false, guestDone: false,
+          startAt: 0, round: 1, hostSeen: 0, guestSeen: 0
+        };
+      }
+      function vsNewSession(code, role, room) {
+        VS = {
+          code: code, role: role,
+          myId: randomDocId(),
+          room: Object.assign(vsRoomDefaults(), room || {}),
+          phase: "lobby", // lobby | starting | playing | result
+          pollTimer: 0, startTimer: 0, writeBusy: false,
+          lastWriteAt: 0, lastSentScore: -1, lastSentCombo: -1,
+          startedRound: 0, startSentRound: 0,
+          resultSent: false, resultAt: 0, verdictDone: false,
+          errors: 0, oppGone: false
+        };
+        return VS;
+      }
+      function vsShowLobby() {
+        vsEl.vsEntry.hidden = true;
+        vsEl.vsLobby.hidden = false;
+        vsEl.vsBackBtn.hidden = true;
+        vsEl.vsCodeBig.textContent = VS.code;
+        vsEl.vsPickNote.textContent = VS.role === "host"
+          ? "曲と難易度を選んでね" : "曲と難易度はホストが選びます";
+        document.querySelectorAll("[data-vs-song],[data-vs-diff]")
+          .forEach(function (btn) { btn.disabled = VS.role !== "host"; });
+        vsRenderLobby();
+      }
+      function vsShowEntry() {
+        vsEl.vsEntry.hidden = false;
+        vsEl.vsLobby.hidden = true;
+        vsEl.vsBackBtn.hidden = false;
+        vsEl.vsCreateBtn.disabled = false;
+        vsEl.vsJoinBtn.disabled = false;
+      }
+      function vsBadge(elBadge, present, ready) {
+        elBadge.textContent = !present ? "待機中…"
+          : ready ? "準備OK" : "準備中";
+        elBadge.classList.toggle("ready", !!(present && ready));
+      }
+      function vsRenderLobby() {
+        if (!VS) return;
+        var r = VS.room;
+        vsEl.vsHostName.textContent = r.hostName || "";
+        vsEl.vsGuestName.textContent = r.guestName || "";
+        vsBadge(vsEl.vsHostBadge, !!r.hostId, r.hostReady);
+        vsBadge(vsEl.vsGuestBadge, !!r.guestId, r.guestReady);
+        document.querySelectorAll("[data-vs-song]").forEach(function (btn) {
+          var on = btn.getAttribute("data-vs-song") === r.song;
+          btn.classList.toggle("selected", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        document.querySelectorAll("[data-vs-diff]").forEach(function (btn) {
+          var on = btn.getAttribute("data-vs-diff") === r.diff;
+          btn.classList.toggle("selected", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var myReady = !!r[vsPrefix() + "Ready"];
+        vsEl.vsReadyBtn.textContent = myReady
+          ? "準備OKを取り消す" : "準備OK！";
+        vsEl.vsReadyBtn.disabled =
+          r.phase !== "lobby" || VS.phase !== "lobby";
+      }
+      /* Keep the local selection (and its audio load) matched to
+         the room while in the lobby, so GO! never waits on a
+         song switch. */
+      function vsSyncSelection() {
+        var r = VS.room;
+        if (VS_SONGS.indexOf(r.song) < 0 ||
+            VS_DIFFS.indexOf(r.diff) < 0) return;
+        if (songId !== r.song || difficulty !== r.diff) {
+          songId = r.song;
+          difficulty = r.diff;
+          applySelection();
+        }
+      }
+      function vsCreateRoom(attempt) {
+        attempt = attempt || 0;
+        var code = String(Math.floor(100000 + Math.random() * 900000));
+        var fields = vsRoomDefaults();
+        fields.hostId = randomDocId();
+        fields.hostName = vsMyName();
+        fields.hostChar = selectedCharacter();
+        fields.song = VS_SONGS.indexOf(songId) >= 0 ? songId : "alpha";
+        fields.diff = VS_DIFFS.indexOf(difficulty) >= 0
+          ? difficulty : "NORMAL";
+        fields.hostSeen = Date.now();
+        var body = { writes: [{
+          update: {
+            name: "projects/otogegebu-198df/databases/(default)" +
+              "/documents/rooms/" + code,
+            fields: vsEncode(fields)
+          },
+          updateTransforms: [{ fieldPath: "createdAt",
+            setToServerValue: "REQUEST_TIME" }],
+          currentDocument: { exists: false }
+        }] };
+        return firestorePost(":commit", body).then(function (r) {
+          if (r.ok) {
+            vsNewSession(code, "host", fields);
+            VS.myId = fields.hostId;
+            vsShowLobby();
+            vsSyncSelection();
+            vsStatus("相手を待っています。コードを伝えてね");
+            vsPollLoop();
+            return;
+          }
+          var status = r.json && r.json.error && r.json.error.status;
+          if ((r.status === 409 || status === "ALREADY_EXISTS") &&
+              attempt < 6) {
+            /* Code taken: an abandoned room (2h+) may be cleared
+               and reused, otherwise just draw another code. */
+            return vsGetRoom(code).then(function (room) {
+              var created = Date.parse(room.createdAt || "");
+              if (created && Date.now() - created > 2 * 3600 * 1000) {
+                return vsRequest("DELETE", "/rooms/" + code)
+                  .then(function () { return vsCreateRoom(attempt + 1); });
+              }
+              return vsCreateRoom(attempt + 1);
+            }).catch(function () { return vsCreateRoom(attempt + 1); });
+          }
+          var err = new Error("room create " + r.status);
+          err.status = r.status;
+          throw err;
+        });
+      }
+      function vsJoinRoom(code) {
+        return vsGetRoom(code).then(function (room) {
+          room = Object.assign(vsRoomDefaults(), room);
+          if (room.phase === "closed" || !room.hostId) {
+            vsStatus("ホストが退出しました", true);
+            return;
+          }
+          if (room.phase !== "lobby") {
+            vsStatus("その部屋は対戦中です", true);
+            return;
+          }
+          if (room.guestId) {
+            vsStatus("その部屋は満員です（2人まで）", true);
+            return;
+          }
+          vsNewSession(code, "guest", room);
+          var fields = {};
+          fields.guestId = VS.myId;
+          fields.guestName = vsMyName();
+          fields.guestChar = selectedCharacter();
+          fields.guestReady = false;
+          fields.guestScore = 0; fields.guestCombo = 0;
+          fields.guestMaxCombo = 0; fields.guestDone = false;
+          fields.guestSeen = Date.now();
+          return vsPatch(fields, room._updateTime).then(function (r) {
+            if (!r || !r.ok) {
+              VS = null;
+              vsStatus(r && r.status === 403
+                ? vsErrorText({ status: 403 })
+                : "その部屋は満員です（2人まで）", true);
+              vsShowEntry();
+              return;
+            }
+            Object.assign(VS.room, fields);
+            vsShowLobby();
+            vsSyncSelection();
+            vsStatus("相手が入室しました。両方「準備OK！」で開始");
+            vsPollLoop();
+          });
+        }).catch(function (err) {
+          VS = null;
+          vsStatus(err && err.status === 404
+            ? "そのコードの部屋が見つかりません"
+            : vsErrorText(err), true);
+          vsShowEntry();
+        });
+      }
+      function vsEndSession(message, isError) {
+        if (!VS) { vsShowEntry(); return; }
+        clearTimeout(VS.pollTimer);
+        clearTimeout(VS.startTimer);
+        VS = null;
+        vsEl.versusHud.hidden = true;
+        vsEl.vsResultPanel.hidden = true;
+        document.getElementById("pauseBtn").style.display = "";
+        document.getElementById("restartBtn").hidden = false;
+        document.getElementById("retryBtn").hidden = false;
+        document.getElementById("toSelectBtn").hidden = false;
+        vsShowEntry();
+        vsStatus(message || "", isError);
+      }
+      function vsLeaveRoom(toTitleAfter) {
+        if (!VS) {
+          if (toTitleAfter) toTitle("title");
+          else showScreen("title");
+          return;
+        }
+        var fields = {};
+        if (VS.role === "host") {
+          fields.phase = "closed";
+          fields.hostReady = false;
+        } else {
+          fields.guestId = ""; fields.guestName = "";
+          fields.guestReady = false; fields.guestDone = false;
+        }
+        var patch = vsPatch(fields).catch(function () {});
+        vsEndSession("部屋を出ました");
+        if (toTitleAfter) toTitle("title");
+        else showScreen("title");
+        return patch;
+      }
+      /* Ready tap doubles as the audio unlock gesture, so the
+         scheduled start a few seconds later can play the song
+         without another tap (iOS included, once unlocked). */
+      function vsUnlockAudio() {
+        initTouchAudio();
+        setMediaSource(audio, currentSong().audio);
+        audio.muted = true;
+        var p = audio.play();
+        var settle = function () {
+          audio.pause();
+          try { audio.currentTime = 0; } catch (e) {}
+          audio.muted = false;
+        };
+        if (p && p.then) p.then(settle).catch(function () {
+          audio.muted = false;
+        });
+      }
+      function vsToggleReady() {
+        if (!VS || VS.phase !== "lobby" || VS.room.phase !== "lobby") return;
+        vsSyncSelection();
+        vsUnlockAudio();
+        var prefix = vsPrefix();
+        var fields = {};
+        fields[prefix + "Ready"] = !VS.room[prefix + "Ready"];
+        fields[prefix + "Name"] = vsMyName();
+        fields[prefix + "Char"] = selectedCharacter();
+        fields[prefix + "Seen"] = Date.now();
+        Object.assign(VS.room, fields);
+        vsRenderLobby();
+        vsPatch(fields).catch(function () {});
+      }
+      function vsHostPick(song, diff) {
+        if (!VS || VS.role !== "host" || VS.phase !== "lobby") return;
+        var fields = {
+          song: song || VS.room.song,
+          diff: diff || VS.room.diff,
+          hostReady: false, guestReady: false,
+          hostSeen: Date.now()
+        };
+        Object.assign(VS.room, fields);
+        vsRenderLobby();
+        vsSyncSelection();
+        vsPatch(fields).catch(function () {});
+      }
+      function vsScheduleStart() {
+        var r = VS.room;
+        if (VS.startedRound === r.round) return;
+        VS.startedRound = r.round;
+        VS.phase = "starting";
+        vsStatus("まもなく開始…");
+        vsRenderLobby();
+        var song = SONGS[r.song] || currentSong();
+        var countinMs = 3 * (song.countinBeat || 60 / song.bpm) * 1000;
+        var delay = Math.max(0, r.startAt - countinMs - Date.now());
+        clearTimeout(VS.startTimer);
+        VS.startTimer = setTimeout(vsBeginPlay, delay);
+      }
+      function vsBeginPlay() {
+        if (!VS || VS.phase !== "starting") return;
+        VS.phase = "playing";
+        VS.resultSent = false;
+        VS.verdictDone = false;
+        VS.oppGone = false;
+        VS.lastSentScore = -1;
+        vsSyncSelection();
+        vsEl.vsHudName.textContent =
+          VS.room[vsOtherPrefix() + "Name"] || "";
+        vsUpdateHud();
+        vsEl.versusHud.hidden = false;
+        document.getElementById("pauseBtn").style.display = "none";
+        document.getElementById("restartBtn").hidden = true;
+        startGame();
+      }
+      function vsUpdateHud() {
+        if (!VS) return;
+        var opp = vsOtherPrefix();
+        var oppScore = Number(VS.room[opp + "Score"]) || 0;
+        vsEl.vsHudName.textContent = VS.room[opp + "Name"] || "";
+        vsEl.vsHudScore.textContent = vsFmt(oppScore);
+        vsEl.vsHudCombo.textContent =
+          (Number(VS.room[opp + "Combo"]) || 0) + " COMBO";
+        var diff = score - oppScore;
+        vsEl.vsHudLead.className = diff > 0 ? "win"
+          : diff < 0 ? "lose" : "even";
+        vsEl.vsHudLeadWord.textContent = VS.oppGone
+          ? "相手が切断しました"
+          : diff > 0 ? "勝ってる" : diff < 0 ? "負けてる" : "同点";
+        vsEl.vsHudLeadDiff.textContent = diff === 0 || VS.oppGone
+          ? "" : (diff > 0 ? "+" : "-") + vsFmt(Math.abs(diff));
+      }
+      function vsWriteMine(force) {
+        if (!VS || VS.writeBusy) return;
+        var now = Date.now();
+        if (!force && score === VS.lastSentScore &&
+            combo === VS.lastSentCombo && now - VS.lastWriteAt < 2000) {
+          return;
+        }
+        var prefix = vsPrefix();
+        var fields = {};
+        fields[prefix + "Score"] = Math.max(0, Math.floor(score));
+        fields[prefix + "Combo"] = combo;
+        fields[prefix + "MaxCombo"] = maxCombo;
+        fields[prefix + "Seen"] = now;
+        if (VS.resultSent) fields[prefix + "Done"] = true;
+        VS.writeBusy = true;
+        VS.lastWriteAt = now;
+        VS.lastSentScore = score;
+        VS.lastSentCombo = combo;
+        vsPatch(fields).then(function () {
+          if (VS) VS.writeBusy = false;
+        }).catch(function () {
+          if (VS) VS.writeBusy = false;
+        });
+      }
+      function vsShowResultPanel() {
+        var opp = vsOtherPrefix();
+        vsEl.vsResultPanel.hidden = false;
+        vsEl.vsVerdict.textContent = "勝敗判定中…";
+        vsEl.vsVerdict.className = "";
+        vsEl.vsMyName.textContent = VS.room[vsPrefix() + "Name"] || "";
+        vsEl.vsOppName.textContent = VS.room[opp + "Name"] || "";
+        vsEl.vsMyScore.textContent = vsFmt(score);
+        vsEl.vsOppScore.textContent = vsFmt(VS.room[opp + "Score"]);
+        vsEl.vsResultNote.textContent = "相手の終了を待っています…";
+        document.getElementById("retryBtn").hidden = true;
+        document.getElementById("toSelectBtn").hidden = true;
+      }
+      function vsVerdict() {
+        if (!VS || VS.verdictDone) return;
+        var opp = vsOtherPrefix();
+        var oppDone = !!VS.room[opp + "Done"];
+        var oppSeen = Number(VS.room[opp + "Seen"]) || 0;
+        var oppStale = oppSeen > 0 && Date.now() - oppSeen > 10000;
+        var waited = Date.now() - VS.resultAt;
+        vsEl.vsOppScore.textContent = vsFmt(VS.room[opp + "Score"]);
+        if (!oppDone && !oppStale && waited < 90000) return;
+        VS.verdictDone = true;
+        var oppScore = Number(VS.room[opp + "Score"]) || 0;
+        var word, cls;
+        if (!oppDone && oppStale) { word = "WIN"; cls = "win"; }
+        else if (score > oppScore) { word = "WIN"; cls = "win"; }
+        else if (score < oppScore) { word = "LOSS"; cls = "lose"; }
+        else { word = "DRAW"; cls = "draw"; }
+        vsEl.vsVerdict.textContent = word;
+        vsEl.vsVerdict.className = cls;
+        vsEl.vsResultNote.textContent = !oppDone && oppStale
+          ? "相手が切断しました" : "";
+      }
+      function vsOnRoom(room) {
+        if (!VS) return;
+        VS.errors = 0;
+        VS.room = Object.assign(vsRoomDefaults(), room);
+        var r = VS.room;
+        var opp = vsOtherPrefix();
+        /* Host closed the room under us. */
+        if (VS.role === "guest" && (r.phase === "closed" || !r.hostId)) {
+          if (VS.phase === "playing" || VS.phase === "result") {
+            VS.oppGone = true;
+            if (VS.phase === "playing") vsUpdateHud();
+            else vsVerdict();
+          } else {
+            vsEndSession("ホストが退出しました", true);
+          }
+          return;
+        }
+        if (VS.phase === "lobby" || VS.phase === "starting") {
+          vsRenderLobby();
+          vsSyncSelection();
+          if (r.phase === "countdown" && r.startAt > 0 &&
+              r.hostReady && r.guestReady &&
+              r.startAt > Date.now() - 15000) {
+            vsScheduleStart();
+          } else if (VS.phase === "starting" && r.phase === "lobby") {
+            clearTimeout(VS.startTimer);
+            VS.phase = "lobby";
+            VS.startedRound = 0;
+          }
+          if (VS.phase === "lobby") {
+            if (!r[opp + "Id"]) {
+              vsStatus(VS.role === "host"
+                ? "相手を待っています。コードを伝えてね"
+                : "ホストの再戦待ち…");
+            } else if (r.phase === "lobby") {
+              vsStatus("相手が入室しました。両方「準備OK！」で開始");
+            }
+            /* Host stamps the shared start once both are ready. */
+            if (VS.role === "host" && r.phase === "lobby" &&
+                r.hostReady && r.guestReady && r.guestId &&
+                VS.startSentRound !== r.round) {
+              VS.startSentRound = r.round;
+              var fields = {
+                phase: "countdown",
+                startAt: Date.now() + 7000,
+                hostScore: 0, guestScore: 0,
+                hostCombo: 0, guestCombo: 0,
+                hostMaxCombo: 0, guestMaxCombo: 0,
+                hostDone: false, guestDone: false,
+                hostSeen: Date.now()
+              };
+              Object.assign(VS.room, fields);
+              vsPatch(fields).then(function (res) {
+                if (VS && (!res || !res.ok)) VS.startSentRound = 0;
+              }).catch(function () {
+                if (VS) VS.startSentRound = 0;
+              });
+              vsScheduleStart();
+            }
+          }
+          /* Lobby heartbeat so a vanished rival is visible. */
+          if (Date.now() - VS.lastWriteAt > 5000) {
+            VS.lastWriteAt = Date.now();
+            var seen = {};
+            seen[vsPrefix() + "Seen"] = Date.now();
+            vsPatch(seen).catch(function () {});
+          }
+        } else if (VS.phase === "playing" || VS.phase === "result") {
+          var oppSeen = Number(r[opp + "Seen"]) || 0;
+          VS.oppGone = !r[opp + "Id"] ||
+            (oppSeen > 0 && Date.now() - oppSeen > 10000 &&
+             !r[opp + "Done"]);
+          if (VS.phase === "playing") vsUpdateHud();
+          if (VS.phase === "result") vsVerdict();
+        }
+      }
+      function vsPollLoop() {
+        if (!VS) return;
+        var session = VS;
+        var tick = function () {
+          if (VS !== session) return;
+          /* Leaving the match by any other door (pause quit,
+             result title button) ends the session cleanly. */
+          if (VS.phase === "playing" && state === "title" &&
+              menuScreen === "select") {
+            /* startGame could not play the song: back to the
+               lobby, unready, rather than dropping the room. */
+            VS.phase = "lobby";
+            VS.startedRound = 0;
+            VS.startSentRound = 0;
+            vsEl.versusHud.hidden = true;
+            document.getElementById("pauseBtn").style.display = "";
+            document.getElementById("restartBtn").hidden = false;
+            var unready = {};
+            unready[vsPrefix() + "Ready"] = false;
+            Object.assign(VS.room, unready);
+            vsPatch(unready).catch(function () {});
+            showScreen("versus");
+            vsShowLobby();
+            vsStatus("開始できませんでした。もう一度準備OKしてね", true);
+          }
+          if ((VS.phase === "playing" || VS.phase === "result") &&
+              state === "title") {
+            vsLeaveRoom(false);
+            return;
+          }
+          if (VS.phase === "playing" && state === "result" &&
+              !VS.resultSent) {
+            VS.phase = "result";
+            VS.resultSent = true;
+            VS.resultAt = Date.now();
+            vsEl.versusHud.hidden = true;
+            document.getElementById("pauseBtn").style.display = "";
+            document.getElementById("restartBtn").hidden = false;
+            vsShowResultPanel();
+            vsWriteMine(true);
+          }
+          if (VS.phase === "playing" &&
+              (state === "countin" || state === "playing" ||
+               state === "paused" || state === "finale")) {
+            vsWriteMine(false);
+            vsUpdateHud();
+          }
+          if (VS.phase === "result" &&
+              Date.now() - VS.lastWriteAt > 2500) {
+            vsWriteMine(true);
+          }
+          vsGetRoom(VS.code).then(function (room) {
+            if (VS !== session) return;
+            vsOnRoom(room);
+          }).catch(function (err) {
+            if (VS !== session) return;
+            VS.errors++;
+            if (VS.phase === "lobby" || VS.phase === "starting") {
+              vsStatus(vsErrorText(err), true);
+            } else if (VS.phase === "playing" && VS.errors >= 3) {
+              vsEl.vsHudLeadWord.textContent =
+                "相手と通信できていません（そのまま続行）";
+              vsEl.vsHudLeadDiff.textContent = "";
+            }
+          }).then(function () {
+            if (VS !== session) return;
+            var wait = VS.phase === "playing" ? 650
+              : VS.phase === "result" ? 900 : 800;
+            VS.pollTimer = setTimeout(tick, wait);
+          });
+        };
+        tick();
+      }
+      function vsRematch() {
+        if (!VS) return;
+        var prefix = vsPrefix();
+        var fields = {};
+        fields[prefix + "Ready"] = false;
+        fields[prefix + "Done"] = false;
+        fields[prefix + "Score"] = 0;
+        fields[prefix + "Combo"] = 0;
+        fields[prefix + "MaxCombo"] = 0;
+        fields[prefix + "Seen"] = Date.now();
+        if (VS.role === "host") {
+          fields.phase = "lobby";
+          fields.startAt = 0;
+          fields.round = (Number(VS.room.round) || 1) + 1;
+          fields.guestReady = false;
+          fields.guestDone = false;
+        }
+        Object.assign(VS.room, fields);
+        VS.phase = "lobby";
+        VS.resultSent = false;
+        VS.verdictDone = false;
+        VS.startedRound = 0;
+        VS.oppGone = false;
+        vsEl.vsResultPanel.hidden = true;
+        document.getElementById("retryBtn").hidden = false;
+        document.getElementById("toSelectBtn").hidden = false;
+        state = "title";
+        showScreen("versus");
+        vsShowLobby();
+        vsStatus(VS.role === "host"
+          ? "相手が入室しました。両方「準備OK！」で開始"
+          : "ホストの再戦待ち…");
+        vsPatch(fields).catch(function () {});
+      }
+
+      document.getElementById("menuVersusBtn")
+        .addEventListener("click", function () {
+          if (!vsEl.vsName.value) {
+            vsEl.vsName.value = lastRecordName();
+          }
+          showScreen("versus");
+        });
+      vsEl.vsCreateBtn.addEventListener("click", function () {
+        if (VS) return;
+        vsEl.vsCreateBtn.disabled = true;
+        vsEl.vsJoinBtn.disabled = true;
+        vsStatus("部屋を作っています…");
+        vsCreateRoom(0).catch(function (err) {
+          vsStatus(vsErrorText(err), true);
+          vsShowEntry();
+        });
+      });
+      function vsJoinFromInput() {
+        if (VS) return;
+        var code = String(vsEl.vsCodeInput.value || "")
+          .replace(/[^0-9]/g, "");
+        if (code.length !== 6) {
+          vsStatus("コードは6桁の数字だよ", true);
+          return;
+        }
+        vsEl.vsCreateBtn.disabled = true;
+        vsEl.vsJoinBtn.disabled = true;
+        vsStatus("入室しています…");
+        vsJoinRoom(code);
+      }
+      vsEl.vsJoinBtn.addEventListener("click", vsJoinFromInput);
+      vsEl.vsCodeInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") vsJoinFromInput();
+      });
+      vsEl.vsReadyBtn.addEventListener("click", vsToggleReady);
+      vsEl.vsLeaveBtn.addEventListener("click", function () {
+        vsLeaveRoom(false);
+      });
+      vsEl.vsBackBtn.addEventListener("click", function () {
+        showScreen("title");
+      });
+      vsEl.vsRematchBtn.addEventListener("click", vsRematch);
+      vsEl.vsExitBtn.addEventListener("click", function () {
+        vsLeaveRoom(true);
+      });
+      document.querySelectorAll("[data-vs-song]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          vsHostPick(btn.getAttribute("data-vs-song"), null);
+        });
+      });
+      document.querySelectorAll("[data-vs-diff]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          vsHostPick(null, btn.getAttribute("data-vs-diff"));
+        });
+      });
+      /* Handle for automated checks. */
+      if (window.alphaGame) {
+        window.alphaGame.versus = {
+          session: function () {
+            return VS ? {
+              code: VS.code, role: VS.role, phase: VS.phase,
+              room: Object.assign({}, VS.room),
+              verdict: vsEl.vsVerdict.textContent,
+              hudHidden: vsEl.versusHud.hidden
+            } : null;
+          },
+          create: function () { vsEl.vsCreateBtn.click(); },
+          join: function (code) {
+            vsEl.vsCodeInput.value = code;
+            vsJoinFromInput();
+          },
+          ready: vsToggleReady,
+          leave: function () { vsLeaveRoom(false); }
+        };
+      }
     </script>
     <script>
       /* ---------- JP / EN language ----------
@@ -20002,6 +20905,58 @@
             "Otogegebu (tap to hear “Otogegebuu”)",
           "メインメニュー": "Main menu",
           "楽曲選択へ": "SONG SELECT",
+          "対戦": "VERSUS",
+          "オンライン2人対戦": "ONLINE 2P BATTLE",
+          "離れた相手と同時にスタートして、スコアで対戦！": "Start at the same time as a faraway rival and battle on score!",
+          "部屋を作って6桁コードを伝えるか、コードを入れて入室してね。": "Create a room and share the 6-digit code, or enter a code to join.",
+          "名前": "NAME",
+          "対戦で表示する名前（12文字まで）": "Name shown in versus (up to 12 characters)",
+          "部屋を作る": "CREATE ROOM",
+          "または": "OR",
+          "6桁コード": "6-DIGIT CODE",
+          "部屋コード（6桁）": "Room code (6 digits)",
+          "コードで入る": "JOIN WITH CODE",
+          "部屋コード": "ROOM CODE",
+          "ホスト": "HOST",
+          "ゲスト": "GUEST",
+          "準備中": "NOT READY",
+          "待機中…": "WAITING…",
+          "準備OK": "READY!",
+          "曲と難易度を選んでね": "Pick the song and difficulty",
+          "曲と難易度はホストが選びます": "The host picks the song and difficulty",
+          "準備OK！": "READY!",
+          "準備OKを取り消す": "CANCEL READY",
+          "部屋を出る": "LEAVE ROOM",
+          "相手": "RIVAL",
+          "勝ってる": "WINNING",
+          "負けてる": "LOSING",
+          "同点": "TIED",
+          "勝敗判定中…": "JUDGING…",
+          "再戦": "REMATCH",
+          "退出": "EXIT",
+          "勝ち！": "YOU WIN!",
+          "負け…": "YOU LOSE…",
+          "引き分け": "DRAW",
+          "相手の終了を待っています…": "Waiting for your rival to finish…",
+          "相手が切断しました": "Your rival disconnected",
+          "相手を待っています。コードを伝えてね": "Waiting for your rival — share the code!",
+          "相手が入室しました。両方「準備OK！」で開始": "Your rival joined! Both press READY! to start",
+          "まもなく開始…": "Starting soon…",
+          "ホストが退出しました": "The host left the room",
+          "相手が退出しました": "Your rival left the room",
+          "ホストの再戦待ち…": "Waiting for the host to rematch…",
+          "部屋を作っています…": "Creating room…",
+          "入室しています…": "Joining…",
+          "コードは6桁の数字だよ": "The code is 6 digits",
+          "そのコードの部屋が見つかりません": "No room with that code",
+          "その部屋は対戦中です": "That room is already battling",
+          "その部屋は満員です（2人まで）": "That room is full (2 players max)",
+          "通信エラー。電波のいいところで試してね": "Connection error — try again with a better signal",
+          "対戦のサーバー設定がまだ有効になっていません": "Versus server setup is not enabled yet",
+          "相手と通信できていません（そのまま続行）": "Lost contact with your rival (keep playing)",
+          "部屋を出ました": "You left the room",
+          "開始できませんでした。もう一度準備OKしてね": "Could not start — press READY! again",
+
           "コレクション": "COLLECTION",
           "キャラクター": "CHARACTER",
           "ハイスコア": "HIGH SCORES",
@@ -20497,7 +21452,7 @@
           var el = node.nodeType === 1 ? node : node.parentElement;
           return !el || !!el.closest(
             "script, style, #devPanel, #pauseDev, #devBadge, " +
-            ".rank-name, #langToggle");
+            ".rank-name, .vs-name, #langToggle");
         }
         function translateText(node) {
           if (skipped(node)) return;

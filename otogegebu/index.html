@@ -424,6 +424,13 @@
       #stage.q1 .lh-eq, #stage.q1 .lh-shard { animation-play-state: paused; }
       #stage.q2 .lh-crystals, #stage.q2 .lh-bigkillme { display: none; }
       #stage.q2 .lh-eq { animation-play-state: paused; }
+      /* Screen blending forces a backdrop readback for both side
+         columns every frame; at q1+ the bulbs composite plainly
+         (their gradients already fade to transparent). */
+      #stage.q1 .lh-side { mix-blend-mode: normal; }
+      /* At q2 the crowd keeps bobbing as one layer of fans, but
+         the per-arm / per-glowstick animations rest. */
+      #stage.q2 .fan-arm, #stage.q2 .fan-glow { animation-play-state: paused; }
 
       /* ---------- audience ----------
          Silhouette fans along the bottom edge. Hype level (combo
@@ -666,6 +673,7 @@
       .dancer-bob {
         display: flex; align-items: flex-end; justify-content: center;
         height: 100%; min-width: 0;
+        will-change: transform;
         animation: dancerBob var(--beat) ease-in-out var(--phase, 0s) infinite alternate;
       }
       @keyframes dancerBob {
@@ -683,6 +691,9 @@
       /* Mirrored wings so the line reads as a group dance, not clones
          marching in lockstep; the bob phase offsets help too. */
       .dancer-slot.flip .dancer-img { transform: scaleX(-1); }
+      #dancerTroupe.guitar .dancer-img {
+        height: calc(var(--dh, 120px) * var(--dscale, 1) * 0.93);
+      }
       /* Join sparkles: stars and notes bursting off the new dancer. */
       .dancer-spark {
         position: absolute; left: 50%; top: 38%;
@@ -2891,6 +2902,19 @@
         pointer-events: none;
       }
       .pick-got[hidden] { display: none; }
+      /* Per-character clear marks: the face of each character who
+         has cleared this song, bottom-right of the card. */
+      .clear-marks {
+        position: absolute; right: 6px; bottom: 6px; z-index: 2;
+        display: flex; gap: 3px; pointer-events: none;
+      }
+      .clear-mark {
+        width: 25px; height: 25px; border-radius: 50%;
+        object-fit: cover; display: block;
+        border: 1.5px solid rgba(255, 217, 77, 0.95);
+        background: radial-gradient(circle at 50% 38%, #3a1c5c, #140a24 78%);
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.65), 0 2px 8px rgba(0,0,0,0.6);
+      }
 
       /* Result banner: first win in gold, a repeat full combo
          quietly owned, an EASY full combo pointed at NORMAL. */
@@ -3148,6 +3172,137 @@
       #artworkGetBurst.show .get-spark {
         animation: thankSpark 1.25s ease-out var(--w, 0s) forwards;
       }
+      #guitarJoinBurst {
+        position: absolute; inset: 0; z-index: 24;
+        display: none; place-items: center; overflow: hidden;
+        background: radial-gradient(82% 58% at 50% 46%,
+          rgba(24, 30, 46, 0.74), rgba(7, 3, 16, 0.9) 68%);
+        cursor: pointer; touch-action: manipulation;
+      }
+      #guitarJoinBurst.show { display: grid; animation: getFadeIn 0.3s ease-out; }
+      #guitarJoinBurst .get-rays {
+        background: repeating-conic-gradient(from 0deg,
+          rgba(159, 216, 255, 0.4) 0deg 5deg, transparent 5deg 13deg,
+          rgba(255, 79, 216, 0.3) 13deg 18deg, transparent 18deg 26deg);
+      }
+      #guitarJoinBurst.show .get-rays { animation: getRays 7s linear infinite; }
+      #guitarJoinBurst.show .get-core {
+        animation: getZoom 0.72s cubic-bezier(0.16, 1.3, 0.3, 1) both;
+      }
+      .guitar-join-title { margin-bottom: 6px; }
+      .guitar-join-img {
+        display: block; margin: 0 auto;
+        height: min(44dvh, 380px); width: auto; max-width: 80vw;
+        pointer-events: none;
+        filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.75))
+          drop-shadow(0 0 26px rgba(159, 216, 255, 0.45));
+      }
+      #guitarJoinNote {
+        margin: 16px 0 2px; padding: 12px 18px; text-align: center;
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+        background: linear-gradient(150deg, rgba(20, 34, 58, 0.92), rgba(10, 8, 26, 0.92));
+        box-shadow: inset 0 0 0 1px rgba(159, 216, 255, 0.6);
+        animation: titleGetPop 0.55s cubic-bezier(0.16, 1.35, 0.3, 1) both;
+      }
+      #guitarJoinNote[hidden] { display: none; }
+      .guitar-join-head {
+        margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.06em;
+        color: #cfeaff;
+        text-shadow: 0 0 16px rgba(56, 182, 255, 0.9);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #guitarJoinBurst.show .get-core,
+        #guitarJoinBurst.show .get-rays,
+        #guitarJoinNote { animation: none; }
+      }
+
+      /* Character select cards. */
+      .character-note {
+        margin: 0; text-align: center;
+        font-size: 12.5px; font-weight: 700; line-height: 1.75;
+        color: var(--pink-soft);
+      }
+      .character-grid {
+        display: grid; gap: 12px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        width: min(100%, 560px); margin: 0 auto;
+      }
+      .character-card {
+        position: relative; appearance: none; cursor: pointer;
+        min-width: 0;
+        display: flex; flex-direction: column; align-items: center;
+        gap: 6px; padding: 16px 10px 14px; border-radius: 16px;
+        border: 1.5px solid rgba(167, 120, 255, 0.4);
+        background: linear-gradient(160deg, rgba(52, 28, 88, 0.72), rgba(18, 9, 34, 0.88));
+        color: #fff; font: inherit; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.1s ease;
+      }
+      .character-card:active { transform: scale(0.98); }
+      .character-card.selected {
+        border-color: var(--gold);
+        background: linear-gradient(160deg, rgba(96, 64, 10, 0.72), rgba(44, 20, 70, 0.9));
+        box-shadow: 0 0 22px rgba(255, 200, 60, 0.45);
+      }
+      .character-card:disabled { cursor: default; }
+      .character-card:disabled:active { transform: none; }
+      /* Both stand the same height: the frame is fixed and
+         Guitar, whose art fills its frame, stands a touch
+         shorter than Kill Me's headroom art. */
+      .character-img-wrap {
+        height: min(32dvh, 244px); width: 100%;
+        display: flex; align-items: flex-end;
+        justify-content: center;
+        overflow: hidden; pointer-events: none;
+      }
+      .character-img {
+        height: min(32dvh, 244px); width: auto; max-width: none;
+        object-fit: contain; pointer-events: none;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+      }
+      .character-card[data-character="guitar"] .character-img {
+        height: calc(min(32dvh, 244px) * 0.93);
+      }
+      .character-card.locked .character-img {
+        filter: brightness(0) opacity(0.55)
+          drop-shadow(0 0 14px rgba(167, 120, 255, 0.5));
+      }
+      .character-name {
+        font-size: 19px; font-weight: 900; letter-spacing: 0.14em;
+        text-indent: 0.14em;
+        text-shadow: 0 0 14px rgba(255, 79, 216, 0.6);
+      }
+      .character-status {
+        font-size: 11.5px; font-weight: 900; letter-spacing: 0.06em;
+        line-height: 1.6; color: var(--cyan); text-align: center;
+      }
+      .character-card.selected .character-status { color: var(--gold); }
+      .character-card.locked .character-status { color: var(--muted); }
+      .character-clears {
+        display: flex; gap: 5px; align-items: center;
+        font-size: 10.5px; font-weight: 700; color: var(--muted);
+        letter-spacing: 0.04em;
+      }
+      .character-clear-dot {
+        width: 21px; height: 21px; border-radius: 50%;
+        display: grid; place-items: center;
+        font-size: 11px; font-weight: 900; color: #8d84a8;
+        border: 1.5px solid rgba(167, 120, 255, 0.4);
+        background: rgba(14, 8, 26, 0.8);
+      }
+      .character-clear-dot.on {
+        color: #2a1802; border-color: rgba(255, 217, 77, 0.95);
+        background: linear-gradient(120deg, #ffe98a, var(--gold));
+        box-shadow: 0 0 9px rgba(255, 200, 60, 0.7);
+      }
+      .character-check {
+        position: absolute; top: 8px; right: 8px;
+        width: 24px; height: 24px; border-radius: 50%;
+        display: grid; place-items: center;
+        font-size: 13px; font-weight: 900; color: #2a1802;
+        background: linear-gradient(120deg, #ffe98a, var(--gold));
+        box-shadow: 0 0 12px rgba(255, 200, 60, 0.85);
+      }
 
       /* The collection room: Kill Me's own room, from the
          illustration she chose -- a flat purple-grey wall with
@@ -3214,10 +3369,31 @@
          around her and no floor-coloured hole shows. Gear in
          front of her (mic, guitars, effector) still draws over
          this layer; the drums and keyboard behind her do too. */
-      .room-killme {
+      /* The room character is a button sized to her own box, so
+         tapping her opens the room-character picker while the
+         gear around her keeps its own taps. */
+      .room-char-btn {
         position: absolute; left: 36%; top: 63.1%; width: 34%;
-        height: auto; z-index: 2; pointer-events: none;
+        aspect-ratio: 253 / 309; z-index: 2;
+        appearance: none; background: none; border: 0; padding: 0;
+        cursor: pointer; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .room-killme {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: contain; pointer-events: none;
         filter: drop-shadow(0 6px 6px rgba(12, 6, 22, 0.45));
+      }
+      /* Guitar standing on the rug at Kill Me's seated height:
+         narrower (taller aspect), same top and floor line. */
+      .room-char-btn.guitar {
+        left: 40.8%; width: 24.5%; aspect-ratio: 307 / 520;
+      }
+      .room-char-grid { grid-template-columns: 1fr 1fr; }
+      .room-char-grid .variant-preview { height: 110px; }
+      .room-char-grid .variant-preview img {
+        height: 110px; width: auto; max-width: 100%;
+        object-fit: contain; pointer-events: none;
       }
       /* Band gear: illustrated transparent sprites in the room
          picture's own style, placed by percentage in script and
@@ -3425,10 +3601,10 @@
          from the bottom with its finishes; picking one applies
          it at once and the sheet drops away so the room shows
          the change. Locked pieces show their condition here. */
-      #variantPicker {
+      #variantPicker, #roomCharPicker {
         position: absolute; inset: 0; z-index: 45; display: none;
       }
-      #variantPicker.open { display: block; }
+      #variantPicker.open, #roomCharPicker.open { display: block; }
       .variant-backdrop {
         position: absolute; inset: 0; width: 100%; height: 100%;
         appearance: none; border: 0; padding: 0; cursor: pointer;
@@ -3847,7 +4023,7 @@
       }
       .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
     </style>
-  <script src="assets1.js?v=bf3f797d"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=abcd11b7"></script></head>
+  <script src="assets1.js?v=a3ca00c8"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=50a206ef"></script><script src="assets5.js?v=9014f183"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -3870,13 +4046,13 @@
            at which that dancer joins (centre first, then alternating
            wings). Alternating slots are mirrored. -->
       <div id="dancerTroupe" data-count="1" aria-hidden="true">
-        <div class="dancer-slot flip" data-rank="6"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot" data-rank="4"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot flip" data-rank="2"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot on" data-rank="1"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot flip" data-rank="3"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot" data-rank="5"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot flip" data-rank="7"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
+        <div class="dancer-slot flip" data-rank="6"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot" data-rank="4"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="2"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot on" data-rank="1"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="3"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot" data-rank="5"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="7"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
       </div>
       <canvas id="game"></canvas>
       <div class="lh-side left" aria-hidden="true"></div>
@@ -3932,6 +4108,16 @@
           <p class="hell-tap">タップで閉じる</p>
         </div>
       </div>
+      <div id="guitarJoinBurst" role="dialog" aria-label="新キャラクター、ギターが参戦しました">
+        <div class="get-rays" aria-hidden="true"></div>
+        <div class="get-core">
+          <p class="get-kicker">NEW CHARACTER</p>
+          <p class="get-title guitar-join-title">『ギター』参戦！</p>
+          <img class="guitar-join-img" src="" data-asset-src="f6f601d222" alt="黒いフードとペストマスクでギターを抱えたギター" draggable="false" />
+          <p class="get-sub">3曲クリア達成！ タイトルの「キャラクター」で選べます</p>
+          <p class="get-tap">タップで閉じる</p>
+        </div>
+      </div>
       <div id="mashFx" aria-hidden="true"></div>
       <div id="mashWrap" aria-hidden="true">
         <div id="mashTitle">連打！</div>
@@ -3961,6 +4147,7 @@
           <nav class="title-menu" aria-label="メインメニュー">
             <button id="menuStartBtn" class="menu-btn primary" type="button"><span class="menu-main">GAME START</span><span class="menu-sub">楽曲選択へ</span></button>
             <button id="menuCollectionBtn" class="menu-btn" type="button"><span class="menu-main">コレクション</span><span class="menu-sub" id="menuCollectionSub">COLLECTION ROOM</span></button>
+            <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター</span><span class="menu-sub" id="menuCharacterSub">CHARACTER ・ キルミー</span></button>
             <button id="menuScoresBtn" class="menu-btn" type="button"><span class="menu-main">ハイスコア</span><span class="menu-sub">ONLINE TOP 10</span></button>
             <button id="menuManualBtn" class="menu-btn" type="button"><span class="menu-main">操作説明書</span><span class="menu-sub">HOW TO PLAY</span></button>
           </nav>
@@ -3987,11 +4174,11 @@
                   <button class="carousel-arrow prev" id="songPrevBtn" type="button" aria-label="前の曲">‹</button>
                   <div class="song-carousel" id="songCarousel" aria-label="曲のカルーセル（横スクロールで選曲）">
                     <div class="pick-row songs song-track" id="songTrack">
-                      <button class="pick-btn selected" type="button" data-song="alpha" aria-pressed="true"><span class="pick-name">alpha</span><span class="pick-sub" id="songSubAlpha">BPM 135・1:15
+                      <button class="pick-btn selected" type="button" data-song="alpha" aria-pressed="true"><span class="clear-marks" data-clear-marks="alpha" aria-hidden="true"></span><span class="pick-name">alpha</span><span class="pick-sub" id="songSubAlpha">BPM 135・1:15
 166ノーツ</span></button>
-                      <button class="pick-btn" type="button" data-song="killme" aria-pressed="false"><span class="pick-name">KILL Me BaBY</span><span class="pick-sub" id="songSubKillme">BPM 140・1:15
+                      <button class="pick-btn" type="button" data-song="killme" aria-pressed="false"><span class="clear-marks" data-clear-marks="killme" aria-hidden="true"></span><span class="pick-name">KILL Me BaBY</span><span class="pick-sub" id="songSubKillme">BPM 140・1:15
 137ノーツ</span></button>
-                      <button class="pick-btn" type="button" data-song="zeta" aria-pressed="false"><span class="pick-name">ZETA</span><span class="pick-sub" id="songSubZeta">BPM 200・1:15
+                      <button class="pick-btn" type="button" data-song="zeta" aria-pressed="false"><span class="clear-marks" data-clear-marks="zeta" aria-hidden="true"></span><span class="pick-name">ZETA</span><span class="pick-sub" id="songSubZeta">BPM 200・1:15
 123ノーツ</span></button>
                     </div>
                   </div>
@@ -4118,7 +4305,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★★★</div></div>
-                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキルミーも増えます。ミスすると1人に戻ります</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
+                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてクリアすると新キャラ『ギター』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">HELL</div></div>
@@ -4162,7 +4349,7 @@
             <div class="room-layout" id="roomLayout">
               <div class="room-scene" id="roomScene">
                 <img class="room-bg" id="roomBg" alt="紫グレーの壁の部屋で、床に座る黒フードのちびキルミー" draggable="false" />
-                <img class="room-killme" id="roomKillme" alt="" aria-hidden="true" draggable="false" />
+                <button class="room-char-btn" id="roomCharBtn" type="button" aria-label="部屋のキャラクターを選ぶ"><img class="room-killme" id="roomKillme" alt="" aria-hidden="true" draggable="false" /></button>
                 <div id="roomItems"></div>
                 <div class="collection-wall" id="collectionWall"></div>
               </div>
@@ -4179,6 +4366,24 @@
             </div>
             <p class="collection-note">NORMAL以上でフルコンボすると、その曲のアートワークが壁に飾られます。<br />機材や額縁をタッチすると、種類（色・模様）を選べます。額縁からは壁紙ダウンロードもできます。<br />遊ぶほど、部屋にバンド機材が増えていきます。</p>
             <button id="collectionBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Character select: Kill Me from the start, Guitar joins
+           once all three songs have been cleared. The stage
+           dancers follow this choice; the collection room keeps
+           its own, picked by tapping the character in the room. -->
+      <section id="characterScreen" class="overlay">
+        <div class="sheet">
+          <div class="screen-head">
+            <p class="kicker">CHARACTER</p>
+            <h2 class="screen-title">キャラクター</h2>
+          </div>
+          <div class="title-body">
+            <p class="character-note">ステージで踊るキャラを選べます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。</p>
+            <div class="character-grid" id="characterGrid"></div>
+            <button id="characterBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
           </div>
         </div>
       </section>
@@ -4236,6 +4441,10 @@
               <span class="get-banner-main" id="getBannerMain"></span>
               <span class="get-banner-sub" id="getBannerSub"></span>
             </span>
+          </div>
+          <div id="guitarJoinNote" hidden>
+            <p class="guitar-join-head">『ギター』参戦！</p>
+            <p class="hell-unlock-sub">3曲クリア達成！ タイトルの「キャラクター」で選べるようになりました</p>
           </div>
           <div id="hellUnlockNote" hidden>
             <p class="hell-unlock-head">HELLモード解放！</p>
@@ -4305,6 +4514,20 @@
         </div>
       </div>
 
+      <!-- Room character picker: tapping the character in the
+           collection room chooses who lives there, separately
+           from the stage character. -->
+      <div id="roomCharPicker" role="dialog" aria-modal="true" aria-labelledby="roomCharTitle">
+        <button class="variant-backdrop" id="roomCharBackdrop" type="button" aria-label="部屋のキャラクター選択を閉じる"></button>
+        <div class="variant-sheet">
+          <div class="variant-grip" aria-hidden="true"></div>
+          <h3 class="variant-title" id="roomCharTitle">部屋のキャラクター</h3>
+          <p class="variant-sub">コレクションルームにいるキャラを選べます（ステージのキャラとは別です）</p>
+          <div class="variant-grid room-char-grid" id="roomCharGrid"></div>
+          <button class="ghost-btn variant-close" id="roomCharCloseBtn" type="button">閉じる</button>
+        </div>
+      </div>
+
       <!-- Title picker for the record form: the unlocked titles
            (including any this run just earned) plus 称号なし.
            Picking one equips it on the spot, so the score about
@@ -4367,6 +4590,7 @@
           <div class="dev-group">
             <p class="dev-group-head">解放</p>
             <button class="dev-toggle" type="button" data-dev="hell" aria-pressed="false"><span>HELL解放<small>即時反映。OFFでロック状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
+            <button class="dev-toggle" type="button" data-dev="guitar" aria-pressed="false"><span>ギター解放<small>新キャラ『ギター』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <div class="dev-btn-row">
               <button class="dev-btn" type="button" id="devUnlockTitlesBtn">全称号解放</button>
               <button class="dev-btn" type="button" id="devUnlockArtworkBtn">全アートワーク解放</button>
@@ -5123,6 +5347,7 @@
          the result figure follow the chosen song, and a song
          without artwork falls back to the plain card, room and
          result layout (its mark still badges the card). */
+      var decodedArtwork = {};
       function syncSongArtwork() {
         document.querySelectorAll("[data-song]").forEach(function (btn) {
           var s = SONGS[btn.getAttribute("data-song")];
@@ -5175,6 +5400,16 @@
           String(song.artworkBrightness || 1));
         stage.style.setProperty("--song-artwork-screen-size",
           song.artworkScreenSize || "cover");
+        /* Decode the in-game backdrop layers now, in the menus:
+           as CSS backgrounds they would otherwise first decode on
+           the countdown's first painted frame. */
+        [song.artworkBlur, song.artworkScreen, artwork].forEach(function (src) {
+          if (!src || decodedArtwork[src]) return;
+          decodedArtwork[src] = true;
+          var pre = new Image();
+          pre.src = src;
+          if (pre.decode) pre.decode().catch(function () {});
+        });
         var hero = document.getElementById("resultHero");
         var wrap = document.getElementById("resultArtworkWrap");
         var resultImg = document.getElementById("resultArtwork");
@@ -6473,10 +6708,7 @@
       function renderCollection() {
         var bg = document.getElementById("roomBg");
         if (bg && !bg.getAttribute("src")) bg.src = ROOM_BG;
-        var killme = document.getElementById("roomKillme");
-        if (killme && !killme.getAttribute("src")) {
-          killme.src = ROOM_KILLME;
-        }
+        applyRoomCharacter();
         var wall = document.getElementById("collectionWall");
         var owned = loadCollection();
         var songs = collectionSongs();
@@ -7199,6 +7431,7 @@
         scores: document.getElementById("scoresScreen"),
         manual: document.getElementById("manualScreen"),
         collection: document.getElementById("collectionScreen"),
+        character: document.getElementById("characterScreen"),
         pause: document.getElementById("pauseScreen"),
         result: document.getElementById("resultScreen"),
         startBtn: document.getElementById("startBtn"),
@@ -7234,9 +7467,22 @@
       var startPending = false;     // a START tap is already unlocking audio
       var effects = [];   // {x,y,color,born}
       var particles = []; // {x,y,vx,vy,born,life,color,size}
+      /* Particle objects are pooled: dense sections spawn 13-22
+         per hit and milestones up to 92, and fresh objects each
+         time fed the GC work that landed as a mid-song hitch. */
+      var particlePool = [];
+      function allocParticle(x, y, vx, vy, born, life, color, size) {
+        var p = particlePool.pop() || {};
+        p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+        p.born = born; p.life = life; p.color = color; p.size = size;
+        particles.push(p);
+      }
       function trimFx() {
         if (particles.length > particleCap) {
-          particles.splice(0, particles.length - particleCap);
+          var dropped = particles.splice(0, particles.length - particleCap);
+          for (var di = 0; di < dropped.length; di++) {
+            if (particlePool.length < 260) particlePool.push(dropped[di]);
+          }
         }
         if (effects.length > 24) effects.splice(0, effects.length - 24);
         if (specialFx.length > 6) specialFx.splice(0, specialFx.length - 6);
@@ -7297,6 +7543,418 @@
       var pointers = new Map(); // input id -> {interp, anchorX, anchorY, x, y}
       var finished = false;
 
+      /* ---------- characters: Kill Me & Guitar ----------
+         Kill Me dances from the start. Guitar joins once all
+         three songs have been cleared (finished, any difficulty,
+         any rank); a player who already cleared them before he
+         existed is seeded from the records on the device and
+         gets the join announcement at the next result / title.
+         The stage character and the collection-room character
+         are chosen separately and saved separately. Clearing a
+         song stamps that character's face on its select card.
+         Every asset path is a full literal, like the gear
+         sprites, so the public export inlines them. */
+      var CHAR_KEY = "otogegebu.characters.v1";
+      var CHARACTERS = {
+        killme: {
+          id: "killme", name: "キルミー",
+          dance: window.__A["4cbe38a5b1"],
+          still: window.__A["e7940f0a65"],
+          room: window.__A["68575531b8"],
+          face: window.__A["423ad195d4"]
+        },
+        guitar: {
+          id: "guitar", name: "ギター",
+          dance: window.__A["9919f9a02f"],
+          still: window.__A["f6f601d222"],
+          room: window.__A["f6f601d222"],
+          face: window.__A["f4d271f7fd"]
+        }
+      };
+      var CHAR_IDS = ["killme", "guitar"];
+      var GUITAR_SONGS = ["alpha", "killme", "zeta"];
+      function loadCharacterData() {
+        var data = {
+          selected: "killme", room: "killme",
+          guitarUnlocked: false, guitarAnnounced: false,
+          finishedSongs: {},
+          clears: { killme: {}, guitar: {} }
+        };
+        var saved = null;
+        try {
+          var raw = window.localStorage &&
+            window.localStorage.getItem(CHAR_KEY);
+          saved = raw ? JSON.parse(raw) : null;
+          if (saved && typeof saved === "object") {
+            if (CHARACTERS[saved.selected]) data.selected = saved.selected;
+            if (CHARACTERS[saved.room]) data.room = saved.room;
+            data.guitarUnlocked = !!saved.guitarUnlocked;
+            data.guitarAnnounced = !!saved.guitarAnnounced;
+            if (saved.finishedSongs) data.finishedSongs = saved.finishedSongs;
+            if (saved.clears) {
+              CHAR_IDS.forEach(function (id) {
+                if (saved.clears[id]) data.clears[id] = saved.clears[id];
+              });
+            }
+          }
+        } catch (e) {}
+        /* First run of the character system: seed finished songs
+           from what the device already remembers -- the titles'
+           cleared set (C rank or better), won jackets, and local
+           score rows (registering one means the song was
+           finished). Later loads trust the saved set, so the
+           developer OFF toggle can re-lock Guitar for checking. */
+        if (!saved) try {
+          var stats = loadTitleData().stats;
+          Object.keys(stats.clearedSongs || {}).forEach(function (id) {
+            data.finishedSongs[id] = true;
+          });
+          Object.keys(stats.fcSongs || {}).forEach(function (id) {
+            data.finishedSongs[id] = true;
+          });
+        } catch (e) {}
+        if (!saved) try {
+          var scores = loadScores();
+          Object.keys(scores).forEach(function (song) {
+            var byDiff = scores[song] || {};
+            var any = Object.keys(byDiff).some(function (diff) {
+              return (byDiff[diff] || []).length > 0;
+            });
+            if (any) data.finishedSongs[song] = true;
+          });
+        } catch (e) {}
+        if (!saved && !data.guitarUnlocked &&
+            guitarConditionMet(data)) {
+          data.guitarUnlocked = true;
+        }
+        if (!data.guitarUnlocked) {
+          if (data.selected === "guitar") data.selected = "killme";
+          if (data.room === "guitar") data.room = "killme";
+        }
+        return data;
+      }
+      function saveCharacterData(data) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(CHAR_KEY, JSON.stringify(data));
+          }
+        } catch (e) {}
+      }
+      function guitarConditionMet(data) {
+        data = data || loadCharacterData();
+        return GUITAR_SONGS.every(function (id) {
+          return !!data.finishedSongs[id];
+        });
+      }
+      function guitarUnlocked() {
+        return loadCharacterData().guitarUnlocked;
+      }
+      function characterUnlocked(id, data) {
+        if (id === "killme") return true;
+        return !!(data || loadCharacterData()).guitarUnlocked;
+      }
+      function selectedCharacter() {
+        return loadCharacterData().selected;
+      }
+      function roomCharacter() {
+        return loadCharacterData().room;
+      }
+      /* Stage dancers follow the play character, clones and
+         all. Swapping the src only when it changes keeps the
+         animated WebP from restarting on every screen change. */
+      function applyDancerCharacter() {
+        var id = selectedCharacter();
+        var src = CHARACTERS[id].dance;
+        el.troupe.classList.toggle("guitar", id === "guitar");
+        el.dancerSlots.forEach(function (slot) {
+          var img = slot.querySelector(".dancer-img");
+          if (img && img.getAttribute("src") !== src) img.src = src;
+        });
+        var resultDancer = document.querySelector(".result-dancer");
+        if (resultDancer &&
+            resultDancer.getAttribute("src") !== src) {
+          resultDancer.src = src;
+        }
+        var sub = document.getElementById("menuCharacterSub");
+        if (sub) {
+          sub.textContent = "CHARACTER ・ " + CHARACTERS[id].name;
+        }
+      }
+      /* The room keeps its own character, picked in the room. */
+      function applyRoomCharacter() {
+        var id = roomCharacter();
+        var btn = document.getElementById("roomCharBtn");
+        var img = document.getElementById("roomKillme");
+        if (btn) btn.classList.toggle("guitar", id === "guitar");
+        if (img && img.getAttribute("src") !== CHARACTERS[id].room) {
+          img.src = CHARACTERS[id].room;
+        }
+        if (btn) {
+          btn.setAttribute("aria-label",
+            "部屋のキャラクター（" + CHARACTERS[id].name +
+            "）を選ぶ");
+        }
+      }
+      /* Face marks on the song-select cards, one per character
+         who has cleared that song. */
+      function syncClearMarks() {
+        var data = loadCharacterData();
+        document.querySelectorAll("[data-clear-marks]").forEach(function (host) {
+          var song = host.getAttribute("data-clear-marks");
+          host.innerHTML = "";
+          CHAR_IDS.forEach(function (id) {
+            if (!data.clears[id][song]) return;
+            var img = document.createElement("img");
+            img.className = "clear-mark";
+            img.src = CHARACTERS[id].face;
+            img.alt = "";
+            img.draggable = false;
+            img.title = CHARACTERS[id].name + "でクリア済み";
+            host.appendChild(img);
+          });
+        });
+      }
+      function characterClearDots(data, id) {
+        var wrap = document.createElement("span");
+        wrap.className = "character-clears";
+        var marks = { alpha: "α", killme: "♥", zeta: "ζ" };
+        GUITAR_SONGS.forEach(function (song) {
+          var dot = document.createElement("span");
+          dot.className = "character-clear-dot" +
+            (data.clears[id][song] ? " on" : "");
+          dot.textContent = marks[song];
+          wrap.appendChild(dot);
+        });
+        return wrap;
+      }
+      function renderCharacterScreen() {
+        var data = loadCharacterData();
+        var grid = document.getElementById("characterGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        CHAR_IDS.forEach(function (id) {
+          var ch = CHARACTERS[id];
+          var unlocked = characterUnlocked(id, data);
+          var selected = data.selected === id;
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "character-card" +
+            (selected ? " selected" : "") +
+            (unlocked ? "" : " locked");
+          card.setAttribute("data-character", id);
+          card.setAttribute("aria-pressed", selected ? "true" : "false");
+          if (!unlocked) card.disabled = true;
+          var imgWrap = document.createElement("span");
+          imgWrap.className = "character-img-wrap";
+          var img = document.createElement("img");
+          img.className = "character-img";
+          img.src = ch.still;
+          img.alt = unlocked ? ch.name : "未解放のキャラクター";
+          img.draggable = false;
+          imgWrap.appendChild(img);
+          card.appendChild(imgWrap);
+          var name = document.createElement("span");
+          name.className = "character-name";
+          name.textContent = unlocked ? ch.name : "？？？";
+          card.appendChild(name);
+          var status = document.createElement("span");
+          status.className = "character-status";
+          if (!unlocked) {
+            var done = GUITAR_SONGS.filter(function (song) {
+              return data.finishedSongs[song];
+            }).length;
+            status.textContent = "3曲すべてクリアで参戦（" +
+              done + " / 3曲クリア済み）";
+          } else {
+            status.textContent = selected
+              ? "選択中 ・ ステージで踊ります"
+              : "タップで選択";
+          }
+          card.appendChild(status);
+          card.appendChild(characterClearDots(data, id));
+          if (selected) {
+            var check = document.createElement("span");
+            check.className = "character-check";
+            check.textContent = "✓";
+            card.appendChild(check);
+          }
+          card.addEventListener("click", function () {
+            selectCharacter(id);
+          });
+          grid.appendChild(card);
+        });
+      }
+      function selectCharacter(id) {
+        var data = loadCharacterData();
+        if (!characterUnlocked(id, data)) return false;
+        data.selected = id;
+        saveCharacterData(data);
+        applyDancerCharacter();
+        renderCharacterScreen();
+        return true;
+      }
+      function openRoomCharPicker() {
+        var data = loadCharacterData();
+        var grid = document.getElementById("roomCharGrid");
+        grid.innerHTML = "";
+        CHAR_IDS.forEach(function (id) {
+          var ch = CHARACTERS[id];
+          var unlocked = characterUnlocked(id, data);
+          var selected = data.room === id;
+          var opt = document.createElement("button");
+          opt.type = "button";
+          opt.className = "variant-option" +
+            (selected ? " selected" : "");
+          opt.setAttribute("data-room-character", id);
+          opt.setAttribute("aria-pressed", selected ? "true" : "false");
+          if (!unlocked) opt.disabled = true;
+          var preview = document.createElement("span");
+          preview.className = "variant-preview";
+          var img = document.createElement("img");
+          img.src = ch.room;
+          img.alt = "";
+          img.draggable = false;
+          preview.appendChild(img);
+          opt.appendChild(preview);
+          var name = document.createElement("span");
+          name.className = "variant-name";
+          name.textContent = unlocked ? ch.name : "？？？（3曲クリアで参戦）";
+          opt.appendChild(name);
+          if (selected) {
+            var check = document.createElement("span");
+            check.className = "variant-check";
+            check.textContent = "✓";
+            opt.appendChild(check);
+          }
+          opt.addEventListener("click", function () {
+            selectRoomCharacter(id);
+          });
+          grid.appendChild(opt);
+        });
+        document.getElementById("roomCharPicker")
+          .classList.add("open");
+      }
+      function closeRoomCharPicker() {
+        document.getElementById("roomCharPicker")
+          .classList.remove("open");
+      }
+      function selectRoomCharacter(id) {
+        var data = loadCharacterData();
+        if (!characterUnlocked(id, data)) return false;
+        data.room = id;
+        saveCharacterData(data);
+        applyRoomCharacter();
+        closeRoomCharPicker();
+        return true;
+      }
+      /* One finished run, counted for the character who danced
+         it: the song's face mark, the finished-song set behind
+         Guitar's unlock, and whether this run is the one that
+         brings him in. Assisted runs never count, like every
+         other progression record. */
+      function recordCharacterClear(song, assisted) {
+        if (assisted) return null;
+        var data = loadCharacterData();
+        var wasUnlocked = data.guitarUnlocked;
+        data.finishedSongs[song] = true;
+        data.clears[data.selected][song] = true;
+        if (!data.guitarUnlocked && guitarConditionMet(data)) {
+          data.guitarUnlocked = true;
+        }
+        saveCharacterData(data);
+        syncClearMarks();
+        return {
+          character: data.selected,
+          guitarJustUnlocked: !wasUnlocked && data.guitarUnlocked
+        };
+      }
+      /* Guitar's join fanfare: a bright power-chord arpeggio
+         with a shimmer tail, over the clear BGM. */
+      function playGuitarJoinJingle() {
+        if (!actx || actx.state !== "running") return;
+        var t = actx.currentTime;
+        [[329.6, 0], [493.9, 0.1], [659.3, 0.2], [987.8, 0.32],
+         [1318.5, 0.46]].forEach(function (n) {
+          var osc = actx.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.value = n[0];
+          osc.connect(envGain(0.12, t + n[1], 0.005, 0.7));
+          osc.start(t + n[1]);
+          osc.stop(t + n[1] + 0.76);
+          var shimmer = actx.createOscillator();
+          shimmer.type = "sine";
+          shimmer.frequency.value = n[0] * 2;
+          shimmer.connect(envGain(0.04, t + n[1], 0.004, 0.55));
+          shimmer.start(t + n[1]);
+          shimmer.stop(t + n[1] + 0.62);
+        });
+        logSound({ type: "guitar-join", lane: -1, source: "character" });
+      }
+      var guitarJoinWaitTimer = 0, guitarJoinHideTimer = 0;
+      function hideGuitarJoin() {
+        clearTimeout(guitarJoinWaitTimer);
+        clearTimeout(guitarJoinHideTimer);
+        guitarJoinWaitTimer = 0; guitarJoinHideTimer = 0;
+        var burst = document.getElementById("guitarJoinBurst");
+        if (burst) burst.classList.remove("show");
+      }
+      function showGuitarJoinBurst() {
+        var burst = document.getElementById("guitarJoinBurst");
+        burst.classList.remove("show");
+        void burst.getBoundingClientRect();
+        burst.classList.add("show");
+        playGuitarJoinJingle();
+        if (navigator.vibrate) {
+          try { navigator.vibrate([24, 40, 24, 40, 60]); } catch (e) {}
+        }
+        clearTimeout(guitarJoinHideTimer);
+        guitarJoinHideTimer = setTimeout(hideGuitarJoin, 6200);
+      }
+      /* The join announcement, once: on the result screen of
+         the run that completed the set (queued behind the HELL
+         and artwork bursts), or at the title for a player whose
+         old records already qualify. Marks itself announced so
+         it never repeats. */
+      function settleGuitarJoin(delayMs) {
+        var data = loadCharacterData();
+        if (!data.guitarUnlocked || data.guitarAnnounced) return null;
+        data.guitarAnnounced = true;
+        saveCharacterData(data);
+        var note = document.getElementById("guitarJoinNote");
+        if (note && state === "result") {
+          note.hidden = false;
+          note.style.animation = "none";
+          void note.offsetWidth;
+          note.style.animation = "";
+        }
+        clearTimeout(guitarJoinWaitTimer);
+        guitarJoinWaitTimer = setTimeout(function () {
+          guitarJoinWaitTimer = 0;
+          showGuitarJoinBurst();
+        }, delayMs || 1100);
+        return "new";
+      }
+      function setDevGuitar(on) {
+        var data = loadCharacterData();
+        data.guitarUnlocked = !!on;
+        if (on) {
+          GUITAR_SONGS.forEach(function (id) {
+            data.finishedSongs[id] = true;
+          });
+          data.guitarAnnounced = true;
+        } else {
+          data.guitarAnnounced = false;
+          if (data.selected === "guitar") data.selected = "killme";
+          if (data.room === "guitar") data.room = "killme";
+        }
+        saveCharacterData(data);
+        applyDancerCharacter();
+        applyRoomCharacter();
+        renderCharacterScreen();
+        syncClearMarks();
+      }
+
+
       /* ---------- adaptive quality ----------
          Tier 0 is the full show. The frame watchdog in frame()
          steps down (never up mid-song) when frames run long:
@@ -7307,32 +7965,54 @@
       var qualityTier =
         ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
          (navigator.deviceMemory && navigator.deviceMemory <= 2)) ? 1 : 0;
-      var shadowScale = qualityTier >= 1 ? 0.3 : 0.55;
-      var particleCap = qualityTier >= 1 ? 160 : 240;
+      var shadowScale = qualityTier >= 1 ? 0.15 : 0.55;
+      var particleCap = qualityTier >= 1 ? 120 : 240;
       var frameAvgMs = 16.7, frameSampleCount = 0, frameSampleSum = 0;
+      var frameLongCount = 0;
       var lastFrameAt = 0, frameCount = 0;
+      /* Frame-time record for automated checks: worst main-thread
+         work inside frame() and every long frame's song position /
+         combo, so a stutter report can be pinned to a moment. */
+      var frameStats = { workMaxMs: 0, deltaMaxMs: 0, long: [] };
       function applyQuality() {
-        shadowScale = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.3 : 0.55;
-        particleCap = qualityTier >= 2 ? 100 : qualityTier >= 1 ? 160 : 240;
+        shadowScale = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.15 : 0.55;
+        particleCap = qualityTier >= 2 ? 80 : qualityTier >= 1 ? 120 : 240;
         stage.classList.toggle("q1", qualityTier >= 1);
         stage.classList.toggle("q2", qualityTier >= 2);
+        laneBgKey = "";
         resize();
       }
 
       /* ---------- layout ---------- */
       var W = 0, H = 0, playW = 0, x0 = 0, laneW = 0, judgeY = 0, laneTop = 0, horizonY = 0;
       var gradCache = {};
+      var canvasDpr = 0;
+      var laneBgKey = "", laneBgCanvas = null;
       function resize() {
-        gradCache = {};
         /* 1.5x is plenty for glow-heavy art and cuts canvas pixels
-           by 44% vs 2x on a 3x phone; q2 goes to 1.15x. */
+           by 44% vs 2x on a 3x phone; q1 eases to 1.3x and q2 to
+           1.15x, so a tier step actually sheds fill rate. */
         var dpr = Math.min(window.devicePixelRatio || 1,
-          qualityTier >= 2 ? 1.15 : 1.5);
-        W = stage.clientWidth; H = stage.clientHeight;
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        canvas.style.width = W + "px";
-        canvas.style.height = H + "px";
+          qualityTier >= 2 ? 1.15 : qualityTier >= 1 ? 1.3 : 1.5);
+        var newW = stage.clientWidth, newH = stage.clientHeight;
+        var pxW = Math.round(newW * dpr), pxH = Math.round(newH * dpr);
+        /* Reallocating the canvas (even to the same size) clears it
+           and stalls a frame, so only touch it when the pixel size
+           really changes -- a q0 -> q1 step on a 1.3x-or-lower
+           screen, or a spurious resize event, then costs nothing. */
+        if (pxW !== canvas.width || pxH !== canvas.height) {
+          canvas.width = pxW;
+          canvas.height = pxH;
+        }
+        if (newW !== W || newH !== H || dpr !== canvasDpr) {
+          gradCache = {};
+          laneBgKey = "";
+        }
+        W = newW; H = newH; canvasDpr = dpr;
+        if (canvas.style.width !== W + "px") {
+          canvas.style.width = W + "px";
+          canvas.style.height = H + "px";
+        }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         playW = Math.min(W, 500);
         x0 = (W - playW) / 2;
@@ -7493,6 +8173,10 @@
         /* The voice clips decode on the same context, ahead of
            the GO! / combo moments that need them. */
         ensureVoiceBuffers();
+        /* The crowd-cheer noise (3 stereo seconds of random
+           samples) is generated here, on a menu tap, instead of
+           inside the first 25-combo milestone frame. */
+        ensureCheerNoise();
       }
 
       function noiseSource() {
@@ -7517,13 +8201,21 @@
         g.connect(dest || touchMaster);
         return g;
       }
-      /* Soft-clip saturation for drum body layers. */
+      /* Soft-clip saturation for drum body layers. The curve for
+         each drive is built once and shared: rebuilding 256 tanh
+         values on every kick / snare hit was pure allocation churn
+         in the middle of dense sections. */
+      var saturatorCurves = {};
       function saturator(drive) {
         var shaper = actx.createWaveShaper();
-        var curve = new Float32Array(256);
-        for (var i = 0; i < 256; i++) {
-          var x = i / 128 - 1;
-          curve[i] = Math.tanh(drive * x) / Math.tanh(drive);
+        var curve = saturatorCurves[drive];
+        if (!curve) {
+          curve = new Float32Array(256);
+          for (var i = 0; i < 256; i++) {
+            var x = i / 128 - 1;
+            curve[i] = Math.tanh(drive * x) / Math.tanh(drive);
+          }
+          saturatorCurves[drive] = curve;
         }
         shaper.curve = curve;
         return shaper;
@@ -8358,6 +9050,10 @@
         var cheer = activeCheer;
         activeCheer = null;
         if (cheer.timer) clearTimeout(cheer.timer);
+        if (cheer.clapToken) {
+          cheer.clapToken.cancelled = true;
+          if (cheer.clapToken.timer) clearTimeout(cheer.clapToken.timer);
+        }
         var now = actx.currentTime;
         var fade = Math.max(0.03, fadeSec || 0.15);
         var param = cheer.gain.gain;
@@ -8478,23 +9174,41 @@
             clapChains.push(cbp);
           });
         });
-        for (var c = 0; c < spec.claps; c++) {
-          var at = t + 0.02 + (c < spec.claps * 0.28
-            ? Math.random() * Math.min(0.45, dur * 0.3)
-            : Math.random() * dur * 0.92);
-          var clap = actx.createBufferSource();
-          clap.buffer = buffer;
-          clap.playbackRate.value = 0.92 + Math.random() * 0.2;
-          var cg = actx.createGain();
-          var level = 0.35 + Math.random() * 0.5;
-          cg.gain.setValueAtTime(level, at);
-          cg.gain.exponentialRampToValueAtTime(0.001, at + 0.06 + Math.random() * 0.05);
-          clap.connect(cg);
-          cg.connect(clapChains[(Math.random() * clapChains.length) | 0]);
-          clap.start(at, Math.random() * 2.7);
-          clap.stop(at + 0.14);
-          sources.push(clap);
-        }
+        /* Clap nodes are built in batches: the first hands land
+           with the eruption, the rest are scheduled a batch per
+           timer tick instead of creating up to ~180 nodes inside
+           the milestone frame that also bursts, jumps and splits
+           the lanes. Their start times are unchanged; a batch
+           that runs late just starts its earliest claps at once. */
+        var clapToken = { cancelled: false, timer: 0 };
+        var clapIndex = 0;
+        var scheduleClaps = function () {
+          if (clapToken.cancelled) return;
+          var batchEnd = Math.min(spec.claps, clapIndex + 24);
+          for (; clapIndex < batchEnd; clapIndex++) {
+            var c = clapIndex;
+            var at = t + 0.02 + (c < spec.claps * 0.28
+              ? Math.random() * Math.min(0.45, dur * 0.3)
+              : Math.random() * dur * 0.92);
+            at = Math.max(at, actx.currentTime + 0.01);
+            var clap = actx.createBufferSource();
+            clap.buffer = buffer;
+            clap.playbackRate.value = 0.92 + Math.random() * 0.2;
+            var cg = actx.createGain();
+            var level = 0.35 + Math.random() * 0.5;
+            cg.gain.setValueAtTime(level, at);
+            cg.gain.exponentialRampToValueAtTime(0.001, at + 0.06 + Math.random() * 0.05);
+            clap.connect(cg);
+            cg.connect(clapChains[(Math.random() * clapChains.length) | 0]);
+            clap.start(at, Math.random() * 2.7);
+            clap.stop(at + 0.14);
+            sources.push(clap);
+          }
+          if (clapIndex < spec.claps) {
+            clapToken.timer = setTimeout(scheduleClaps, 24);
+          }
+        };
+        scheduleClaps();
         /* Finger whistles: a sine swooping up and settling with a
            fast vibrato, quiet enough to read as one fan, not a
            synth lead. */
@@ -8533,6 +9247,7 @@
         var cheer = {
           kind: kind, combo: comboValue || 0, full: !!full,
           gain: master, sources: sources, timer: 0,
+          clapToken: clapToken,
           duration: dur, peak: spec.peak,
           claps: spec.claps, whistles: spec.whistles || 0,
           endsAt: performance.now() + dur * 1000
@@ -8625,6 +9340,7 @@
 
       /* ---------- game flow ---------- */
       function reset() {
+        prebakeSprites();
         stopAllHoldRisers();
         stopCrowdCheer(0.08, "reset");
         chainGroupCache = {};
@@ -8695,6 +9411,8 @@
           root.nextHoldIdx = -1;
         });
         accents = 0; runEmptyTaps = 0;
+        frameStats = { workMaxMs: 0, deltaMaxMs: 0, long: [] };
+        frameSampleSum = 0; frameSampleCount = 0; frameLongCount = 0;
         devAssistedRun = devAutoplay || devInvincible;
         devMashNextAt = 0;
         score = 0; combo = 0; maxCombo = 0; finished = false;
@@ -8762,7 +9480,16 @@
         return n && n.traceRootIdx >= 0 ? notes[n.traceRootIdx] : null;
       }
       function traceCheckpoints(root) {
-        return chainGroup(root).filter(function (m) { return m.kind === "slide"; });
+        /* Cached on the root: draw() asks several times per tube
+           per frame, and the filter allocated a fresh array each
+           time. Note objects are rebuilt per run, so the cache
+           never outlives its chart. */
+        if (!root._cps) {
+          root._cps = chainGroup(root).filter(function (m) {
+            return m.kind === "slide";
+          });
+        }
+        return root._cps;
       }
       function traceFinalLane(root) {
         var cps = traceCheckpoints(root);
@@ -9201,10 +9928,23 @@
         });
         return voiceLoadPromises[def.id];
       }
+      var voiceDecodeChain = null;
       function ensureVoiceBuffers() {
         if (!actx) return;
         ensureVoiceMaster();
-        VOICE_DEFS.forEach(function (def) { loadVoiceBuffer(def); });
+        if (voiceDecodeChain) return;
+        /* Decode one clip at a time, in the order they are first
+           needed (title, GO!, then combo lines): firing all 13
+           decodeAudioData jobs at once put a burst of decoder CPU
+           on top of the countdown / opening notes. The chain
+           still finishes long before the first combo line, and a
+           line asked for early decodes on demand as before. */
+        voiceDecodeChain = Promise.resolve();
+        VOICE_DEFS.forEach(function (def) {
+          voiceDecodeChain = voiceDecodeChain.then(function () {
+            return loadVoiceBuffer(def);
+          });
+        });
       }
       function duckTitleBgmForVoice() {
         titleVoiceDucked = true;
@@ -9442,12 +10182,14 @@
         }
         var wasTitle = menuScreen === "title" && state === "title";
         if (name === "collection") renderCollection();
+        if (name === "character") renderCharacterScreen();
         if (name === "scores") syncEquippedTitleDisplays();
         else closeArtworkViewer();
+        if (name !== "result" && name !== "title") hideGuitarJoin();
         if (name !== "result") { hideArtworkGet(); hideHellUnlock(); }
         if (name === "title" || name === "select" ||
             name === "scores" || name === "manual" ||
-            name === "collection") {
+            name === "collection" || name === "character") {
           setBgmPhase("menu");
           menuScreen = name;
           /* Menus are title-BGM territory only: the clear BGM
@@ -9470,6 +10212,7 @@
         el.scores.classList.toggle("open", name === "scores");
         el.manual.classList.toggle("open", name === "manual");
         el.collection.classList.toggle("open", name === "collection");
+        el.character.classList.toggle("open", name === "character");
         el.pause.classList.toggle("open", name === "pause");
         el.result.classList.toggle("open", name === "result");
         stage.classList.toggle("in-game", name === "game" || name === "pause");
@@ -9483,6 +10226,9 @@
         if (name === "title" && !wasTitle) {
           triggerTitleVoice("title-return");
         }
+        /* A player whose old records already clear all three
+           songs meets Guitar at the title. */
+        if (name === "title") settleGuitarJoin(700);
       }
 
       /* ---------- 3・2・1・GO! countdown ----------
@@ -9504,14 +10250,14 @@
         el.countText.textContent = step > 0 ? String(step) : "GO!";
         el.countdown.style.setProperty("--count-beat", countinBeat.toFixed(3) + "s");
         el.countdown.className = "";
+        if (step === 0) {
+          el.edgeFlash.className = "";
+          stage.classList.remove("combo-pulse");
+        }
         void el.countdown.offsetWidth;
         el.countdown.className = "show pop step-" + step;
         if (step === 0) {
-          el.edgeFlash.className = "";
-          void el.edgeFlash.offsetWidth;
           el.edgeFlash.className = "tier-3 show";
-          stage.classList.remove("combo-pulse");
-          void stage.offsetWidth;
           stage.classList.add("combo-pulse");
           try { navigator.vibrate(18); } catch (e) {}
           /* GO! and the song start together, and Kill Me
@@ -10031,6 +10777,7 @@
         } else {
           titleNote.hidden = true;
         }
+        document.getElementById("guitarJoinNote").hidden = true;
         var roomNote = document.getElementById("roomItemNote");
         if (f.newRoomItems && f.newRoomItems.length) {
           roomNote.textContent = "コレクションルームに「" +
@@ -10052,11 +10799,17 @@
         /* A HARD full combo may just have opened HELL: flame
            banner + burst first, so the artwork burst below
            queues behind it instead of stacking. */
-        settleHellUnlock(f.full && !f.devAssisted, f.hellWasUnlocked);
+        var hellSettled = settleHellUnlock(
+          f.full && !f.devAssisted, f.hellWasUnlocked);
         /* A NORMAL-or-better full combo also wins the jacket: the
            banner lands with the result, and a first win's burst
            follows a breath later, on this side of the fade. */
-        settleArtworkGet(f.full && !f.devAssisted);
+        var artworkSettled = settleArtworkGet(
+          f.full && !f.devAssisted);
+        /* The run that completes the three-song set brings
+           Guitar in, queued behind the bursts above. */
+        settleGuitarJoin(hellSettled === "new" ? 12800
+          : artworkSettled === "new" ? 7000 : 1200);
       }
 
       function finishGame() {
@@ -10117,6 +10870,10 @@
         var hellWasUnlocked = hellUnlocked();
         var newRoomItems = devAssistedRun ? []
           : recordRoomProgress(rank, counts.MISS === 0);
+        /* The clear counts for whoever danced it, rank aside:
+           face mark on the card, and the third song brings
+           Guitar in (announced on the result screen). */
+        recordCharacterClear(songId, devAssistedRun);
         /* And the run is judged for titles, from the counters
            the game already keeps. The announcement itself waits
            for the result screen, after the finale beat. */
@@ -10911,10 +11668,14 @@
       buildCrystals();
       function setBulb(bulb, v) {
         v = Math.max(0, Math.min(1, v));
-        var q = Math.round(v * 24) / 24;
+        var q = Math.round(v * 20) / 20;
         if (bulb._on !== q) {
           bulb._on = q;
-          bulb.style.setProperty("--on", q.toFixed(3));
+          /* Direct opacity, not the --on custom property: a var()
+             change invalidates style for the bulb's whole subtree
+             chain, while opacity is compositor-only. Same curve
+             the CSS calc() used. */
+          bulb.style.opacity = (0.14 + q * 0.86).toFixed(3);
         }
         return v;
       }
@@ -10968,10 +11729,10 @@
         for (var i = 0; i < events.length; i++) {
           var age = now - events[i].at;
           var bumps = 0;
-          [45, 185].forEach(function (centre) {
-            var d = Math.abs(age - centre);
-            if (d < 80) bumps += 0.5 + 0.5 * Math.cos(Math.PI * d / 80);
-          });
+          var d1 = Math.abs(age - 45);
+          if (d1 < 80) bumps += 0.5 + 0.5 * Math.cos(Math.PI * d1 / 80);
+          var d2 = Math.abs(age - 185);
+          if (d2 < 80) bumps += 0.5 + 0.5 * Math.cos(Math.PI * d2 / 80);
           var win = age < 30 ? age / 30 : age > 235 ? Math.max(0, (275 - age) / 40) : 1;
           sum += events[i].amp * bumps;
           act += events[i].amp * win;
@@ -11150,9 +11911,13 @@
       }
       var SPARK_GLYPHS = ["✦", "♪", "✧", "♬"];
       var SPARK_COLORS = ["#ffd94d", "#ff8fc0", "#9fd8ff", "#ffffff"];
+      /* Sparkle spans are pooled and reused: a milestone used to
+         create 10 fresh DOM nodes (70 for a FULL COMBO troupe)
+         inside the same frame as the burst and lane split. */
+      var sparkPool = [];
       function spawnDancerSparkles(slot) {
         for (var i = 0; i < 10; i++) {
-          var s = document.createElement("span");
+          var s = sparkPool.pop() || document.createElement("span");
           s.className = "dancer-spark";
           s.textContent = SPARK_GLYPHS[i % SPARK_GLYPHS.length];
           s.style.color = SPARK_COLORS[i % SPARK_COLORS.length];
@@ -11164,7 +11929,10 @@
           s.style.fontSize = (12 + Math.random() * 9) + "px";
           slot.appendChild(s);
           (function (node) {
-            setTimeout(function () { node.remove(); }, 780);
+            setTimeout(function () {
+              node.remove();
+              if (sparkPool.length < 80) sparkPool.push(node);
+            }, 780);
           })(s);
         }
       }
@@ -11228,14 +11996,15 @@
         el.burstWord.textContent = full ? "COMBO!" : "COMBO";
         el.burstSub.textContent = full ? "ミスなし完走！" : burstSub(value);
         el.burstSub.className = "burst-sub" + (laneUp ? " lanes" : "");
+        /* One forced layout for all three animation restarts:
+           reading offsetWidth after each class change made the
+           milestone frame pay three full style/layout passes. */
         el.comboBurst.className = "";
+        el.edgeFlash.className = "";
+        stage.classList.remove("combo-pulse");
         void el.comboBurst.offsetWidth;
         el.comboBurst.className = "tier-" + tier + (full ? " full" : "") + (laneUp ? " lane-up" : "") + " show";
-        el.edgeFlash.className = "";
-        void el.edgeFlash.offsetWidth;
         el.edgeFlash.className = "tier-" + tier + " show";
-        stage.classList.remove("combo-pulse");
-        void stage.offsetWidth;
         stage.classList.add("combo-pulse");
         comboFlashAt = performance.now();
         comboFlashTier = tier;
@@ -11253,13 +12022,9 @@
         for (var i = 0; i < count; i++) {
           var a = Math.random() * Math.PI * 2;
           var v = 130 + Math.random() * (tier >= 2 ? 430 : 320);
-          particles.push({
-            x: cx, y: cy,
-            vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60,
-            born: now, life: 520 + Math.random() * 420,
-            color: palette[i % palette.length],
-            size: 1.8 + Math.random() * 3.2
-          });
+          allocParticle(cx, cy, Math.cos(a) * v, Math.sin(a) * v - 60,
+            now, 520 + Math.random() * 420,
+            palette[i % palette.length], 1.8 + Math.random() * 3.2);
         }
         trimFx();
         playComboAccent(tier, full);
@@ -11511,14 +12276,13 @@
         blinkBoth(tier === 0 ? 0.7 : 1 + tier * 0.12, "mash-end");
         var now = performance.now();
         sideHitAt[0] = now; sideHitAt[1] = now; lastHitAt = now;
+        if (tier >= 1) el.edgeFlash.className = "";
+        if (tier >= 2) stage.classList.remove("combo-pulse");
         if (tier >= 1) {
-          el.edgeFlash.className = "";
           void el.edgeFlash.offsetWidth;
           el.edgeFlash.className = "tier-" + tier + " show";
         }
         if (tier >= 2) {
-          stage.classList.remove("combo-pulse");
-          void stage.offsetWidth;
           stage.classList.add("combo-pulse");
           if (navigator.vibrate) {
             try { navigator.vibrate(tier >= 3 ? [18, 30, 26] : 14); } catch (e) {}
@@ -11600,20 +12364,17 @@
         for (var i = 0; i < n; i++) {
           var a = Math.random() * Math.PI * 2;
           var v = 130 + Math.random() * (c.finish ? 460 : 300);
-          particles.push({
-            x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90,
-            born: now, life: 520 + Math.random() * 520,
-            color: ["#ffe93c", "#ffd94d", "#fff3b0", "#ffffff"][i % 4],
-            size: 1.8 + Math.random() * 3
-          });
+          allocParticle(cx, cy, Math.cos(a) * v, Math.sin(a) * v - 90,
+            now, 520 + Math.random() * 520,
+            ["#ffe93c", "#ffd94d", "#fff3b0", "#ffffff"][i % 4],
+            1.8 + Math.random() * 3);
         }
         trimFx();
         if (c.finish) {
           el.edgeFlash.className = "";
+          stage.classList.remove("combo-pulse");
           void el.edgeFlash.offsetWidth;
           el.edgeFlash.className = "tier-3 show";
-          stage.classList.remove("combo-pulse");
-          void stage.offsetWidth;
           stage.classList.add("combo-pulse");
           if (finishDelayTimer) {
             clearTimeout(finishDelayTimer);
@@ -11742,13 +12503,12 @@
         for (var i = 0; i < n; i++) {
           var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
           var v = 150 + Math.random() * 320;
-          particles.push({
-            x: x + (Math.random() - 0.5) * (playW / stageCount) * 0.55, y: judgeY,
-            vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-            born: now, life: 380 + Math.random() * 260,
-            color: Math.random() < 0.35 ? "#ffffff" : c.light,
-            size: 1.8 + Math.random() * 2.8
-          });
+          allocParticle(
+            x + (Math.random() - 0.5) * (playW / stageCount) * 0.55, judgeY,
+            Math.cos(a) * v, Math.sin(a) * v,
+            now, 380 + Math.random() * 260,
+            Math.random() < 0.35 ? "#ffffff" : c.light,
+            1.8 + Math.random() * 2.8);
         }
         trimFx();
       }
@@ -11779,12 +12539,12 @@
       }
       function crowdJump(jumpPx) {
         el.crowd.style.setProperty("--crowd-jump", (jumpPx || 10) + "px");
+        /* Both restarts share one forced layout (see the burst). */
         el.crowd.classList.remove("burst-jump");
-        void el.crowd.offsetWidth;
-        el.crowd.classList.add("burst-jump");
         /* The whole rig flashes with it: truss, side columns, stage. */
         stage.classList.remove("light-flash");
-        void stage.offsetWidth;
+        void el.crowd.offsetWidth;
+        el.crowd.classList.add("burst-jump");
         stage.classList.add("light-flash");
       }
       /* The release bursts: rings blow out of the judgment ring,
@@ -11878,13 +12638,9 @@
         for (var i = 0; i < (reducedMotion ? 8 : 20); i++) {
           var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
           var v = 200 + Math.random() * 340;
-          particles.push({
-            x: x, y: judgeY,
-            vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-            born: now, life: 420 + Math.random() * 300,
-            color: palette[i % palette.length],
-            size: 2 + Math.random() * 3
-          });
+          allocParticle(x, judgeY, Math.cos(a) * v, Math.sin(a) * v,
+            now, 420 + Math.random() * 300,
+            palette[i % palette.length], 2 + Math.random() * 3);
         }
         trimFx();
       }
@@ -12632,9 +13388,14 @@
               applyJudgment(n, "MISS");
             }
           } else if (n.state === "holding") {
+            var ticked = false;
             while (n.tickAt + 0.1 <= Math.min(t, n.end)) {
               n.tickAt += 0.1;
               score += 10 * multiplierFor(combo);
+              ticked = true;
+            }
+            if (ticked) {
+              hudCache.score = score;
               el.score.textContent = pad(score);
             }
             /* Held to the end: complete now, clearing any pending
@@ -12945,6 +13706,9 @@
           else if (songStartConfirmOpen()) {
             playSelectClick("key-escape"); closeSongStartConfirm(true);
           }
+          else if (document.getElementById("roomCharPicker").classList.contains("open")) {
+            playSelectClick("key-escape"); closeRoomCharPicker();
+          }
           else if (document.getElementById("artworkViewer").classList.contains("open")) {
             playSelectClick("key-escape"); closeArtworkViewer();
           }
@@ -13085,12 +13849,113 @@
         ringSprites[key] = spr;
         return spr;
       }
+      /* Bake every sprite the song can ask for before GO!: without
+         this, the first note / ring of a newly split lane (25, 50,
+         75 combo) paid a shadowBlur canvas bake inside the lane-up
+         frame, on top of the burst, cheer and dancer joining. */
+      var spritesPrebaked = false;
+      function prebakeSprites() {
+        if (spritesPrebaked) return;
+        spritesPrebaked = true;
+        LANE_COLORS.forEach(function (c) { capsuleSprite(c, false); });
+        capsuleSprite(SLIDE_COLOR, false);
+        capsuleSprite(UP_COLOR, false);
+        capsuleSprite(RAINBOW_COLOR, false);
+        capsuleSprite(CHAIN_GRAY, true);
+        RING_COLORS.forEach(function (c) {
+          ringSprite(c, false);
+          ringSprite(c, true);
+        });
+      }
+      if (window.requestIdleCallback) {
+        requestIdleCallback(prebakeSprites, { timeout: 2500 });
+      } else {
+        setTimeout(prebakeSprites, 1200);
+      }
+      /* Burst glyphs (stars / notes) as baked sprites: drawing
+         them with fillText + shadowBlur, up to ~44 at once, was
+         one of the priciest parts of a hold / up-flick burst.
+         Baked at 30px with their glow, scaled at draw time. */
+      var glyphSprites = {};
+      var pillWidthCache = {};
+      function glyphSprite(glyph, color) {
+        var key = glyph + "|" + color;
+        if (glyphSprites[key]) return glyphSprites[key];
+        var S = 72;
+        var cv = document.createElement("canvas");
+        cv.width = S; cv.height = S;
+        var g2 = cv.getContext("2d");
+        g2.font = "900 30px 'Zen Kaku Gothic New', sans-serif";
+        g2.textAlign = "center";
+        g2.textBaseline = "middle";
+        g2.shadowColor = color;
+        g2.shadowBlur = 9;
+        g2.fillStyle = color;
+        g2.fillText(glyph, S / 2, S / 2);
+        g2.shadowBlur = 0;
+        g2.fillText(glyph, S / 2, S / 2);
+        glyphSprites[key] = cv;
+        return cv;
+      }
+      /* Hit-ring glow as a baked sprite per colour, stretched to
+         the expanding ellipse instead of a shadowBlur stroke. */
+      var fxRingSprites = {};
+      function fxRingSprite(color, strong) {
+        var key = color.main + (strong ? ":s" : "");
+        if (fxRingSprites[key]) return fxRingSprites[key];
+        var SW = 320, SH = 200, rx = 118, ry = 62;
+        var cv = document.createElement("canvas");
+        cv.width = SW; cv.height = SH;
+        var g2 = cv.getContext("2d");
+        g2.shadowColor = color.glow + "0.9)";
+        g2.shadowBlur = 16;
+        g2.strokeStyle = strong ? "#ffe27a" : color.light;
+        g2.lineWidth = 3;
+        g2.beginPath();
+        g2.ellipse(SW / 2, SH / 2, rx, ry, 0, 0, Math.PI * 2);
+        g2.stroke();
+        g2.stroke();
+        var spr = { cv: cv, fx: rx / SW, fy: ry / SH };
+        fxRingSprites[key] = spr;
+        return spr;
+      }
+      /* Receptor lane labels as baked sprites: shadowed fillText
+         for every lane on every frame was steady-state cost for
+         text that only changes with the lane count / key hint. */
+      var labelSprites = {};
+      function labelSprite(text, fill, glow, fontPx) {
+        var key = text + "|" + fill + "|" + fontPx;
+        if (labelSprites[key]) return labelSprites[key];
+        var scale = 2;
+        var cv = document.createElement("canvas");
+        var g2 = cv.getContext("2d");
+        var font = "700 " + fontPx + "px Oswald, sans-serif";
+        g2.font = font;
+        var tw = Math.ceil(g2.measureText(text).width);
+        var pad = 16;
+        cv.width = (tw + pad * 2) * scale;
+        cv.height = (fontPx + pad * 2) * scale;
+        g2 = cv.getContext("2d");
+        g2.scale(scale, scale);
+        g2.font = font;
+        g2.textAlign = "center";
+        g2.textBaseline = "middle";
+        g2.shadowColor = glow + "0.95)";
+        g2.shadowBlur = 10 * 0.55;
+        g2.fillStyle = fill;
+        g2.fillText(text, tw / 2 + pad, fontPx / 2 + pad);
+        var spr = { cv: cv, w: tw + pad * 2, h: fontPx + pad * 2, pad: pad };
+        labelSprites[key] = spr;
+        return spr;
+      }
 
       /* Spotlights from the truss: translucent cones that sway on a
          four-beat cycle, pulse gently on each beat, flash on hits
          and accents, and cross in a bright sweep at combo
          milestones. Drawn under the notes, capped well below
          strobe territory, and calmer at low hype / after a miss. */
+      var STREAK_FRACS = [-0.9, -0.66, -0.42, -0.18, 0.18, 0.42, 0.66, 0.9,
+                          -0.78, -0.3, 0.3, 0.78, -0.54, 0.54];
       var BEAM_COLORS = [
         "255,47,150", "56,182,255", "167,120,255",
         "255,79,216", "90,140,255", "255,120,190"
@@ -13144,15 +14009,19 @@
             hitBoost + sideBoost + mileBoost + holdBoost + upBoost * 0.11 + unisonBoost;
           var beamColor = BEAM_COLORS[(i + colorShift) % BEAM_COLORS.length];
           /* Layered flat cones instead of two gradients per beam
-             per frame; additive blending keeps the soft falloff. */
-          ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.55) + ")";
-          ctx.beginPath();
-          ctx.moveTo(fx - 5, fy);
-          ctx.lineTo(fx + 5, fy);
-          ctx.lineTo(tx + spread, ty);
-          ctx.lineTo(tx - spread, ty);
-          ctx.closePath();
-          ctx.fill();
+             per frame; additive blending keeps the soft falloff.
+             At q1+ the wide outer cone (the biggest fill) is
+             dropped and the core cone carries the beam. */
+          if (qualityTier === 0) {
+            ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.55) + ")";
+            ctx.beginPath();
+            ctx.moveTo(fx - 5, fy);
+            ctx.lineTo(fx + 5, fy);
+            ctx.lineTo(tx + spread, ty);
+            ctx.lineTo(tx - spread, ty);
+            ctx.closePath();
+            ctx.fill();
+          }
           ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.8) + ")";
           ctx.beginPath();
           ctx.moveTo(fx - 3, fy);
@@ -13162,10 +14031,12 @@
           ctx.closePath();
           ctx.fill();
           /* Light pool where the beam lands. */
-          ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.4) + ")";
-          ctx.beginPath();
-          ctx.ellipse(tx, ty, spread * 1.5, spread * 0.34, 0, 0, Math.PI * 2);
-          ctx.fill();
+          if (qualityTier === 0) {
+            ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.4) + ")";
+            ctx.beginPath();
+            ctx.ellipse(tx, ty, spread * 1.5, spread * 0.34, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.55) + ")";
           ctx.beginPath();
           ctx.ellipse(tx, ty, spread * 0.85, spread * 0.2, 0, 0, Math.PI * 2);
@@ -13211,13 +14082,13 @@
 
         /* Trapezoid slice between two panel fractions (animated
            divider positions), following the perspective scale. */
-        function fracPolygon(fracL, fracR, topY, topScale, botY, botScale) {
-          ctx.beginPath();
-          ctx.moveTo(centerX + fracL * playW * topScale, topY);
-          ctx.lineTo(centerX + fracR * playW * topScale, topY);
-          ctx.lineTo(centerX + fracR * playW * botScale, botY);
-          ctx.lineTo(centerX + fracL * playW * botScale, botY);
-          ctx.closePath();
+        function fracPolygon(g, fracL, fracR, topY, topScale, botY, botScale) {
+          g.beginPath();
+          g.moveTo(centerX + fracL * playW * topScale, topY);
+          g.lineTo(centerX + fracR * playW * topScale, topY);
+          g.lineTo(centerX + fracR * playW * botScale, botY);
+          g.lineTo(centerX + fracL * playW * botScale, botY);
+          g.closePath();
         }
         function laneHeld(lane) {
           var held = false;
@@ -13227,79 +14098,165 @@
           return held;
         }
 
-        /* lane panel: foggy at the back, solid at the front.
-           Kept near-opaque so the back-wall artwork screen reads
-           around the trapezoid, never through the notes. */
-        if (!gradCache.panel) {
-          var panelG = ctx.createLinearGradient(0, horizonY, 0, H);
-          panelG.addColorStop(0, "rgba(30,12,48,0.84)");
-          panelG.addColorStop(0.45, "rgba(14,6,28,0.88)");
-          panelG.addColorStop(1, "rgba(8,3,16,0.94)");
-          gradCache.panel = panelG;
-        }
-        ctx.fillStyle = gradCache.panel;
-        ctx.beginPath();
-        ctx.moveTo(centerX - topHalf, horizonY);
-        ctx.lineTo(centerX + topHalf, horizonY);
-        ctx.lineTo(centerX + bottomHalf, H);
-        ctx.lineTo(centerX - bottomHalf, H);
-        ctx.closePath();
-        ctx.fill();
-        /* per-lane tint, stronger toward the player; dividers glide
-           to their new positions while the lane count changes */
-        for (var l = 0; l < laneStage; l++) {
-          var tintKey = "tint" + l;
-          if (!gradCache[tintKey]) {
-            var tint = ctx.createLinearGradient(0, horizonY, 0, H);
-            var base = LANE_COLORS[l].glow;
-            tint.addColorStop(0, base + "0.03)");
-            tint.addColorStop(1, base + "0.14)");
-            gradCache[tintKey] = tint;
+        /* Everything about the lane room that does not move
+           between frames -- panel, tints, stage glow, ellipse rim,
+           dividers, glowing edges, horizon -- is baked once per
+           lane count into an offscreen canvas and blitted. It used
+           to be ~a dozen gradient fills and shadowBlur strokes
+           over most of the screen on every frame. While the lanes
+           split / fold the same code draws live, so the dividers
+           still glide. */
+        function drawLaneStatic(g, now, animP, splitting) {
+          /* lane panel: foggy at the back, solid at the front.
+             Kept near-opaque so the back-wall artwork screen reads
+             around the trapezoid, never through the notes. */
+          if (!gradCache.panel) {
+            var panelG = g.createLinearGradient(0, horizonY, 0, H);
+            panelG.addColorStop(0, "rgba(30,12,48,0.84)");
+            panelG.addColorStop(0.45, "rgba(14,6,28,0.88)");
+            panelG.addColorStop(1, "rgba(8,3,16,0.94)");
+            gradCache.panel = panelG;
           }
-          ctx.fillStyle = gradCache[tintKey];
-          fracPolygon(displayBoundaryFrac(l, now), displayBoundaryFrac(l + 1, now),
-            horizonY, FAR_SCALE, H, bottomScale);
-          ctx.fill();
-        }
-        /* stage glow where the notes emerge */
-        ctx.save();
-        if (!gradCache.stageGlow) {
-          var glow = ctx.createRadialGradient(centerX, horizonY, 4, centerX, horizonY, topHalf * 1.9);
-          glow.addColorStop(0, "rgba(255,120,170,0.4)");
-          glow.addColorStop(0.55, "rgba(255,39,72,0.16)");
-          glow.addColorStop(1, "rgba(255,39,72,0)");
-          gradCache.stageGlow = glow;
-        }
-        ctx.fillStyle = gradCache.stageGlow;
-        ctx.beginPath();
-        ctx.ellipse(centerX, horizonY, topHalf * 1.9, 34, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+          g.fillStyle = gradCache.panel;
+          g.beginPath();
+          g.moveTo(centerX - topHalf, horizonY);
+          g.lineTo(centerX + topHalf, horizonY);
+          g.lineTo(centerX + bottomHalf, H);
+          g.lineTo(centerX - bottomHalf, H);
+          g.closePath();
+          g.fill();
+          /* per-lane tint, stronger toward the player; dividers glide
+             to their new positions while the lane count changes */
+          for (var l = 0; l < laneStage; l++) {
+            var tintKey = "tint" + l;
+            if (!gradCache[tintKey]) {
+              var tint = g.createLinearGradient(0, horizonY, 0, H);
+              var base = LANE_COLORS[l].glow;
+              tint.addColorStop(0, base + "0.03)");
+              tint.addColorStop(1, base + "0.14)");
+              gradCache[tintKey] = tint;
+            }
+            g.fillStyle = gradCache[tintKey];
+            fracPolygon(g, displayBoundaryFrac(l, now), displayBoundaryFrac(l + 1, now),
+              horizonY, FAR_SCALE, H, bottomScale);
+            g.fill();
+          }
+          /* stage glow where the notes emerge */
+          g.save();
+          if (!gradCache.stageGlow) {
+            var glow = g.createRadialGradient(centerX, horizonY, 4, centerX, horizonY, topHalf * 1.9);
+            glow.addColorStop(0, "rgba(255,120,170,0.4)");
+            glow.addColorStop(0.55, "rgba(255,39,72,0.16)");
+            glow.addColorStop(1, "rgba(255,39,72,0)");
+            gradCache.stageGlow = glow;
+          }
+          g.fillStyle = gradCache.stageGlow;
+          g.beginPath();
+          g.ellipse(centerX, horizonY, topHalf * 1.9, 34, 0, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
 
-        /* The ellipse stage's front rim, glowing over the lane
-           panel so the lanes read as flowing out of the stage.
-           Same geometry as the DOM ellipse behind the dancers. */
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        var ellRx = Math.min(W * 0.46, 280);
-        var ellRy = laneTop * 0.925;
-        var ellCy = laneTop * 1.105;
-        ctx.strokeStyle = "rgba(255,143,192,0.55)";
-        ctx.lineWidth = 2.4;
-        ctx.shadowColor = "rgba(255,80,150,0.85)";
-        ctx.shadowBlur = (16) * shadowScale;
-        ctx.beginPath();
-        ctx.ellipse(centerX, ellCy, ellRx, ellRy, 0, Math.PI * 0.04, Math.PI * 0.96);
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(159,216,255,0.3)";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.ellipse(centerX, ellCy, ellRx * 0.86, ellRy * 0.82, 0, Math.PI * 0.06, Math.PI * 0.94);
-        ctx.stroke();
-        ctx.restore();
+          /* The ellipse stage's front rim, glowing over the lane
+             panel so the lanes read as flowing out of the stage.
+             Same geometry as the DOM ellipse behind the dancers. */
+          g.save();
+          g.globalCompositeOperation = "lighter";
+          var ellRx = Math.min(W * 0.46, 280);
+          var ellRy = laneTop * 0.925;
+          var ellCy = laneTop * 1.105;
+          g.strokeStyle = "rgba(255,143,192,0.55)";
+          g.lineWidth = 2.4;
+          g.shadowColor = "rgba(255,80,150,0.85)";
+          g.shadowBlur = (16) * shadowScale;
+          g.beginPath();
+          g.ellipse(centerX, ellCy, ellRx, ellRy, 0, Math.PI * 0.04, Math.PI * 0.96);
+          g.stroke();
+          g.strokeStyle = "rgba(159,216,255,0.3)";
+          g.lineWidth = 1.4;
+          g.beginPath();
+          g.ellipse(centerX, ellCy, ellRx * 0.86, ellRy * 0.82, 0, Math.PI * 0.06, Math.PI * 0.94);
+          g.stroke();
+          g.restore();
+
+          /* lane dividers; they glow while the lanes split or fold */
+          for (var db = 1; db < laneStage; db++) {
+            var dFrac = displayBoundaryFrac(db, now);
+            g.save();
+            if (splitting) {
+              g.shadowColor = "rgba(255,190,220,0.95)";
+              g.shadowBlur = (14 * (1 - animP) + 4) * shadowScale;
+              g.strokeStyle = "rgba(255,230,240," + (0.35 + 0.55 * (1 - animP)) + ")";
+              g.lineWidth = 2.6;
+            } else {
+              g.strokeStyle = "rgba(255,255,255,0.18)";
+              g.lineWidth = 2;
+            }
+            g.beginPath();
+            g.moveTo(centerX + dFrac * playW * FAR_SCALE, horizonY);
+            g.lineTo(centerX + dFrac * playW * bottomScale, H);
+            g.stroke();
+            g.restore();
+          }
+          /* glowing trapezoid edges, coloured by the outer roles */
+          [0, laneStage - 1].forEach(function (edgeLane, side) {
+            var ec = RING_COLORS[edgeLane];
+            var edgeKey = "edge" + edgeLane;
+            if (!gradCache[edgeKey]) {
+              var eg = g.createLinearGradient(0, horizonY, 0, H);
+              eg.addColorStop(0, ec.glow + "0.25)");
+              eg.addColorStop(0.7, ec.glow + "0.95)");
+              eg.addColorStop(1, ec.glow + "0.6)");
+              gradCache[edgeKey] = eg;
+            }
+            var eg = gradCache[edgeKey];
+            g.save();
+            g.shadowColor = ec.glow + "0.85)";
+            g.shadowBlur = (10) * shadowScale;
+            g.strokeStyle = eg;
+            g.lineWidth = 2.6;
+            g.beginPath();
+            g.moveTo(centerX + (side === 0 ? -topHalf : topHalf), horizonY);
+            g.lineTo(centerX + (side === 0 ? -bottomHalf : bottomHalf), H);
+            g.stroke();
+            g.restore();
+          });
+          /* horizon line */
+          g.save();
+          g.shadowColor = "rgba(255,120,170,0.9)";
+          g.shadowBlur = (12) * shadowScale;
+          g.strokeStyle = "rgba(255,200,220,0.75)";
+          g.lineWidth = 1.8;
+          g.beginPath();
+          g.moveTo(centerX - topHalf, horizonY);
+          g.lineTo(centerX + topHalf, horizonY);
+          g.stroke();
+          g.restore();
+
+        }
+        var animP = laneAnimP(now);
+        var splitting = laneAnim && animP < 1;
+        if (splitting) {
+          drawLaneStatic(ctx, now, animP, splitting);
+        } else {
+          var bgKey = laneStage + "|" + W + "x" + H + "|" +
+            canvasDpr + "|" + qualityTier;
+          if (laneBgKey !== bgKey || !laneBgCanvas) {
+            laneBgKey = bgKey;
+            if (!laneBgCanvas) laneBgCanvas = document.createElement("canvas");
+            laneBgCanvas.width = canvas.width;
+            laneBgCanvas.height = canvas.height;
+            var bg = laneBgCanvas.getContext("2d");
+            bg.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+            bg.beginPath();
+            bg.rect(0, laneTop, W, H - laneTop);
+            bg.clip();
+            drawLaneStatic(bg, now, 1, false);
+          }
+          ctx.drawImage(laneBgCanvas, 0, 0, W, H);
+        }
 
         /* pressed / flash columns, following the trapezoid */
-        for (l = 0; l < laneStage; l++) {
+        for (var l = 0; l < laneStage; l++) {
           var held = laneHeld(l);
           var flashAge = (now - laneFlash[l]) / 1000;
           var a = held ? 0.38 : Math.max(0, 0.34 - flashAge * 1.15);
@@ -13316,7 +14273,7 @@
             ctx.save();
             ctx.globalAlpha = a;
             ctx.fillStyle = gradCache[flashKey];
-            fracPolygon(displayBoundaryFrac(l, now), displayBoundaryFrac(l + 1, now),
+            fracPolygon(ctx, displayBoundaryFrac(l, now), displayBoundaryFrac(l + 1, now),
               horizonY, FAR_SCALE, H, bottomScale);
             ctx.fill();
             ctx.restore();
@@ -13324,17 +14281,15 @@
         }
 
         /* speed streaks rushing along the floor, synced to note speed */
-        var streakFracs = [-0.9, -0.66, -0.42, -0.18, 0.18, 0.42, 0.66, 0.9,
-                           -0.78, -0.3, 0.3, 0.78, -0.54, 0.54];
         ctx.save();
         ctx.lineCap = "round";
-        for (var si = 0; si < (waitingForGo ? 0 : streakFracs.length); si++) {
+        for (var si = 0; si < (waitingForGo ? 0 : STREAK_FRACS.length); si++) {
           var phase = t / APPROACH + si * 0.371;
           phase = phase - Math.floor(phase);
           var pA = projectU(phase);
           var pB = projectU(Math.min(1.06, phase + 0.075));
-          var sxA = centerX + streakFracs[si] * (playW / 2) * pA.scale;
-          var sxB = centerX + streakFracs[si] * (playW / 2) * pB.scale;
+          var sxA = centerX + STREAK_FRACS[si] * (playW / 2) * pA.scale;
+          var sxB = centerX + STREAK_FRACS[si] * (playW / 2) * pB.scale;
           ctx.strokeStyle = si % 3 === 0
             ? "rgba(255,170,205," + (0.05 + 0.2 * pA.persp) + ")"
             : "rgba(255,255,255," + (0.04 + 0.15 * pA.persp) + ")";
@@ -13362,62 +14317,6 @@
           ctx.lineTo(centerX + (playW / 2) * bp.scale, bp.y);
           ctx.stroke();
         }
-
-        /* lane dividers; they glow while the lanes split or fold */
-        var animP = laneAnimP(now);
-        var splitting = laneAnim && animP < 1;
-        for (var db = 1; db < laneStage; db++) {
-          var dFrac = displayBoundaryFrac(db, now);
-          ctx.save();
-          if (splitting) {
-            ctx.shadowColor = "rgba(255,190,220,0.95)";
-            ctx.shadowBlur = (14 * (1 - animP) + 4) * shadowScale;
-            ctx.strokeStyle = "rgba(255,230,240," + (0.35 + 0.55 * (1 - animP)) + ")";
-            ctx.lineWidth = 2.6;
-          } else {
-            ctx.strokeStyle = "rgba(255,255,255,0.18)";
-            ctx.lineWidth = 2;
-          }
-          ctx.beginPath();
-          ctx.moveTo(centerX + dFrac * playW * FAR_SCALE, horizonY);
-          ctx.lineTo(centerX + dFrac * playW * bottomScale, H);
-          ctx.stroke();
-          ctx.restore();
-        }
-        /* glowing trapezoid edges, coloured by the outer roles */
-        [0, laneStage - 1].forEach(function (edgeLane, side) {
-          var ec = RING_COLORS[edgeLane];
-          var edgeKey = "edge" + edgeLane;
-          if (!gradCache[edgeKey]) {
-            var eg = ctx.createLinearGradient(0, horizonY, 0, H);
-            eg.addColorStop(0, ec.glow + "0.25)");
-            eg.addColorStop(0.7, ec.glow + "0.95)");
-            eg.addColorStop(1, ec.glow + "0.6)");
-            gradCache[edgeKey] = eg;
-          }
-          var eg = gradCache[edgeKey];
-          ctx.save();
-          ctx.shadowColor = ec.glow + "0.85)";
-          ctx.shadowBlur = (10) * shadowScale;
-          ctx.strokeStyle = eg;
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(centerX + (side === 0 ? -topHalf : topHalf), horizonY);
-          ctx.lineTo(centerX + (side === 0 ? -bottomHalf : bottomHalf), H);
-          ctx.stroke();
-          ctx.restore();
-        });
-        /* horizon line */
-        ctx.save();
-        ctx.shadowColor = "rgba(255,120,170,0.9)";
-        ctx.shadowBlur = (12) * shadowScale;
-        ctx.strokeStyle = "rgba(255,200,220,0.75)";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(centerX - topHalf, horizonY);
-        ctx.lineTo(centerX + topHalf, horizonY);
-        ctx.stroke();
-        ctx.restore();
 
         /* combo milestone glow pulse behind the burst text */
         var comboAge = (now - comboFlashAt) / 1000;
@@ -13479,18 +14378,17 @@
           var ringScale = isNewLane ? 0.55 + 0.45 * animP : 1;
           var isHeld = laneHeld(l);
           var ringRy = drawRing(l, cx, isNewLane ? 0.35 + 0.65 * animP : 1, ringScale, isHeld);
-          ctx.save();
-          ctx.globalAlpha = isNewLane ? 0.35 + 0.65 * animP : 1;
-          ctx.fillStyle = isHeld ? "#ffffff" : RING_COLORS[l].light;
-          ctx.shadowColor = RING_COLORS[l].glow + "0.95)";
-          ctx.shadowBlur = (10) * shadowScale;
-          ctx.font = "700 " + (laneStage >= 5 ? 10 : laneStage >= 4 ? 11.5 : 14) + "px Oswald, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "top";
           var ringLabel = (laneStage === 2 ? "★ " : "") + LANE_NAMES[l] +
             (laneStage === 2 ? " ★" : "") +
             (showKeys ? " · " + KEY_LABELS[laneStage][l] : "");
-          ctx.fillText(ringLabel, cx, judgeY + ringRy + 8);
+          var labelFontPx = laneStage >= 5 ? 10 : laneStage >= 4 ? 11.5 : 14;
+          var lspr = labelSprite(ringLabel,
+            isHeld ? "#ffffff" : RING_COLORS[l].light,
+            RING_COLORS[l].glow, labelFontPx);
+          ctx.save();
+          ctx.globalAlpha = isNewLane ? 0.35 + 0.65 * animP : 1;
+          ctx.drawImage(lspr.cv, cx - lspr.w / 2,
+            judgeY + ringRy + 8 - lspr.pad, lspr.w, lspr.h);
           ctx.restore();
         }
 
@@ -13510,7 +14408,12 @@
           ctx.save();
           ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
           ctx.font = "900 " + (emphasis ? 13 : 12) + "px 'Zen Kaku Gothic New', sans-serif";
-          var w = ctx.measureText(text).width + 22;
+          var pillKey = text + (emphasis ? "|e" : "");
+          var w = pillWidthCache[pillKey];
+          if (!w) {
+            w = ctx.measureText(text).width + 22;
+            pillWidthCache[pillKey] = w;
+          }
           var h = emphasis ? 25 : 22;
           var cxp = Math.max(x0 + w / 2 + 2, Math.min(x0 + playW - w / 2 - 2, x));
           var cyp = Math.max(laneTop + h / 2 + 2, y);
@@ -13660,7 +14563,8 @@
             var na = nodes[ni], nb = nodes[ni + 1];
             var segDt = nb.time - na.time;
             var steps = Math.max(2, Math.ceil(Math.max(
-              Math.abs(segDt) / 0.11, Math.abs(nb.frac - na.frac) * 18)));
+              Math.abs(segDt) / (qualityTier >= 2 ? 0.2 : qualityTier >= 1 ? 0.15 : 0.11),
+              Math.abs(nb.frac - na.frac) * 18)));
             for (var si2 = 0; si2 <= steps; si2++) {
               if (ni > 0 && si2 === 0) continue;
               var f = si2 / steps;
@@ -14002,26 +14906,25 @@
         for (var ei = effects.length - 1; ei >= 0; ei--) {
           if (now - effects[ei].born >= 340) effects.splice(ei, 1);
         }
-        effects.forEach(function (fx) {
+        for (var efi = 0; efi < effects.length; efi++) {
+          var fx = effects[efi];
           var p = Math.max(0, Math.min(1, (now - fx.born) / 340));
-          ctx.save();
+          var spr = fxRingSprite(fx.color, fx.strong);
+          var dw = ((fx.w || 120) * (0.56 + p * 0.62)) / spr.fx;
+          var dh = (35 + p * 34) / spr.fy;
           ctx.globalAlpha = (1 - p) * 0.95;
-          ctx.strokeStyle = fx.strong ? "#ffe27a" : fx.color.light;
-          ctx.lineWidth = 3.6 - p * 2.2;
-          ctx.shadowColor = fx.color.glow + "0.9)";
-          ctx.shadowBlur = (16) * shadowScale;
-          ctx.beginPath();
-          ctx.ellipse(fx.x, fx.y, (fx.w || 120) * (0.56 + p * 0.62), 35 + p * 34, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        });
+          ctx.drawImage(spr.cv, fx.x - dw / 2, fx.y - dh / 2, dw, dh);
+        }
+        ctx.globalAlpha = 1;
         /* particles */
         for (var ppi = particles.length - 1; ppi >= 0; ppi--) {
           if (now - particles[ppi].born >= particles[ppi].life) {
-            particles.splice(ppi, 1);
+            var dead = particles.splice(ppi, 1)[0];
+            if (particlePool.length < 260) particlePool.push(dead);
           }
         }
-        particles.forEach(function (p) {
+        for (var pti = 0; pti < particles.length; pti++) {
+          var p = particles[pti];
           var age = (now - p.born) / 1000;
           var px = p.x + p.vx * age;
           var py = p.y + p.vy * age + 340 * age * age;
@@ -14030,7 +14933,7 @@
           ctx.beginPath();
           ctx.arc(px, py, p.size, 0, Math.PI * 2);
           ctx.fill();
-        });
+        }
         ctx.globalAlpha = 1;
 
         /* Far fog so notes emerge from the back of the stage. */
@@ -14060,17 +14963,17 @@
           var by = y + b.vy * ease * (life / 1000) * 0.82 + gravity * a * a;
           ctx.save();
           ctx.globalAlpha = Math.max(0, 1 - p * p);
-          ctx.fillStyle = b.color;
-          ctx.shadowColor = b.color;
-          ctx.shadowBlur = (9) * shadowScale;
           if (b.glyph) {
+            /* Baked glyph sprite (glow included), scaled from its
+               30px master to the bit's size. */
+            var gs = glyphSprite(b.glyph, b.color);
+            var gd = 72 * (b.size / 30);
             ctx.translate(bx, by);
             ctx.rotate(b.rot * ease);
-            ctx.font = "900 " + b.size + "px 'Zen Kaku Gothic New', sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(b.glyph, 0, 0);
+            ctx.drawImage(gs, -gd / 2, -gd / 2, gd, gd);
           } else {
+            ctx.shadowColor = b.color;
+            ctx.shadowBlur = (9) * shadowScale;
             ctx.strokeStyle = b.color;
             ctx.lineWidth = 2;
             ctx.lineCap = "round";
@@ -14235,19 +15138,49 @@
 
       /* ---------- main loop (position always from audio.currentTime) ---------- */
       function frame() {
+        var workStart = performance.now();
+        frameStep();
+        if (state === "playing" || state === "countin") {
+          var work = performance.now() - workStart;
+          if (work > frameStats.workMaxMs) frameStats.workMaxMs = work;
+        }
+      }
+      function frameStep() {
         requestAnimationFrame(frame);
         var now = performance.now();
         frameCount++;
-        /* Frame watchdog: average real frame time over ~2s of
-           play; long frames step the quality tier down. */
+        /* Frame watchdog: average real frame time over ~0.75s of
+           play, plus a long-frame count, so a struggling device
+           steps the quality tier down inside the first seconds
+           instead of after two 2s windows. A handful of >34ms
+           frames in one window (milestone hitches) counts too,
+           even when the average still looks healthy. */
         if (lastFrameAt && (state === "playing" || state === "countin")) {
           var delta = now - lastFrameAt;
-          if (delta < 250) {
+          var watchT = state === "playing" ? songTime() : -1;
+          if (delta > frameStats.deltaMaxMs && delta < 1000) {
+            frameStats.deltaMaxMs = delta;
+          }
+          if (delta > 34 && delta < 1000 && frameStats.long.length < 60) {
+            frameStats.long.push({
+              deltaMs: Math.round(delta),
+              t: Math.round(watchT * 10) / 10,
+              combo: combo, lanes: laneStage, tier: qualityTier
+            });
+          }
+          /* Grace for the count-in and the first second: the
+             first paint, dancer decode and GO! burst spike on
+             any phone, and the tier never rises again mid-song,
+             so those frames must not demote a healthy device. */
+          if (delta < 250 && watchT > 1) {
             frameSampleSum += delta;
-            if (++frameSampleCount >= 120) {
+            if (delta > 34) frameLongCount++;
+            if (++frameSampleCount >= 45) {
               frameAvgMs = frameSampleSum / frameSampleCount;
-              frameSampleSum = 0; frameSampleCount = 0;
-              if (frameAvgMs > 19 && qualityTier < 2) {
+              var longInWindow = frameLongCount;
+              frameSampleSum = 0; frameSampleCount = 0; frameLongCount = 0;
+              if ((frameAvgMs > 18.5 || longInWindow >= 4) &&
+                  qualityTier < 2) {
                 qualityTier++;
                 applyQuality();
               }
@@ -14805,7 +15738,23 @@
       document.getElementById("menuCollectionBtn").addEventListener("click", function () {
         showScreen("collection");
       });
-      ["selectBackBtn", "scoresBackBtn", "manualBackBtn", "collectionBackBtn"].forEach(function (id) {
+      document.getElementById("menuCharacterBtn").addEventListener("click", function () {
+        showScreen("character");
+      });
+      document.getElementById("roomCharBtn").addEventListener("click", function () {
+        playSelectClick("room-char");
+        openRoomCharPicker();
+      });
+      document.getElementById("roomCharBackdrop").addEventListener("click", closeRoomCharPicker);
+      document.getElementById("roomCharCloseBtn").addEventListener("click", function () {
+        playSelectClick("room-char-close");
+        closeRoomCharPicker();
+      });
+      document.getElementById("guitarJoinBurst").addEventListener("click", hideGuitarJoin);
+      applyDancerCharacter();
+      applyRoomCharacter();
+      syncClearMarks();
+      ["selectBackBtn", "scoresBackBtn", "manualBackBtn", "collectionBackBtn", "characterBackBtn"].forEach(function (id) {
         document.getElementById(id).addEventListener("click", function () {
           showScreen("title");
         });
@@ -14944,8 +15893,8 @@
         var badge = devEl("devBadge");
         if (badge) badge.hidden = !devMode;
         stage.classList.toggle("dev-on", devMode);
-        var values = { hell: hellUnlocked(), auto: devAutoplay,
-                       invincible: devInvincible };
+        var values = { hell: hellUnlocked(), guitar: guitarUnlocked(),
+                       auto: devAutoplay, invincible: devInvincible };
         document.querySelectorAll("[data-dev]").forEach(function (btn) {
           var on = !!values[btn.getAttribute("data-dev")];
           btn.classList.toggle("on", on);
@@ -15097,7 +16046,7 @@
       function devResetProgress() {
         try {
           [HELL_KEY, COLLECTION_KEY, ROOM_KEY, VARIANT_KEY,
-           TITLES_KEY, SCORE_KEY].forEach(function (key) {
+           TITLES_KEY, SCORE_KEY, CHAR_KEY].forEach(function (key) {
             if (window.localStorage) window.localStorage.removeItem(key);
           });
         } catch (e) {}
@@ -15112,6 +16061,10 @@
         syncHellButtons();
         syncCollectionMenu();
         syncEquippedTitleDisplays();
+        applyDancerCharacter();
+        applyRoomCharacter();
+        syncClearMarks();
+        if (menuScreen === "character") renderCharacterScreen();
         if (state === "title" || state === "result") applySelection();
         if (menuScreen === "collection") renderCollection();
         var confirm = devEl("devResetConfirm");
@@ -15348,6 +16301,11 @@
           var kind = btn.getAttribute("data-dev");
           playSelectClick("dev-" + kind);
           if (kind === "hell") setDevHell(!hellUnlocked());
+          else if (kind === "guitar") {
+            setDevGuitar(!guitarUnlocked());
+            syncDevUi();
+            renderDevStatus();
+          }
           else if (kind === "auto") setDevAutoplay(!devAutoplay);
           else if (kind === "invincible") {
             setDevInvincible(!devInvincible);
@@ -15822,6 +16780,38 @@
           };
         },
         settleHellUnlock: settleHellUnlock,
+        characters: function () {
+          var data = loadCharacterData();
+          return {
+            selected: data.selected, room: data.room,
+            guitarUnlocked: data.guitarUnlocked,
+            guitarAnnounced: data.guitarAnnounced,
+            finishedSongs: Object.keys(data.finishedSongs),
+            clears: {
+              killme: Object.keys(data.clears.killme),
+              guitar: Object.keys(data.clears.guitar)
+            },
+            dancerSrc: (document.querySelector(".dancer-img") || {})
+              .getAttribute ? document.querySelector(".dancer-img")
+              .getAttribute("src") : null,
+            roomSrc: document.getElementById("roomKillme")
+              .getAttribute("src"),
+            burst: document.getElementById("guitarJoinBurst")
+              .classList.contains("show"),
+            note: !document.getElementById("guitarJoinNote").hidden,
+            marks: Array.prototype.map.call(
+              document.querySelectorAll("[data-clear-marks]"),
+              function (host) {
+                return host.getAttribute("data-clear-marks") + ":" +
+                  host.children.length;
+              })
+          };
+        },
+        selectCharacter: selectCharacter,
+        selectRoomCharacter: selectRoomCharacter,
+        recordCharacterClear: recordCharacterClear,
+        settleGuitarJoin: settleGuitarJoin,
+        setDevGuitar: setDevGuitar,
         openArtworkViewer: function (id) { if (SONGS[id]) openArtworkViewer(SONGS[id]); },
         scoreList: scoreList,
         pendingRecord: function () { return pendingRecord; },
@@ -15840,6 +16830,9 @@
             tier: qualityTier, shadowScale: shadowScale,
             particleCap: particleCap, particles: particles.length,
             frameAvgMs: Math.round(frameAvgMs * 10) / 10,
+            workMaxMs: Math.round(frameStats.workMaxMs * 10) / 10,
+            deltaMaxMs: Math.round(frameStats.deltaMaxMs),
+            longFrames: frameStats.long.slice(),
             canvas: canvas.width + "x" + canvas.height,
             loadedAudio: Object.assign({}, loadedAudio)
           };

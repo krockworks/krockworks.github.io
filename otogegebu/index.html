@@ -1873,7 +1873,7 @@
       .pick-mark { top: 6px; right: 6px; }
       .result-mark { top: 6px; right: 6px; width: 34px; height: 34px; font-size: 19px; }
       .result-mark.heart { font-size: 16px; }
-      .pick-row.diffs { grid-template-columns: 1fr 1fr 1fr; }
+      .pick-row.diffs { grid-template-columns: 1fr 1fr 1fr 1fr; }
       .pick-btn {
         appearance: none; cursor: pointer; text-align: left;
         border: 1px solid rgba(167, 120, 255, 0.35); border-radius: 13px;
@@ -1893,8 +1893,48 @@
       .pick-btn .pick-sub {
         display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; margin-top: 1px;
       }
-      .pick-row.diffs .pick-btn { text-align: center; padding: 7px 4px 6px; min-height: 40px; }
-      .pick-row.diffs .pick-name { font-size: 14.5px; letter-spacing: 0.14em; text-indent: 0.14em; }
+      .pick-row.diffs .pick-btn { text-align: center; padding: 7px 3px 6px; min-height: 40px; }
+      .pick-row.diffs .pick-name { font-size: 13.5px; letter-spacing: 0.1em; text-indent: 0.1em; }
+      .pick-row.diffs .pick-sub { font-size: 9px; letter-spacing: 0.02em; line-height: 1.35; }
+      /* HELL: the hidden fourth difficulty. Locked it sits grey
+         with its condition under the name; unlocked it burns. */
+      .pick-btn.hell {
+        border-color: rgba(255, 122, 26, 0.65);
+        background: linear-gradient(150deg, rgba(74, 18, 4, 0.92), rgba(28, 6, 18, 0.92));
+      }
+      .pick-btn.hell .pick-name {
+        color: #ffb03a; text-shadow: 0 0 10px rgba(255, 110, 20, 0.85);
+      }
+      .pick-btn.hell .pick-sub { color: #ffcf9e; }
+      .pick-btn.hell.selected {
+        border-color: rgba(255, 176, 58, 0.95);
+        background: linear-gradient(130deg, rgba(255, 84, 10, 0.62), rgba(190, 18, 60, 0.55));
+        box-shadow: 0 0 22px rgba(255, 110, 20, 0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+        filter: drop-shadow(0 0 10px rgba(255, 110, 20, 0.55));
+      }
+      .pick-btn.hell.locked {
+        border-color: rgba(150, 140, 160, 0.35);
+        background: linear-gradient(150deg, rgba(42, 38, 52, 0.9), rgba(20, 17, 28, 0.9));
+        cursor: not-allowed;
+      }
+      .pick-btn.hell.locked .pick-name { color: #8d8496; text-shadow: none; }
+      .pick-btn.hell.locked .pick-sub { color: #a79db2; }
+      .pick-btn.hell.denied { animation: hellDenied 0.4s ease; }
+      @keyframes hellDenied {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        55% { transform: translateX(4px); }
+        80% { transform: translateX(-2px); }
+      }
+      .hell-lock-note {
+        margin: 2px 0 0; text-align: center;
+        font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+        color: #ffb98a;
+      }
+      .hell-lock-note.unlocked { color: #ffcf9e; }
+      @media (prefers-reduced-motion: reduce) {
+        .pick-btn.hell.denied { animation: none; }
+      }
       .pick-btn.selected {
         color: #ffd3e6; border-color: rgba(255, 92, 200, 0.9);
         background: linear-gradient(130deg, rgba(255, 47, 150, 0.5), rgba(124, 58, 237, 0.45));
@@ -2833,6 +2873,95 @@
         letter-spacing: 0.06em; line-height: 1.55; color: #fff;
         text-shadow: 0 0 16px rgba(255, 200, 60, 0.75);
       }
+      /* HELL unlocked, announced on the result screen under the
+         artwork banner: flame gradient, impossible to miss. */
+      #hellUnlockNote {
+        margin: 12px 0 0; padding: 13px 16px 12px; text-align: center;
+        border: 1.5px solid rgba(255, 150, 40, 0.9);
+        background: linear-gradient(135deg, rgba(96, 22, 2, 0.95),
+          rgba(64, 8, 34, 0.95) 58%, rgba(30, 6, 44, 0.95));
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+        filter: drop-shadow(0 0 20px rgba(255, 110, 20, 0.5));
+        animation: titleGetPop 0.55s cubic-bezier(0.16, 1.35, 0.3, 1) both;
+      }
+      #hellUnlockNote[hidden] { display: none; }
+      @media (prefers-reduced-motion: reduce) {
+        #hellUnlockNote { animation: none; }
+      }
+      .hell-unlock-head {
+        margin: 0; font-family: Oswald, "Zen Kaku Gothic New", sans-serif;
+        font-size: 24px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.2;
+        background: linear-gradient(94deg, #fff3b0, #ffb03a 40%, #ff5a1c 75%, #ffd94d);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: transparent;
+        filter: drop-shadow(0 0 14px rgba(255, 110, 20, 0.8));
+      }
+      .hell-unlock-sub {
+        margin: 5px 0 0; font-size: 12.5px; font-weight: 900;
+        letter-spacing: 0.05em; line-height: 1.55; color: #ffe3c4;
+      }
+      /* Full-screen flame burst for the unlock moment, modelled on
+         the artwork GET burst: rays, a slam-in title, tap to close. */
+      #hellUnlockBurst {
+        position: absolute; inset: 0; z-index: 23;
+        display: none; place-items: center; overflow: hidden;
+        background: radial-gradient(84% 60% at 50% 46%,
+          rgba(96, 26, 2, 0.78), rgba(10, 2, 10, 0.9) 70%);
+        cursor: pointer; touch-action: manipulation;
+      }
+      #hellUnlockBurst.show { display: grid; animation: getFadeIn 0.3s ease-out; }
+      .hell-rays {
+        position: absolute; left: 50%; top: 46%;
+        width: min(155vw, 720px); aspect-ratio: 1;
+        translate: -50% -50%; border-radius: 50%;
+        background: repeating-conic-gradient(from 0deg,
+          rgba(255, 150, 40, 0.5) 0deg 5deg, transparent 5deg 13deg,
+          rgba(255, 60, 40, 0.38) 13deg 18deg, transparent 18deg 26deg);
+        -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.5) 44%, transparent 68%);
+        mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.5) 44%, transparent 68%);
+      }
+      #hellUnlockBurst.show .hell-rays { animation: getRays 6s linear infinite; }
+      .hell-core {
+        position: relative; z-index: 1; text-align: center;
+        padding: 16px 20px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      #hellUnlockBurst.show .hell-core {
+        animation: getZoom 0.72s cubic-bezier(0.16, 1.3, 0.3, 1) both;
+      }
+      .hell-kicker {
+        margin: 0; font-family: Oswald, sans-serif; font-size: 12px; font-weight: 700;
+        letter-spacing: 0.5em; text-indent: 0.5em; color: #ffb03a;
+        text-shadow: 0 0 14px rgba(255, 110, 20, 0.9);
+      }
+      .hell-title {
+        margin: 6px 0 10px; font-size: clamp(34px, 10vw, 58px); font-weight: 900;
+        letter-spacing: 0.03em; line-height: 1.15; white-space: nowrap;
+        background: linear-gradient(94deg, #fff3b0, #ffb03a 38%, #ff5a1c 72%, #ffe98a);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: transparent;
+        filter: drop-shadow(0 0 22px rgba(255, 110, 20, 0.9))
+          drop-shadow(0 5px 14px rgba(0, 0, 0, 0.9));
+      }
+      .hell-lanes {
+        display: flex; gap: 5px; justify-content: center; margin: 4px 0 12px;
+      }
+      .hell-lanes span {
+        width: 34px; height: 12px; border-radius: 999px;
+        box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.65), 0 0 12px currentColor;
+      }
+      .hell-sub {
+        margin: 0; font-size: 14px; font-weight: 900; letter-spacing: 0.06em;
+        line-height: 1.6; color: #ffe3c4;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      }
+      .hell-tap {
+        margin: 14px 0 0; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.24em; text-indent: 0.24em; color: var(--muted);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #hellUnlockBurst.show .hell-core { animation: none; }
+        #hellUnlockBurst.show .hell-rays { animation: none; }
+      }
       .get-banner-star {
         flex: none; font-size: 30px; line-height: 1; color: var(--gold);
         text-shadow: 0 0 16px rgba(255, 200, 60, 0.95), 0 0 38px rgba(255, 160, 40, 0.6);
@@ -3591,6 +3720,16 @@
           <p class="get-tap">タップで閉じる</p>
         </div>
       </div>
+      <div id="hellUnlockBurst" role="dialog" aria-label="HELLモードを解放しました">
+        <div class="hell-rays" aria-hidden="true"></div>
+        <div class="hell-core">
+          <p class="hell-kicker">NEW DIFFICULTY</p>
+          <p class="hell-title">HELLモード解放！</p>
+          <div class="hell-lanes" aria-hidden="true"><span style="background:#ff2748;color:#ff2748"></span><span style="background:#ff7ab8;color:#ff7ab8"></span><span style="background:#ffc93d;color:#ffc93d"></span><span style="background:#a678ff;color:#a678ff"></span><span style="background:#ff8a2a;color:#ff8a2a"></span></div>
+          <p class="hell-sub">HARDフルコンボ達成！<br />4レーン開始、50コンボで最大5レーン。<br />楽曲選択でHELLを選べるようになりました</p>
+          <p class="hell-tap">タップで閉じる</p>
+        </div>
+      </div>
       <div id="mashFx" aria-hidden="true"></div>
       <div id="mashWrap" aria-hidden="true">
         <div id="mashTitle">連打！</div>
@@ -3665,7 +3804,9 @@
                   <button class="pick-btn" type="button" data-diff="EASY" aria-pressed="false"><span class="pick-name">EASY</span></button>
                   <button class="pick-btn selected" type="button" data-diff="NORMAL" aria-pressed="true"><span class="pick-name">NORMAL</span></button>
                   <button class="pick-btn" type="button" data-diff="HARD" aria-pressed="false"><span class="pick-name">HARD</span></button>
+                  <button class="pick-btn hell locked" type="button" data-diff="HELL" aria-pressed="false" aria-disabled="true"><span class="pick-name">HELL</span><span class="pick-sub" id="hellLockSub">HARDフルコンボで解放</span></button>
                 </div>
+                <p class="hell-lock-note" id="hellLockNote">HELLは、どの曲でもHARDフルコンボ（ミス0）で解放</p>
               </div>
               <div class="chips">
                 <span class="chip"><b>1:15</b>（75秒）</span>
@@ -3719,6 +3860,7 @@
                   <button class="pick-btn" type="button" data-score-diff="EASY" aria-pressed="false"><span class="pick-name">EASY</span></button>
                   <button class="pick-btn selected" type="button" data-score-diff="NORMAL" aria-pressed="true"><span class="pick-name">NORMAL</span></button>
                   <button class="pick-btn" type="button" data-score-diff="HARD" aria-pressed="false"><span class="pick-name">HARD</span></button>
+                  <button class="pick-btn hell" type="button" data-score-diff="HELL" aria-pressed="false"><span class="pick-name">HELL</span></button>
                 </div>
               </div>
             </div>
@@ -3776,9 +3918,13 @@
                 <div class="demo"><div class="demo-stars">★★★</div></div>
                 <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキルミーも増えます。ミスすると1人に戻ります</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
               </div>
+              <div class="howto-row">
+                <div class="demo"><div class="demo-stars">HELL</div></div>
+                <div>HELLモード<small>どの曲でもHARDをフルコンボ（ミス0）でクリアすると解放。4レーンから開始して50コンボで最大5レーンになり、ミスで4レーンに戻ります。ノーツはHARDより少し速めです</small></div>
+              </div>
               <div class="howto-row howto-keys">
                 <div class="demo keys-demo"><div class="keys"><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></div></div>
-                <div>PCは D / F / J / K<small>2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞります（途中で離れてもミスにはなりません）。Space／Enterで開始、Escでポーズ</small></div>
+                <div>PCは D / F / J / K<small>2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞります（途中で離れてもミスにはなりません）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-rank">S</div></div>
@@ -3877,6 +4023,10 @@
               <span class="get-banner-main" id="getBannerMain"></span>
               <span class="get-banner-sub" id="getBannerSub"></span>
             </span>
+          </div>
+          <div id="hellUnlockNote" hidden>
+            <p class="hell-unlock-head">HELLモード解放！</p>
+            <p class="hell-unlock-sub">HARDフルコンボ達成。最大5レーンの地獄が開いた…<br />楽曲選択でHELLを選べるようになりました</p>
           </div>
           <p class="equipped-title-line" id="resultEquippedTitle"></p>
           <div id="titleGetNote" hidden>
@@ -4058,6 +4208,16 @@
       var LANES_3_TO = "----1-------------1----1------------11------0-------1--------------------------1-----1---1---------1-----0--020202----12--------020202-----------2---------1-----1----";
       var LANES_4 = "2320323213230232131310213201320130222101010101010103130102310123203213232302323102321123213230232122101211022121211011120321301221212112302130210312301201312132013203";
       var LANES_4_TO = "----1-------------2----2------------12------0-------2--------------------------2-----2---2---------1-----1--121212----22--------121212-----------3---------2-----2----";
+      /* HELL's 5-lane mapping of the same notes, generated from the
+         4-lane chart under the standing rules: no tap inside a
+         trace tube or on a slide / checkpoint's moment, nothing in
+         the two beats before a rainbow trace, no outward arrow
+         (sideways arrows land on an inner lane, trace arrows point
+         inward), simultaneous presses at most two and two lanes
+         apart so both thumbs reach, and no fast cross-screen jump.
+         Lane 4 is the new TOM. */
+      var LANES_5 = "0424243424242024131420203131313131044001301030234103003424143134201342013431431042031130311313100244442100433232324100011342030221212142431313420242012420204242013420";
+      var LANES_5_TO = "----1-------------2----1------------32------3-------1--------------------------1-----2---3---------3-----0--232323----11--------121212-----------2---------1-----2----";
 
       /* KILL Me BaBY / krockworks — 75s chart (BPM 140, 137 notes:
          94 taps, 9 trace holds, 34 slides of which 4 point up;
@@ -4106,6 +4266,8 @@
       var KILLME_LANES_3_TO = "-------1--1----------1--1-----1-----2---1-1--------1-020202---1-----0-------------1-020202------1----12----------1---------------101010--";
       var KILLME_LANES_4 = "02323211312010312032312220120323231232011301010120322212121213230211130101203120312221212102132032311122103100102201012302312013112121223";
       var KILLME_LANES_4_TO = "-------2--1----------2--1-----1-----3---2-2--------1-121212---1-----1-------------2-121212------1----22----------1---------------212121--";
+      var KILLME_LANES_5 = "20240300024414202420311334303144201134200312414313132212121031331044441034243020242332323231420241010010410413134420143101342014223232300";
+      var KILLME_LANES_5_TO = "-------1--2----------3--2-----2-----3---1-3--------1-121212---1-----4-------------2-232323------3----11----------3---------------323232--";
 
       /* ZETA / krockworks — 75s chart (BPM 200, 123 notes:
          87 taps, 9 trace holds, 27 slides of which 3 point up;
@@ -4157,6 +4319,8 @@
       var ZETA_LANES_3_TO = "-----1-------------1----1-------1-------------11-0---------1--1------1-1--------1----1-------11111-12-11111-1-----------1--";
       var ZETA_LANES_4 = "201032130123203231023121103102321302103123201221101012032310111021010122010101302103112312322212121122212120231012320321132";
       var ZETA_LANES_4_TO = "-----1-------------1----2-------2-------------12-0---------2--2------2-1--------2----2-------12121-22-12121-1-----------2--";
+      var ZETA_LANES_5 = "240134120131034131441020003102431410242321344332024413131402011413003144132432420213003424413323230012212121342024203020044";
+      var ZETA_LANES_5_TO = "-----3-------------3----1-------2-------------23-2---------3--2------3-3--------0----1-------23232-11-12121-2-----------1--";
       /* ---------- songs and difficulties ----------
          CHART / LANES_* / BPM / APPROACH / WIN above are the live
          values the whole game reads; applySelection() points them
@@ -4187,6 +4351,7 @@
           mark: "α",
           chart: CHART, lanes3: LANES_3, lanes3To: LANES_3_TO,
           lanes4: LANES_4, lanes4To: LANES_4_TO,
+          lanes5: LANES_5, lanes5To: LANES_5_TO,
           guide: { from: 6.25, head: 7.111, next: 9.333, until: 9.75, color: "#ff4fd8" }
         },
         killme: {
@@ -4213,6 +4378,7 @@
           mark: "♥",
           chart: KILLME_CHART, lanes3: KILLME_LANES_3, lanes3To: KILLME_LANES_3_TO,
           lanes4: KILLME_LANES_4, lanes4To: KILLME_LANES_4_TO,
+          lanes5: KILLME_LANES_5, lanes5To: KILLME_LANES_5_TO,
           guide: { from: 5.1, head: 6.0, next: 8.143, until: 8.55, color: "#ff4fd8" }
         },
         zeta: {
@@ -4232,6 +4398,7 @@
           mark: "ζ",
           chart: ZETA_CHART, lanes3: ZETA_LANES_3, lanes3To: ZETA_LANES_3_TO,
           lanes4: ZETA_LANES_4, lanes4To: ZETA_LANES_4_TO,
+          lanes5: ZETA_LANES_5, lanes5To: ZETA_LANES_5_TO,
           /* Half-tempo count-in: 0.6s per 3・2・1 step instead of
              one 0.3s beat at BPM 200. */
           countinBeat: 0.6,
@@ -4275,8 +4442,100 @@
           approach: 1.38, win: { PERFECT: 0.05, GREAT: 0.1, GOOD: 0.15 }, traceWin: 0.27, slideWin: 0.26,
           lanesLabel: "3→4レーン",
           howto: "3レーンから開始して、40コンボで4レーン。判定は厳しめ、ノーツも速めです。ミスで3レーンに戻ります"
+        },
+        /* HELL: hidden until any song's HARD is full-comboed.
+           Four lanes to start, five from 50 combo, a miss folds
+           back to four. Notes fall a little faster than HARD;
+           the judgment windows stay HARD's, slide slack included. */
+        HELL: {
+          approach: 1.24, win: { PERFECT: 0.05, GREAT: 0.1, GOOD: 0.15 }, traceWin: 0.27, slideWin: 0.26,
+          lanesLabel: "4→5レーン",
+          howto: "HELL：4レーンから開始して、50コンボで最大5レーン。ミスで4レーンに戻ります。ノーツはHARDより速め、判定はHARD並みです（PCは5レーン時 S/D/F/J/K）"
         }
       };
+      /* ---------- HELL unlock ----------
+         Clearing any song's HARD with a full combo (miss 0) opens
+         HELL for every song. The unlock lives on this device
+         beside the collection and scores. A player who already
+         full-comboed HARD before HELL existed is seeded from the
+         records the device already holds -- the titles counters,
+         a HARD score row whose max combo is the whole chart, or
+         a jacket won on HARD -- and the seed is persisted, so
+         their HELL is simply open, no announcement owed. */
+      var HELL_KEY = "otogegebu.hell.v1";
+      var hellUnlockedCache = null;
+      function saveHellUnlock(song) {
+        hellUnlockedCache = true;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(HELL_KEY, JSON.stringify({
+              unlocked: true, song: song || null,
+              date: new Date().toISOString()
+            }));
+          }
+        } catch (e) {}
+      }
+      function hellUnlocked() {
+        if (hellUnlockedCache !== null) return hellUnlockedCache;
+        var unlocked = false;
+        try {
+          var raw = window.localStorage &&
+            window.localStorage.getItem(HELL_KEY);
+          var data = raw ? JSON.parse(raw) : null;
+          unlocked = !!(data && data.unlocked);
+        } catch (e) {}
+        if (!unlocked) {
+          try {
+            var titles = loadTitleData();
+            unlocked = Object.keys(titles.stats.hardFcSongs).length >= 1 ||
+              !!titles.unlocked.hard || !!titles.unlocked.musho;
+          } catch (e) {}
+        }
+        if (!unlocked) {
+          try {
+            var scores = loadScores();
+            unlocked = Object.keys(SONGS).some(function (id) {
+              var rows = (scores[id] && scores[id].HARD) || [];
+              return rows.some(function (en) {
+                return en && typeof en.maxCombo === "number" &&
+                  en.maxCombo >= SONGS[id].chart.length;
+              });
+            });
+          } catch (e) {}
+        }
+        if (!unlocked) {
+          try {
+            var owned = loadCollection();
+            unlocked = Object.keys(owned).some(function (id) {
+              return owned[id] && owned[id].difficulty === "HARD";
+            });
+          } catch (e) {}
+        }
+        hellUnlockedCache = unlocked;
+        if (unlocked) saveHellUnlock(null);
+        return unlocked;
+      }
+      /* The select screen's HELL button and its condition note,
+         in step with the unlock state. The scores screen's HELL
+         tab stays viewable either way (an empty ranking harms
+         nobody), so only the play button locks. */
+      function syncHellButtons() {
+        var unlocked = hellUnlocked();
+        document.querySelectorAll('[data-diff="HELL"]').forEach(function (btn) {
+          btn.classList.toggle("locked", !unlocked);
+          btn.setAttribute("aria-disabled", unlocked ? "false" : "true");
+        });
+        var sub = document.getElementById("hellLockSub");
+        if (sub) sub.textContent = unlocked ? "最大5レーン" : "HARDフルコンボで解放";
+        var note = document.getElementById("hellLockNote");
+        if (note) {
+          note.textContent = unlocked
+            ? "HELL解放済み：4レーン開始、50コンボで5レーン！"
+            : "HELLは、どの曲でもHARDフルコンボ（ミス0）で解放";
+          note.classList.toggle("unlocked", unlocked);
+        }
+        return unlocked;
+      }
       var songId = "alpha", difficulty = "NORMAL";
       function currentSong() { return SONGS[songId]; }
       /* EASY density: every trace tube and slide stays, simultaneous
@@ -4574,10 +4833,90 @@
         artworkGetWaitTimer = setTimeout(function () {
           artworkGetWaitTimer = 0;
           showArtworkGetBurst(song);
-        }, 1000);
+        }, hellUnlockQueued ? 6800 : 1000);
         return "new";
       }
       document.getElementById("artworkGetBurst").addEventListener("click", hideArtworkGet);
+
+      /* ---------- HELL unlock announcement ----------
+         The run that opens HELL (any song's HARD, full combo)
+         gets the flame treatment on the result screen: a banner
+         that stays, plus a full-screen burst a breath after the
+         result lands -- ahead of the artwork burst when both
+         fire, which then waits its turn. wasUnlocked is read in
+         finishGame before the titles counters fold the run in,
+         so a first HARD full combo is never mistaken for a
+         pre-existing record (those seed silently, see
+         hellUnlocked). Returns "new" / null for the checks. */
+      var hellUnlockWaitTimer = 0, hellUnlockHideTimer = 0;
+      var hellUnlockQueued = false;
+      function hideHellUnlock() {
+        clearTimeout(hellUnlockWaitTimer);
+        clearTimeout(hellUnlockHideTimer);
+        hellUnlockWaitTimer = 0; hellUnlockHideTimer = 0;
+        hellUnlockQueued = false;
+        var burst = document.getElementById("hellUnlockBurst");
+        if (burst) burst.classList.remove("show");
+      }
+      /* A low rising saw arpeggio under the clear BGM: the gate
+         creaking open, darker than the artwork fanfare. */
+      function playHellUnlockJingle() {
+        if (!actx || actx.state !== "running") return;
+        var t = actx.currentTime;
+        [[164.8, 0], [196.0, 0.11], [246.9, 0.22], [329.6, 0.34],
+         [493.9, 0.5]].forEach(function (n) {
+          var osc = actx.createOscillator();
+          osc.type = "sawtooth";
+          osc.frequency.value = n[0];
+          var lp = actx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 1600;
+          osc.connect(lp);
+          lp.connect(envGain(0.055, t + n[1], 0.008, 0.7));
+          osc.start(t + n[1]);
+          osc.stop(t + n[1] + 0.78);
+          var shimmer = actx.createOscillator();
+          shimmer.type = "sine";
+          shimmer.frequency.value = n[0] * 3;
+          shimmer.connect(envGain(0.03, t + n[1], 0.004, 0.55));
+          shimmer.start(t + n[1]);
+          shimmer.stop(t + n[1] + 0.62);
+        });
+        logSound({ type: "hell-unlock", lane: -1, source: "hell" });
+      }
+      function showHellUnlockBurst() {
+        var burst = document.getElementById("hellUnlockBurst");
+        burst.classList.remove("show");
+        void burst.getBoundingClientRect();
+        burst.classList.add("show");
+        playHellUnlockJingle();
+        if (navigator.vibrate) {
+          try { navigator.vibrate([30, 40, 60]); } catch (e) {}
+        }
+        clearTimeout(hellUnlockHideTimer);
+        hellUnlockHideTimer = setTimeout(hideHellUnlock, 5600);
+      }
+      function settleHellUnlock(full, wasUnlocked) {
+        var note = document.getElementById("hellUnlockNote");
+        if (note) note.hidden = true;
+        if (!full || difficulty !== "HARD" || wasUnlocked) return null;
+        saveHellUnlock(songId);
+        syncHellButtons();
+        if (note) {
+          note.hidden = false;
+          note.style.animation = "none";
+          void note.offsetWidth;
+          note.style.animation = "";
+        }
+        hellUnlockQueued = true;
+        clearTimeout(hellUnlockWaitTimer);
+        hellUnlockWaitTimer = setTimeout(function () {
+          hellUnlockWaitTimer = 0;
+          showHellUnlockBurst();
+        }, 900);
+        return "new";
+      }
+      document.getElementById("hellUnlockBurst").addEventListener("click", hideHellUnlock);
 
       /* ---------- the room fills up ----------
          Playing stocks Kill Me's room with band gear. Every finished run is
@@ -5297,6 +5636,20 @@
             return ["alpha", "killme", "zeta"].every(function (id) {
               return c.stats.hardClearedSongs[id];
             });
+          } },
+        /* The HELL line: past the HARD full combo that opens the
+           gate, the five-lane deep end itself. */
+        { id: "hell-clear", name: "地獄の支配者",
+          hint: "地獄の門は開かれた。五つのレーンを、統べてみせよ",
+          cond: "HELLでクリア",
+          test: function (c) {
+            return Object.keys(c.stats.hellClearedSongs).length >= 1;
+          } },
+        { id: "hell-fc", name: "地獄を制する者",
+          hint: "地獄をミスなく制する者。その名は、伝説となる",
+          cond: "HELLでフルコンボ",
+          test: function (c) {
+            return Object.keys(c.stats.hellFcSongs).length >= 1;
           } }
       ];
       function titleById(id) {
@@ -5311,6 +5664,7 @@
           stats: { emptyTaps: 0, logoTaps: 0, bestMash: 0,
             bestCombo: 0, clearedSongs: {}, fcSongs: {},
             hardFcSongs: {}, hardClearedSongs: {}, sSongs: {},
+            hellFcSongs: {}, hellClearedSongs: {},
             zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0 },
           onlineTitles: {}
         };
@@ -5332,7 +5686,8 @@
                   }
                 });
               ["clearedSongs", "fcSongs", "hardFcSongs",
-               "hardClearedSongs", "sSongs"]
+               "hardClearedSongs", "sSongs",
+               "hellFcSongs", "hellClearedSongs"]
                 .forEach(function (k) {
                   if (saved.stats[k]) data.stats[k] = saved.stats[k];
                 });
@@ -5363,6 +5718,13 @@
                 if (!en) return;
                 if (diff === "HARD" && en.rank && en.rank !== "D") {
                   data.stats.hardClearedSongs[song] = true;
+                }
+                if (diff === "HELL" && en.rank && en.rank !== "D") {
+                  data.stats.hellClearedSongs[song] = true;
+                  if (SONGS[song] && typeof en.maxCombo === "number" &&
+                      en.maxCombo >= SONGS[song].chart.length) {
+                    data.stats.hellFcSongs[song] = true;
+                  }
                 }
                 if (diff !== "EASY" && en.rank === "S") {
                   data.stats.sSongs[song] = true;
@@ -5441,6 +5803,12 @@
         }
         if (ctx.rank && ctx.rank !== "D" && ctx.diff === "HARD") {
           stats.hardClearedSongs[ctx.song] = true;
+        }
+        if (ctx.diff === "HELL") {
+          if (ctx.rank && ctx.rank !== "D") {
+            stats.hellClearedSongs[ctx.song] = true;
+          }
+          if (ctx.full) stats.hellFcSongs[ctx.song] = true;
         }
         if (ctx.rank === "S" && ctx.diff !== "EASY") {
           stats.sSongs[ctx.song] = true;
@@ -6082,6 +6450,9 @@
         COMBO_MILESTONES = milestonesFor(CHART.length);
         LANES_3 = song.lanes3; LANES_3_TO = song.lanes3To;
         LANES_4 = song.lanes4; LANES_4_TO = song.lanes4To;
+        LANES_5 = song.lanes5; LANES_5_TO = song.lanes5To;
+        syncHellButtons();
+        stage.classList.toggle("hell-mode", difficulty === "HELL");
         BPM = song.bpm; APPROACH = d.approach; WIN = d.win; TRACE_WIN = d.traceWin; SLIDE_WIN = d.slideWin;
         if (state === "title") laneStage = stageForCombo(0);
         document.querySelectorAll("[data-song]").forEach(function (btn) {
@@ -6154,14 +6525,16 @@
       var POINTS = { PERFECT: 1000, GREAT: 700, GOOD: 400, MISS: 0 };
       var WEIGHT = { PERFECT: 1, GREAT: 0.7, GOOD: 0.4, MISS: 0 };
       /* Drum roles by lane index, shared by every stage: kick (red),
-         snare (pink), hi-hat (gold), crash (violet). */
+         snare (pink), hi-hat (gold), crash (violet), and HELL's
+         fifth lane, tom (flame orange). */
       var LANE_COLORS = [
         { main: "#ff2748", light: "#ff8299", deep: "#c40f30", glow: "rgba(255,39,72," },
         { main: "#ff7ab8", light: "#ffc2da", deep: "#e04d8e", glow: "rgba(255,122,184," },
         { main: "#ffc93d", light: "#ffe9a3", deep: "#e09a00", glow: "rgba(255,201,61," },
-        { main: "#a678ff", light: "#d3bfff", deep: "#7c4dff", glow: "rgba(166,120,255," }
+        { main: "#a678ff", light: "#d3bfff", deep: "#7c4dff", glow: "rgba(166,120,255," },
+        { main: "#ff8a2a", light: "#ffc38a", deep: "#d95d00", glow: "rgba(255,138,42," }
       ];
-      var LANE_NAMES = ["KICK", "SNARE", "HIHAT", "CRASH"];
+      var LANE_NAMES = ["KICK", "SNARE", "HIHAT", "CRASH", "TOM"];
       /* Judgment-ring colours (④): pink KICK, violet-blue SNARE,
          gold HIHAT, magenta-violet CRASH. Note colours stay as
          they are; the rings carry the reference's neon pairing. */
@@ -6169,9 +6542,10 @@
         { main: "#ff2f96", light: "#ffb3d9", glow: "rgba(255,47,150," },
         { main: "#7c6cff", light: "#b9c6ff", glow: "rgba(96,110,255," },
         { main: "#ffc93d", light: "#ffe9a3", glow: "rgba(255,201,61," },
-        { main: "#c026d3", light: "#f0abfc", glow: "rgba(192,38,211," }
+        { main: "#c026d3", light: "#f0abfc", glow: "rgba(192,38,211," },
+        { main: "#ff7a1a", light: "#ffd0a3", glow: "rgba(255,122,26," }
       ];
-      var LANE_SOUNDS = ["kick", "snare", "hihat", "crash"];
+      var LANE_SOUNDS = ["kick", "snare", "hihat", "crash", "tom"];
       var SLIDE_COLOR = { main: "#22c8f5", light: "#a8ecff", deep: "#0e7fb8", glow: "rgba(34,200,245," };
       /* Up slides are gold, so they never read as a sideways slide. */
       var UP_COLOR = { main: "#ffd94d", light: "#fff3b0", deep: "#e09a00", glow: "rgba(255,217,77," };
@@ -6225,12 +6599,16 @@
       /* Key labels per stage, and each key's lane under every stage
          (used for the grace matching of notes spawned before a
          lane-count change). */
-      var KEY_LABELS = { 2: ["F", "J"], 3: ["D", "F", "J"], 4: ["D", "F", "J", "K"] };
+      /* Five lanes (HELL) sit on S / D / F / J / K: both hands on
+         the home row, centre on F -- never Space, which stays the
+         cymbal. S aliases the left pad in the smaller stages. */
+      var KEY_LABELS = { 2: ["F", "J"], 3: ["D", "F", "J"], 4: ["D", "F", "J", "K"], 5: ["S", "D", "F", "J", "K"] };
       var KEY_LANES = {
-        KeyD: { 2: 0, 3: 0, 4: 0 },
-        KeyF: { 2: 0, 3: 1, 4: 1 },
-        KeyJ: { 2: 1, 3: 2, 4: 2 },
-        KeyK: { 2: 1, 3: 2, 4: 3 }
+        KeyS: { 2: 0, 3: 0, 4: 0, 5: 0 },
+        KeyD: { 2: 0, 3: 0, 4: 0, 5: 1 },
+        KeyF: { 2: 0, 3: 1, 4: 1, 5: 2 },
+        KeyJ: { 2: 1, 3: 2, 4: 2, 5: 3 },
+        KeyK: { 2: 1, 3: 2, 4: 3, 5: 4 }
       };
       var showKeys = !window.matchMedia("(pointer: coarse)").matches;
 
@@ -6326,7 +6704,7 @@
          and firework, light running back into the next hold. */
       var specialFx = [];
       var holdFlashAt = -Infinity, upFlashAt = -Infinity;
-      var laneFlash = [0, 0, 0, 0]; // performance.now() of last press, by role
+      var laneFlash = [0, 0, 0, 0, 0]; // performance.now() of last press, by role
       /* Held inputs: id -> {2: lane, 3: lane, 4: lane}, the lane that
          press means under each stage's division. A note spawned under
          an older stage keeps matching the press that started it even
@@ -6743,6 +7121,31 @@
           osc.start(t);
           osc.stop(t + tom[3] + 0.02);
         });
+      }
+
+      /* Floor tom for HELL's fifth lane: one deep falling body
+         with a stick click on top, no crash sheen, so it never
+         reads as the crash lane beside it. */
+      function playTom(velocity) {
+        var t = actx.currentTime;
+        var osc = actx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(165, t);
+        osc.frequency.exponentialRampToValueAtTime(62, t + 0.18);
+        var sat = saturator(1.6);
+        osc.connect(sat);
+        sat.connect(decayGain(0.62 * velocity, t, 0.3));
+        osc.start(t);
+        osc.stop(t + 0.34);
+        var noise = noiseSource();
+        var bp = actx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1900;
+        bp.Q.value = 1.1;
+        noise.connect(bp);
+        bp.connect(decayGain(0.2 * velocity, t, 0.045));
+        noise.start(t, Math.random() * 0.08);
+        noise.stop(t + 0.06);
       }
 
       /* Slide landed: a big stereo "チュキーン". The scratch sweep
@@ -7619,6 +8022,7 @@
         if (type === "kick") playKick(velocity || 1);
         else if (type === "hihat") playHihat(velocity || 1);
         else if (type === "crash") playCrash(velocity || 1);
+        else if (type === "tom") playTom(velocity || 1);
         else if (type === "slide") playSlideScratch(velocity || 1, dirSign || 0);
         else if (type === "up") playUpSlide(velocity || 1);
         else if (type === "hold-burst") playHoldBurst(velocity || 1);
@@ -8441,7 +8845,7 @@
         if (name === "collection") renderCollection();
         if (name === "scores") syncEquippedTitleDisplays();
         else closeArtworkViewer();
-        if (name !== "result") hideArtworkGet();
+        if (name !== "result") { hideArtworkGet(); hideHellUnlock(); }
         if (name === "title" || name === "select" ||
             name === "scores" || name === "manual" ||
             name === "collection") {
@@ -8882,6 +9286,7 @@
           durationMs: result.full ? FINALE_FULL_MS : FINALE_MS,
           timer: 0, fadeTimer: 0, jumpTimers: [],
           leaving: false, skipped: false,
+          hellWasUnlocked: !!result.hellWasUnlocked,
           newRoomItems: result.newRoomItems || []
         };
         var f = finale;
@@ -9038,7 +9443,11 @@
         if (document.hidden) clearBgm.pause();
         void el.finaleFade.offsetWidth;
         el.finaleFade.classList.remove("on");
-        /* A NORMAL-or-HARD full combo also wins the jacket: the
+        /* A HARD full combo may just have opened HELL: flame
+           banner + burst first, so the artwork burst below
+           queues behind it instead of stacking. */
+        settleHellUnlock(f.full, f.hellWasUnlocked);
+        /* A NORMAL-or-better full combo also wins the jacket: the
            banner lands with the result, and a first win's burst
            follows a breath later, on this side of the fade. */
         settleArtworkGet(f.full);
@@ -9099,6 +9508,7 @@
            now so it is saved even if the page closes during
            the cheers; the result screen announces any piece
            it just earned. */
+        var hellWasUnlocked = hellUnlocked();
         var newRoomItems = recordRoomProgress(rank, counts.MISS === 0);
         /* And the run is judged for titles, from the counters
            the game already keeps. The announcement itself waits
@@ -9133,6 +9543,7 @@
            THANK YOU！ on the stage), then revealResult(). */
         startFinale({
           full: counts.MISS === 0, rank: rank, msg: msg, acc: acc,
+          hellWasUnlocked: hellWasUnlocked,
           newRoomItems: newRoomItems.map(function (item) {
             return item.name;
           })
@@ -9187,7 +9598,7 @@
       var FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/otogegebu-198df/databases/(default)/documents";
       var FIRESTORE_KEY = "AIzaSyDGn-BUBmE-qmoYqUtViMF6z_IbSCmkqRY";
       var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta" };
-      var ONLINE_DIFF = { EASY: "easy", NORMAL: "normal", HARD: "hard" };
+      var ONLINE_DIFF = { EASY: "easy", NORMAL: "normal", HARD: "hard", HELL: "hell" };
       var ONLINE_SCORE_CAP = 100000000; // ceiling in the published rules
       var rankingMode = "online";       // online | local
       var onlineCache = {};             // song|diff -> {at, entries, all}
@@ -9726,6 +10137,7 @@
       function stageForCombo(c) {
         if (difficulty === "EASY") return 2;
         if (difficulty === "HARD") return c >= 40 ? 4 : 3;
+        if (difficulty === "HELL") return c >= 50 ? 5 : 4;
         return c >= 75 ? 4 : c >= 25 ? 3 : 2;
       }
       function assignStages(t) {
@@ -9744,6 +10156,9 @@
           } else if (laneStage === 4) {
             n.lane = Number(LANES_4[n.srcIdx]);
             if (n.kind === "slide") n.toLane = Number(LANES_4_TO[n.srcIdx]);
+          } else if (laneStage === 5) {
+            n.lane = Number(LANES_5[n.srcIdx]);
+            if (n.kind === "slide") n.toLane = Number(LANES_5_TO[n.srcIdx]);
           }
           if (n.kind !== "slide") n.toLane = n.lane;
         }
@@ -9888,6 +10303,9 @@
         if (count === 3 && lane === 1) return [0.68, 0.68];
         if (count === 4 && lane === 1) return [1, 0.34];
         if (count === 4 && lane === 2) return [0.34, 1];
+        if (count === 5 && lane === 2) return [0.68, 0.68];
+        if (count === 5 && lane === 1) return [1, 0.34];
+        if (count === 5 && lane === 3) return [0.34, 1];
         return lane >= count - 1 ? [0, 1] : [1, 0];
       }
       /* One input blink: two smooth peaks (about 45ms and 185ms in,
@@ -10170,7 +10588,8 @@
          because the FULL COMBO burst replaces it on that note. */
       function isLaneUpCombo(value) {
         return difficulty === "NORMAL" ? (value === 25 || value === 75)
-          : difficulty === "HARD" ? value === 40 : false;
+          : difficulty === "HARD" ? value === 40
+          : difficulty === "HELL" ? value === 50 : false;
       }
       function burstSub(value) {
         if (isLaneUpCombo(value)) return stageForCombo(value) + " LANES!";
@@ -11611,7 +12030,8 @@
         return {
           2: Math.floor(f * 2),
           3: Math.floor(f * 3),
-          4: Math.floor(f * 4)
+          4: Math.floor(f * 4),
+          5: Math.floor(f * 5)
         };
       }
       function inputDown(interp, id, frac, py) {
@@ -12430,7 +12850,7 @@
           ctx.fillStyle = isHeld ? "#ffffff" : RING_COLORS[l].light;
           ctx.shadowColor = RING_COLORS[l].glow + "0.95)";
           ctx.shadowBlur = (10) * shadowScale;
-          ctx.font = "700 " + (laneStage >= 4 ? 11.5 : 14) + "px Oswald, sans-serif";
+          ctx.font = "700 " + (laneStage >= 5 ? 10 : laneStage >= 4 ? 11.5 : 14) + "px Oswald, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
           var ringLabel = (laneStage === 2 ? "★ " : "") + LANE_NAMES[l] +
@@ -13591,7 +14011,18 @@
       /* ---------- buttons / loading ---------- */
       document.querySelectorAll("[data-diff]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          difficulty = btn.getAttribute("data-diff");
+          var diff = btn.getAttribute("data-diff");
+          if (diff === "HELL" && !hellUnlocked()) {
+            /* Locked: shake the button and pulse the condition
+               note instead of selecting a difficulty the player
+               has not opened yet. */
+            btn.classList.remove("denied");
+            void btn.offsetWidth;
+            btn.classList.add("denied");
+            syncHellButtons();
+            return;
+          }
+          difficulty = diff;
           applySelection();
         });
       });
@@ -13930,7 +14361,7 @@
             animFrom: laneAnim ? laneAnim.from : laneStage,
             animTo: laneAnim ? laneAnim.to : laneStage,
             animP: laneAnimP(performance.now()),
-            thresholds: difficulty === "HARD" ? { 4: 40 } : difficulty === "EASY" ? {} : { 3: 25, 4: 75 },
+            thresholds: difficulty === "HARD" ? { 4: 40 } : difficulty === "HELL" ? { 5: 50 } : difficulty === "EASY" ? {} : { 3: 25, 4: 75 },
             keyLabels: KEY_LABELS[laneStage].slice(),
             names: LANE_NAMES.slice(0, laneStage)
           };
@@ -14243,6 +14674,22 @@
         setEquippedTitle: setEquippedTitle,
         evaluateTitles: evaluateTitles,
         settleArtworkGet: settleArtworkGet,
+        hell: function () {
+          var btn = document.querySelector('[data-diff="HELL"]');
+          return {
+            unlocked: hellUnlocked(),
+            difficulty: difficulty,
+            lanes: laneStage,
+            lockedClass: btn ? btn.classList.contains("locked") : null,
+            lockSub: (document.getElementById("hellLockSub") || {}).textContent,
+            lockNote: (document.getElementById("hellLockNote") || {}).textContent,
+            burst: document.getElementById("hellUnlockBurst").classList.contains("show"),
+            banner: !document.getElementById("hellUnlockNote").hidden,
+            lanes5: currentSong().lanes5,
+            lanes5To: currentSong().lanes5To
+          };
+        },
+        settleHellUnlock: settleHellUnlock,
         openArtworkViewer: function (id) { if (SONGS[id]) openArtworkViewer(SONGS[id]); },
         scoreList: scoreList,
         pendingRecord: function () { return pendingRecord; },

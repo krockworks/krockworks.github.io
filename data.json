@@ -1,6 +1,13 @@
 {
   "videos": [
     {
+      "id": "Lb_L17xPiHw",
+      "title": "Hippy Hippy Shake / GARI cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=Lb_L17xPiHw",
+      "published": "2026-12-18T09:00:30+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/Lb_L17xPiHw/hqdefault.jpg"
+    },
+    {
       "id": "YoOGrC_RLv4",
       "title": "【24/7】Krockworks Non-stop Radio",
       "url": "https://www.youtube.com/watch?v=YoOGrC_RLv4",
@@ -55,13 +62,6 @@
       "url": "https://www.youtube.com/watch?v=ISdpb36n0uQ",
       "published": "2026-12-12T09:00:19+00:00",
       "thumbnail": "https://i2.ytimg.com/vi/ISdpb36n0uQ/hqdefault.jpg"
-    },
-    {
-      "id": "Lqk07sfNz2s",
-      "title": "alpha / krockworks",
-      "url": "https://www.youtube.com/watch?v=Lqk07sfNz2s",
-      "published": "2026-12-11T10:00:23+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/Lqk07sfNz2s/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Fri, 04 Dec 2026 11:33:42 +0900"
     }
   ],
-  "updated_at": "2026-12-17T22:01:08.541603+00:00"
+  "updated_at": "2026-12-18T12:39:06.811045+00:00"
 }

@@ -3127,6 +3127,68 @@
         background: radial-gradient(circle at 50% 38%, #3a1c5c, #140a24 78%);
         box-shadow: 0 0 10px rgba(255, 200, 60, 0.65), 0 2px 8px rgba(0,0,0,0.6);
       }
+      /* Play-character switcher on song select: one compact row
+         of face pills under the difficulty buttons, clear of the
+         carousel's swipe area and the start-confirm sheet. Same
+         gold "selected" language as the character screen, whose
+         saved choice this shares. */
+      .select-char-row {
+        display: grid; gap: 8px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .select-char-btn {
+        position: relative; appearance: none; cursor: pointer;
+        min-width: 0; min-height: 52px;
+        display: flex; align-items: center; justify-content: center;
+        gap: 9px; padding: 5px 12px; border-radius: 14px;
+        border: 1.5px solid rgba(167, 120, 255, 0.4);
+        background: linear-gradient(160deg, rgba(52, 28, 88, 0.72), rgba(18, 9, 34, 0.88));
+        color: #fff; font: inherit; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.1s ease;
+      }
+      .select-char-btn:active { transform: scale(0.98); }
+      .select-char-btn.selected {
+        border-color: var(--gold);
+        background: linear-gradient(160deg, rgba(96, 64, 10, 0.72), rgba(44, 20, 70, 0.9));
+        box-shadow: 0 0 18px rgba(255, 200, 60, 0.45);
+      }
+      .select-char-btn:disabled { cursor: default; }
+      .select-char-btn:disabled:active { transform: none; }
+      .select-char-face {
+        width: 40px; height: 40px; flex: none; border-radius: 50%;
+        object-fit: cover; display: block; pointer-events: none;
+        border: 1.5px solid rgba(167, 120, 255, 0.55);
+        background: radial-gradient(circle at 50% 38%, #3a1c5c, #140a24 78%);
+      }
+      .select-char-btn.selected .select-char-face {
+        border-color: rgba(255, 217, 77, 0.95);
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.65);
+      }
+      .select-char-btn.locked .select-char-face {
+        filter: brightness(0) opacity(0.55)
+          drop-shadow(0 0 8px rgba(167, 120, 255, 0.5));
+      }
+      .select-char-name {
+        font-size: 15px; font-weight: 900; letter-spacing: 0.1em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        text-shadow: 0 0 12px rgba(255, 79, 216, 0.55);
+      }
+      .select-char-btn.locked .select-char-name { color: var(--muted); }
+      .select-char-check {
+        position: absolute; top: -6px; right: -4px;
+        width: 20px; height: 20px; border-radius: 50%;
+        display: grid; place-items: center;
+        font-size: 11px; font-weight: 900; color: #2a1802;
+        background: linear-gradient(120deg, #ffe98a, var(--gold));
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.85);
+      }
+      .select-char-note {
+        margin: 2px 0 0; text-align: center;
+        font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .select-char-note[hidden] { display: none; }
 
       /* Result banner: first win in gold, a repeat full combo
          quietly owned, an EASY full combo pointed at NORMAL. */
@@ -4460,6 +4522,11 @@
                   <button class="pick-btn hell locked" type="button" data-diff="HELL" aria-pressed="false" aria-disabled="true"><span class="pick-name">HELL</span><span class="pick-sub" id="hellLockSub">HARDフルコンボで解放</span></button>
                 </div>
                 <p class="hell-lock-note" id="hellLockNote">HELLは、どの曲でもHARDフルコンボ（ミス0）で解放</p>
+              </div>
+              <div class="picker">
+                <span class="picker-label">キャラクター</span>
+                <div class="select-char-row" id="selectCharRow" role="group" aria-label="プレイ用キャラクター"></div>
+                <p class="select-char-note" id="selectCharNote" hidden></p>
               </div>
               <div class="chips">
                 <span class="chip"><b>1:15</b>（75秒）</span>
@@ -8086,6 +8153,66 @@
           });
           grid.appendChild(card);
         });
+        renderSelectCharacters();
+      }
+      /* The same play-character choice, as face pills on song
+         select: tapping one goes through selectCharacter(), so
+         the title's character screen, the stage dancers and the
+         saved choice all stay in step. A locked Guitar shows as
+         a silhouette with the join condition under the row. */
+      function renderSelectCharacters() {
+        var row = document.getElementById("selectCharRow");
+        if (!row) return;
+        var data = loadCharacterData();
+        row.innerHTML = "";
+        var lockedNote = "";
+        CHAR_IDS.forEach(function (id) {
+          var ch = CHARACTERS[id];
+          var unlocked = characterUnlocked(id, data);
+          var selected = data.selected === id;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-char-btn" +
+            (selected ? " selected" : "") +
+            (unlocked ? "" : " locked");
+          btn.setAttribute("data-select-character", id);
+          btn.setAttribute("aria-pressed", selected ? "true" : "false");
+          btn.setAttribute("aria-label", unlocked
+            ? ch.name + "を選ぶ" : "未解放のキャラクター");
+          if (!unlocked) {
+            btn.disabled = true;
+            var done = GUITAR_SONGS.filter(function (song) {
+              return data.finishedSongs[song];
+            }).length;
+            lockedNote = "3曲すべてクリアで参戦（" +
+              done + " / 3曲クリア済み）";
+          }
+          var img = document.createElement("img");
+          img.className = "select-char-face";
+          img.src = ch.face;
+          img.alt = "";
+          img.draggable = false;
+          btn.appendChild(img);
+          var name = document.createElement("span");
+          name.className = "select-char-name";
+          name.textContent = unlocked ? ch.name : "？？？";
+          btn.appendChild(name);
+          if (selected) {
+            var check = document.createElement("span");
+            check.className = "select-char-check";
+            check.textContent = "✓";
+            btn.appendChild(check);
+          }
+          btn.addEventListener("click", function () {
+            selectCharacter(id);
+          });
+          row.appendChild(btn);
+        });
+        var note = document.getElementById("selectCharNote");
+        if (note) {
+          note.textContent = lockedNote;
+          note.hidden = !lockedNote;
+        }
       }
       function selectCharacter(id) {
         var data = loadCharacterData();
@@ -11051,6 +11178,7 @@
           }
         }
         if (name === "select") {
+          renderSelectCharacters();
           /* Centre the chosen card once the sheet is laid out. */
           requestAnimationFrame(function () { centerSongCarousel(false); });
         }
@@ -18160,6 +18288,9 @@
           "再開する": "RESUME", "最初から": "RESTART",
           "キルミー": "Kill Me",
           "未解放のキャラクター": "Locked character",
+          "プレイ用キャラクター": "Play character",
+          "キルミーを選ぶ": "Choose Kill Me",
+          "ギターを選ぶ": "Choose Guitar",
           "選択中 ・ ステージで踊ります": "Selected · dances on stage",
           "タップで選択": "Tap to select",
           "？？？（3曲クリアで参戦）": "??? (clear all 3 songs)",

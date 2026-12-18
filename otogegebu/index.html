@@ -3194,9 +3194,9 @@
          percentages below put it, on any screen. */
       .room-scene {
         position: relative; justify-self: center;
-        width: min(100%, 440px, calc((100dvh - 168px) * 0.5594));
+        width: min(100%, 440px, calc((100dvh - 168px) * 0.5625));
         min-width: min(100%, 250px);
-        aspect-ratio: 716 / 1280;
+        aspect-ratio: 720 / 1280;
         border-radius: 10px; overflow: hidden;
         background: #4a4258;
         box-shadow:
@@ -3208,17 +3208,16 @@
         position: absolute; inset: 0; width: 100%; height: 100%;
         object-fit: cover; pointer-events: none;
       }
-      /* Kill Me's lower body, cut from the room picture and laid
-         back over the rug (same full-frame size, so it lands
-         exactly on herself) with a soft shadow baked in: she
-         sits on the rug instead of the rug being masked around
-         her, which left a bright floor-coloured hole. Gear in
+      /* Kill Me whole, cut out of the old room picture and
+         seated centre-floor on the rug: the rug's ellipse is
+         drawn complete underneath her, so nothing is masked
+         around her and no floor-coloured hole shows. Gear in
          front of her (mic, guitars, effector) still draws over
-         this layer; the drums and keyboard behind her do too,
-         as they did over the picture. */
+         this layer; the drums and keyboard behind her do too. */
       .room-killme {
-        position: absolute; inset: 0; width: 100%; height: 100%;
-        object-fit: cover; z-index: 2; pointer-events: none;
+        position: absolute; left: 36%; top: 63.1%; width: 34%;
+        height: auto; z-index: 2; pointer-events: none;
+        filter: drop-shadow(0 6px 6px rgba(12, 6, 22, 0.45));
       }
       /* Band gear: illustrated transparent sprites in the room
          picture's own style, placed by percentage in script and
@@ -3279,16 +3278,16 @@
       /* Picture light: a small brass bar and the cone it throws
          down the wall. A locked frame's lamp is barely on. */
       .collection-item::before {
-        content: ""; position: absolute; top: -13px; left: 50%;
-        width: 118%; height: 150%; translate: -50% 0;
+        content: ""; position: absolute; top: -10px; left: 50%;
+        width: 118%; height: 135%; translate: -50% 0;
         clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
         background: linear-gradient(180deg, rgba(255, 233, 182, 0.20), rgba(255, 233, 182, 0.04) 55%, transparent 88%);
         pointer-events: none;
       }
       .collection-item.locked::before { opacity: 0.3; }
       .collection-item::after {
-        content: ""; position: absolute; top: -15px; left: 50%; translate: -50% 0;
-        width: 42%; height: 6px; border-radius: 3px;
+        content: ""; position: absolute; top: -12px; left: 50%; translate: -50% 0;
+        width: 42%; height: 5px; border-radius: 3px;
         background: linear-gradient(180deg, #57431f, #1c1206);
         box-shadow: 0 0 0 1px rgba(255, 217, 77, 0.45),
           0 6px 14px rgba(255, 222, 150, 0.45);
@@ -3302,7 +3301,7 @@
         position: relative; z-index: 1; display: block; width: 100%;
         appearance: none; border: 0; font: inherit; color: inherit;
         text-align: inherit; touch-action: manipulation;
-        padding: 5px;
+        padding: 3px;
       }
       button.art-frame { cursor: pointer; transition: transform 0.15s ease; }
       button.art-frame:hover, button.art-frame:focus-visible { transform: translateY(-3px); }
@@ -3314,7 +3313,7 @@
           inset 0 0 0 1px rgba(167, 120, 255, 0.35),
           inset 0 0 0 4px rgba(8, 4, 16, 0.9);
       }
-      .collection-item .gilt-mat { padding: 3px; }
+      .collection-item .gilt-mat { padding: 2px; }
       .art-img {
         display: block; width: 100%; aspect-ratio: 4 / 5;
         object-fit: cover; pointer-events: none;
@@ -3328,39 +3327,13 @@
           linear-gradient(180deg, #150a22, #0a0514);
       }
       .locked-q {
-        font-family: Oswald, sans-serif; font-size: clamp(34px, 10vw, 52px);
+        font-family: Oswald, sans-serif; font-size: clamp(20px, 6vw, 30px);
         font-weight: 700; line-height: 1; color: rgba(183, 140, 255, 0.62);
         text-shadow: 0 0 20px rgba(124, 58, 237, 0.75), 0 0 48px rgba(124, 58, 237, 0.4);
-      }
-      .locked-cond {
-        font-size: 8.5px; font-weight: 900; letter-spacing: 0; line-height: 1.65;
-        text-align: center; color: var(--muted); white-space: nowrap;
-      }
-      .locked-cond b { color: var(--pink-soft); }
-      .art-plaque {
-        position: relative; z-index: 1;
-        margin: 7px auto 0; width: fit-content; max-width: 134%;
-        padding: 4px 8px 5px; text-align: center;
-        background: linear-gradient(180deg, rgba(49, 32, 15, 0.94), rgba(26, 17, 8, 0.94));
-        border: 1px solid rgba(255, 217, 77, 0.5);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 230, 170, 0.3);
-      }
-      .collection-item.locked .art-plaque {
-        background: linear-gradient(180deg, rgba(36, 24, 51, 0.94), rgba(20, 11, 32, 0.94));
-        border-color: rgba(167, 120, 255, 0.35);
-      }
-      .plaque-title {
-        display: block; white-space: nowrap;
-        font-family: Oswald, "Zen Kaku Gothic New", sans-serif;
-        font-size: 11px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.25;
       }
       .plaque-mark { color: var(--gold); margin-right: 6px; text-shadow: 0 0 10px rgba(255, 200, 60, 0.8); }
       .plaque-mark.heart { color: #ff8fc0; text-shadow: 0 0 10px rgba(255, 79, 160, 0.8); }
       .collection-item.locked .plaque-mark { color: rgba(183, 140, 255, 0.75); text-shadow: none; }
-      .plaque-sub {
-        display: block; margin-top: 1px; line-height: 1.55; white-space: nowrap;
-        font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: var(--muted);
-      }
       /* Under the room: how the gear is coming along. */
       .room-panel {
         border: 1px solid rgba(167, 120, 255, 0.38);
@@ -3633,7 +3606,7 @@
           grid-template-columns: auto minmax(0, 1fr);
           gap: 20px; align-items: start;
         }
-        .room-scene { width: min(440px, calc((100dvh - 150px) * 0.5594)); }
+        .room-scene { width: min(440px, calc((100dvh - 150px) * 0.5625)); }
         .room-item-list { grid-template-columns: 1fr; }
       }
       @media (max-width: 380px) {
@@ -3874,7 +3847,7 @@
       }
       .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
     </style>
-  <script src="assets1.js?v=bf3f797d"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=cecfeab2"></script></head>
+  <script src="assets1.js?v=bf3f797d"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=abcd11b7"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5467,11 +5440,13 @@
          the same stat thresholds the room's earlier furniture
          used, so gear already earned stays earned. */
       var ROOM_KEY = "otogegebu.room.v1";
-      var ROOM_BG = window.__A["35a7461113"];
-      /* Her lower body cut from the room picture, laid over the
-         rug so she sits on it (full literal path, like the gear
-         sprites, so the public export inlines it). */
-      var ROOM_KILLME = window.__A["f74d9307e2"];
+      var ROOM_BG = window.__A["4ef71045ce"];
+      /* Kill Me herself, cut out whole (hood and all) from the
+         old room picture and seated on the rug over the empty
+         room: the rug ellipse stays whole under her, with no
+         hole masked around her (full literal path, like the
+         gear sprites, so the public export inlines it). */
+      var ROOM_KILLME = window.__A["68575531b8"];
       function loadRoomStats() {
         var stats = { plays: 0, clears: 0, fullCombos: 0, sRanks: 0 };
         try {
@@ -5514,9 +5489,11 @@
         } catch (e) {}
       }
       /* pos is [left, top, width, height] in percent of the room
-         picture: frames hang at the top of the wall, Kill Me
-         sits centre-bottom (head ~61%, floor from ~80%), so the
-         the gear keeps to the sides and the floor around her. */
+         picture: small frames hang in rows at the top of the
+         back wall, the tiled floor starts at ~57.5% and Kill Me
+         sits centre-floor on the rug (head ~63%), so wall gear
+         hangs above the floor line and floor gear stands on it,
+         larger pieces nearer the front. */
       /* Illustrated gear sprites (transparent WebP cut-outs in
          the room illustration's own style), one per piece and
          finish; a few finishes are the same sprite recoloured
@@ -6077,7 +6054,18 @@
           cond: "HELLでフルコンボ",
           test: function (c) {
             return Object.keys(c.stats.hellFcSongs).length >= 1;
-          } }
+          } },
+        /* The long grind: cumulative judgment counts, folded in
+           run by run from when these titles arrived (earlier
+           runs were never counted, so everyone starts at 0). */
+        { id: "great-desuyo", name: "グレートですよ",
+          hint: "GREATを積み重ねた先に、その一言がある",
+          cond: "GREAT判定を通算100,000回",
+          test: function (c) { return c.stats.totalGreat >= 100000; } },
+        { id: "perfect-human", name: "I'm a perfect human",
+          hint: "完璧な人間は、PERFECTの積み重ねでできている",
+          cond: "PERFECT判定を通算100,000回",
+          test: function (c) { return c.stats.totalPerfect >= 100000; } }
       ];
       function titleById(id) {
         for (var i = 0; i < TITLES.length; i++) {
@@ -6092,7 +6080,8 @@
             bestCombo: 0, clearedSongs: {}, fcSongs: {},
             hardFcSongs: {}, hardClearedSongs: {}, sSongs: {},
             hellFcSongs: {}, hellClearedSongs: {},
-            zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0 },
+            zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0,
+            totalGreat: 0, totalPerfect: 0 },
           onlineTitles: {}
         };
         try {
@@ -6106,7 +6095,8 @@
             if (saved.onlineTitles) data.onlineTitles = saved.onlineTitles;
             if (saved.stats) {
               ["emptyTaps", "logoTaps", "bestMash", "bestCombo",
-               "zetaBestCombo", "nightClears", "cymbalPerfects"]
+               "zetaBestCombo", "nightClears", "cymbalPerfects",
+               "totalGreat", "totalPerfect"]
                 .forEach(function (k) {
                   if (typeof saved.stats[k] === "number") {
                     data.stats[k] = Math.floor(saved.stats[k]);
@@ -6319,6 +6309,10 @@
         var data = loadTitleData();
         var stats = data.stats;
         stats.emptyTaps += ctx.emptyTaps || 0;
+        if (ctx.counts) {
+          stats.totalGreat += ctx.counts.GREAT || 0;
+          stats.totalPerfect += ctx.counts.PERFECT || 0;
+        }
         stats.bestMash = Math.max(stats.bestMash, ctx.mash || 0);
         stats.bestCombo = Math.max(stats.bestCombo, ctx.maxCombo || 0);
         if (ctx.rank && ctx.rank !== "D") {
@@ -6526,17 +6520,21 @@
           });
           itemsHost.appendChild(node);
         });
-        /* Frames on the wall: one row of three, a second row
-           below it if the track list ever outgrows that. */
+        /* Frames on the wall: small, up to six to a row (the
+           track list will grow), each row centred, no title
+           plaque underneath -- tapping a frame still opens its
+           finishes and the wallpaper download. */
         wall.innerHTML = "";
         songs.forEach(function (song, i) {
           var win = owned[song.id];
           var item = document.createElement("div");
           item.className = "collection-item" + (win ? "" : " locked");
           item.setAttribute("data-collection-song", song.id);
-          item.style.left = [21, 50, 79][i % 3] + "%";
-          item.style.top = (songs.length <= 3 ? 12.5 : 10 + Math.floor(i / 3) * 25.5) + "%";
-          item.style.width = "24.5%";
+          var row = Math.floor(i / 6), col = i % 6;
+          var inRow = Math.min(6, songs.length - row * 6);
+          item.style.left = (50 + (col - (inRow - 1) / 2) * 14) + "%";
+          item.style.top = (10.5 + row * 11) + "%";
+          item.style.width = "12.5%";
           var frame = document.createElement("button");
           frame.type = "button";
           frame.setAttribute("data-frame-variant", frameVariant(song.id).id);
@@ -6565,34 +6563,11 @@
             q.className = "locked-q";
             q.setAttribute("aria-hidden", "true");
             q.textContent = "？";
-            var cond = document.createElement("span");
-            cond.className = "locked-cond";
-            var bold = document.createElement("b");
-            bold.textContent = "NORMAL以上";
-            cond.appendChild(bold);
-            cond.appendChild(document.createElement("br"));
-            cond.appendChild(document.createTextNode("フルコンボでGET"));
             dark.appendChild(q);
-            dark.appendChild(cond);
             mat.appendChild(dark);
           }
           frame.appendChild(mat);
           item.appendChild(frame);
-          var plaque = document.createElement("div");
-          plaque.className = "art-plaque";
-          var title = document.createElement("span");
-          title.className = "plaque-title";
-          if (song.mark) title.appendChild(markSpan(song));
-          title.appendChild(document.createTextNode(song.title));
-          var subLine = document.createElement("span");
-          subLine.className = "plaque-sub";
-          subLine.textContent = win
-            ? (win.difficulty || "NORMAL") + " FULL COMBO" +
-              (win.date ? " ・ " + formatRecordDate(win.date) : "")
-            : "未解放";
-          plaque.appendChild(title);
-          plaque.appendChild(subLine);
-          item.appendChild(plaque);
           wall.appendChild(item);
         });
         /* The panel under the room: the record so far, and every
@@ -15009,6 +14984,8 @@
             titles.stats.bestMash + " / 空タップ " +
             titles.stats.emptyTaps + " / ロゴタップ " +
             titles.stats.logoTaps,
+          "通算判定 PERFECT " + titles.stats.totalPerfect +
+            " / GREAT " + titles.stats.totalGreat,
           "タイトルBGM：" + (titleBgm.paused ? "停止" : "再生中") +
             " " + titleBgm.currentTime.toFixed(1) + "秒" +
             (titleBgm.muted ? "（ミュート）" : "") +

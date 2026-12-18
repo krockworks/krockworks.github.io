@@ -6436,7 +6436,17 @@
         { id: "makeinu", name: "負け犬",
           hint: "500回負けても、ステージを降りない。それが負け犬の矜持",
           cond: "どんまい（Dランク完走）を通算500回",
-          test: function (c) { return c.stats.totalDonmai >= 500; } }
+          test: function (c) { return c.stats.totalDonmai >= 500; } },
+        /* The zero: one whole song, every judged note missed,
+           max combo 0. Mash and cymbals are not judged notes,
+           so they never spoil it. */
+        { id: "zero", name: "零ヲ識リシ者",
+          hint: "何も取らず、何も掴まず。零の境地を知る者だけが、その名を名乗れる",
+          cond: "全てミスで最大コンボ0のまま1曲完走",
+          test: function (c) {
+            return c.total > 0 && c.maxCombo === 0 &&
+              c.counts.MISS >= c.total;
+          } }
       ];
       function titleById(id) {
         for (var i = 0; i < TITLES.length; i++) {

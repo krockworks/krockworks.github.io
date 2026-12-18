@@ -436,8 +436,8 @@
       }
       /* Adaptive quality (JS frame-time watchdog): q1 stills the
          purely decorative loops, q2 also drops the crystal layer
-         and the big background figure. Notes, dancers, crowd and
-         lighting keep moving at every tier. */
+         and the big background figure. q3 (below) is the lightest
+         tier, where Android starts. */
       #stage.q1 .lh-eq, #stage.q1 .lh-shard { animation-play-state: paused; }
       #stage.q2 .lh-crystals, #stage.q2 .lh-bigkillme { display: none; }
       #stage.q2 .lh-eq { animation-play-state: paused; }
@@ -448,6 +448,106 @@
       /* At q2 the crowd keeps bobbing as one layer of fans, but
          the per-arm / per-glowstick animations rest. */
       #stage.q2 .fan-arm, #stage.q2 .fan-glow { animation-play-state: paused; }
+      /* q3, the lightest tier -- Android starts here (see the JS
+         adaptive-quality block), because play still lagged at q1/q2.
+         In game only, so the menus keep their look: the duplicate
+         full-screen artwork wash and the decorative room layers go
+         (the back-wall jacket, stage ellipse, bulbs, dancers and
+         crowd stay, so it is still the same room), the rays / edge
+         flash / spark layers go, and no filter, backdrop blur or
+         blurred shadow is painted while notes are falling. Text
+         keeps a hard, unblurred shadow so it stays readable over
+         the lanes. Canvas-side q3 (1.0x, no beams, near-no
+         particles, flat fills) is in the JS. */
+      #stage.q3.in-game #songArtworkBg,
+      #stage.q3.in-game .lh-eq,
+      #stage.q3.in-game .lh-speaker,
+      #stage.q3.in-game .lh-floor,
+      #stage.q3.in-game .lh-floor-glow,
+      #stage.q3.in-game .lh-wall::after,
+      #stage.q3.in-game .lh-ellipse::after,
+      #stage.q3.in-game .dancer-slot::before,
+      #stage.q3.in-game .count-rays,
+      #stage.q3.in-game .count-spark,
+      #stage.q3.in-game .burst-rays,
+      #stage.q3.in-game #edgeFlash,
+      #stage.q3.in-game .thank-rays,
+      #stage.q3.in-game .thank-spark { display: none; }
+      #stage.q3.in-game #scoreWrap,
+      #stage.q3.in-game #pauseBtn,
+      #stage.q3.in-game #countText,
+      #stage.q3.in-game #cymbalBtn,
+      #stage.q3.in-game #cymbalBtn .ring-fg,
+      #stage.q3.in-game .fullcombo-text,
+      #stage.q3.in-game .perfect-text { filter: none; }
+      /* Finale sparks carry their glow inline (JS), hence !important. */
+      #stage.q3.in-game .fw-star { filter: none !important; }
+      #stage.q3.in-game .fw-dot,
+      #stage.q3.in-game .fan-glow { box-shadow: none !important; }
+      #stage.q3.in-game #songArtworkScreen,
+      #stage.q3.in-game #songArtworkScreen::after,
+      #stage.q3.in-game .lh-wall,
+      #stage.q3.in-game .lh-ellipse,
+      #stage.q3.in-game .lh-ellipse::before,
+      #stage.q3.in-game #progressFill,
+      #stage.q3.in-game #comboMult,
+      #stage.q3.in-game .count-ring,
+      #stage.q3.in-game .count-ring2,
+      #stage.q3.in-game #chainGuide,
+      #stage.q3.in-game #chainGuide .dot,
+      #stage.q3.in-game .mash-gauge,
+      #stage.q3.in-game #mashTimeFill,
+      #stage.q3.in-game .mash-side,
+      #stage.q3.in-game .mash-burst-ring,
+      #stage.q3.in-game .mash-burst-bit,
+      #stage.q3.in-game .cymbal-disc,
+      #stage.q3.in-game .thank-ring { box-shadow: none; }
+      #stage.q3.in-game .sheet { backdrop-filter: none; }
+      #stage.q3.in-game #scoreWrap .label,
+      #stage.q3.in-game #scoreWrap .label::before,
+      #stage.q3.in-game #comboWrap .label,
+      #stage.q3.in-game #comboWrap .label::before,
+      #stage.q3.in-game #chainGuide .step.on { text-shadow: none; }
+      #stage.q3.in-game #score,
+      #stage.q3.in-game #comboNum,
+      #stage.q3.in-game #judgment,
+      #stage.q3.in-game .burst-text,
+      #stage.q3.in-game .burst-sub,
+      #stage.q3.in-game #mashWrap #mashTitle,
+      #stage.q3.in-game #mashCount,
+      #stage.q3.in-game #mashSub,
+      #stage.q3.in-game .mash-doka,
+      #stage.q3.in-game .mash-burst-char,
+      #stage.q3.in-game .mash-burst-bit,
+      #stage.q3.in-game #cymbalBonus,
+      #stage.q3.in-game .thank-text,
+      #stage.q3.in-game .donmai-text {
+        text-shadow: 0 3px 0 rgba(0, 0, 0, 0.85);
+      }
+      /* The room stops moving around the notes: the crowd stands
+         still (arms and glow sticks still join in with hype), the
+         dancers keep their own animated-WebP dance without the
+         extra bob layer, and no milestone scales the whole
+         backdrop. Dancer joins change width at once instead of
+         laying the troupe out again on every frame of a 0.45s
+         transition, mid-burst. */
+      #stage.q3.in-game .fan,
+      #stage.q3.in-game .dancer-bob,
+      #stage.q3.in-game .cymbal-disc,
+      #stage.q3.in-game.combo-pulse #liveHouse,
+      #stage.q3.in-game.combo-pulse .lh-ellipse,
+      #stage.q3.in-game.light-flash .lh-ellipse { animation: none; }
+      #stage.q3.in-game #songArtworkScreen,
+      #stage.q3.in-game #songArtworkScreen::before,
+      #stage.q3.in-game .fan-arm,
+      #stage.q3.in-game .fan-glow,
+      #stage.q3.in-game .dancer-img { transition: none; }
+      #stage.q3.in-game .dancer-slot {
+        transition: opacity 0.18s ease,
+          transform 0.25s cubic-bezier(0.2, 1.45, 0.4, 1),
+          visibility 0s linear 0.25s;
+      }
+      #stage.q3.in-game .dancer-slot.on { transition-delay: 0s; }
 
       /* ---------- audience ----------
          Silhouette fans along the bottom edge. Hype level (combo
@@ -8391,39 +8491,55 @@
          q1 halves canvas glow, caps particles, stills decorative
          loops and drives bulbs at half rate; q2 also drops the
          canvas resolution and the crystal/background layers.
-         Weak hardware starts at q1. Android always starts light
-         (play stuttered there before the watchdog could step
-         down): q1 from the first frame, q2 on weak hardware,
-         with lower particle and canvas-resolution caps and at
-         most five dancers -- the watchdog can still step it
-         down further mid-song. iOS and PC are untouched. */
+         Weak hardware starts at q1.
+         Android still lagged starting light, so it now starts at
+         q3, the lightest tier, from the first frame -- no watchdog
+         verdict to wait for: canvas at 1.0x, no canvas shadow or
+         CSS filter / blurred shadow in game, near-no particles,
+         at most three dancers, no spotlights or decorative room
+         layers, flat fills instead of per-frame gradients, and
+         the play DOM (bulbs, progress, mash / cymbal meters)
+         written a few times a second instead of every frame.
+         Notes, charts, judgment and audio sync are identical at
+         every tier. iOS and PC keep their tiers exactly (their
+         watchdog ceiling stays q2); only how fast a struggling
+         one is demoted changed. */
       var isAndroid = /Android/i.test(navigator.userAgent || "") ||
         !!(navigator.userAgentData &&
            /Android/i.test(navigator.userAgentData.platform || ""));
       var weakHardware =
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         (navigator.deviceMemory && navigator.deviceMemory <= 2);
-      var qualityTier = isAndroid ? (weakHardware ? 2 : 1)
-        : weakHardware ? 1 : 0;
+      var maxQualityTier = isAndroid ? 3 : 2;
+      var qualityTier = isAndroid ? 3 : weakHardware ? 1 : 0;
+      function lightestQuality() { return qualityTier >= 3; }
       function particleCapFor() {
-        return isAndroid
-          ? (qualityTier >= 2 ? 64 : 96)
-          : (qualityTier >= 2 ? 80 : qualityTier >= 1 ? 120 : 240);
+        return qualityTier >= 3 ? 12
+          : qualityTier >= 2 ? 80 : qualityTier >= 1 ? 120 : 240;
       }
+      /* Animated-WebP dancers are a decode/composite load Android
+         felt even at five; three still read as a troupe there. */
+      function dancerCapFor() { return lightestQuality() ? 3 : 7; }
       var shadowScale = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.15 : 0.55;
       var particleCap = particleCapFor();
       var frameAvgMs = 16.7, frameSampleCount = 0, frameSampleSum = 0;
       var frameLongCount = 0;
       var lastFrameAt = 0, frameCount = 0;
+      var lastProgressStep = -1; // q3 progress bar, last step written
       /* Frame-time record for automated checks: worst main-thread
          work inside frame() and every long frame's song position /
          combo, so a stutter report can be pinned to a moment. */
       var frameStats = { workMaxMs: 0, deltaMaxMs: 0, long: [] };
+      function syncQualityClasses() {
+        stage.classList.toggle("q1", qualityTier >= 1);
+        stage.classList.toggle("q2", qualityTier >= 2);
+        stage.classList.toggle("q3", qualityTier >= 3);
+      }
+      syncQualityClasses();
       function applyQuality() {
         shadowScale = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.15 : 0.55;
         particleCap = particleCapFor();
-        stage.classList.toggle("q1", qualityTier >= 1);
-        stage.classList.toggle("q2", qualityTier >= 2);
+        syncQualityClasses();
         laneBgKey = "";
         resize();
       }
@@ -8436,12 +8552,12 @@
       function resize() {
         /* 1.5x is plenty for glow-heavy art and cuts canvas pixels
            by 44% vs 2x on a 3x phone; q1 eases to 1.3x and q2 to
-           1.15x, so a tier step actually sheds fill rate. Android
-           caps lower still (1.2x / 1.05x): fill rate is where its
-           play stuttered, and the glow art hides the difference. */
-        var dpr = Math.min(window.devicePixelRatio || 1, isAndroid
-          ? (qualityTier >= 2 ? 1.05 : 1.2)
-          : (qualityTier >= 2 ? 1.15 : qualityTier >= 1 ? 1.3 : 1.5));
+           1.15x, so a tier step actually sheds fill rate. q3
+           (Android) renders the canvas at 1.0x outright: fill
+           rate is where its play stuttered. */
+        var dpr = Math.min(window.devicePixelRatio || 1,
+          qualityTier >= 3 ? 1
+          : qualityTier >= 2 ? 1.15 : qualityTier >= 1 ? 1.3 : 1.5);
         var newW = stage.clientWidth, newH = stage.clientHeight;
         var pxW = Math.round(newW * dpr), pxH = Math.round(newH * dpr);
         /* Reallocating the canvas (even to the same size) clears it
@@ -10414,6 +10530,7 @@
         accents = 0; runEmptyTaps = 0;
         frameStats = { workMaxMs: 0, deltaMaxMs: 0, long: [] };
         frameSampleSum = 0; frameSampleCount = 0; frameLongCount = 0;
+        lastProgressStep = -1;
         devAssistedRun = devAutoplay || devInvincible;
         devMashNextAt = 0;
         score = 0; combo = 0; maxCombo = 0; finished = false;
@@ -11297,6 +11414,10 @@
         if (startPending || state === "countin" || state === "playing" ||
             state === "finale") return;
         startPending = true;
+        /* q3: a menu prefetch still in flight does not ride into
+           the song, downloading and buffering under the notes.
+           The item stays queued for the next menu visit. */
+        if (lightestQuality()) cancelPrefetch();
         cancelFinale();
         hideThankYou();
         /* The instant START (or retry) is pressed -- synchronously,
@@ -11503,6 +11624,7 @@
         "#37e08b", "#ff9f1c", "#ffffff"];
       function fullFxCap() {
         return reducedMotion ? 0
+          : qualityTier >= 3 ? 14
           : qualityTier >= 2 ? 55 : qualityTier >= 1 ? 95 : 150;
       }
       function clearFullComboFx() {
@@ -11516,7 +11638,7 @@
         if (!cap || box.childElementCount >= cap) return;
         var rect = box.getBoundingClientRect();
         var cx = rect.width * xFrac, cy = rect.height * yFrac;
-        var rays = qualityTier >= 2 ? 7 : qualityTier >= 1 ? 9 : 13;
+        var rays = qualityTier >= 3 ? 4 : qualityTier >= 2 ? 7 : qualityTier >= 1 ? 9 : 13;
         var base = FULL_FX_COLORS[Math.floor(Math.random() * FULL_FX_COLORS.length)];
         for (var i = 0; i < rays; i++) {
           if (box.childElementCount >= cap) break;
@@ -11588,16 +11710,17 @@
         ];
         if (qualityTier >= 1) bursts = bursts.slice(0, 7);
         if (qualityTier >= 2) bursts = bursts.slice(0, 4);
+        if (qualityTier >= 3) bursts = bursts.slice(0, 2);
         bursts.forEach(function (b) {
           fullFxTimers.push(setTimeout(function () {
             spawnFirework(box, b[1], b[2]);
           }, b[0]));
         });
         fullFxTimers.push(setTimeout(function () {
-          spawnFallingStars(box, qualityTier >= 2 ? 8 : qualityTier >= 1 ? 14 : 24);
+          spawnFallingStars(box, qualityTier >= 3 ? 3 : qualityTier >= 2 ? 8 : qualityTier >= 1 ? 14 : 24);
         }, 500));
         fullFxTimers.push(setTimeout(function () {
-          spawnFallingStars(box, qualityTier >= 2 ? 5 : qualityTier >= 1 ? 9 : 16);
+          spawnFallingStars(box, qualityTier >= 3 ? 0 : qualityTier >= 2 ? 5 : qualityTier >= 1 ? 9 : 16);
         }, 2300));
       }
 
@@ -12700,8 +12823,12 @@
           { duration: dur, easing: "ease-out", fill: "forwards" });
       }
       function showJudgment(j) {
-        el.judgment.textContent = j;
-        el.judgment.className = j + " show";
+        /* Dense runs repeat the same judgment; only the pop
+           animation below has to restart, not the text / class. */
+        if (el.judgment.textContent !== j) el.judgment.textContent = j;
+        if (el.judgment.className !== j + " show") {
+          el.judgment.className = j + " show";
+        }
         popAnim(el.judgment, [
           { opacity: 0, transform: "scale(1.35)" },
           { opacity: 1, transform: "scale(1)", offset: 0.14 },
@@ -13139,9 +13266,7 @@
         for (var i = 0; i < COMBO_MILESTONES.length; i++) {
           if (c >= COMBO_MILESTONES[i]) n++;
         }
-        /* Seven animated dancers are a decode/composite load
-           Android felt; five still fill the stage there. */
-        return Math.min(n, isAndroid ? 5 : 7);
+        return Math.min(n, dancerCapFor());
       }
       var SPARK_GLYPHS = ["✦", "♪", "✧", "♬"];
       var SPARK_COLORS = ["#ffd94d", "#ff8fc0", "#9fd8ff", "#ffffff"];
@@ -13150,6 +13275,7 @@
          inside the same frame as the burst and lane split. */
       var sparkPool = [];
       function spawnDancerSparkles(slot) {
+        if (lightestQuality()) return; // no DOM sparkles at q3
         for (var i = 0; i < 10; i++) {
           var s = sparkPool.pop() || document.createElement("span");
           s.className = "dancer-spark";
@@ -13251,7 +13377,7 @@
           : tier >= 2
             ? ["#ffd94d", "#ffb93d", "#ffffff", "#ff8fc0"]
             : ["#ff8fc0", "#ffffff", "#ff5c7d", "#ffd3e6"];
-        var count = full ? 92 : 24 + tier * 18;
+        var count = lightestQuality() ? (full ? 10 : 6) : full ? 92 : 24 + tier * 18;
         var now = performance.now();
         for (var i = 0; i < count; i++) {
           var a = Math.random() * Math.PI * 2;
@@ -13314,6 +13440,9 @@
         while (el.mashFx.firstChild) el.mashFx.removeChild(el.mashFx.firstChild);
       }
       function spawnMashDoka(side) {
+        /* q3: a stamp every fourth hit, six at most -- a fresh
+           styled DOM node per rapid hit was its own hitch. */
+        if (lightestQuality() && mashCount % 4 !== 0) return;
         /* Ring placement around the centre (50% / 45%): far
            enough out to keep title, count and gauge clear,
            biased toward the side just hit. */
@@ -13343,7 +13472,8 @@
           if (d.parentNode) d.parentNode.removeChild(d);
         });
         el.mashFx.appendChild(d);
-        while (el.mashFx.children.length > MASH_DOKA_MAX) {
+        while (el.mashFx.children.length >
+               (lightestQuality() ? 6 : MASH_DOKA_MAX)) {
           el.mashFx.removeChild(el.mashFx.firstChild);
         }
       }
@@ -13432,7 +13562,7 @@
         flash.style.width = flash.style.height = Math.round(p.ring * u * 0.72) + "px";
         drop(place(flash, cx, cy));
         var ringColors = ["#ffe93c", "#ff2f96", "#28d7ff"];
-        for (var r = 0; r < p.rings; r++) {
+        for (var r = 0; r < (lightestQuality() ? 1 : p.rings); r++) {
           var ring = document.createElement("span");
           ring.className = "mash-burst-ring";
           var size = Math.round(p.ring * u * (1 - r * 0.17));
@@ -13460,7 +13590,8 @@
           });
         /* Sparks and stars on stratified angles, so the scatter
            covers every direction; 60+ throws a second wave. */
-        for (var i = 0; i < p.bits; i++) {
+        var bitCount = lightestQuality() ? 6 : p.bits;
+        for (var i = 0; i < bitCount; i++) {
           var star = i % 3 === 2;
           var bit = document.createElement("span");
           bit.className = "mash-burst-bit " + (star ? "star" : "spark");
@@ -13472,7 +13603,7 @@
           }
           bit.style.setProperty("--bit-color", palette[i % palette.length]);
           bit.style.setProperty("--a",
-            Math.round(i / p.bits * 360 + (Math.random() - 0.5) * 26) + "deg");
+            Math.round(i / bitCount * 360 + (Math.random() - 0.5) * 26) + "deg");
           bit.style.setProperty("--d",
             Math.round(p.dist * u * (0.55 + Math.random() * 0.55)) + "px");
           bit.style.setProperty("--spin",
@@ -13533,7 +13664,7 @@
           playTouchSound(side ? "snare" : "kick", side, "mash-same", 0.4);
           blinkLane(side, 2, 0.45, "mash");
           el.mashWrap.classList.remove("warn");
-          void el.mashWrap.offsetWidth;
+          if (!lightestQuality()) void el.mashWrap.offsetWidth;
           el.mashWrap.classList.add("warn");
           return false;
         }
@@ -13546,9 +13677,13 @@
         blinkLane(side, 2, 1, "mash");
         sideHitAt[side] = now; lastHitAt = now;
         el.mashCount.textContent = mashCount;
-        el.mashCount.classList.remove("pop");
-        void el.mashCount.offsetWidth;
-        el.mashCount.classList.add("pop");
+        /* q3 skips the pop restart: its forced layout landed on
+           every rapid mash hit. The count itself still updates. */
+        if (!lightestQuality()) {
+          el.mashCount.classList.remove("pop");
+          void el.mashCount.offsetWidth;
+          el.mashCount.classList.add("pop");
+        }
         el.mashGaugeFill.style.transform =
           "scaleX(" + Math.min(1, mashCount / 60) + ")";
         el.mashLeft.classList.toggle("next", side === 1);
@@ -13594,7 +13729,7 @@
         var sr = stage.getBoundingClientRect();
         var cx = r.left - sr.left + r.width / 2;
         var cy = r.top - sr.top + r.height / 2;
-        var n = c.finish ? 90 : 42;
+        var n = lightestQuality() ? (c.finish ? 8 : 4) : c.finish ? 90 : 42;
         for (var i = 0; i < n; i++) {
           var a = Math.random() * Math.PI * 2;
           var v = 130 + Math.random() * (c.finish ? 460 : 300);
@@ -13631,7 +13766,7 @@
           } else if (mashActive && t >= mashDef.to) {
             endMash();
           }
-          if (mashActive) {
+          if (mashActive && (!lightestQuality() || frameCount % 4 === 0)) {
             var p = Math.max(0, Math.min(1,
               (t - mashDef.from) / (mashDef.to - mashDef.from)));
             el.mashTimeFill.style.transform = "scaleX(" + (1 - p) + ")";
@@ -13649,7 +13784,7 @@
           } else if (c.state === "active") {
             var remain = (c.expiresAt - now) / (c.dur * 1000);
             if (remain <= 0) expireCymbal(c);
-            else {
+            else if (!lightestQuality() || frameCount % 3 === 0) {
               el.cymbalRingFg.style.strokeDashoffset =
                 String(289 * (1 - Math.max(0, Math.min(1, remain))));
             }
@@ -13687,13 +13822,15 @@
           combo++;
           if (combo > maxCombo) maxCombo = combo;
           score += POINTS[j] * multiplierFor(combo);
-          popAnim(el.comboNum, [
+          /* q3: no WAAPI restart per hit; the numbers still
+             change in updateHud() and the judgment still pops. */
+          if (!lightestQuality()) popAnim(el.comboNum, [
             { transform: "scale(1.28) rotate(-3deg)" },
             { transform: "scale(0.96) rotate(1deg)", offset: 0.55 },
             { transform: "scale(1) rotate(0deg)" }
           ], 180);
           /* Multiplier just doubled: make the badge jump. */
-          if (combo % 10 === 0) {
+          if (combo % 10 === 0 && !lightestQuality()) {
             popAnim(el.comboMult, [
               { transform: "scale(1.85) rotate(6deg)" },
               { transform: "scale(0.94) rotate(-2deg)", offset: 0.45 },
@@ -13733,7 +13870,9 @@
         var stageCount = count || laneStage;
         var x = laneCenter(lane, stageCount), now = performance.now();
         effects.push({ x: x, y: judgeY, color: c, born: now, strong: !!strong, w: noteWidthFor(stageCount) });
-        var n = strong ? 22 : 13;
+        /* q3: the hit ring alone for a plain tap, three sparks
+           for a strong hit. */
+        var n = lightestQuality() ? (strong ? 3 : 0) : strong ? 22 : 13;
         for (var i = 0; i < n; i++) {
           var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
           var v = 150 + Math.random() * 320;
@@ -13755,6 +13894,7 @@
       var BURST_GLYPHS = ["✦", "♪", "✧", "♬", "★"];
       var RAINBOW_PALETTE = ["#ff3355", "#ff9f1c", "#ffe93c", "#37e08b", "#28d7ff", "#b26bff", "#ff4fd8", "#ffffff"];
       function burstBits(count, palette, speed, up) {
+        if (lightestQuality()) count = Math.min(count, 5);
         var bits = [];
         for (var i = 0; i < count; i++) {
           var a = (i / count) * Math.PI * 2 + Math.random() * 0.45;
@@ -13772,6 +13912,10 @@
         return bits;
       }
       function crowdJump(jumpPx) {
+        /* q3 crowd stands still, and this skips the forced
+           layout the animation restart paid at busy moments
+           (hold bursts, up flicks, milestones). */
+        if (lightestQuality()) return;
         el.crowd.style.setProperty("--crowd-jump", (jumpPx || 10) + "px");
         /* Both restarts share one forced layout (see the burst). */
         el.crowd.classList.remove("burst-jump");
@@ -13812,6 +13956,7 @@
          truss and pops a small firework there. Same show for a
          plain up-flick and a trace's up checkpoint. */
       function fanBits(count, palette) {
+        if (lightestQuality()) count = Math.min(count, 6);
         var bits = [];
         for (var i = 0; i < count; i++) {
           /* Stratified across +-106 degrees from straight up, so the
@@ -13860,7 +14005,7 @@
           w: noteWidthFor(note.stage || 2), color: c,
           quality: strong ? 1 : 0.8,
           bits: fanBits(reducedMotion ? 16 : 38, palette),
-          beams: reducedMotion ? fanBeams(palette).slice(0, 3) : fanBeams(palette),
+          beams: reducedMotion || lightestQuality() ? fanBeams(palette).slice(0, 3) : fanBeams(palette),
           topBits: burstBits(reducedMotion ? 6 : 12, palette, 190, 10)
         });
         spawnHit(note.lane, true, c, note.stage);
@@ -13869,7 +14014,7 @@
         var now = performance.now();
         var x = laneCenter(note.toLane, note.stage || 2);
         var palette = RAINBOW_PALETTE;
-        for (var i = 0; i < (reducedMotion ? 8 : 20); i++) {
+        for (var i = 0; i < (lightestQuality() ? 3 : reducedMotion ? 8 : 20); i++) {
           var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
           var v = 200 + Math.random() * 340;
           allocParticle(x, judgeY, Math.cos(a) * v, Math.sin(a) * v,
@@ -14990,9 +15135,14 @@
          drawImage instead of a gradient fill with shadowBlur. */
       var capsuleSprites = {};
       function capsuleSprite(c, gray) {
-        var key = gray ? "gray" : c.main;
+        /* q3 bakes the note flat and tight: no glow, and none of
+           the transparent glow margin every note used to blit
+           (the capsule itself is the same 200x36). */
+        var flat = lightestQuality();
+        var key = (gray ? "gray" : c.main) + (flat ? ":q3" : "");
         if (capsuleSprites[key]) return capsuleSprites[key];
-        var SW = 264, SH = 88, padX = 32, padY = 26;
+        var SW = flat ? 208 : 264, SH = flat ? 44 : 88;
+        var padX = flat ? 4 : 32, padY = flat ? 4 : 26;
         var cv = document.createElement("canvas");
         cv.width = SW; cv.height = SH;
         var g2 = cv.getContext("2d");
@@ -15016,7 +15166,7 @@
           g2.stroke();
         } else {
           g2.shadowColor = c.glow + "0.85)";
-          g2.shadowBlur = 18;
+          g2.shadowBlur = flat ? 0 : 18;
           var grad = g2.createLinearGradient(0, cy - h / 2, 0, cy + h / 2);
           grad.addColorStop(0, c.light);
           grad.addColorStop(0.45, c.main);
@@ -15052,14 +15202,16 @@
          the double neon rim and its glow are baked once. */
       var ringSprites = {};
       function ringSprite(cc, isHeld) {
-        var key = cc.main + (isHeld ? ":held" : "");
+        var flat = lightestQuality();
+        var key = cc.main + (isHeld ? ":held" : "") + (flat ? ":q3" : "");
         if (ringSprites[key]) return ringSprites[key];
-        var SW = 320, SH = 200, rx = 118, ry = 62, cx = SW / 2, cy = SH / 2;
+        var SW = flat ? 252 : 320, SH = flat ? 140 : 200;
+        var rx = 118, ry = 62, cx = SW / 2, cy = SH / 2;
         var cv = document.createElement("canvas");
         cv.width = SW; cv.height = SH;
         var g2 = cv.getContext("2d");
         g2.shadowColor = cc.glow + "0.95)";
-        g2.shadowBlur = isHeld ? 34 : 24;
+        g2.shadowBlur = flat ? 0 : isHeld ? 34 : 24;
         g2.fillStyle = isHeld ? cc.glow + "0.45)" : "rgba(12,5,22,0.72)";
         g2.beginPath();
         g2.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
@@ -15067,7 +15219,7 @@
         g2.strokeStyle = isHeld ? "#ffffff" : cc.main;
         g2.lineWidth = isHeld ? 6 : 5;
         g2.stroke();
-        g2.shadowBlur = 12;
+        g2.shadowBlur = flat ? 0 : 12;
         g2.strokeStyle = cc.light;
         g2.lineWidth = 2.4;
         g2.beginPath();
@@ -15113,7 +15265,7 @@
       var glyphSprites = {};
       var pillWidthCache = {};
       function glyphSprite(glyph, color) {
-        var key = glyph + "|" + color;
+        var key = glyph + "|" + color + (lightestQuality() ? ":q3" : "");
         if (glyphSprites[key]) return glyphSprites[key];
         var S = 72;
         var cv = document.createElement("canvas");
@@ -15123,7 +15275,7 @@
         g2.textAlign = "center";
         g2.textBaseline = "middle";
         g2.shadowColor = color;
-        g2.shadowBlur = 9;
+        g2.shadowBlur = lightestQuality() ? 0 : 9;
         g2.fillStyle = color;
         g2.fillText(glyph, S / 2, S / 2);
         g2.shadowBlur = 0;
@@ -15135,14 +15287,15 @@
          the expanding ellipse instead of a shadowBlur stroke. */
       var fxRingSprites = {};
       function fxRingSprite(color, strong) {
-        var key = color.main + (strong ? ":s" : "");
+        var flat = lightestQuality();
+        var key = color.main + (strong ? ":s" : "") + (flat ? ":q3" : "");
         if (fxRingSprites[key]) return fxRingSprites[key];
-        var SW = 320, SH = 200, rx = 118, ry = 62;
+        var SW = flat ? 252 : 320, SH = flat ? 140 : 200, rx = 118, ry = 62;
         var cv = document.createElement("canvas");
         cv.width = SW; cv.height = SH;
         var g2 = cv.getContext("2d");
         g2.shadowColor = color.glow + "0.9)";
-        g2.shadowBlur = 16;
+        g2.shadowBlur = flat ? 0 : 16;
         g2.strokeStyle = strong ? "#ffe27a" : color.light;
         g2.lineWidth = 3;
         g2.beginPath();
@@ -15158,7 +15311,7 @@
          text that only changes with the lane count / key hint. */
       var labelSprites = {};
       function labelSprite(text, fill, glow, fontPx) {
-        var key = text + "|" + fill + "|" + fontPx;
+        var key = text + "|" + fill + "|" + fontPx + (lightestQuality() ? ":q3" : "");
         if (labelSprites[key]) return labelSprites[key];
         var scale = 2;
         var cv = document.createElement("canvas");
@@ -15166,7 +15319,7 @@
         var font = "700 " + fontPx + "px Oswald, sans-serif";
         g2.font = font;
         var tw = Math.ceil(g2.measureText(text).width);
-        var pad = 16;
+        var pad = lightestQuality() ? 4 : 16;
         cv.width = (tw + pad * 2) * scale;
         cv.height = (fontPx + pad * 2) * scale;
         g2 = cv.getContext("2d");
@@ -15175,7 +15328,7 @@
         g2.textAlign = "center";
         g2.textBaseline = "middle";
         g2.shadowColor = glow + "0.95)";
-        g2.shadowBlur = 10 * 0.55;
+        g2.shadowBlur = lightestQuality() ? 0 : 10 * 0.55;
         g2.fillStyle = fill;
         g2.fillText(text, tw / 2 + pad, fontPx / 2 + pad);
         var spr = { cv: cv, w: tw + pad * 2, h: fontPx + pad * 2, pad: pad };
@@ -15195,6 +15348,9 @@
         "255,79,216", "90,140,255", "255,120,190"
       ];
       function drawBeams(t, now) {
+        /* q3: no additive spotlight cones over the whole canvas
+           every frame; the truss / side bulbs still play the beat. */
+        if (lightestQuality()) return;
         var fixtures = [0.07, 0.24, 0.42, 0.58, 0.76, 0.93];
         var beamCount = Math.min(fixtures.length, 2 + hypeLevel);
         var beatPhase = ((t * BPM / 60) % 1 + 1) % 1;
@@ -15497,7 +15653,7 @@
           if (a > 0.005) {
             var c = LANE_COLORS[l];
             var flashKey = "flash" + l;
-            if (!gradCache[flashKey]) {
+            if (!lightestQuality() && !gradCache[flashKey]) {
               var fg = ctx.createLinearGradient(0, horizonY, 0, judgeY + 70);
               fg.addColorStop(0, c.glow + "0)");
               fg.addColorStop(0.65, c.glow + "0.55)");
@@ -15506,7 +15662,8 @@
             }
             ctx.save();
             ctx.globalAlpha = a;
-            ctx.fillStyle = gradCache[flashKey];
+            ctx.fillStyle = lightestQuality()
+              ? c.glow + "0.55)" : gradCache[flashKey];
             fracPolygon(ctx, displayBoundaryFrac(l, now), displayBoundaryFrac(l + 1, now),
               horizonY, FAR_SCALE, H, bottomScale);
             ctx.fill();
@@ -15517,7 +15674,7 @@
         /* speed streaks rushing along the floor, synced to note speed */
         ctx.save();
         ctx.lineCap = "round";
-        for (var si = 0; si < (waitingForGo ? 0 : STREAK_FRACS.length); si++) {
+        for (var si = 0; si < (waitingForGo || lightestQuality() ? 0 : STREAK_FRACS.length); si++) {
           var phase = t / APPROACH + si * 0.371;
           phase = phase - Math.floor(phase);
           var pA = projectU(phase);
@@ -15554,7 +15711,7 @@
 
         /* combo milestone glow pulse behind the burst text */
         var comboAge = (now - comboFlashAt) / 1000;
-        if (comboAge >= 0 && comboAge < 0.55) {
+        if (comboAge >= 0 && comboAge < 0.55 && !lightestQuality()) {
           var cp = 1 - comboAge / 0.55;
           var cy2 = laneTop + (judgeY - laneTop) * 0.3;
           var cg = ctx.createRadialGradient(centerX, cy2, 8, centerX, cy2, playW * (0.62 - 0.2 * cp));
@@ -15797,8 +15954,8 @@
             var na = nodes[ni], nb = nodes[ni + 1];
             var segDt = nb.time - na.time;
             var steps = Math.max(2, Math.ceil(Math.max(
-              Math.abs(segDt) / (qualityTier >= 2 ? 0.2 : qualityTier >= 1 ? 0.15 : 0.11),
-              Math.abs(nb.frac - na.frac) * 18)));
+              Math.abs(segDt) / (qualityTier >= 3 ? 0.3 : qualityTier >= 2 ? 0.2 : qualityTier >= 1 ? 0.15 : 0.11),
+              Math.abs(nb.frac - na.frac) * (qualityTier >= 3 ? 10 : 18))));
             for (var si2 = 0; si2 <= steps; si2++) {
               if (ni > 0 && si2 === 0) continue;
               var f = si2 / steps;
@@ -15846,7 +16003,9 @@
             ctx.lineWidth = segWidth(pa, pb, 1.1);
             ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
           }
-          /* glow: single path at mid width */
+          /* glow: single path at mid width (skipped at q3; the
+             dark edge, body and white core still read clearly) */
+          if (!lightestQuality()) {
           var midPt = pts[Math.floor(pts.length / 2)];
           ctx.globalAlpha = tubeAlpha * 0.34;
           ctx.strokeStyle = broken ? CHAIN_GRAY.glow + "0.8)"
@@ -15860,6 +16019,7 @@
           for (pi = 1; pi < pts.length; pi++) ctx.lineTo(pts[pi].x, pts[pi].y);
           ctx.stroke();
           ctx.shadowBlur = 0;
+          }
           /* body */
           ctx.globalAlpha = tubeAlpha * 0.96;
           for (pi = 0; pi < pts.length - 1; pi++) {
@@ -15888,7 +16048,7 @@
             ctx.globalAlpha = tubeAlpha;
             ctx.shadowColor = broken ? CHAIN_GRAY.glow + "0.95)" : RAINBOW_COLOR.glow + "0.95)";
             ctx.shadowBlur = (20) * shadowScale;
-            if (!broken && isLong && ctx.createConicGradient) {
+            if (!broken && isLong && !lightestQuality() && ctx.createConicGradient) {
               var cg = ctx.createConicGradient(reducedMotion ? 0 : now / 900, hp.x, hp.y);
               RAINBOW_PALETTE.forEach(function (col, ci2) {
                 cg.addColorStop(ci2 / (RAINBOW_PALETTE.length - 1), col);
@@ -16008,10 +16168,15 @@
             ctx.save();
             ctx.globalAlpha = sAlpha;
             var shaftTop = sy - (34 + 78 * sp.scale);
-            var ug = ctx.createLinearGradient(0, shaftTop, 0, sy);
-            ug.addColorStop(0, sCol.glow + "0)");
-            ug.addColorStop(1, sMiss ? "rgba(87,74,82,0.4)" : sCol.glow + (nearLine ? "0.55)" : "0.36)"));
-            ctx.fillStyle = ug;
+            if (lightestQuality()) {
+              ctx.fillStyle = sMiss ? "rgba(87,74,82,0.25)"
+                : sCol.glow + (nearLine ? "0.34)" : "0.22)");
+            } else {
+              var ug = ctx.createLinearGradient(0, shaftTop, 0, sy);
+              ug.addColorStop(0, sCol.glow + "0)");
+              ug.addColorStop(1, sMiss ? "rgba(87,74,82,0.4)" : sCol.glow + (nearLine ? "0.55)" : "0.36)"));
+              ctx.fillStyle = ug;
+            }
             var shaftW = sNoteW * 0.4;
             ctx.beginPath();
             ctx.moveTo(scx - shaftW * 0.22, shaftTop);
@@ -16060,15 +16225,20 @@
           ctx.save();
           ctx.globalAlpha = sAlpha;
           var shaftH = sNoteH * 0.74;
-          var sg = ctx.createLinearGradient(scx, 0, stx, 0);
-          if (sMiss) {
-            sg.addColorStop(0, "rgba(87,74,82,0.25)");
-            sg.addColorStop(1, "rgba(87,74,82,0.55)");
+          if (lightestQuality()) {
+            ctx.fillStyle = sMiss ? "rgba(87,74,82,0.4)"
+              : sCol.glow + (nearLine ? "0.5)" : "0.36)");
           } else {
-            sg.addColorStop(0, sCol.glow + "0.18)");
-            sg.addColorStop(1, sCol.glow + (nearLine ? "0.78)" : "0.52)"));
+            var sg = ctx.createLinearGradient(scx, 0, stx, 0);
+            if (sMiss) {
+              sg.addColorStop(0, "rgba(87,74,82,0.25)");
+              sg.addColorStop(1, "rgba(87,74,82,0.55)");
+            } else {
+              sg.addColorStop(0, sCol.glow + "0.18)");
+              sg.addColorStop(1, sCol.glow + (nearLine ? "0.78)" : "0.52)"));
+            }
+            ctx.fillStyle = sg;
           }
-          ctx.fillStyle = sg;
           roundRect(Math.min(scx, stx), sy - shaftH / 2, Math.abs(stx - scx), shaftH, shaftH / 2);
           ctx.fill();
           ctx.strokeStyle = sMiss ? "rgba(255,255,255,0.2)" : sCol.glow + "0.65)";
@@ -16171,7 +16341,10 @@
         }
         ctx.globalAlpha = 1;
 
-        /* Far fog so notes emerge from the back of the stage. */
+        /* Far fog so notes emerge from the back of the stage.
+           q3 skips the full-width gradient rect; notes still
+           fade in on their own spawn alpha. */
+        if (!lightestQuality()) {
         if (!gradCache.fog) {
           var fog = ctx.createLinearGradient(0, laneTop, 0, horizonY + 78);
           fog.addColorStop(0, "rgba(7,5,7,0.4)");
@@ -16181,6 +16354,7 @@
         }
         ctx.fillStyle = gradCache.fog;
         ctx.fillRect(0, laneTop, W, horizonY + 78 - laneTop);
+        }
         ctx.restore();
         drawSpecialFx(now);
       }
@@ -16235,7 +16409,7 @@
           if (fx.type === "hold") {
             var q = fx.quality;
             /* Core flash. */
-            if (p < 0.4) {
+            if (p < 0.4 && !lightestQuality()) {
               var fr = Math.max(1, fx.w * (0.5 + ease * 1.1) * (0.7 + q * 0.5));
               var fg = ctx.createRadialGradient(fx.x, fx.y, 2, fx.x, fx.y, fr);
               fg.addColorStop(0, "rgba(255,255,255," + (0.85 * (1 - p / 0.4)) + ")");
@@ -16267,8 +16441,9 @@
             ctx.strokeStyle = fx.color.light;
             ctx.lineWidth = 2.4;
             ctx.lineCap = "round";
-            for (var r = 0; r < 12; r++) {
-              var ra = (r / 12) * Math.PI * 2 + 0.26;
+            var rayCount = lightestQuality() ? 6 : 12;
+            for (var r = 0; r < rayCount; r++) {
+              var ra = (r / rayCount) * Math.PI * 2 + 0.26;
               var r0 = fx.w * 0.34 + ease * 40 * q;
               var r1 = r0 + (34 + q * 74) * (r % 2 ? 0.65 : 1);
               ctx.beginPath();
@@ -16286,11 +16461,15 @@
             /* Pillar of light in the note's colour (rainbow on a
                trace), wide at the ring, narrow at the truss. */
             var pw = fx.w * (0.25 + fx.quality * 0.1) * (0.65 + fade * 0.35);
-            var pg = ctx.createLinearGradient(fx.x - pw, 0, fx.x + pw, 0);
-            pg.addColorStop(0, fx.color.glow + "0)");
-            pg.addColorStop(0.5, fx.color.glow + (0.42 * fade) + ")");
-            pg.addColorStop(1, fx.color.glow + "0)");
-            ctx.fillStyle = pg;
+            if (lightestQuality()) {
+              ctx.fillStyle = fx.color.glow + (0.2 * fade) + ")";
+            } else {
+              var pg = ctx.createLinearGradient(fx.x - pw, 0, fx.x + pw, 0);
+              pg.addColorStop(0, fx.color.glow + "0)");
+              pg.addColorStop(0.5, fx.color.glow + (0.42 * fade) + ")");
+              pg.addColorStop(1, fx.color.glow + "0)");
+              ctx.fillStyle = pg;
+            }
             ctx.beginPath();
             ctx.moveTo(fx.x - pw * 0.3, headY);
             ctx.lineTo(fx.x + pw * 0.3, headY);
@@ -16307,7 +16486,7 @@
             ctx.closePath();
             ctx.fill();
             /* Rising sparks inside the pillar. */
-            if (!reducedMotion) {
+            if (!reducedMotion && !lightestQuality()) {
               for (var sp2 = 0; sp2 < 9; sp2++) {
                 var sf = ((age * 2.6) + sp2 / 9) % 1;
                 var sy2 = fx.y + (headY - fx.y) * sf;
@@ -16384,12 +16563,18 @@
         requestAnimationFrame(frame);
         var now = performance.now();
         frameCount++;
-        /* Frame watchdog: average real frame time over ~0.75s of
-           play, plus a long-frame count, so a struggling device
-           steps the quality tier down inside the first seconds
-           instead of after two 2s windows. A handful of >34ms
+        /* Frame watchdog: average real frame time plus a
+           long-frame count, so a struggling device steps the
+           quality tier down instead of playing through the lag.
+           The first four seconds judge in short 20-frame windows
+           (a verdict inside the first second of play, and a
+           badly struggling device drops straight to its ceiling
+           tier in one step); after that, calmer 45-frame windows
+           catch a song that gets heavy later. A handful of >34ms
            frames in one window (milestone hitches) counts too,
-           even when the average still looks healthy. */
+           even when the average still looks healthy. Android
+           starts at its ceiling already, so this only ever
+           demotes iOS / PC, and only when they are struggling. */
         if (lastFrameAt && (state === "playing" || state === "countin")) {
           var delta = now - lastFrameAt;
           var watchT = state === "playing" ? songTime() : -1;
@@ -16403,20 +16588,25 @@
               combo: combo, lanes: laneStage, tier: qualityTier
             });
           }
-          /* Grace for the count-in and the first second: the
-             first paint, dancer decode and GO! burst spike on
-             any phone, and the tier never rises again mid-song,
-             so those frames must not demote a healthy device. */
-          if (delta < 250 && watchT > 1) {
+          /* Grace for the count-in and the GO! instant: the first
+             paint and dancer decode happen during 3・2・1, and
+             the tier never rises again mid-song, so only the
+             first half second of play is excused. */
+          if (delta < 250 && watchT > 0.5) {
             frameSampleSum += delta;
             if (delta > 34) frameLongCount++;
-            if (++frameSampleCount >= 45) {
+            var windowFrames = watchT < 4 ? 20 : 45;
+            if (++frameSampleCount >= windowFrames) {
               frameAvgMs = frameSampleSum / frameSampleCount;
               var longInWindow = frameLongCount;
+              var judgedFrames = frameSampleCount;
               frameSampleSum = 0; frameSampleCount = 0; frameLongCount = 0;
-              if ((frameAvgMs > 18.5 || longInWindow >= 4) &&
-                  qualityTier < 2) {
-                qualityTier++;
+              var severe = frameAvgMs > 26 ||
+                longInWindow >= Math.ceil(judgedFrames / 3);
+              if ((frameAvgMs > 18.5 ||
+                   longInWindow >= (judgedFrames < 45 ? 3 : 4)) &&
+                  qualityTier < maxQualityTier) {
+                qualityTier = severe ? maxQualityTier : qualityTier + 1;
                 applyQuality();
               }
             }
@@ -16439,10 +16629,12 @@
           : (state === "playing" || state === "countin" || state === "paused")
             ? songTime() : now / 1000;
         /* Bulbs at half rate off-stage and at q1+: the beat
-           pattern reads the same, style writes halve. */
+           pattern reads the same, style writes halve. q3 writes
+           the 23 bulbs every fourth frame. */
         var inPlay = state === "playing" || state === "countin" ||
           state === "finale";
-        if (inPlay && qualityTier === 0 || frameCount % 2 === 0) {
+        if (lightestQuality() ? frameCount % 4 === 0
+            : inPlay && qualityTier === 0 || frameCount % 2 === 0) {
           updateLights(lightT, now);
         }
         updateChainGuide(songTime());
@@ -16453,7 +16645,10 @@
             updateCountdown(t);
             /* Song paused at 0, progress at 0, no notes drawn:
                the game starts at GO!, not before. */
-            el.progress.style.transform = "scaleX(0)";
+            if (!lightestQuality() || lastProgressStep !== 0) {
+              lastProgressStep = 0;
+              el.progress.style.transform = "scaleX(0)";
+            }
             draw(Math.min(t, 0), now);
           }
           return;
@@ -16461,8 +16656,20 @@
         if (state === "playing") {
           var ct = audio.currentTime;
           update(ct);
-          el.progress.style.transform =
-            "scaleX(" + Math.min(1, ct / SONG_LENGTH).toFixed(4) + ")";
+          if (lightestQuality()) {
+            /* 300 steps over the song: the bar still moves a few
+               times a second, without a style write per frame. */
+            var progressStep =
+              Math.floor(Math.min(1, ct / SONG_LENGTH) * 300);
+            if (progressStep !== lastProgressStep) {
+              lastProgressStep = progressStep;
+              el.progress.style.transform =
+                "scaleX(" + (progressStep / 300) + ")";
+            }
+          } else {
+            el.progress.style.transform =
+              "scaleX(" + Math.min(1, ct / SONG_LENGTH).toFixed(4) + ")";
+          }
           draw(ct, now);
           if (ct >= SONG_LENGTH - 0.05 && audio.paused) finishGame();
           return;
@@ -16471,8 +16678,6 @@
         if (state === "paused") { draw(audio.currentTime, now); return; }
         ctx.clearRect(0, 0, W, H);
       }
-      if (qualityTier >= 1) stage.classList.add("q1");
-      if (qualityTier >= 2) stage.classList.add("q2");
       requestAnimationFrame(frame);
 
       /* ---------- song carousel ----------
@@ -18088,7 +18293,8 @@
         perf: function () {
           return {
             tier: qualityTier, android: isAndroid,
-            dancerCap: isAndroid ? 5 : 7, dpr: canvasDpr,
+            dancerCap: dancerCapFor(), lightest: lightestQuality(),
+            dpr: canvasDpr,
             shadowScale: shadowScale,
             particleCap: particleCap, particles: particles.length,
             frameAvgMs: Math.round(frameAvgMs * 10) / 10,

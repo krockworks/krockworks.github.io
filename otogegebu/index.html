@@ -4685,7 +4685,7 @@
                       <button class="pick-btn" type="button" data-song="zeta" aria-pressed="false"><span class="clear-marks" data-clear-marks="zeta" aria-hidden="true"></span><span class="pick-name">ZETA</span><span class="pick-sub" id="songSubZeta">BPM 200・1:15
 123ノーツ</span></button>
                       <button class="pick-btn" type="button" data-song="toryanse" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="toryanse" aria-hidden="true"></span><span class="pick-name">とおりゃんせ</span><span class="pick-sub" id="songSubToryanse">BPM 137・1:15
-158ノーツ</span></button>
+150ノーツ</span></button>
                     </div>
                   </div>
                   <button class="carousel-arrow next" id="songNextBtn" type="button" aria-label="次の曲">›</button>
@@ -5465,8 +5465,10 @@
          sections (burst: true): eight 16th taps on one lane at
          45.842-46.609s and again at 56.353-57.120s, the lane
          staying put at every stage (left edge, then right edge),
-         so the finger hammers one spot — ダカダカダカダカ. EASY
-         thins each burst to its first tap. Hidden until the
+         so the finger hammers one spot — ダカダカダカダカ. NORMAL
+         keeps only the first four of each burst (150 notes, see
+         normalChart); EASY thins each burst further, to two
+         spaced taps; HARD / HELL keep all eight. Hidden until the
          three starting songs are all cleared (see
          toryanseUnlocked). */
       var TORYANSE_CHART = [
@@ -6110,10 +6112,31 @@
         }
         return denseChartCache[key];
       }
+      /* NORMAL density: the base chart, except same-lane burst
+         sections (burst: true, とおりゃんせ only) are capped at
+         four taps -- the first four of each run stay, the rest
+         go, so NORMAL hammers ダカダカダカダカ and no more.
+         HARD / HELL keep the full eight (denseChart builds on
+         the untouched base chart); EASY thins bursts further
+         through its spacing rule. Notes keep their srcIdx, so
+         lane strings still line up, and every note count reads
+         chartFor(...).length, so the displays follow. */
+      var normalChartCache = {};
+      function normalChart(id) {
+        if (!normalChartCache[id]) {
+          var run = 0;
+          normalChartCache[id] = SONGS[id].chart.filter(function (n) {
+            if (!n.burst) { run = 0; return true; }
+            run += 1;
+            return run <= 4;
+          });
+        }
+        return normalChartCache[id];
+      }
       function chartFor(id, diff) {
         if (diff === "EASY") return easyChart(SONGS[id].chart);
         if (diff === "HARD" || diff === "HELL") return denseChart(id, diff);
-        return SONGS[id].chart;
+        return normalChart(id);
       }
       /* Combo milestones (burst each; one more dancer each up to
          the seven-dancer cap at 125, then burst + lighting only),

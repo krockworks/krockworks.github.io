@@ -436,8 +436,9 @@
       }
       /* Adaptive quality (JS frame-time watchdog): q1 stills the
          purely decorative loops, q2 also drops the crystal layer
-         and the big background figure. q3 (below) is the lightest
-         tier, where Android starts. */
+         and the big background figure. q3 (below) is the Light
+         display mode the player picks on the title screen; the
+         watchdog alone never reaches it. */
       #stage.q1 .lh-eq, #stage.q1 .lh-shard { animation-play-state: paused; }
       #stage.q2 .lh-crystals, #stage.q2 .lh-bigkillme { display: none; }
       #stage.q2 .lh-eq { animation-play-state: paused; }
@@ -448,35 +449,22 @@
       /* At q2 the crowd keeps bobbing as one layer of fans, but
          the per-arm / per-glowstick animations rest. */
       #stage.q2 .fan-arm, #stage.q2 .fan-glow { animation-play-state: paused; }
-      /* q3, the lightest tier -- Android starts here (see the JS
-         adaptive-quality block), because play still lagged at q1/q2.
-         In game only, so the menus keep their look: the duplicate
-         full-screen artwork wash and the decorative room layers go
-         (the back-wall jacket, stage ellipse, bulbs, dancers and
-         crowd stay, so it is still the same room), the rays / edge
-         flash / spark layers go, and no filter, backdrop blur or
-         blurred shadow is painted while notes are falling. Text
-         keeps a hard, unblurred shadow so it stays readable over
-         the lanes. Canvas-side q3 (1.0x, no beams, near-no
-         particles, flat fills) is in the JS. */
-      /* Still lagged with the room merely stilled, so in game the
-         whole decorative room now goes: no artwork screen, EQ,
-         truss/side bulbs, crowd or shade layer composites under
-         the canvas at all -- flat stage colour, the still dancers
-         and the lanes are the whole picture. Menus keep the room. */
-      #stage.q3.in-game { background: #0a0514; }
-      #stage.q3.in-game #liveHouse,
-      #stage.q3.in-game #bgShade,
-      #stage.q3.in-game .lh-side,
-      #stage.q3.in-game #crowd,
-      #stage.q3.in-game #dancerStage,
-      #stage.q3.in-game #songArtworkBg,
-      #stage.q3.in-game .lh-eq,
-      #stage.q3.in-game .lh-speaker,
-      #stage.q3.in-game .lh-floor,
-      #stage.q3.in-game .lh-floor-glow,
-      #stage.q3.in-game .lh-wall::after,
-      #stage.q3.in-game .lh-ellipse::after,
+      /* q3 is the Light display mode, picked on the title screen
+         by a player whose device lags -- never forced by the
+         watchdog or the platform, so Normal is the default
+         everywhere, Android included. Light keeps the picture:
+         artwork, live house, crowd and the animated dancers all
+         stay (the troupe cap drops in the JS). Only the heavy
+         paint goes: blur / glow filters, blurred shadows,
+         particles and rays, the per-frame spotlight sway (fixed
+         cones in the JS), canvas at 1.0x, and the play DOM
+         written a few times a second. Text keeps a hard,
+         unblurred shadow so it stays readable. */
+      #stage.q3 .lh-bigkillme { display: block; }
+      #stage.q3 .sheet { backdrop-filter: none; }
+      #stage.q3 #titleScreen::before { filter: none; opacity: 0.32; }
+      #stage.q3 .menu-btn, #stage.q3 .title-official-link,
+      #stage.q3 .start-btn { filter: none; }
       #stage.q3.in-game .dancer-slot::before,
       #stage.q3.in-game .count-rays,
       #stage.q3.in-game .count-spark,
@@ -500,6 +488,7 @@
       #stage.q3.in-game .lh-wall,
       #stage.q3.in-game .lh-ellipse,
       #stage.q3.in-game .lh-ellipse::before,
+      #stage.q3.in-game .lh-speaker,
       #stage.q3.in-game #progressFill,
       #stage.q3.in-game #comboMult,
       #stage.q3.in-game .count-ring,
@@ -513,7 +502,6 @@
       #stage.q3.in-game .mash-burst-bit,
       #stage.q3.in-game .cymbal-disc,
       #stage.q3.in-game .thank-ring { box-shadow: none; }
-      #stage.q3.in-game .sheet { backdrop-filter: none; }
       #stage.q3.in-game #scoreWrap .label,
       #stage.q3.in-game #scoreWrap .label::before,
       #stage.q3.in-game #comboWrap .label,
@@ -535,16 +523,11 @@
       #stage.q3.in-game .donmai-text {
         text-shadow: 0 3px 0 rgba(0, 0, 0, 0.85);
       }
-      /* The room stops moving around the notes: the crowd stands
-         still (arms and glow sticks still join in with hype), the
-         dancers keep their own animated-WebP dance without the
-         extra bob layer, and no milestone scales the whole
-         backdrop. Dancer joins change width at once instead of
-         laying the troupe out again on every frame of a 0.45s
-         transition, mid-burst. */
-      #stage.q3.in-game .fan,
-      #stage.q3.in-game .dancer-bob,
-      #stage.q3.in-game .cymbal-disc,
+      /* The crowd keeps bobbing and the dancers keep their bob
+         and animated-WebP dance; only the milestone scale of the
+         whole backdrop rests. Dancer joins change width at once
+         instead of laying the troupe out again on every frame of
+         a 0.45s transition, mid-burst. */
       #stage.q3.in-game.combo-pulse #liveHouse,
       #stage.q3.in-game.combo-pulse .lh-ellipse,
       #stage.q3.in-game.light-flash .lh-ellipse { animation: none; }
@@ -4421,8 +4404,8 @@
       }
       .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
 
-      /* ---------- JP / EN toggle (title, top right) ---------- */
-      #langToggle {
+      /* ---------- JP / EN + display-mode toggles (title) ---------- */
+      #langToggle, #displayToggle {
         position: absolute; z-index: 6;
         top: calc(max(env(safe-area-inset-top, 0px), 0px) + 10px);
         right: 12px;
@@ -4432,7 +4415,8 @@
         box-shadow: inset 0 0 0 1.5px rgba(167, 120, 255, 0.65),
           0 6px 18px rgba(0, 0, 0, 0.55);
       }
-      #langToggle button {
+      #displayToggle { right: auto; left: 12px; }
+      #langToggle button, #displayToggle button {
         appearance: none; cursor: pointer; border: 0;
         min-width: 46px; min-height: 34px; padding: 4px 12px;
         border-radius: 999px; background: transparent;
@@ -4442,7 +4426,7 @@
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
-      #langToggle button.selected {
+      #langToggle button.selected, #displayToggle button.selected {
         color: #fff;
         background: linear-gradient(120deg, rgba(255, 47, 150, 0.9), rgba(124, 58, 237, 0.9));
         box-shadow: 0 0 14px rgba(255, 79, 216, 0.55),
@@ -4548,7 +4532,7 @@
           <p class="hell-kicker">NEW DIFFICULTY</p>
           <p class="hell-title">HELLモード解放！</p>
           <div class="hell-lanes" aria-hidden="true"><span style="background:#ff2748;color:#ff2748"></span><span style="background:#ff7ab8;color:#ff7ab8"></span><span style="background:#ffc93d;color:#ffc93d"></span><span style="background:#a678ff;color:#a678ff"></span><span style="background:#ff8a2a;color:#ff8a2a"></span></div>
-          <p class="hell-sub">HARDフルコンボ達成！<br />2レーン開始、75コンボで最大5レーン。16分刻みの地獄譜面です。<br />楽曲選択でHELLを選べるようになりました</p>
+          <p class="hell-sub">HARDフルコンボ達成！<br />2レーン開始、75コンボで最大5レーン。16分刻みの地獄譜面です。<br />楽曲選択でこの曲のHELLを選べるようになりました</p>
           <p class="hell-tap">タップで閉じる</p>
         </div>
       </div>
@@ -4584,6 +4568,10 @@
         <div id="langToggle" role="group" aria-label="Language / 言語">
           <button type="button" data-lang="jp" aria-pressed="true">JP</button>
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div id="displayToggle" role="group" aria-label="表示モード">
+          <button type="button" data-display="normal" aria-pressed="true">通常</button>
+          <button type="button" data-display="light" aria-pressed="false">軽量</button>
         </div>
         <div class="sheet title-sheet">
           <div class="title-art">
@@ -4642,9 +4630,9 @@
                   <button class="pick-btn" type="button" data-diff="EASY" aria-pressed="false"><span class="pick-name">EASY</span></button>
                   <button class="pick-btn selected" type="button" data-diff="NORMAL" aria-pressed="true"><span class="pick-name">NORMAL</span></button>
                   <button class="pick-btn" type="button" data-diff="HARD" aria-pressed="false"><span class="pick-name">HARD</span></button>
-                  <button class="pick-btn hell locked" type="button" data-diff="HELL" aria-pressed="false" aria-disabled="true"><span class="pick-name">HELL</span><span class="pick-sub" id="hellLockSub">HARDフルコンボで解放</span></button>
+                  <button class="pick-btn hell locked" type="button" data-diff="HELL" aria-pressed="false" aria-disabled="true"><span class="pick-name">HELL</span><span class="pick-sub" id="hellLockSub">この曲のHARDフルコンボで解放</span></button>
                 </div>
-                <p class="hell-lock-note" id="hellLockNote">HELLは、どの曲でもHARDフルコンボ（ミス0）で解放</p>
+                <p class="hell-lock-note" id="hellLockNote">HELLは曲ごとに解放：この曲のHARDフルコンボ（ミス0）で開きます</p>
               </div>
               <div class="picker">
                 <span class="picker-label">キャラクター</span>
@@ -4763,7 +4751,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">HELL</div></div>
-                <div>HELLモード<small>どの曲でもHARDをフルコンボ（ミス0）でクリアすると解放。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、流れる速さも判定もHARDより厳しめです</small></div>
+                <div>HELLモード<small>曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、流れる速さも判定もHARDより厳しめです</small></div>
               </div>
               <div class="howto-row howto-keys">
                 <div class="demo keys-demo"><div class="keys"><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></div></div>
@@ -4903,7 +4891,7 @@
           </div>
           <div id="hellUnlockNote" hidden>
             <p class="hell-unlock-head">HELLモード解放！</p>
-            <p class="hell-unlock-sub">HARDフルコンボ達成。最大5レーンの地獄が開いた…<br />楽曲選択でHELLを選べるようになりました</p>
+            <p class="hell-unlock-sub">HARDフルコンボ達成。最大5レーンの地獄が開いた…<br />楽曲選択でこの曲のHELLを選べるようになりました</p>
           </div>
           <p class="equipped-title-line" id="resultEquippedTitle"></p>
           <div id="titleGetNote" hidden>
@@ -5590,7 +5578,7 @@
           lanesLabel: "2→4レーン",
           howto: "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります"
         },
-        /* HELL: hidden until any song's HARD is full-comboed.
+        /* HELL: hidden per song until that song's HARD is full-comboed.
            Lanes grow 2 -> 3 -> 4 -> 5 at 25 / 50 / 75 combo and
            a miss folds back to 2; the difficulty is density
            (+40% notes: 16th bursts, offbeats, simultaneous
@@ -5604,103 +5592,151 @@
           howto: "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）"
         }
       };
-      /* ---------- HELL unlock ----------
-         Clearing any song's HARD with a full combo (miss 0) opens
-         HELL for every song. The unlock lives on this device
-         beside the collection and scores. A player who already
-         full-comboed HARD before HELL existed is seeded from the
-         records the device already holds -- the titles counters,
-         a HARD score row whose max combo is the whole chart, or
-         a jacket won on HARD -- and the seed is persisted, so
-         their HELL is simply open, no announcement owed. */
+      /* ---------- HELL unlock (per song) ----------
+         Full-comboing a song's HARD (miss 0) opens that song's
+         HELL only; the other songs stay locked until their own
+         HARD falls. The unlocks live on this device beside the
+         collection and scores. Records from the old global
+         unlock carry over only where a HARD full combo is on
+         record for that song -- the titles counters, a HARD
+         score row whose max combo is the whole HARD chart, a
+         jacket won on HARD, or a HELL record proving that
+         song's HELL was already played -- and the migrated set
+         is persisted, so nobody is re-announced. */
       var HELL_KEY = "otogegebu.hell.v1";
-      var hellUnlockedCache = null;
-      function saveHellUnlock(song) {
-        hellUnlockedCache = true;
+      var hellSongsCache = null;   // { alpha: true, ... }
+      var hellLockedCache = false; // dev lock: wins over seeding
+      function persistHell() {
         try {
           if (window.localStorage) {
             window.localStorage.setItem(HELL_KEY, JSON.stringify({
-              unlocked: true, song: song || null,
+              songs: hellSongsCache || {}, locked: !!hellLockedCache,
               date: new Date().toISOString()
             }));
           }
         } catch (e) {}
       }
-      /* Dev mode can also lock HELL again: an explicit false on
-         the device wins over the seeding below, so the locked
-         state stays locked until HARD is full-comboed again
-         (settleHellUnlock saves true) or dev mode re-opens it. */
-      function saveHellLocked() {
-        hellUnlockedCache = false;
+      function seedHellSongs() {
+        var songs = {};
         try {
-          if (window.localStorage) {
-            window.localStorage.setItem(HELL_KEY, JSON.stringify({
-              unlocked: false, song: null,
-              date: new Date().toISOString()
-            }));
-          }
+          var stats = loadTitleData().stats;
+          Object.keys(SONGS).forEach(function (id) {
+            if (stats.hardFcSongs[id] || stats.hellClearedSongs[id] ||
+                stats.hellFcSongs[id]) songs[id] = true;
+          });
         } catch (e) {}
+        try {
+          var scores = loadScores();
+          Object.keys(SONGS).forEach(function (id) {
+            var hardRows = (scores[id] && scores[id].HARD) || [];
+            if (hardRows.some(function (en) {
+              return en && typeof en.maxCombo === "number" &&
+                en.maxCombo >= chartFor(id, "HARD").length;
+            })) songs[id] = true;
+            if (((scores[id] && scores[id].HELL) || []).length) {
+              songs[id] = true;
+            }
+          });
+        } catch (e) {}
+        try {
+          var owned = loadCollection();
+          Object.keys(SONGS).forEach(function (id) {
+            if (owned[id] && owned[id].difficulty === "HARD") {
+              songs[id] = true;
+            }
+          });
+        } catch (e) {}
+        return songs;
       }
-      function hellUnlocked() {
-        if (hellUnlockedCache !== null) return hellUnlockedCache;
-        var unlocked = false;
+      function loadHellSongs() {
+        if (hellSongsCache !== null) return hellSongsCache;
+        var data = null;
         try {
           var raw = window.localStorage &&
             window.localStorage.getItem(HELL_KEY);
-          var data = raw ? JSON.parse(raw) : null;
-          if (data && typeof data.unlocked === "boolean") {
-            hellUnlockedCache = data.unlocked;
-            return data.unlocked;
-          }
+          data = raw ? JSON.parse(raw) : null;
         } catch (e) {}
-        if (!unlocked) {
-          try {
-            var titles = loadTitleData();
-            unlocked = Object.keys(titles.stats.hardFcSongs).length >= 1 ||
-              !!titles.unlocked.hard || !!titles.unlocked.musho;
-          } catch (e) {}
+        if (data && data.songs && typeof data.songs === "object") {
+          hellLockedCache = !!data.locked;
+          hellSongsCache = {};
+          Object.keys(SONGS).forEach(function (id) {
+            if (data.songs[id]) hellSongsCache[id] = true;
+          });
+        } else if (data && data.unlocked === false) {
+          /* Old global dev lock. */
+          hellLockedCache = true;
+          hellSongsCache = {};
+        } else {
+          /* Old global unlock (or no record yet): carry over
+             only the songs with a HARD full combo on record,
+             plus the song the old unlock named. */
+          hellLockedCache = false;
+          hellSongsCache = seedHellSongs();
+          if (data && data.unlocked === true && SONGS[data.song]) {
+            hellSongsCache[data.song] = true;
+          }
         }
-        if (!unlocked) {
-          try {
-            var scores = loadScores();
-            unlocked = Object.keys(SONGS).some(function (id) {
-              var rows = (scores[id] && scores[id].HARD) || [];
-              return rows.some(function (en) {
-                return en && typeof en.maxCombo === "number" &&
-                  en.maxCombo >= SONGS[id].chart.length;
-              });
-            });
-          } catch (e) {}
+        if (!hellLockedCache) {
+          var seeded = seedHellSongs(), changed = false;
+          Object.keys(seeded).forEach(function (id) {
+            if (!hellSongsCache[id]) {
+              hellSongsCache[id] = true; changed = true;
+            }
+          });
+          if (changed || !data || !data.songs) persistHell();
         }
-        if (!unlocked) {
-          try {
-            var owned = loadCollection();
-            unlocked = Object.keys(owned).some(function (id) {
-              return owned[id] && owned[id].difficulty === "HARD";
-            });
-          } catch (e) {}
-        }
-        hellUnlockedCache = unlocked;
-        if (unlocked) saveHellUnlock(null);
-        return unlocked;
+        return hellSongsCache;
+      }
+      function hellUnlocked(id) {
+        return !!loadHellSongs()[id || songId];
+      }
+      function hellAllUnlocked() {
+        var songs = loadHellSongs();
+        return Object.keys(SONGS).every(function (id) {
+          return !!songs[id];
+        });
+      }
+      function saveHellUnlock(song) {
+        loadHellSongs();
+        hellLockedCache = false;
+        if (song && SONGS[song]) hellSongsCache[song] = true;
+        persistHell();
+      }
+      /* Dev mode opens / locks every song at once: an explicit
+         locked flag wins over the seeding above, so the locked
+         state stays locked until a HARD is full-comboed again
+         (settleHellUnlock saves that song) or dev re-opens it. */
+      function saveHellAllUnlocked() {
+        hellSongsCache = {};
+        Object.keys(SONGS).forEach(function (id) {
+          hellSongsCache[id] = true;
+        });
+        hellLockedCache = false;
+        persistHell();
+      }
+      function saveHellLocked() {
+        hellSongsCache = {};
+        hellLockedCache = true;
+        persistHell();
       }
       /* The select screen's HELL button and its condition note,
-         in step with the unlock state. The scores screen's HELL
-         tab stays viewable either way (an empty ranking harms
-         nobody), so only the play button locks. */
+         in step with the chosen song's unlock state. The scores
+         screen's HELL tab stays viewable either way (an empty
+         ranking harms nobody), so only the play button locks. */
       function syncHellButtons() {
-        var unlocked = hellUnlocked();
+        var unlocked = hellUnlocked(songId);
         document.querySelectorAll('[data-diff="HELL"]').forEach(function (btn) {
           btn.classList.toggle("locked", !unlocked);
           btn.setAttribute("aria-disabled", unlocked ? "false" : "true");
         });
+        var title = SONGS[songId].title;
         var sub = document.getElementById("hellLockSub");
-        if (sub) sub.textContent = unlocked ? "最大5レーン" : "HARDフルコンボで解放";
+        if (sub) sub.textContent = unlocked ? "最大5レーン" : "この曲のHARDフルコンボで解放";
         var note = document.getElementById("hellLockNote");
         if (note) {
           note.textContent = unlocked
-            ? "HELL解放済み：2レーン開始、75コンボで5レーン！"
-            : "HELLは、どの曲でもHARDフルコンボ（ミス0）で解放";
+            ? "「" + title + "」HELL解放済み：2レーン開始、75コンボで5レーン！"
+            : "HELLは曲ごとに解放：「" + title + "」のHARDフルコンボ（ミス0）でこの曲のHELLが開きます";
           note.classList.toggle("unlocked", unlocked);
         }
         return unlocked;
@@ -6041,7 +6077,7 @@
       document.getElementById("artworkGetBurst").addEventListener("click", hideArtworkGet);
 
       /* ---------- HELL unlock announcement ----------
-         The run that opens HELL (any song's HARD, full combo)
+         The run that opens a song's HELL (its HARD, full combo)
          gets the flame treatment on the result screen: a banner
          that stays, plus a full-screen burst a breath after the
          result lands -- ahead of the artwork burst when both
@@ -7698,6 +7734,11 @@
         syncSongStartConfirm();
       }
       function applySelection() {
+        /* HELL is per song: carrying it onto a song whose HELL
+           is still locked falls back to HARD. */
+        if (difficulty === "HELL" && !hellUnlocked(songId)) {
+          difficulty = "HARD";
+        }
         var song = currentSong(), d = DIFFICULTIES[difficulty];
         CHART = chartFor(songId, difficulty);
         COMBO_MILESTONES = milestonesFor(CHART.length);
@@ -8156,13 +8197,9 @@
          animated WebP from restarting on every screen change. */
       function applyDancerCharacter() {
         var id = selectedCharacter();
-        /* Android: the 72-frame animated WebP (x up to three
-           clones) was a standing decode/composite load, so the
-           troupe and the result dancer are the still portrait
-           there. isAndroid is assigned in the adaptive-quality
-           block below, before the first top-level call here. */
-        var src = (typeof isAndroid !== "undefined" && isAndroid)
-          ? CHARACTERS[id].still : CHARACTERS[id].dance;
+        /* The animated dance plays in both display modes; Light
+           only caps how many clones join (dancerCapFor). */
+        var src = CHARACTERS[id].dance;
         el.troupe.classList.toggle("guitar", id === "guitar");
         el.dancerSlots.forEach(function (slot) {
           var img = slot.querySelector(".dancer-img");
@@ -8513,47 +8550,57 @@
       }
 
 
-      /* ---------- adaptive quality ----------
-         Tier 0 is the full show. The frame watchdog in frame()
-         steps down (never up mid-song) when frames run long:
-         q1 halves canvas glow, caps particles, stills decorative
-         loops and drives bulbs at half rate; q2 also drops the
-         canvas resolution and the crystal/background layers.
-         Weak hardware starts at q1.
-         Android still lagged starting light, so it now starts at
-         q3, the lightest tier, from the first frame -- no watchdog
-         verdict to wait for: canvas at 1.0x, no canvas shadow or
-         CSS filter / blurred shadow in game, near-no particles,
-         at most three dancers, no spotlights or decorative room
-         layers, flat fills instead of per-frame gradients, and
-         the play DOM (bulbs, progress, mash / cymbal meters)
-         written a few times a second instead of every frame.
-         Notes, charts, judgment and audio sync are identical at
-         every tier. iOS and PC keep their tiers exactly (their
-         watchdog ceiling stays q2); only how fast a struggling
-         one is demoted changed. */
+      /* ---------- display mode + adaptive quality ----------
+         Normal is the default on every device, Android included:
+         the full show, with the frame watchdog in frame()
+         stepping quality down within Normal when frames run
+         long (q1 halves canvas glow, caps particles, stills
+         decorative loops and drives bulbs at half rate; q2 also
+         drops the canvas resolution and the crystal/background
+         layers; weak hardware starts at q1). The watchdog never
+         demotes anyone into Light.
+         Light (q3) is the player's own choice on the title
+         screen for a device that still lags: the picture stays
+         -- artwork, live house, crowd, animated dancers with a
+         lower troupe cap -- and only the heavy paint goes:
+         canvas at 1.0x, no canvas shadow or CSS filter / blurred
+         shadow in game, no particles, fixed spotlight cones
+         instead of the per-frame sway, flat fills instead of
+         per-frame gradients, and the play DOM (bulbs, progress,
+         mash / cymbal meters) written a few times a second.
+         The choice is saved on this device. Notes, charts,
+         judgment and audio sync are identical in both modes. */
       var isAndroid = /Android/i.test(navigator.userAgent || "") ||
         !!(navigator.userAgentData &&
            /Android/i.test(navigator.userAgentData.platform || ""));
       var weakHardware =
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         (navigator.deviceMemory && navigator.deviceMemory <= 2);
-      var maxQualityTier = isAndroid ? 3 : 2;
-      var qualityTier = isAndroid ? 3 : weakHardware ? 1 : 0;
+      var DISPLAY_KEY = "otogegebu.display.v1";
+      var displayMode = "normal";
+      try {
+        if (window.localStorage &&
+            window.localStorage.getItem(DISPLAY_KEY) === "light") {
+          displayMode = "light";
+        }
+      } catch (e) {}
+      function lightMode() { return displayMode === "light"; }
+      var maxQualityTier = lightMode() ? 3 : 2;
+      var qualityTier = lightMode() ? 3 : weakHardware ? 1 : 0;
       function lightestQuality() { return qualityTier >= 3; }
       function particleCapFor() {
         return qualityTier >= 3 ? 0
           : qualityTier >= 2 ? 80 : qualityTier >= 1 ? 120 : 240;
       }
-      /* Animated-WebP dancers are a decode/composite load Android
-         felt even at five; three still read as a troupe there. */
+      /* Animated-WebP dancers keep dancing in Light; the troupe
+         cap drops so fewer clones decode/composite at once. */
       function dancerCapFor() { return lightestQuality() ? 3 : 7; }
       var shadowScale = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.15 : 0.55;
       var particleCap = particleCapFor();
       var frameAvgMs = 16.7, frameSampleCount = 0, frameSampleSum = 0;
       var frameLongCount = 0;
       var lastFrameAt = 0, frameCount = 0;
-      var lastProgressStep = -1; // q3 progress bar, last step written
+      var lastProgressStep = -1; // Light progress bar, last step written
       /* Dev FPS meter: frames counted over a rolling half-second
          window, worst frame kept, read by the dev overlay/panel.
          Counting only -- the text is written twice a second and
@@ -8577,6 +8624,43 @@
         laneBgKey = "";
         resize();
       }
+      function syncDisplayToggle() {
+        document.querySelectorAll("#displayToggle [data-display]")
+          .forEach(function (btn) {
+            var on = btn.getAttribute("data-display") === displayMode;
+            btn.classList.toggle("selected", on);
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+      }
+      function setDisplayMode(mode, save) {
+        displayMode = mode === "light" ? "light" : "normal";
+        maxQualityTier = lightMode() ? 3 : 2;
+        qualityTier = lightMode() ? 3 : weakHardware ? 1 : 0;
+        applyQuality();
+        syncDisplayToggle();
+        /* The title loop is part of Normal; Light keeps the
+           poster still. Switching back to Normal lets it load. */
+        if (lightMode()) {
+          if (typeof syncTitleVideo === "function") syncTitleVideo();
+        } else if (typeof allowTitleVideo === "function") {
+          allowTitleVideo();
+        }
+        if (save !== false) {
+          try {
+            if (window.localStorage) {
+              window.localStorage.setItem(DISPLAY_KEY, displayMode);
+            }
+          } catch (e) {}
+        }
+        return displayMode;
+      }
+      document.querySelectorAll("#displayToggle [data-display]")
+        .forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setDisplayMode(btn.getAttribute("data-display"), true);
+          });
+        });
+      syncDisplayToggle();
 
       /* ---------- layout ---------- */
       var W = 0, H = 0, playW = 0, x0 = 0, laneW = 0, judgeY = 0, laneTop = 0, horizonY = 0;
@@ -8586,9 +8670,8 @@
       function resize() {
         /* 1.5x is plenty for glow-heavy art and cuts canvas pixels
            by 44% vs 2x on a 3x phone; q1 eases to 1.3x and q2 to
-           1.15x, so a tier step actually sheds fill rate. q3
-           (Android) renders the canvas at 1.0x outright: fill
-           rate is where its play stuttered. */
+           1.15x, so a tier step actually sheds fill rate. Light
+           (q3) renders the canvas at 1.0x outright. */
         var dpr = Math.min(window.devicePixelRatio || 1,
           qualityTier >= 3 ? 1
           : qualityTier >= 2 ? 1.15 : qualityTier >= 1 ? 1.3 : 1.5);
@@ -11271,10 +11354,10 @@
          and the song no longer queues behind the video. */
       var titleVideoAllowed = false;
       function allowTitleVideo() {
-        /* Android keeps the poster still: the loop's decode was
-           one more standing load, and its source is never even
-           assigned there. */
-        if (titleVideoAllowed || isAndroid) return;
+        /* Light keeps the poster still: the loop's decode is one
+           more standing load, and its source is never assigned
+           until Normal is chosen. */
+        if (titleVideoAllowed || lightMode()) return;
         titleVideoAllowed = true;
         /* The loop gets its source only now (the poster covered
            the wait), converted to a Blob URL like the songs. */
@@ -11289,7 +11372,7 @@
         window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       function syncTitleVideo() {
         if (!titleVideo) return;
-        if (titleVideoWanted && titleVideoAllowed && !isAndroid &&
+        if (titleVideoWanted && titleVideoAllowed && !lightMode() &&
             !titleVideoCalm && !document.hidden) {
           var p = titleVideo.play();
           if (p && p.catch) p.catch(function () {});
@@ -13865,15 +13948,13 @@
           combo++;
           if (combo > maxCombo) maxCombo = combo;
           score += POINTS[j] * multiplierFor(combo);
-          /* q3: no WAAPI restart per hit; the numbers still
-             change in updateHud() and the judgment still pops. */
-          if (!lightestQuality()) popAnim(el.comboNum, [
+          popAnim(el.comboNum, [
             { transform: "scale(1.28) rotate(-3deg)" },
             { transform: "scale(0.96) rotate(1deg)", offset: 0.55 },
             { transform: "scale(1) rotate(0deg)" }
           ], 180);
           /* Multiplier just doubled: make the badge jump. */
-          if (combo % 10 === 0 && !lightestQuality()) {
+          if (combo % 10 === 0) {
             popAnim(el.comboMult, [
               { transform: "scale(1.85) rotate(6deg)" },
               { transform: "scale(0.94) rotate(-2deg)", offset: 0.45 },
@@ -13955,10 +14036,6 @@
         return bits;
       }
       function crowdJump(jumpPx) {
-        /* q3 crowd stands still, and this skips the forced
-           layout the animation restart paid at busy moments
-           (hold bursts, up flicks, milestones). */
-        if (lightestQuality()) return;
         el.crowd.style.setProperty("--crowd-jump", (jumpPx || 10) + "px");
         /* Both restarts share one forced layout (see the burst). */
         el.crowd.classList.remove("burst-jump");
@@ -15391,9 +15468,31 @@
         "255,79,216", "90,140,255", "255,120,190"
       ];
       function drawBeams(t, now) {
-        /* q3: no additive spotlight cones over the whole canvas
-           every frame; the truss / side bulbs still play the beat. */
-        if (lightestQuality()) return;
+        if (lightestQuality()) {
+          /* Light: fixed cones, no sway / pulse / additive blend
+             recomputed every frame -- the rig still reads as
+             spotlights, the truss / side bulbs play the beat. */
+          ctx.save();
+          [0.24, 0.42, 0.58, 0.76].forEach(function (f, i) {
+            var fx = f * W, tx = f * W, ty = H * 0.94;
+            var spread = W * 0.055;
+            ctx.fillStyle = "rgba(" +
+              BEAM_COLORS[i % BEAM_COLORS.length] + ",0.055)";
+            ctx.beginPath();
+            ctx.moveTo(fx - 3, 30);
+            ctx.lineTo(fx + 3, 30);
+            ctx.lineTo(tx + spread, ty);
+            ctx.lineTo(tx - spread, ty);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,0.4)";
+            ctx.beginPath();
+            ctx.arc(fx, 30, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+          return;
+        }
         var fixtures = [0.07, 0.24, 0.42, 0.58, 0.76, 0.93];
         var beamCount = Math.min(fixtures.length, 2 + hypeLevel);
         var beatPhase = ((t * BPM / 60) % 1 + 1) % 1;
@@ -15688,8 +15787,9 @@
           ctx.drawImage(laneBgCanvas, 0, 0, W, H);
         }
 
-        /* pressed / flash columns, following the trapezoid */
-        for (var l = 0; l < (lightestQuality() ? 0 : laneStage); l++) {
+        /* Pressed / flash columns, following the trapezoid
+           (flat fill in Light, gradient in Normal). */
+        for (var l = 0; l < laneStage; l++) {
           var held = laneHeld(l);
           var flashAge = (now - laneFlash[l]) / 1000;
           var a = held ? 0.38 : Math.max(0, 0.34 - flashAge * 1.15);
@@ -15717,7 +15817,7 @@
         /* speed streaks rushing along the floor, synced to note speed */
         ctx.save();
         ctx.lineCap = "round";
-        for (var si = 0; si < (waitingForGo || lightestQuality() ? 0 : STREAK_FRACS.length); si++) {
+        for (var si = 0; si < (waitingForGo ? 0 : lightestQuality() ? 7 : STREAK_FRACS.length); si++) {
           var phase = t / APPROACH + si * 0.371;
           phase = phase - Math.floor(phase);
           var pA = projectU(phase);
@@ -15738,7 +15838,7 @@
         /* beat lines flowing from far to near */
         var beat = 60 / BPM;
         var firstBeat = Math.floor((t - 0.3) / beat);
-        for (var b = firstBeat; !waitingForGo && !lightestQuality() && b * beat < t + APPROACH + 0.25; b++) {
+        for (var b = firstBeat; !waitingForGo && b * beat < t + APPROACH + 0.25; b++) {
           if (b < 0) continue;
           var bp = project(b * beat - t);
           if (bp.y < horizonY - 14 || bp.y > H + 10) continue;
@@ -16350,9 +16450,7 @@
             LANE_COLORS[n.lane], alpha, isMiss);
         }
 
-        /* hit rings (q3: judgment text + ring flash are feedback
-           enough; the expanding ring sprites go) */
-        if (lightestQuality()) effects.length = 0;
+        /* Hit rings: baked sprites, kept in Light too. */
         for (var ei = effects.length - 1; ei >= 0; ei--) {
           if (now - effects[ei].born >= 340) effects.splice(ei, 1);
         }
@@ -16401,7 +16499,7 @@
         ctx.fillRect(0, laneTop, W, horizonY + 78 - laneTop);
         }
         ctx.restore();
-        if (!lightestQuality()) drawSpecialFx(now);
+        drawSpecialFx(now);
       }
 
       /* Set pieces, drawn unclipped so the up pillar can reach the
@@ -16637,9 +16735,10 @@
            tier in one step); after that, calmer 45-frame windows
            catch a song that gets heavy later. A handful of >34ms
            frames in one window (milestone hitches) counts too,
-           even when the average still looks healthy. Android
-           starts at its ceiling already, so this only ever
-           demotes iOS / PC, and only when they are struggling. */
+           even when the average still looks healthy. In Normal
+           the ceiling is q2 on every device -- the watchdog
+           thins the show but never forces Light; in Light the
+           tier is already q3 and stays there. */
         if (lastFrameAt && (state === "playing" || state === "countin")) {
           var delta = now - lastFrameAt;
           var watchT = state === "playing" ? songTime() : -1;
@@ -16694,13 +16793,12 @@
           : (state === "playing" || state === "countin" || state === "paused")
             ? songTime() : now / 1000;
         /* Bulbs at half rate off-stage and at q1+: the beat
-           pattern reads the same, style writes halve. q3 writes
-           the 23 bulbs every fourth frame. */
+           pattern reads the same, style writes halve. Light
+           writes the 23 bulbs every fourth frame, in game too. */
         var inPlay = state === "playing" || state === "countin" ||
           state === "finale";
-        if (!(lightestQuality() && inPlay) &&
-            (lightestQuality() ? frameCount % 4 === 0
-            : inPlay && qualityTier === 0 || frameCount % 2 === 0)) {
+        if (lightestQuality() ? frameCount % 4 === 0
+            : inPlay && qualityTier === 0 || frameCount % 2 === 0) {
           updateLights(lightT, now);
         }
         updateChainGuide(songTime());
@@ -17402,7 +17500,7 @@
         var fpsEl = devEl("devFps");
         if (fpsEl) fpsEl.hidden = !devMode;
         stage.classList.toggle("dev-on", devMode);
-        var values = { hell: hellUnlocked(), guitar: guitarUnlocked(),
+        var values = { hell: hellAllUnlocked(), guitar: guitarUnlocked(),
                        auto: devAutoplay, invincible: devInvincible };
         document.querySelectorAll("[data-dev]").forEach(function (btn) {
           var on = !!values[btn.getAttribute("data-dev")];
@@ -17428,7 +17526,9 @@
         });
         var worn = equippedTitleName();
         var lines = [
-          "HELL：" + (hellUnlocked() ? "解放済み" : "未解放") +
+          "HELL：" + Object.keys(SONGS).map(function (id) {
+              return SONGS[id].title + (hellUnlocked(id) ? "解放" : "未解放");
+            }).join(" / ") +
             "　称号：" + Object.keys(titles.unlocked).length +
             "/" + TITLES.length + (worn ? "（装備『" + worn + "』）" : ""),
           "アートワーク：" +
@@ -17452,7 +17552,8 @@
             " ・ ボイス：" + (lastVoice ? lastVoice.id : "なし"),
           "FPS：" + fpsValue + "（平均 " + fpsFrameMs.toFixed(1) +
             "ms / 最悪 " + Math.round(fpsWorstMs) + "ms）" +
-            " ・ 画質ティア q" + qualityTier +
+            " ・ 表示 " + (lightMode() ? "軽量" : "通常") +
+            " q" + qualityTier +
             (isAndroid ? "（Android）" : ""),
           "オートプレイ " + (devAutoplay ? "ON" : "OFF") +
             " ・ 無敵 " + (devInvincible ? "ON" : "OFF") +
@@ -17497,7 +17598,7 @@
         if (confirm) confirm.hidden = true;
       }
       function setDevHell(on) {
-        if (on) saveHellUnlock(null);
+        if (on) saveHellAllUnlocked();
         else {
           saveHellLocked();
           if (difficulty === "HELL" &&
@@ -17509,7 +17610,7 @@
         if (state === "title" || state === "result") applySelection();
         syncDevUi();
         renderDevStatus();
-        devFlash(on ? "HELLを解放しました" : "HELLをロックしました");
+        devFlash(on ? "全曲のHELLを解放しました" : "全曲のHELLをロックしました");
       }
       function setDevAutoplay(on) {
         devAutoplay = !!on;
@@ -17564,7 +17665,7 @@
             if (window.localStorage) window.localStorage.removeItem(key);
           });
         } catch (e) {}
-        hellUnlockedCache = false;
+        hellSongsCache = {}; hellLockedCache = false;
         pendingRecord = null;
         registeredEntryId = null;
         registeredOnlineId = null;
@@ -17814,7 +17915,7 @@
         btn.addEventListener("click", function () {
           var kind = btn.getAttribute("data-dev");
           playSelectClick("dev-" + kind);
-          if (kind === "hell") setDevHell(!hellUnlocked());
+          if (kind === "hell") setDevHell(!hellAllUnlocked());
           else if (kind === "guitar") {
             setDevGuitar(!guitarUnlocked());
             syncDevUi();
@@ -18293,6 +18394,8 @@
           var btn = document.querySelector('[data-diff="HELL"]');
           return {
             unlocked: hellUnlocked(),
+            songs: Object.assign({}, loadHellSongs()),
+            song: songId,
             difficulty: difficulty,
             lanes: laneStage,
             lockedClass: btn ? btn.classList.contains("locked") : null,
@@ -18362,9 +18465,11 @@
         },
         fetchOnline: fetchOnline,
         setTouchSound: setTouchSound,
+        setDisplayMode: setDisplayMode,
         perf: function () {
           return {
             tier: qualityTier, android: isAndroid,
+            display: displayMode, maxTier: maxQualityTier,
             dancerCap: dancerCapFor(), lightest: lightestQuality(),
             dpr: canvasDpr,
             shadowScale: shadowScale,
@@ -18385,6 +18490,7 @@
             panel: devEl("devPanel").classList.contains("open"),
             badge: !devEl("devBadge").hidden,
             hell: hellUnlocked(),
+            hellSongs: Object.assign({}, loadHellSongs()),
             mash: mashCount,
             cymbals: cymbalDefs.map(function (c) { return c.state; }),
             status: devStatusLines()
@@ -18440,8 +18546,8 @@
           "HARDフルコンボ達成！": "HARD full combo!",
           "2レーン開始、75コンボで最大5レーン。16分刻みの地獄譜面です。":
             "Starts at 2 lanes, up to 5 at 75 combo. A hellish chart of 16th notes.",
-          "楽曲選択でHELLを選べるようになりました":
-            "You can now pick HELL on the song select screen",
+          "楽曲選択でこの曲のHELLを選べるようになりました":
+            "You can now pick this song's HELL on the song select screen",
           "新キャラクター、ギターが参戦しました": "A new character, Guitar, has joined",
           "『ギター』参戦！": "GUITAR JOINS!",
           "黒いフードとペストマスクでギターを抱えたギター":
@@ -18482,11 +18588,12 @@
             "Song carousel (scroll sideways to pick)",
           "曲の位置": "Song position",
           "難易度": "DIFFICULTY",
-          "HARDフルコンボで解放": "Unlock: HARD full combo",
-          "HELLは、どの曲でもHARDフルコンボ（ミス0）で解放":
-            "HELL unlocks when you full-combo HARD (0 misses) on any song",
-          "HELL解放済み：2レーン開始、75コンボで5レーン！":
-            "HELL unlocked: starts at 2 lanes, 5 lanes at 75 combo!",
+          "この曲のHARDフルコンボで解放":
+            "Unlock: this song's HARD full combo",
+          "HELLは曲ごとに解放：この曲のHARDフルコンボ（ミス0）で開きます":
+            "HELL unlocks per song: full-combo this song's HARD (0 misses) to open it",
+          "表示モード": "Display mode",
+          "通常": "Normal", "軽量": "Light",
           "最大5レーン": "Up to 5 lanes", "最大4レーン": "Up to 4 lanes",
           "2レーン固定": "2 lanes",
           "2→4レーン": "2→4 lanes", "2→5レーン": "2→5 lanes",
@@ -18535,8 +18642,8 @@
           "10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります":
             "Every 10 combo doubles your score multiplier (×2 at 10 combo, ×4 at 20, ×8 at 30…). A miss breaks the combo and drops it back to ×1.",
           "HELLモード": "HELL mode",
-          "どの曲でもHARDをフルコンボ（ミス0）でクリアすると解放。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、流れる速さも判定もHARDより厳しめです":
-            "Unlocked by clearing any song's HARD with a full combo (0 misses). Starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75 — and a miss folds you back to 2. Far more notes (16ths, offbeats, simultaneous notes), faster and stricter than HARD.",
+          "曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、流れる速さも判定もHARDより厳しめです":
+            "Unlocked per song: clear that song's HARD with a full combo (0 misses) to open its HELL. Starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75 — and a miss folds you back to 2. Far more notes (16ths, offbeats, simultaneous notes), faster and stricter than HARD.",
           "PCは D / F / J / K": "On PC: D / F / J / K",
           "2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞります（途中で離れてもミスにはなりません）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ":
             "2 lanes = F/J, 3 lanes = D/F/J, 4 lanes = D/F/J/K, HELL's 5 lanes = S/D/F/J/K. Trace ribbons with ← → ↑ while holding the lane key (letting go midway is never a miss). Space / Enter to start (ZETA's cymbal is Space too), Esc to pause.",
@@ -18813,6 +18920,16 @@
         /* Composed strings: numbers, song / gear / title names and
            counts folded into a sentence by the game. */
         var PATTERNS = [
+          [/^HELLは曲ごとに解放：「(.+)」のHARDフルコンボ（ミス0）でこの曲のHELLが開きます$/,
+            function (m, a) {
+              return "HELL unlocks per song: full-combo HARD " +
+                "(0 misses) on " + a + " to open its HELL";
+            }],
+          [/^「(.+)」HELL解放済み：2レーン開始、75コンボで5レーン！$/,
+            function (m, a) {
+              return a + " HELL unlocked: starts at 2 lanes, " +
+                "5 lanes at 75 combo!";
+            }],
           [/^ヒント：(.+)$/, function (m, a) { return "Hint: " + T(a); }],
           [/^解放条件：(.+)（あと(\d+)回）\n解放されると種類を選べます$/,
             function (m, a, n) {

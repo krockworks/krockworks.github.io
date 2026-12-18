@@ -2308,6 +2308,81 @@
         text-shadow: 0 0 14px rgba(255, 217, 77, 0.7);
       }
       #recordDone.show { display: block; }
+      /* The equipped title, changeable right in the record form:
+         a full-width button under the name row raising a picker
+         sheet of the unlocked titles (this run's new ones too). */
+      #recordTitleBtn {
+        appearance: none; cursor: pointer; width: 100%;
+        display: flex; align-items: center; gap: 9px;
+        min-height: 44px; margin-top: 9px; padding: 7px 13px;
+        border: 1.5px solid rgba(255, 217, 77, 0.55); border-radius: 11px;
+        background: rgba(20, 12, 4, 0.72); color: #fff;
+        font-family: inherit; text-align: left;
+        touch-action: manipulation;
+      }
+      #recordTitleBtn:active { filter: brightness(1.3); }
+      .record-title-label {
+        flex: none; font-size: 11px; font-weight: 900;
+        letter-spacing: 0.18em; color: var(--gold);
+      }
+      #recordTitleCurrent {
+        flex: 1; min-width: 0; overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap;
+        font-size: 14.5px; font-weight: 900; letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      #recordTitleBtn.has-title #recordTitleCurrent {
+        color: var(--gold);
+        text-shadow: 0 0 12px rgba(255, 200, 60, 0.55);
+      }
+      .record-title-change {
+        flex: none; font-size: 12px; font-weight: 900;
+        letter-spacing: 0.08em; color: var(--pink-soft);
+      }
+      #recordTitlePicker {
+        position: absolute; inset: 0; z-index: 46; display: none;
+      }
+      #recordTitlePicker.open { display: block; }
+      .record-title-sheet { touch-action: pan-y; overscroll-behavior: contain; }
+      .record-title-list {
+        display: flex; flex-direction: column; gap: 7px; margin-top: 14px;
+      }
+      .record-title-option {
+        appearance: none; cursor: pointer; width: 100%;
+        display: flex; align-items: center; gap: 9px;
+        min-height: 52px; padding: 8px 12px; border-radius: 12px;
+        border: 1.5px solid rgba(255, 217, 77, 0.45);
+        background: linear-gradient(120deg, rgba(84, 56, 8, 0.55), rgba(38, 16, 64, 0.55));
+        color: #fff; font-family: inherit; text-align: left;
+        touch-action: pan-y;
+      }
+      .record-title-option:active { filter: brightness(1.3); }
+      .record-title-option.selected {
+        border-color: rgba(255, 92, 216, 0.9);
+        box-shadow: 0 0 14px rgba(255, 79, 216, 0.45);
+      }
+      .record-title-option.none-option {
+        border-color: rgba(167, 120, 255, 0.4);
+        background: rgba(255, 255, 255, 0.045);
+      }
+      .record-title-option .title-name { color: var(--gold); font-size: 14.5px; }
+      .record-title-option.none-option .title-name { color: var(--muted); }
+      .record-title-option .title-cond { color: var(--pink-soft); }
+      .record-title-new {
+        flex: none; padding: 2px 8px; border-radius: 999px;
+        font-family: Oswald, sans-serif; font-size: 10.5px; font-weight: 700;
+        letter-spacing: 0.12em; color: #2a1802;
+        background: linear-gradient(120deg, #ffe98a, var(--gold));
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.8);
+      }
+      .record-title-worn {
+        flex: none; font-size: 11.5px; font-weight: 900;
+        letter-spacing: 0.08em; color: var(--pink-soft);
+      }
+      .record-title-empty {
+        margin: 4px 0 0; text-align: center;
+        font-size: 12.5px; font-weight: 700; line-height: 1.8; color: var(--muted);
+      }
       #resultRankingWrap { margin: 0 0 20px; }
       #resultScreen .sheet { justify-content: flex-start; padding-top: 26px; }
       .error-note { display: none; margin: 0; text-align: center; font-size: 13px; color: #ff9db0; font-weight: 700; }
@@ -3133,13 +3208,14 @@
         position: absolute; inset: 0; width: 100%; height: 100%;
         object-fit: cover; pointer-events: none;
       }
-      /* Band gear: flat SVG drawings in the room's own muted
-         purple-grey palette with pink/blue accents, placed by
-         percentage in script and layered by each item's z (wall
-         pieces behind, the mic and floor guitars in front). A
-         soft contact shadow in each drawing grounds it. */
+      /* Band gear: illustrated transparent sprites in the room
+         picture's own style, placed by percentage in script and
+         layered by each item's z (wall pieces behind, the mic
+         and floor guitars in front). Only the sprite pixels
+         take the tap, so layered pieces never block the gear
+         behind their empty corners. */
       .room-item {
-        position: absolute; z-index: 2; pointer-events: auto;
+        position: absolute; z-index: 2; pointer-events: none;
         appearance: none; background: none; border: 0; padding: 0; margin: 0;
         cursor: pointer; touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
@@ -3170,7 +3246,28 @@
         .rug-magic, .room-item.just-changed,
         .collection-item.just-changed .art-frame { animation: none; }
       }
-      .room-item svg { display: block; width: 100%; height: 100%; }
+      .gear-art { display: block; width: 100%; height: 100%; }
+      .gear-img {
+        display: block; width: 100%; height: 100%;
+        object-fit: contain; object-position: center bottom;
+        pointer-events: auto; -webkit-user-drag: none; user-select: none;
+      }
+      .gear-layers { position: relative; display: block; width: 100%; height: 100%; }
+      .gear-layers .gear-img { position: absolute; }
+      /* The rug lies flat (squashed ellipse) under Kill Me: a
+         mask cuts her hips, legs and feet out of it so she
+         sits on the rug instead of under it. */
+      .gear-rug-room .gear-img {
+        object-fit: fill;
+        -webkit-mask-image:
+          radial-gradient(ellipse 16% 32% at 53% 15%, transparent 97%, #000 100%),
+          radial-gradient(ellipse 14% 26% at 39% 39%, transparent 97%, #000 100%);
+        -webkit-mask-composite: source-in;
+        mask-image:
+          radial-gradient(ellipse 16% 32% at 53% 15%, transparent 97%, #000 100%),
+          radial-gradient(ellipse 14% 26% at 39% 39%, transparent 97%, #000 100%);
+        mask-composite: intersect;
+      }
       /* The wall of frames, hung over the picture. */
       .collection-wall { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
       .collection-item {
@@ -3297,9 +3394,11 @@
         flex: none; width: 31px; height: 30px;
         display: grid; place-items: center;
       }
-      .room-item-icon svg { width: 100%; height: 100%; }
+      .room-item-icon .gear-art { height: 30px; }
+      .room-item-icon .gear-img { pointer-events: none; }
+      /* Not yet earned: a plain silhouette of the piece. */
       .room-item-row:not(.got) .room-item-icon {
-        filter: grayscale(0.9) brightness(0.55); opacity: 0.75;
+        filter: brightness(0); opacity: 0.38;
       }
       .room-item-text { min-width: 0; }
       .room-item-name {
@@ -3413,15 +3512,20 @@
         background: linear-gradient(150deg, rgba(96, 64, 10, 0.8), rgba(44, 20, 70, 0.9));
         box-shadow: 0 0 16px rgba(255, 200, 60, 0.4);
       }
-      .variant-option:disabled {
-        cursor: default; opacity: 0.45; filter: grayscale(0.8);
+      .variant-option:disabled { cursor: default; }
+      .variant-option:disabled .variant-preview {
+        filter: brightness(0); opacity: 0.35;
       }
+      .variant-option:disabled .variant-name { opacity: 0.45; }
       .variant-option:disabled:active { transform: none; }
       .variant-preview {
         height: 74px; width: 100%; display: grid; place-items: center;
         pointer-events: none;
       }
-      .variant-preview svg { max-width: 100%; max-height: 74px; width: auto; height: 100%; }
+      .variant-preview .gear-art { width: 100%; height: 74px; }
+      .variant-preview .gear-img {
+        object-position: center; pointer-events: none;
+      }
       .variant-frame-preview { padding: 5px; }
       .variant-frame-preview img {
         display: block; width: 42px; height: 52px; object-fit: cover;
@@ -3768,7 +3872,7 @@
       }
       .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
     </style>
-  <script src="assets1.js?v=bf3f797d"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=a3d8d06c"></script></head>
+  <script src="assets1.js?v=bf3f797d"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=d940ce13"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -4055,7 +4159,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★ GET</div></div>
-                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）すると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材も増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブで装備すると結果画面とハイスコアに付きます</small></div>
+                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）すると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材も増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
               </div>
             </div>
             <button id="manualBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
@@ -4177,6 +4281,11 @@
               </span>
               <button id="recordBtn" type="button">登録する</button>
             </div>
+            <button id="recordTitleBtn" type="button" aria-haspopup="dialog" aria-label="装備する称号を変更する">
+              <span class="record-title-label">称号</span>
+              <span id="recordTitleCurrent">称号なし</span>
+              <span class="record-title-change">変更 ›</span>
+            </button>
             <p id="recordNote">オンラインランキングとこの端末に登録されます</p>
           </div>
           <p id="recordDone"></p>
@@ -4217,6 +4326,21 @@
           <div class="variant-grid" id="variantGrid"></div>
           <button class="wallpaper-btn variant-wallpaper" id="variantWallpaperBtn" type="button" hidden>壁紙ダウンロード</button>
           <button class="ghost-btn variant-close" id="variantCloseBtn" type="button">閉じる</button>
+        </div>
+      </div>
+
+      <!-- Title picker for the record form: the unlocked titles
+           (including any this run just earned) plus 称号なし.
+           Picking one equips it on the spot, so the score about
+           to be registered carries it. -->
+      <div id="recordTitlePicker" role="dialog" aria-modal="true" aria-labelledby="recordTitlePickerTitle">
+        <button class="variant-backdrop" id="recordTitleBackdrop" type="button" aria-label="称号選択を閉じる"></button>
+        <div class="variant-sheet record-title-sheet">
+          <div class="variant-grip" aria-hidden="true"></div>
+          <h3 class="variant-title" id="recordTitlePickerTitle">称号を選ぶ</h3>
+          <p class="variant-sub" id="recordTitlePickerSub"></p>
+          <div class="record-title-list" id="recordTitleList"></div>
+          <button class="ghost-btn variant-close" id="recordTitleCloseBtn" type="button">閉じる</button>
         </div>
       </div>
 
@@ -5331,9 +5455,9 @@
          clears (C rank or better), full combos and S ranks.
          Each piece of gear has a milestone and its own
          spot on the wall or floor of the room picture, drawn
-         as a small flat SVG in the room's muted purple-grey
-         palette with pink/blue neon accents -- no images to
-         load, nothing drawn until the room is opened. A player
+         as an illustrated transparent sprite in the room
+         picture's own style -- nothing loads until the room
+         is opened. A player
          from before the room existed is seeded from what the
          device already remembers (local score rows and won
          jackets), so their room is not bare. The milestones are
@@ -5386,887 +5510,198 @@
          picture: frames hang at the top of the wall, Kill Me
          sits centre-bottom (head ~61%, floor from ~80%), so the
          the gear keeps to the sides and the floor around her. */
-      /* The round rug under Kill Me, in three finishes: plain
-         dark grey, a patterned Persian, and a glowing magic
-         circle. Drawn flat (ellipse) to lie on the floor. */
-      /* ---- cute gear drawings (shared parts) ----
-         Chibi proportions to match Kill Me's room illustration:
-         plump bodies, short necks, big headstocks, thick round
-         outlines, cel shading in black/white overlays so every
-         colour finish (a hex recolouring of the same string)
-         keeps its shading. Repetitive detail (frets, strings,
-         keys, knobs, grille cloth) is looped here, once. */
-      var GEAR_INK = "#292033";
-      function gearShadow(cx, cy, rx) {
-        return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx +
-          '" ry="' + Math.max(3.5, rx * 0.17).toFixed(1) +
-          '" fill="#1c1428" opacity="0.38"/>';
+      /* Illustrated gear sprites (transparent WebP cut-outs in
+         the room illustration's own style), one per piece and
+         finish; a few finishes are the same sprite recoloured
+         with a CSS filter, and three pieces are layered from
+         sprites (two wall speakers, three wall guitars, the
+         amp tower). Nothing loads until the room is opened. */
+      /* Every sprite is named by its full literal path so the
+         public single-file export can find and inline all 18;
+         a path assembled from parts would be left unresolved
+         and 404 in the published page. */
+      var GEAR_SRC = {
+        amp_stack: window.__A["abd2f01dc1"],
+        amp_tweed: window.__A["bbb2753d7c"],
+        bass_black: window.__A["59bf833ab4"],
+        bass_sunburst: window.__A["b515f9b452"],
+        cable_case: window.__A["35cc5097e0"],
+        drums_black: window.__A["17bfa98f1c"],
+        effector: window.__A["45b4c2dd48"],
+        guitar_black: window.__A["4ae9e99811"],
+        guitar_gold: window.__A["7c1a7324c6"],
+        guitar_red: window.__A["a215e6313e"],
+        guitar_sunburst: window.__A["9d6e1d0def"],
+        keyboard_black: window.__A["5f33ecd7e9"],
+        keyboard_red: window.__A["0b294f4e80"],
+        mic_skull: window.__A["006e32728a"],
+        mic_vintage: window.__A["1f4763772e"],
+        rug_dark: window.__A["2da6a2f34f"],
+        rug_persian: window.__A["14a37bd177"],
+        speaker_black: window.__A["16cf0c0037"]
+      };
+      function gearImg(name, filter, style) {
+        var f = (filter ? filter + " " : "") +
+          "drop-shadow(0 3px 3px rgba(12,6,22,0.45))";
+        return '<img class="gear-img" src="' + GEAR_SRC[name] +
+          '" alt="" draggable="false" style="' + (style || "") +
+          "filter:" + f + '"/>';
       }
-      function gearStrings(cx, spread, n, y1, y2, color, w) {
-        var s = "", i, x;
-        for (i = 0; i < n; i++) {
-          x = (cx - spread / 2 + spread * i / (n - 1)).toFixed(1);
-          s += "M" + x + " " + y1 + " V" + y2 + " ";
-        }
-        return '<path d="' + s + '" stroke="' + (color || "#f2ead8") +
-          '" stroke-width="' + (w || 0.75) + '" opacity="0.9"/>';
+      function gearLayers(imgs) {
+        return '<span class="gear-layers">' + imgs.join("") + "</span>";
       }
-      /* Frets with shrinking spacing plus dot inlays, down a
-         fretboard that widens from w1 (nut) to w2 (body). */
-      function gearFrets(cx, y1, y2, w1, w2, n, dot) {
-        var s = "", d = "", i, t, y, w, prev = y1;
-        for (i = 1; i <= n; i++) {
-          t = (1 - Math.pow(0.93, i)) / (1 - Math.pow(0.93, n));
-          y = y1 + (y2 - y1) * t;
-          w = (w1 + (w2 - w1) * t) / 2;
-          s += "M" + (cx - w).toFixed(1) + " " + y.toFixed(1) +
-            " H" + (cx + w).toFixed(1) + " ";
-          if (dot && (i === 3 || i === 5 || i === 7 || i === 10)) {
-            d += '<circle cx="' + cx + '" cy="' + ((y + prev) / 2).toFixed(1) +
-              '" r="1.7" fill="' + dot + '"/>';
-          }
-          prev = y;
-        }
-        return '<path d="' + s + '" stroke="#cbbfa8" stroke-width="1.1" opacity="0.85"/>' + d;
+      function wallGuitarsArt(a, b, c) {
+        return gearLayers([a, b, c].map(function (name, i) {
+          return gearImg(name, "", "left:" + (i * 33.5) +
+            "%;top:0;width:33%;height:100%;object-position:center top;");
+        }));
       }
-      function gearKnob(cx, cy, r, fill) {
-        return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' +
-          fill + '" stroke="' + GEAR_INK + '" stroke-width="1.5"/>' +
-          '<circle cx="' + (cx - r * 0.32).toFixed(1) + '" cy="' +
-          (cy - r * 0.36).toFixed(1) + '" r="' + (r * 0.34).toFixed(1) +
-          '" fill="#ffffff" opacity="0.55"/>';
+      function speakersArt(filter) {
+        return gearLayers([
+          gearImg("speaker_black", filter,
+            "left:0;top:0;width:13.5%;height:100%;object-position:center top;"),
+          gearImg("speaker_black", filter,
+            "right:0;top:0;width:13.5%;height:100%;object-position:center top;")
+        ]);
       }
-      function gearPoles(cx, cy, spread, n, fill) {
-        var s = "", i;
-        for (i = 0; i < n; i++) {
-          s += '<circle cx="' + (cx - spread / 2 + spread * i / (n - 1)).toFixed(1) +
-            '" cy="' + cy + '" r="1.15" fill="' + fill + '"/>';
-        }
-        return s;
-      }
-      /* A glossy cel highlight: a soft white streak. */
-      function gearShine(d, w, op) {
-        return '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="' +
-          w + '" stroke-linecap="round" opacity="' + (op || 0.4) + '"/>';
-      }
-      /* Neck + fretboard between nut y1 and body y2. */
-      function gearNeck(cx, y1, y2, w1, w2, board, bind, dot, frets) {
-        var p = function (a, b) {
-          return "M" + (cx - a / 2) + " " + y1 + " L" + (cx + a / 2) + " " + y1 +
-            " L" + (cx + b / 2) + " " + y2 + " L" + (cx - b / 2) + " " + y2 + " Z";
-        };
-        return '<path d="' + p(w1 + 2.6, w2 + 2.6) + '" fill="' + bind +
-          '" stroke="' + GEAR_INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-          '<path d="' + p(w1, w2) + '" fill="' + board + '"/>' +
-          gearFrets(cx, y1 + 3, y2 - 2, w1, w2, frets || 12, dot) +
-          '<rect x="' + (cx - w1 / 2 - 1) + '" y="' + (y1 - 1.5) + '" width="' +
-          (w1 + 2) + '" height="3.4" rx="1.6" fill="#f4ead2" stroke="' +
-          GEAR_INK + '" stroke-width="1.2"/>';
-      }
-      /* Fender-style big headstock, tuners along the top edge.
-         Local: nut at (0,0), head rises to y=-30, leaning left. */
-      function gearFenderHead(fill, tuners, bass) {
-        var s = "", i, y;
-        for (i = 0; i < tuners; i++) {
-          y = -6 - i * (bass ? 6.4 : 4.6);
-          s += '<path d="M-6 ' + y + " L-11 " + (y - 1) + '" stroke="#9a92a8" stroke-width="2"/>' +
-            '<ellipse cx="-13.5" cy="' + (y - 1) + '" rx="' + (bass ? 4 : 3.1) +
-            '" ry="' + (bass ? 3.2 : 2.5) + '" fill="#e6dfd2" stroke="' + GEAR_INK +
-            '" stroke-width="1.4"/>';
-        }
-        s += '<path d="M-5.5 1 C-7 -8 -8 -18 -7 -25 C-6.5 -30 -2 -32.5 2 -31 ' +
-          'C8 -29 9 -23 6.5 -19 C4.5 -15.5 7 -12 6 -7 C5.4 -3.5 6 0 5.5 1 Z" fill="' +
-          fill + '" stroke="' + GEAR_INK + '" stroke-width="2.4" stroke-linejoin="round"/>';
-        for (i = 0; i < tuners; i++) {
-          y = -6 - i * (bass ? 6.4 : 4.6);
-          s += '<circle cx="-3" cy="' + y + '" r="2" fill="#cfc8da" stroke="' +
-            GEAR_INK + '" stroke-width="1.1"/>';
-        }
-        s += '<path d="M2.5 -27 C4.5 -24 3 -20 1 -18" fill="none" stroke="#8a6a44" ' +
-          'stroke-width="1.8" stroke-linecap="round"/>';
-        return s;
-      }
-      /* Strat body, local centre x=0, neck joint y=0, bottom
-         y=76: long horn up the left, short horn right, plump
-         lower bout. Guard, three single coils, trem + arm. */
-      function gearStratBody(body, guard) {
-        var d = "M-5 6 C-8 -2 -9.5 -8 -12.5 -14 C-14.5 -18 -19.5 -17.5 -20.5 -12 " +
-          "C-22 -4 -18 6 -19 15 C-24.5 24 -26 40 -20 53 C-14 67 -2 73 8 72 " +
-          "C20 71 26 61 25.5 47 C25 34 19 28 16 19 C14 12.5 17 5 14.5 -1 " +
-          "C13 -4.5 7.5 -4 7 1 C6.5 7 9 11 5.5 16 L-5 16 Z";
-        var g = "M-5 8 C-7.5 2 -9 -3 -11 -8 C-13.5 -2 -12.5 7 -13 14 " +
-          "C-17 22 -18 36 -13 47 C-8 57 2 60 9 58 C16 56 19 48 16 39 " +
-          "C13 31 9.5 26 9.5 17 C9.5 12 11 8 10 4 C8 8 7 12 5.5 16 L-5 16 Z";
-        var pup = function (y, rot) {
-          return '<g transform="rotate(' + (rot || 0) + " 0 " + y + ')">' +
-            '<rect x="-10.5" y="' + (y - 3.2) + '" width="21" height="6.4" rx="3.2" ' +
-            'fill="#f6efdd" stroke="' + GEAR_INK + '" stroke-width="1.5"/>' +
-            gearPoles(0, y, 14, 6, "#6a5f52") + "</g>";
-        };
-        return '<path d="' + d + '" fill="' + body + '" stroke="' + GEAR_INK +
-          '" stroke-width="3" stroke-linejoin="round"/>' +
-          '<path d="M16 19 C19 28 25 34 25.5 47 C26 61 20 71 8 72 C17 66 19 54 17 40 C15.5 30 13 24 16 19 Z" fill="#140d1e" opacity="0.20"/>' +
-          '<path d="' + g + '" fill="' + guard + '" stroke="' + GEAR_INK +
-          '" stroke-width="1.8" stroke-linejoin="round"/>' +
-          gearShine("M-19 2 C-19.5 8 -17 12 -17.5 17", 3.4, 0.45) +
-          gearShine("M-21 34 C-21.5 42 -19 50 -15 56", 3, 0.3) +
-          pup(20) + pup(32) + pup(44, -9) +
-          '<rect x="-10" y="52" width="20" height="5.5" rx="2" fill="#c9c2d4" stroke="' +
-          GEAR_INK + '" stroke-width="1.4"/>' +
-          '<path d="M9 54 C16 50 20 43 21 35" fill="none" stroke="#c9c2d4" stroke-width="2.6" stroke-linecap="round"/>' +
-          '<circle cx="21" cy="33.5" r="2.6" fill="#f6efdd" stroke="' + GEAR_INK + '" stroke-width="1.2"/>' +
-          gearKnob(13, 51, 3.6, "#f6efdd") + gearKnob(19.5, 58, 3.6, "#f6efdd") +
-          '<ellipse cx="9" cy="65" rx="6.5" ry="3.4" transform="rotate(-24 9 65)" fill="#c9c2d4" stroke="' +
-          GEAR_INK + '" stroke-width="1.4"/><circle cx="9" cy="65" r="1.8" fill="' + GEAR_INK + '"/>';
-      }
-      /* Floor guitar: a plump single-cut (black with cream
-         binding by default) on its little A stand. */
-      function gearGuitarSvg() {
-        var body = "M24 92 C17 84 8 84.5 5.5 93.5 C3.5 101.5 7 108.5 9 114.5 " +
-          "C4.5 123.5 2.5 137.5 7 150.5 C12 164.5 21 170 30 170 " +
-          "C43 170 53.5 161.5 55 145.5 C56 132.5 50.5 124.5 47.5 114.5 " +
-          "C45.5 106.5 47 95.5 44.5 88 C43 83.5 37.5 84 37 89.5 " +
-          "C36.5 95.5 38.5 101 35 107 L24 107 Z";
-        var hum = function (y) {
-          return '<rect x="17" y="' + y + '" width="24" height="10" rx="3" fill="#f0e2c6" stroke="' +
-            GEAR_INK + '" stroke-width="1.6"/>' +
-            '<rect x="19.5" y="' + (y + 2) + '" width="19" height="6" rx="2" fill="#332a30"/>' +
-            gearPoles(29, y + 5, 14, 6, "#e8c87e");
-        };
-        var tuners = "", i, y;
-        for (i = 0; i < 3; i++) {
-          y = 10 + i * 6.5;
-          tuners += '<ellipse cx="15.5" cy="' + y + '" rx="3.6" ry="2.8" fill="#efe3c2" stroke="' +
-            GEAR_INK + '" stroke-width="1.3"/><ellipse cx="42.5" cy="' + y +
-            '" rx="3.6" ry="2.8" fill="#efe3c2" stroke="' + GEAR_INK + '" stroke-width="1.3"/>' +
-            '<path d="M18 ' + y + " H24 M34 " + y + " H40\" stroke=\"#9a92a8\" stroke-width=\"2\"/>";
-        }
-        return '<svg viewBox="0 0 58 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearShadow(29, 174, 26) +
-          '<path d="M29 146 L9 172 M29 146 L49 172" stroke="#241c30" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<path d="M5 173 H14 M44 173 H53" stroke="#241c30" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<g transform="rotate(-3 29 168)">' +
-          '<path d="' + body + '" fill="#26202e" stroke="' + GEAR_INK +
-          '" stroke-width="6.5" stroke-linejoin="round"/>' +
-          '<path d="' + body + '" fill="#26202e" stroke="#c9a86a" stroke-width="3" stroke-linejoin="round"/>' +
-          '<path d="M12 94 C18 88 30 87 36 92 C30 96 18 97 12 94 Z" fill="#2c2434"/>' +
-          '<path d="M47.5 114.5 C50.5 124.5 56 132.5 55 145.5 C53.5 161.5 43 170 30 170 C42 166 47 153 46 137 C45.2 126 44 119 47.5 114.5 Z" fill="#140d1e" opacity="0.28"/>' +
-          '<path d="M35 103 L45 107 C47.5 117 46 131 39 138 L35.5 138 Z" fill="#f0e2c6" stroke="' +
-          GEAR_INK + '" stroke-width="1.6" stroke-linejoin="round"/>' +
-          gearShine("M8.5 97 C7 104 10 109 11 114", 3.6, 0.5) +
-          gearShine("M8 132 C8.5 142 12 152 18 158", 3.2, 0.32) +
-          tuners +
-          gearNeck(29, 28, 110, 9, 13.5, "#3a2721", "#f0e2c6", "#f4ead2", 13) +
-          '<path d="M22 30 L20.5 11 C20.2 6.5 23.5 4.5 26 7 C27.5 4 30.5 4 32 7 C34.5 4.5 37.8 6.5 37.5 11 L36 30 Z" fill="#241c28" stroke="' +
-          GEAR_INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-          '<path d="M29 12 L33 18 L29 24 L25 18 Z" fill="#c9a86a"/>' +
-          '<path d="M25 8.5 C27 6.8 31 6.8 33 8.5" fill="none" stroke="#e8c87e" stroke-width="1.8" stroke-linecap="round"/>' +
-          hum(111) + hum(128) +
-          '<rect x="18" y="143" width="22" height="4.6" rx="2.3" fill="#d8b878" stroke="' +
-          GEAR_INK + '" stroke-width="1.3"/>' +
-          '<rect x="19" y="151.5" width="20" height="4.2" rx="2.1" fill="#c9a86a" stroke="' +
-          GEAR_INK + '" stroke-width="1.3"/>' +
-          gearStrings(29, 7, 6, 29, 153) +
-          '<circle cx="13.5" cy="99" r="4" fill="#f0e2c6" stroke="' + GEAR_INK + '" stroke-width="1.4"/>' +
-          '<circle cx="13.5" cy="99" r="1.9" fill="#8a6a44"/>' +
-          gearKnob(43, 145, 3.7, "#d8b878") + gearKnob(50.5, 139, 3.7, "#d8b878") +
-          gearKnob(39.5, 158, 3.7, "#d8b878") + gearKnob(48, 153, 3.7, "#d8b878") +
-          "</g></svg>";
-      }
-      /* Jazz bass: offset plump body, sunburst heart, big
-         cream guard, four clover tuners. */
-      function gearBassSvg() {
-        var body = "M23 100 C19 91 17.5 85 14.5 79 C12.5 74.5 6.5 75 5.5 81 " +
-          "C4 90 8 100 7 109 C2 118 1.5 135 7 149 C12.5 163 23 168.5 33 167.5 " +
-          "C45 166.5 52.5 157 52 143 C51.5 130 45.5 124 42.5 115 " +
-          "C40.5 108 43.5 100 41 94 C39.5 90.5 34.5 91 34 96 " +
-          "C33.5 102 36 106 33 112 L23 112 Z";
-        var pup = function (y) {
-          return '<rect x="17.5" y="' + y + '" width="21" height="6.4" rx="3" fill="#2c2430" stroke="' +
-            GEAR_INK + '" stroke-width="1.5"/>' + gearPoles(28, y + 3.2, 13, 4, "#e6dfd2");
-        };
-        return '<svg viewBox="0 0 56 181" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearShadow(28, 175, 25) +
-          '<path d="M28 148 L9 173 M28 148 L47 173" stroke="#241c30" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<path d="M5 174 H14 M42 174 H51" stroke="#241c30" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<g transform="rotate(3.5 28 168)">' +
-          '<path d="' + body + '" fill="#a85a24" stroke="' + GEAR_INK +
-          '" stroke-width="3.2" stroke-linejoin="round"/>' +
-          '<path d="M14 104 C10 118 10 140 17 153 C23 163 36 163 42 154 C47 146 45 132 39 122 C33 112 20 98 14 104 Z" fill="#c97a34"/>' +
-          '<ellipse cx="28" cy="134" rx="13" ry="19" fill="#ffffff" opacity="0.20"/>' +
-          '<path d="M23 102 C20 95 18.5 90 16.5 85 C14 91 15 100 14.5 108 C10.5 116 10 131 15 142 C20 152 30 154 37 150 C43 146 44 137 40 129 C36.5 122 33 118 34 109 C34.5 104 36 100 35 97 C33.5 101 33 107 33 112 L23 112 Z" fill="#f6efdd" stroke="' +
-          GEAR_INK + '" stroke-width="1.8" stroke-linejoin="round"/>' +
-          gearShine("M8 92 C7.5 99 9.5 104 9 110", 3.4, 0.5) +
-          gearShine("M7 128 C8 139 12 149 18 155", 3, 0.35) +
-          '<g transform="translate(28 34)">' + gearFenderHead("#e8cfa2", 4, true) + "</g>" +
-          gearNeck(28, 34, 114, 8, 12.5, "#e8cfa2", "#c9a878", "#4a3826", 13) +
-          pup(120) + pup(136) +
-          '<rect x="18" y="148" width="20" height="7" rx="2" fill="#c9c2d4" stroke="' +
-          GEAR_INK + '" stroke-width="1.5"/>' +
-          '<path d="M21 148 V155 M25.5 148 V155 M30 148 V155 M34.5 148 V155" stroke="#8d84a8" stroke-width="2"/>' +
-          gearStrings(28, 6.5, 4, 35, 152, "#f2ead8", 1.1) +
-          gearKnob(42, 140, 3.5, "#2c2430") + gearKnob(46.5, 150, 3.5, "#2c2430") +
-          gearKnob(38, 156, 3.5, "#2c2430") +
-          "</g></svg>";
-      }
-      /* Two Strats on wall hangers, straps looped under them. */
-      function gearWallGuitarsSvg() {
-        var one = function (cx, body, guard, head, board, dot, strap) {
-          return '<path d="M' + (cx - 13) + ' 158 C' + (cx - 15) + ' 176 ' +
-            (cx + 13) + ' 176 ' + (cx + 14) + ' 156" fill="none" stroke="' + strap +
-            '" stroke-width="4.5" stroke-linecap="round"/>' +
-            '<path d="M' + cx + ' 2 V14 M' + (cx - 7) + ' 14 C' + (cx - 7) + ' 20 ' +
-            (cx + 7) + ' 20 ' + (cx + 7) + ' 14" fill="none" stroke="#241c30" stroke-width="3.6" stroke-linecap="round"/>' +
-            '<g transform="translate(' + cx + ' 88) scale(1.08 1.09)">' + gearStratBody(body, guard) + "</g>" +
-            '<g transform="translate(' + cx + ' 42) scale(0.94)">' +
-            gearFenderHead(head, 6) + "</g>" +
-            gearNeck(cx, 42, 108, 8, 12, board, "#c9a878", dot, 12) +
-            gearStrings(cx, 6, 6, 43, 147);
-        };
-        return '<svg viewBox="0 0 100 179" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          one(26, "#a02a3c", "#f6efdd", "#e8cfa2", "#e8cfa2", "#4a3826", "#3a2c3e") +
-          one(74, "#4a362a", "#e9dcc2", "#5a4030", "#3a2721", "#f4ead2", "#2c2233") +
-          "</svg>";
-      }
-      /* Grille cloth: woven lines over whatever is behind. */
-      function gearCloth(x, y, w, h, color) {
-        var s = "", i;
-        for (i = x + 3; i < x + w - 1; i += 4) s += "M" + i + " " + y + " V" + (y + h) + " ";
-        for (i = y + 3; i < y + h - 1; i += 4) s += "M" + x + " " + i + " H" + (x + w) + " ";
-        return '<path d="' + s + '" stroke="' + color + '" stroke-width="1.1" opacity="0.45"/>';
-      }
-      function gearCone(cx, cy, r, faint) {
-        return '<g' + (faint ? ' opacity="0.82"' : "") + ">" +
-          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#17121f" stroke="' +
-          GEAR_INK + '" stroke-width="2.4"/>' +
-          '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.84).toFixed(1) +
-          '" fill="#2e263c" stroke="#574a6e" stroke-width="1.6"/>' +
-          '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.64).toFixed(1) +
-          '" fill="#241c30" stroke="#453759" stroke-width="1.4"/>' +
-          '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.36).toFixed(1) +
-          '" fill="#3d3152" stroke="' + GEAR_INK + '" stroke-width="1.4"/>' +
-          '<ellipse cx="' + (cx - r * 0.13).toFixed(1) + '" cy="' + (cy - r * 0.15).toFixed(1) +
-          '" rx="' + (r * 0.15).toFixed(1) + '" ry="' + (r * 0.1).toFixed(1) +
-          '" fill="#ffffff" opacity="0.4"/></g>';
-      }
-      function gearKnobRow(x, y, n, gap, r, fill) {
-        var s = "", i;
-        for (i = 0; i < n; i++) {
-          s += gearKnob(x + i * gap, y, r, fill) +
-            '<path d="M' + (x + i * gap) + " " + y + " L" + (x + i * gap + r * 0.6).toFixed(1) +
-            " " + (y - r * 0.7).toFixed(1) + '" stroke="#f4ead2" stroke-width="1.3" stroke-linecap="round"/>';
-        }
-        return s;
-      }
-      /* Metal cab corners + a little script logo plate. */
-      function gearCorners(x, y, w, h) {
-        var c = function (cx, cy, sx, sy) {
-          return '<path d="M' + cx + " " + (cy + sy * 9) + " L" + cx + " " + cy +
-            " L" + (cx + sx * 9) + " " + cy + '" fill="none" stroke="#a89cba" ' +
-            'stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>';
-        };
-        return c(x + 2, y + 2, 1, 1) + c(x + w - 2, y + 2, -1, 1) +
-          c(x + 2, y + h - 2, 1, -1) + c(x + w - 2, y + h - 2, -1, -1);
-      }
-      function gearLogo(x, y, color) {
-        return '<path d="M' + x + " " + y + " c3 -4 5 2 8 -2 c2 -3 4 3 7 0 c3 -3 5 2 9 -1\" " +
-          'fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linecap="round"/>';
-      }
-      function gearHandle(cx, y, w) {
-        return '<path d="M' + (cx - w / 2) + " " + y + " C" + (cx - w / 2) + " " + (y - 7) +
-          " " + (cx + w / 2) + " " + (y - 7) + " " + (cx + w / 2) + " " + y +
-          '" fill="none" stroke="#241c30" stroke-width="5" stroke-linecap="round"/>' +
-          '<rect x="' + (cx - w / 2 - 3) + '" y="' + (y - 2) + '" width="7" height="5" rx="2" fill="#a89cba" stroke="' + GEAR_INK + '" stroke-width="1.2"/>' +
-          '<rect x="' + (cx + w / 2 - 4) + '" y="' + (y - 2) + '" width="7" height="5" rx="2" fill="#a89cba" stroke="' + GEAR_INK + '" stroke-width="1.2"/>';
-      }
-      function gearPilot(cx, cy, color) {
-        return '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + color + '" opacity="0.35"/>' +
-          '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="' + color + '" stroke="' + GEAR_INK + '" stroke-width="1.3"/>' +
-          '<circle cx="' + (cx - 1) + '" cy="' + (cy - 1) + '" r="1.1" fill="#ffffff"/>';
-      }
-      /* Guitar amp: head with a cream face over a 4x12 cab,
-         speakers ghosting through the grille cloth. */
-      function gearAmpSvg() {
-        return '<svg viewBox="0 0 94 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearShadow(47, 174, 44) + gearHandle(47, 10, 30) +
-          '<rect x="7" y="9" width="80" height="45" rx="7" fill="#211b2c" stroke="' + GEAR_INK + '" stroke-width="3"/>' +
-          '<rect x="11" y="13" width="72" height="37" rx="5" fill="none" stroke="#4a3a5e" stroke-width="1.8"/>' +
-          '<path d="M14 13 H80 L80 20 C58 16 36 16 14 20 Z" fill="#ffffff" opacity="0.10"/>' +
-          gearLogo(16, 27, "#e8c87e") +
-          '<path d="M56 19 H78 M56 24 H78 M56 29 H78" stroke="#140d1e" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>' +
-          '<rect x="12" y="35" width="70" height="14" rx="3.5" fill="#cbb98f" stroke="' + GEAR_INK + '" stroke-width="1.8"/>' +
-          gearPilot(19, 42, "#ff5c6e") +
-          '<circle cx="27" cy="42" r="2.6" fill="#332a30" stroke="' + GEAR_INK + '" stroke-width="1.2"/>' +
-          gearKnobRow(38, 42, 5, 8.5, 3.4, "#3a3049") +
-          '<rect x="4" y="58" width="86" height="112" rx="8" fill="#1d1828" stroke="' + GEAR_INK + '" stroke-width="3"/>' +
-          '<rect x="11" y="65" width="72" height="98" rx="5" fill="#2c2538" stroke="#4a3a5e" stroke-width="2"/>' +
-          gearCone(30, 90, 16.5, true) + gearCone(64, 90, 16.5, true) +
-          gearCone(30, 134, 16.5, true) + gearCone(64, 134, 16.5, true) +
-          gearCloth(12, 66, 70, 96, "#453759") +
-          '<path d="M11 65 H83 L83 84 C58 74 36 74 11 84 Z" fill="#ffffff" opacity="0.08"/>' +
-          gearLogo(15, 74, "#e8c87e") + gearCorners(4, 58, 86, 112) +
-          '<path d="M14 170 V174 M80 170 V174" stroke="#241c30" stroke-width="7" stroke-linecap="round"/></svg>';
-      }
-      /* PA speaker, local centre x=0: horn, big woofer, ports. */
-      function gearPaBox(w, h, fill) {
-        var x = -w / 2;
-        return '<path d="M' + (x + 4) + " 0 L" + (w / 2 - 4) + " 0 C" + (w / 2 + 1) + " 0 " +
-          (w / 2 + 2) + " 4 " + (w / 2 + 2) + " 9 L" + (w / 2) + " " + (h - 6) +
-          " C" + (w / 2) + " " + h + " " + (w / 2 - 4) + " " + h + " " + (w / 2 - 8) + " " + h +
-          " L" + (x + 8) + " " + h + " C" + (x + 4) + " " + h + " " + x + " " + h + " " + x + " " + (h - 6) +
-          " L" + (x - 2) + " 9 C" + (x - 2) + " 4 " + (x - 1) + " 0 " + (x + 4) + " 0 Z\" fill=\"" +
-          fill + '" stroke="' + GEAR_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
-          '<rect x="' + (x + 5) + '" y="5" width="' + (w - 10) + '" height="' + (h - 10) +
-          '" rx="6" fill="#140d1e" opacity="0.35"/>' +
-          '<path d="M-13 8 L13 8 L9.5 ' + (8 + h * 0.19).toFixed(1) + ' L-9.5 ' +
-          (8 + h * 0.19).toFixed(1) + ' Z" fill="#17121f" stroke="#574a6e" stroke-width="2" stroke-linejoin="round"/>' +
-          '<ellipse cx="0" cy="' + (8 + h * 0.095).toFixed(1) + '" rx="6" ry="4.2" fill="#3d3152"/>' +
-          '<ellipse cx="-2" cy="' + (6.5 + h * 0.095).toFixed(1) + '" rx="2.4" ry="1.5" fill="#ffffff" opacity="0.45"/>' +
-          gearCone(0, (h * 0.69).toFixed(1), Math.min(w * 0.36, h * 0.265).toFixed(1)) +
-          '<circle cx="' + (x + 9) + '" cy="' + (h - 8) + '" r="2.6" fill="#17121f"/>' +
-          '<circle cx="' + (w / 2 - 9) + '" cy="' + (h - 8) + '" r="2.6" fill="#17121f"/>' +
-          gearPilot(w / 2 - 9, 13, "#54d8a8");
-      }
-      function gearSpeakersSvg() {
-        var one = function (cx) {
-          return '<path d="M' + cx + ' 82 V104 M' + cx + ' 98 L' + (cx - 20) + ' 116 M' + cx +
-            ' 98 L' + (cx + 20) + ' 116 M' + cx + ' 98 V117" stroke="#241c30" stroke-width="4.5" stroke-linecap="round" fill="none"/>' +
-            '<path d="M' + (cx + 16) + ' 78 C' + (cx + 24) + ' 92 ' + (cx + 12) + ' 104 ' +
-            (cx + 18) + ' 115" fill="none" stroke="#191420" stroke-width="2.6"/>' +
-            '<g transform="translate(' + cx + ' 5)">' + gearPaBox(56, 80, "#211b2c") + "</g>";
-        };
-        return '<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearShadow(36, 117, 30) + gearShadow(284, 117, 30) + one(36) + one(284) + "</svg>";
-      }
-      /* Amp tower: monitor, bass head, big cab on casters. */
-      function gearAmpStackSvg() {
-        return '<svg viewBox="0 0 76 181" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearShadow(38, 176, 35) +
-          '<g transform="translate(38 3)">' + gearPaBox(50, 54, "#211b2c") + "</g>" +
-          gearHandle(38, 64, 24) +
-          '<rect x="6" y="63" width="64" height="33" rx="6" fill="#1d1828" stroke="' + GEAR_INK + '" stroke-width="3"/>' +
-          gearLogo(11, 74, "#9fd8ff") +
-          '<path d="M44 69 H64 M44 74 H64" stroke="#140d1e" stroke-width="2.6" stroke-linecap="round" opacity="0.7"/>' +
-          '<rect x="10" y="80" width="56" height="12" rx="3" fill="#332a44" stroke="' + GEAR_INK + '" stroke-width="1.6"/>' +
-          gearPilot(16, 86, "#54b8ff") + gearKnobRow(27, 86, 5, 8, 3.1, "#c9c2d4") +
-          '<rect x="4" y="100" width="68" height="66" rx="8" fill="#1d1828" stroke="' + GEAR_INK + '" stroke-width="3"/>' +
-          '<rect x="10" y="106" width="56" height="54" rx="5" fill="#2c2538" stroke="#4a3a5e" stroke-width="2"/>' +
-          gearCone(38, 136, 21, true) +
-          '<circle cx="57" cy="114" r="5" fill="#17121f" stroke="#574a6e" stroke-width="1.8"/>' +
-          gearCloth(11, 107, 54, 52, "#453759") +
-          gearLogo(13, 114, "#e6dfd2") + gearCorners(4, 100, 68, 66) +
-          '<circle cx="15" cy="172" r="5.5" fill="#241c30" stroke="' + GEAR_INK + '" stroke-width="2"/>' +
-          '<circle cx="61" cy="172" r="5.5" fill="#241c30" stroke="' + GEAR_INK + '" stroke-width="2"/>' +
-          '<circle cx="15" cy="172" r="2" fill="#a89cba"/><circle cx="61" cy="172" r="2" fill="#a89cba"/></svg>';
-      }
-      function gearCymbal(cx, cy, rx, tilt) {
-        var s = '<g transform="rotate(' + (tilt || 0) + " " + cx + " " + cy + ')">' +
-          '<ellipse cx="' + cx + '" cy="' + (cy + 2.4) + '" rx="' + rx + '" ry="' +
-          (rx * 0.24).toFixed(1) + '" fill="#9a7a3e"/>' +
-          '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' +
-          (rx * 0.26).toFixed(1) + '" fill="#dcb96e" stroke="#8a6a34" stroke-width="2.2"/>', i;
-        for (i = 1; i <= 3; i++) {
-          s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (rx * (1 - i * 0.2)).toFixed(1) +
-            '" ry="' + (rx * 0.26 * (1 - i * 0.2)).toFixed(1) +
-            '" fill="none" stroke="#b08d48" stroke-width="1.3" opacity="0.8"/>';
-        }
-        return s + '<ellipse cx="' + cx + '" cy="' + (cy - 1.5) + '" rx="' + (rx * 0.24).toFixed(1) +
-          '" ry="' + (rx * 0.13).toFixed(1) + '" fill="#eed08a" stroke="#8a6a34" stroke-width="1.6"/>' +
-          gearShine("M" + (cx - rx * 0.78).toFixed(1) + " " + (cy - 1) + " C" +
-            (cx - rx * 0.5).toFixed(1) + " " + (cy - rx * 0.2).toFixed(1) + " " +
-            (cx - rx * 0.24).toFixed(1) + " " + (cy - rx * 0.22).toFixed(1) + " " +
-            (cx - rx * 0.08).toFixed(1) + " " + (cy - rx * 0.14).toFixed(1), 3, 0.65) +
-          '<circle cx="' + cx + '" cy="' + (cy - 4) + '" r="2.4" fill="#574a6e" stroke="' +
-          GEAR_INK + '" stroke-width="1.1"/></g>';
-      }
-      function gearStand(x, y1, y2, spread) {
-        return '<path d="M' + x + " " + y1 + " V" + y2 + " M" + x + " " + (y2 - 12) +
-          " L" + (x - spread) + " " + y2 + " M" + x + " " + (y2 - 12) + " L" +
-          (x + spread) + " " + y2 + '" stroke="#6a5f7e" stroke-width="3" stroke-linecap="round" fill="none"/>' +
-          '<circle cx="' + x + '" cy="' + (y1 + (y2 - y1) * 0.45).toFixed(1) +
-          '" r="3" fill="#a89cba" stroke="' + GEAR_INK + '" stroke-width="1.2"/>';
-      }
-      /* One drum shell: cream head, chrome rim and lugs,
-         glossy cel shade. */
-      function gearDrum(x, y, w, h, fill) {
-        var s = '<path d="M' + x + " " + y + " L" + x + " " + (y + h - 5) +
-          " C" + x + " " + (y + h + 2) + " " + (x + w) + " " + (y + h + 2) + " " +
-          (x + w) + " " + (y + h - 5) + " L" + (x + w) + " " + y + ' Z" fill="' + fill +
-          '" stroke="' + GEAR_INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-          '<path d="M' + (x + w * 0.74).toFixed(1) + " " + y + " L" + (x + w) + " " + y +
-          " L" + (x + w) + " " + (y + h - 5) + " C" + (x + w) + " " + (y + h) + " " +
-          (x + w * 0.86).toFixed(1) + " " + (y + h + 1) + " " + (x + w * 0.74).toFixed(1) +
-          " " + (y + h) + ' Z" fill="#140d1e" opacity="0.24"/>' +
-          '<rect x="' + (x + w * 0.14).toFixed(1) + '" y="' + (y + 4) + '" width="' +
-          Math.max(4, w * 0.13).toFixed(1) + '" height="' + (h - 8) +
-          '" rx="3" fill="#ffffff" opacity="0.28"/>', i, lx;
-        for (i = 0; i < 4; i++) {
-          lx = x + w * (0.1 + i * 0.267);
-          s += '<rect x="' + (lx - 1.4).toFixed(1) + '" y="' + (y + 5) + '" width="2.8" height="' +
-            (h - 9) + '" rx="1.4" fill="#a89cba" stroke="' + GEAR_INK + '" stroke-width="1"/>';
-        }
-        return s + '<ellipse cx="' + (x + w / 2) + '" cy="' + y + '" rx="' + (w / 2 + 1.5) +
-          '" ry="' + Math.max(5, w * 0.17).toFixed(1) + '" fill="#c9c2d4" stroke="' +
-          GEAR_INK + '" stroke-width="2.2"/>' +
-          '<ellipse cx="' + (x + w / 2) + '" cy="' + y + '" rx="' + (w / 2 - 3) +
-          '" ry="' + Math.max(3.6, w * 0.13).toFixed(1) + '" fill="#f4ecdc"/>' +
-          '<ellipse cx="' + (x + w / 2) + '" cy="' + y + '" rx="' + (w * 0.2).toFixed(1) +
-          '" ry="' + Math.max(2, w * 0.06).toFixed(1) + '" fill="#d9cdb4" opacity="0.8"/>';
-      }
-      function gearDrumsSvg() {
-        var lugs = "", i, a;
-        for (i = 0; i < 8; i++) {
-          a = (i * 45 + 22) * Math.PI / 180;
-          lugs += '<circle cx="' + (80 + 39 * Math.cos(a)).toFixed(1) + '" cy="' +
-            (128 + 39 * Math.sin(a)).toFixed(1) + '" r="3.2" fill="#c9c2d4" stroke="' +
-            GEAR_INK + '" stroke-width="1.3"/>';
-        }
-        return '<svg viewBox="0 0 161 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          '<polygon points="10,160 152,160 160,177 2,177" fill="#4a3448" stroke="#33223a" stroke-width="2.4" stroke-linejoin="round"/>' +
-          '<polygon points="17,164 146,164 151,173 11,173" fill="none" stroke="#cbb98f" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.7"/>' +
-          gearStand(34, 34, 162, 15) + gearStand(130, 36, 162, 15) + gearStand(15, 74, 160, 12) +
-          gearCymbal(34, 27, 32, -6) + gearCymbal(129, 29, 30, 5) +
-          gearCymbal(17, 72, 19, -3) + gearCymbal(17, 67, 19, -3) +
-          '<path d="M66 92 L74 108 M96 92 L88 108" stroke="#6a5f7e" stroke-width="4" stroke-linecap="round"/>' +
-          '<path d="M44 138 L34 162 M116 138 L126 162" stroke="#6a5f7e" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<circle cx="80" cy="128" r="42" fill="#241e30" stroke="' + GEAR_INK + '" stroke-width="3.2"/>' +
-          '<circle cx="80" cy="128" r="36.5" fill="#413654" stroke="#c9c2d4" stroke-width="2.2"/>' +
-          '<path d="M52 104 C64 94 92 92 106 102 C92 98 66 99 52 104 Z" fill="#ffffff" opacity="0.22"/>' +
-          '<circle cx="99" cy="146" r="8.5" fill="#17121f" stroke="#574a6e" stroke-width="2"/>' +
-          '<path d="M80 108 l3.4 7 7.6 1 -5.5 5.2 1.4 7.5 -6.9 -3.7 -6.9 3.7 1.4 -7.5 -5.5 -5.2 7.6 -1 Z" fill="#ff8fc0" stroke="' + GEAR_INK + '" stroke-width="1.4" stroke-linejoin="round"/>' +
-          gearLogo(68, 140, "#e6dfd2") + lugs +
-          gearDrum(116, 98, 38, 44, "#332a44") +
-          '<path d="M120 140 V162 M150 140 V162" stroke="#6a5f7e" stroke-width="3" stroke-linecap="round"/>' +
-          gearDrum(48, 66, 34, 30, "#3a3049") + gearDrum(84, 64, 36, 32, "#332a44") +
-          gearStand(34, 116, 162, 14) + gearDrum(11, 100, 46, 17, "#a89cba") +
-          '<path d="M24 96 L8 78 M42 95 L52 76" stroke="#e0c096" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<ellipse cx="7.5" cy="76.5" rx="3.4" ry="4.6" transform="rotate(-38 7.5 76.5)" fill="#e0c096"/>' +
-          '<ellipse cx="52.5" cy="74.5" rx="3.4" ry="4.6" transform="rotate(28 52.5 74.5)" fill="#e0c096"/></svg>';
-      }
-      function gearKeyboardSvg() {
-        var keys = "", blacks = "", i, x, kw = 114 / 21;
-        for (i = 0; i < 21; i++) {
-          x = 30 + i * kw;
-          keys += '<rect x="' + x.toFixed(1) + '" y="47" width="' + (kw - 0.7).toFixed(1) +
-            '" height="21" rx="1.6" fill="#f6f0e2" stroke="#b8ab98" stroke-width="0.7"/>';
-          if (i < 20 && [0, 1, 3, 4, 5].indexOf(i % 7) >= 0) {
-            blacks += '<rect x="' + (x + kw - 1.9).toFixed(1) +
-              '" y="47" width="3.8" height="13" rx="1.4" fill="#241c30"/>';
-          }
-        }
-        var btns = "", cols = ["#ff8fc0", "#ffd94d", "#54d8a8", "#54b8ff", "#b48cff"];
-        for (i = 0; i < 10; i++) {
-          btns += '<rect x="' + (104 + (i % 5) * 8) + '" y="' + (30 + Math.floor(i / 5) * 7) +
-            '" width="5.6" height="4.4" rx="2" fill="' + cols[i % 5] + '" stroke="' +
-            GEAR_INK + '" stroke-width="1"/>';
-        }
-        return '<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearShadow(80, 150, 68) +
-          '<path d="M126 66 C138 88 128 108 136 130 C140 140 134 146 126 147" fill="none" stroke="#191420" stroke-width="2.8"/>' +
-          '<path d="M38 72 L122 142 M122 72 L38 142" stroke="#241c30" stroke-width="7.5" stroke-linecap="round"/>' +
-          '<path d="M38 72 L122 142 M122 72 L38 142" stroke="#453759" stroke-width="3" stroke-linecap="round"/>' +
-          '<path d="M22 146 H54 M106 146 H138" stroke="#241c30" stroke-width="7" stroke-linecap="round"/>' +
-          '<circle cx="80" cy="107" r="6.5" fill="#574a6e" stroke="' + GEAR_INK + '" stroke-width="2.2"/>' +
-          '<circle cx="80" cy="107" r="2.6" fill="#c9c2d4"/>' +
-          '<g transform="rotate(-7 122 148)"><rect x="110" y="143" width="24" height="8" rx="4" fill="#332a44" stroke="' + GEAR_INK + '" stroke-width="2"/>' +
-          '<path d="M115 147 H129" stroke="#8d84a8" stroke-width="2.4" stroke-linecap="round"/></g>' +
-          '<rect x="4" y="23" width="152" height="52" rx="10" fill="#2a2236" stroke="' + GEAR_INK + '" stroke-width="3.2"/>' +
-          '<path d="M8 27 H152 L152 36 C104 30 56 30 8 36 Z" fill="#ffffff" opacity="0.13"/>' +
-          '<rect x="4" y="23" width="9" height="52" rx="4.5" fill="#8a5a34" stroke="' + GEAR_INK + '" stroke-width="2.2"/>' +
-          '<rect x="147" y="23" width="9" height="52" rx="4.5" fill="#8a5a34" stroke="' + GEAR_INK + '" stroke-width="2.2"/>' +
-          '<path d="M8.5 30 V68 M151.5 30 V68" stroke="#6e4526" stroke-width="2"/>' +
-          gearLogo(17, 37, "#e6dfd2") + gearPilot(50, 34, "#ff5c6e") +
-          '<rect x="58" y="28.5" width="36" height="13" rx="3" fill="#17121f" stroke="' + GEAR_INK + '" stroke-width="1.8"/>' +
-          '<rect x="61" y="31" width="30" height="8" rx="2" fill="#7fd4ff"/>' +
-          '<path d="M63 35 L68 35 L70.5 32.5 L73 37.5 L75.5 35 L81 35 L83.5 33 L86 35 L89 35" fill="none" stroke="#14405e" stroke-width="1.8" stroke-linejoin="round"/>' +
-          btns +
-          '<rect x="15" y="47" width="6" height="21" rx="3" fill="#17121f"/>' +
-          '<rect x="15.8" y="52" width="4.4" height="9" rx="2.2" fill="#c9c2d4"/>' +
-          '<rect x="23" y="47" width="5" height="21" rx="2.5" fill="#17121f"/>' +
-          '<rect x="23.7" y="56" width="3.6" height="8" rx="1.8" fill="#8d84a8"/>' +
-          '<rect x="29" y="45.5" width="116" height="24.5" rx="3" fill="#17121f"/>' +
-          keys + blacks +
-          '<rect x="13" y="71" width="134" height="4" rx="2" fill="#140d1e" opacity="0.45"/></svg>';
-      }
-      function gearPedal(x, y, fill, led, label) {
-        return '<g transform="rotate(-6 ' + (x + 17) + " " + (y + 26) + ')">' +
-          '<rect x="' + x + '" y="' + (y + 4) + '" width="34" height="52" rx="7" fill="#140d1e" opacity="0.55"/>' +
-          '<rect x="' + x + '" y="' + y + '" width="34" height="52" rx="7" fill="' + fill +
-          '" stroke="' + GEAR_INK + '" stroke-width="2.8"/>' +
-          '<path d="M' + (x + 3) + " " + (y + 3) + " H" + (x + 31) + " L" + (x + 31) + " " +
-          (y + 12) + " C" + (x + 20) + " " + (y + 8) + " " + (x + 14) + " " + (y + 8) + " " +
-          (x + 3) + " " + (y + 12) + ' Z" fill="#ffffff" opacity="0.22"/>' +
-          '<rect x="' + (x + 5) + '" y="' + (y + 24) + '" width="24" height="9" rx="3" fill="#f4ecdc" stroke="' +
-          GEAR_INK + '" stroke-width="1.4"/>' + gearLogo(x + 8, y + 30, label) +
-          gearKnobRow(x + 8, y + 12, 3, 9, 3.6, "#241c30") +
-          gearPilot(x + 27, y + 19.5, led) +
-          '<circle cx="' + (x + 17) + '" cy="' + (y + 43) + '" r="6" fill="#c9c2d4" stroke="' +
-          GEAR_INK + '" stroke-width="2"/>' +
-          '<circle cx="' + (x + 17) + '" cy="' + (y + 43) + '" r="3.4" fill="#8d84a8"/>' +
-          '<circle cx="' + (x + 14.8) + '" cy="' + (y + 40.8) + '" r="1.6" fill="#ffffff"/>' +
-          '<circle cx="' + x + '" cy="' + (y + 18) + '" r="3" fill="#c9c2d4" stroke="' + GEAR_INK + '" stroke-width="1.3"/>' +
-          '<circle cx="' + (x + 34) + '" cy="' + (y + 18) + '" r="3" fill="#c9c2d4" stroke="' + GEAR_INK + '" stroke-width="1.3"/></g>';
-      }
-      function gearEffectorSvg() {
-        return '<svg viewBox="0 0 143 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearShadow(72, 110, 64) +
-          '<path d="M18 66 C4 62 2 82 12 90 C20 96 14 106 4 108" fill="none" stroke="#191420" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<path d="M128 52 C140 48 142 64 134 72" fill="none" stroke="#191420" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<polygon points="18,40 122,30 136,92 30,106" fill="#332a44" stroke="' + GEAR_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
-          '<polygon points="30,106 136,92 136,99 30,113" fill="#1d1628" stroke="' + GEAR_INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-          '<path d="M24 52 L126 42 M27 92 L130 80" stroke="#1d1628" stroke-width="6" opacity="0.65"/>' +
-          '<path d="M56 50 C62 40 70 40 74 47 M92 44 C98 34 106 34 110 41" fill="none" stroke="#191420" stroke-width="3.4" stroke-linecap="round"/>' +
-          gearPedal(20, 42, "#2c5c8a", "#54d8a8", "#2c5c8a") +
-          gearPedal(56, 37, "#a02a3c", "#ffd94d", "#a02a3c") +
-          gearPedal(92, 32, "#574a6e", "#ff8fc0", "#574a6e") + "</svg>";
-      }
-      function gearCoil(cx, cy, color, accent) {
-        var s = '<path d="M' + cx + ' 2 V10" stroke="#574a6e" stroke-width="3.6" stroke-linecap="round"/>', i;
-        for (i = 0; i < 4; i++) {
-          s += '<ellipse cx="' + (cx + (i - 1.5) * 2.2) + '" cy="' + cy + '" rx="' + (11.5 - i * 1.3) +
-            '" ry="' + (21 - i * 1.4) + '" fill="none" stroke="' + (i === 1 || i === 3 ? accent : color) +
-            '" stroke-width="3.4"/>';
-        }
-        return s + '<rect x="' + (cx - 7) + '" y="' + (cy - 4) + '" width="14" height="7" rx="3.5" fill="#c94f86" stroke="' +
-          GEAR_INK + '" stroke-width="1.5"/>' +
-          '<path d="M' + (cx + 8) + " " + (cy + 14) + " C" + (cx + 13) + " " + (cy + 24) + " " +
-          (cx + 6) + " " + (cy + 30) + " " + (cx + 9) + " " + (cy + 38) +
-          '" fill="none" stroke="' + color + '" stroke-width="3"/>' +
-          '<g transform="rotate(18 ' + (cx + 9) + " " + (cy + 42) + ')">' +
-          '<rect x="' + (cx + 6) + '" y="' + (cy + 37) + '" width="6.5" height="11" rx="3" fill="#332a44" stroke="' + GEAR_INK + '" stroke-width="1.5"/>' +
-          '<path d="M' + (cx + 9.2) + " " + (cy + 48) + " V" + (cy + 56) +
-          '" stroke="#c9c2d4" stroke-width="3" stroke-linecap="round"/></g>';
-      }
-      function gearCablesSvg() {
-        return '<svg viewBox="0 0 66 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearShadow(33, 175, 30) +
-          gearCoil(15, 30, "#241e30", "#574a6e") + gearCoil(42, 30, "#2e263c", "#6f86b8") +
-          '<g transform="rotate(4 48 170)">' +
-          '<path d="M40 74 C40 65 48 61 52 66 C56 71 55 84 57 96 C61 108 62 140 60 162 C59 171 52 174 46 174 L38 174 C34 150 35 100 40 74 Z" fill="#2e263c" stroke="' +
-          GEAR_INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-          '<path d="M44 72 C41 104 41 142 43 170" fill="none" stroke="#574a6e" stroke-width="2.2" stroke-dasharray="4.5 3.5"/>' +
-          '<path d="M45 116 C52 112 58 116 58 126 L57 152 C50 156 44 154 43 146 Z" fill="#241e30" stroke="#574a6e" stroke-width="2"/>' +
-          '<path d="M47 84 C53 80 57 84 57 92" fill="none" stroke="#191420" stroke-width="4" stroke-linecap="round"/></g>' +
-          '<g transform="rotate(-4 20 172)">' +
-          '<path d="M16 66 C16 59 24 57 27 63 C29 72 27 86 30 98 C36 108 38 128 36 148 C34 166 27 174 18 174 C8 174 3 164 4 146 C5 126 9 108 12 98 C14 86 16 76 16 66 Z" fill="#241e30" stroke="' +
-          GEAR_INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-          '<path d="M17.5 68 C17 82 14.5 92 13 101 C9.5 114 7 132 8 148 C9 162 13 170 19 170 C26 170 31 162 32 147 C33 129 30 110 26.5 100 C24 88 25.5 76 24.5 66" fill="none" stroke="#574a6e" stroke-width="2"/>' +
-          '<path d="M8 112 H14 M7 140 H13 M28 112 H34 M29 142 H35" stroke="#d8b878" stroke-width="4.4" stroke-linecap="round"/>' +
-          '<path d="M13 124 C13 118 27 118 27 124" fill="none" stroke="#191420" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<path d="M20 140 l2.6 5.4 5.9.8 -4.3 4.1 1.1 5.8 -5.3 -2.9 -5.3 2.9 1.1 -5.8 -4.3 -4.1 5.9 -.8 Z" fill="#ff8fc0" stroke="' + GEAR_INK + '" stroke-width="1.3" stroke-linejoin="round"/>' +
-          '<circle cx="26" cy="88" r="5" fill="#7fd4ff" stroke="' + GEAR_INK + '" stroke-width="1.3"/>' +
-          '<path d="M23 88 h6 M26 85 v6" stroke="#14405e" stroke-width="1.6"/></g></svg>';
-      }
-      function gearMicStand(cable) {
-        return gearShadow(32, 167, 31) +
-          '<path d="' + cable + '" fill="none" stroke="#191420" stroke-width="2.6" stroke-linecap="round"/>' +
-          '<path d="M28 146 L5 166 M28 146 L29 169 M28 146 L55 164" stroke="#241c30" stroke-width="5" stroke-linecap="round"/>' +
-          '<path d="M2 167 H10 M25 170 H34 M51 166 H59" stroke="#241c30" stroke-width="5" stroke-linecap="round"/>' +
-          '<rect x="25.2" y="70" width="5.6" height="80" rx="2.8" fill="#3d3152" stroke="' + GEAR_INK + '" stroke-width="1.8"/>' +
-          '<rect x="22.5" y="104" width="11" height="10" rx="3.5" fill="#241c30" stroke="' + GEAR_INK + '" stroke-width="1.6"/>' +
-          '<circle cx="38" cy="109" r="4" fill="#241c30" stroke="' + GEAR_INK + '" stroke-width="1.5"/>' +
-          '<path d="M33 109 H35" stroke="#6a5f7e" stroke-width="3"/>' +
-          '<path d="M20 86 L52 44" stroke="#3d3152" stroke-width="6" stroke-linecap="round"/>' +
-          '<circle cx="28" cy="76" r="6.5" fill="#241c30" stroke="' + GEAR_INK + '" stroke-width="1.8"/>' +
-          '<circle cx="28" cy="76" r="2.6" fill="#a89cba"/>' +
-          '<circle cx="18" cy="89" r="5" fill="#241c30" stroke="' + GEAR_INK + '" stroke-width="1.6"/>';
-      }
-      /* The skull mic: big round cranium, heart nose, a tiny
-         ribbon -- Kill Me's favourite. */
-      function gearMicSvg() {
-        return '<svg viewBox="0 0 80 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearMicStand("M50 52 C40 74 44 92 36 108 C29 122 38 134 30 146 C24 156 12 158 4 164") +
-          '<g transform="rotate(-24 54 46)"><rect x="47" y="34" width="14" height="26" rx="7" fill="#332a44" stroke="' +
-          GEAR_INK + '" stroke-width="2.2"/>' +
-          '<path d="M48.5 42 H59.5 M48.5 48 H59.5" stroke="#8d84a8" stroke-width="2.2"/>' +
-          '<circle cx="54" cy="55" r="2.6" fill="#ff8fc0"/></g>' +
-          '<path d="M40 22 C40 9 48 2.5 57 2.5 C67 2.5 74.5 9.5 74.5 21 C74.5 28 71 31.5 68.5 35 L68.5 43 C68.5 47 65 49 61.5 49 L53 49 C49.5 49 46 47 46 43 L46 35 C42.5 31.5 40 28.5 40 22 Z" fill="#ddd6c9" stroke="' +
-          GEAR_INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-          '<path d="M46 35 L68.5 35 L68.5 43 C68.5 47 65 49 61.5 49 L53 49 C49.5 49 46 47 46 43 Z" fill="#cfc6b4"/>' +
-          '<ellipse cx="50" cy="12" rx="6" ry="4" transform="rotate(-24 50 12)" fill="#ffffff" opacity="0.65"/>' +
-          '<path d="M66 7 L63 12 L67 14 L64.5 19" fill="none" stroke="#8d7f6e" stroke-width="1.7" stroke-linejoin="round"/>' +
-          '<ellipse cx="50.5" cy="24" rx="5.6" ry="6.6" fill="#241c30"/>' +
-          '<ellipse cx="64" cy="24" rx="5.6" ry="6.6" fill="#241c30"/>' +
-          '<path d="M50.5 27.5 c-3 -2.6 -3.4 -5.4 -1.6 -6.6 c1.2 -.8 2.6 0 1.6 1.2 c-1 -1.2 .4 -2 1.6 -1.2 c1.8 1.2 1.4 4 -1.6 6.6 Z" fill="#ff8fc0"/>' +
-          '<path d="M64 27.5 c-3 -2.6 -3.4 -5.4 -1.6 -6.6 c1.2 -.8 2.6 0 1.6 1.2 c-1 -1.2 .4 -2 1.6 -1.2 c1.8 1.2 1.4 4 -1.6 6.6 Z" fill="#ff8fc0"/>' +
-          '<path d="M57.2 35.5 c-2.6 -2.2 -2.9 -4.6 -1.3 -5.6 c1 -.7 2.2 0 1.3 1 c-.9 -1 .3 -1.7 1.3 -1 c1.6 1 1.3 3.4 -1.3 5.6 Z" fill="#241c30" transform="rotate(180 57.2 32.7)"/>' +
-          '<ellipse cx="45.5" cy="33" rx="3.6" ry="2" fill="#ff9fc4" opacity="0.65"/>' +
-          '<ellipse cx="69" cy="33" rx="3.6" ry="2" fill="#ff9fc4" opacity="0.65"/>' +
-          '<path d="M50 38.5 V47 M54.5 38.5 V48 M59 38.5 V48 M63.5 38.5 V47 M47 42.5 H67.5" stroke="#8d7f6e" stroke-width="1.8"/>' +
-          '<g transform="rotate(16 67 6)"><path d="M67 6 L57.5 0.8 C54.8 4.2 54.8 8 57.5 11.2 Z M67 6 L75.5 1.2 C77.8 4.6 77.8 8 75.5 10.8 Z" fill="#c94f86" stroke="' +
-          GEAR_INK + '" stroke-width="1.7" stroke-linejoin="round"/>' +
-          '<circle cx="67" cy="6" r="3.2" fill="#a83a6e" stroke="' + GEAR_INK + '" stroke-width="1.5"/></g></svg>';
-      }
-      function gearVintageMicSvg() {
-        var ribs = "", i, y, w;
-        for (i = 0; i < 7; i++) {
-          y = 12 + i * 5.2;
-          w = 15.5 * Math.sqrt(Math.max(0.08, 1 - Math.pow((y - 27.5) / 19, 2)));
-          ribs += '<path d="M' + (55 - w).toFixed(1) + " " + y.toFixed(1) + " H" +
-            (55 + w).toFixed(1) + '" stroke="#7d8290" stroke-width="2.6" stroke-linecap="round"/>';
-        }
-        return '<svg viewBox="0 0 80 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-          gearMicStand("M54 54 C44 78 44 98 36 112 C29 124 38 136 30 147 C24 156 12 158 4 164") +
-          '<path d="M38 34 C38 50 46 58 55 58 C64 58 72 50 72 34" fill="none" stroke="#4a4258" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<rect x="50.5" y="52" width="9" height="12" rx="3" fill="#4a4258" stroke="' + GEAR_INK + '" stroke-width="1.8"/>' +
-          '<ellipse cx="55" cy="27.5" rx="17" ry="20" fill="#c9ccd4" stroke="' + GEAR_INK + '" stroke-width="2.8"/>' +
-          '<path d="M66 12 C71 20 71 36 65 44 C69 34 69 20 66 12 Z" fill="#140d1e" opacity="0.18"/>' +
-          ribs +
-          '<path d="M55 8 V47" stroke="#9aa0ab" stroke-width="3"/>' +
-          '<rect x="46" y="24" width="18" height="7" rx="3.5" fill="#8a8f9a" stroke="' + GEAR_INK + '" stroke-width="1.6"/>' +
-          '<circle cx="55" cy="27.5" r="2.6" fill="#c94f86" stroke="' + GEAR_INK + '" stroke-width="1.2"/>' +
-          '<ellipse cx="47" cy="16" rx="4" ry="7" transform="rotate(-16 47 16)" fill="#ffffff" opacity="0.8"/>' +
-          '<circle cx="38" cy="34" r="3.6" fill="#8a8f9a" stroke="' + GEAR_INK + '" stroke-width="1.5"/>' +
-          '<circle cx="72" cy="34" r="3.6" fill="#8a8f9a" stroke="' + GEAR_INK + '" stroke-width="1.5"/></svg>';
-      }
-      function rugSvg(kind, uid) {
-        var head = '<svg viewBox="0 0 360 150" aria-hidden="true">';
-        if (kind === "persian") {
-          var dia = function (cx, cy, w, h, fill) {
-            return '<polygon points="' + cx + ',' + (cy - h) + ' ' +
-              (cx + w) + ',' + cy + ' ' + cx + ',' + (cy + h) + ' ' +
-              (cx - w) + ',' + cy + '" fill="' + fill + '"/>';
-          };
-          var pat = "", border = "", i, a, bx, by;
-          for (i = 0; i < 32; i++) {
-            a = i * Math.PI / 16;
-            bx = (180 + 158 * Math.cos(a)).toFixed(1);
-            by = (75 + 61 * Math.sin(a)).toFixed(1);
-            border += i % 2 ? '<circle cx="' + bx + '" cy="' + by +
-              '" r="2.6" fill="#cbb98f"/>' :
-              dia(+bx, +by, 6.5, 3.6, "#c97a6e");
-          }
-          [66, 122, 238, 294].forEach(function (x) {
-            pat += dia(x, 75, 19, 11, "#cbb98f") + dia(x, 75, 12, 7, "#8e3a44") +
-              dia(x, 75, 5, 3, "#e8d9ae");
-          });
-          [94, 150, 210, 266].forEach(function (x) {
-            pat += dia(x, 40, 11, 6, "#8e3a44") + dia(x, 110, 11, 6, "#8e3a44") +
-              '<circle cx="' + x + '" cy="40" r="2.2" fill="#cbb98f"/>' +
-              '<circle cx="' + x + '" cy="110" r="2.2" fill="#cbb98f"/>';
-          });
-          [42, 94, 150, 210, 266, 318].forEach(function (x) {
-            pat += '<circle cx="' + x + '" cy="75" r="3" fill="#cbb98f"/>';
-          });
-          return head +
-            '<ellipse cx="180" cy="77" rx="176" ry="70" fill="#1c1428" opacity="0.35"/>' +
-            '<ellipse cx="180" cy="75" rx="177" ry="72" fill="none" stroke="#d9c8a2" stroke-width="8" stroke-dasharray="3 6.5" opacity="0.85"/>' +
-            '<ellipse cx="180" cy="75" rx="170" ry="68" fill="#5a2f3a" stroke="#38222e" stroke-width="3"/>' +
-            border +
-            '<ellipse cx="180" cy="75" rx="146" ry="54" fill="#382838" stroke="#cbb98f" stroke-width="2.4"/>' +
-            '<ellipse cx="180" cy="75" rx="138" ry="49" fill="none" stroke="#8e3a44" stroke-width="2.4"/>' +
-            pat +
-            '<ellipse cx="180" cy="75" rx="46" ry="26" fill="#46303e" stroke="#cbb98f" stroke-width="2.4"/>' +
-            dia(180, 75, 32, 18, "#8e3a44") + dia(180, 75, 20, 11, "#cbb98f") +
-            dia(180, 75, 10, 6, "#5a2f3a") +
-            '<path d="M40 52 C110 30 250 30 320 52" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.06"/>' +
-            "</svg>";
-        }
-        if (kind === "magic") {
-          var gid = "rugMagic" + String(uid || "x").replace(/[^a-z0-9]/gi, "");
-          var star = "", runes = "", ticks = "", pts = "", i, a;
-          for (i = 0; i <= 5; i++) {
-            a = (-90 + i * 144) * Math.PI / 180;
-            star += (i ? "L" : "M") +
-              (180 + 122 * Math.cos(a)).toFixed(1) + " " +
-              (75 + 45 * Math.sin(a)).toFixed(1);
-            if (i < 5) {
-              pts += '<ellipse cx="' + (180 + 122 * Math.cos(a)).toFixed(1) +
-                '" cy="' + (75 + 45 * Math.sin(a)).toFixed(1) +
-                '" rx="11" ry="5.5" fill="rgba(28,16,52,0.8)" stroke="#ffd9f2" stroke-width="1.7"/>' +
-                '<circle cx="' + (180 + 122 * Math.cos(a)).toFixed(1) +
-                '" cy="' + (75 + 45 * Math.sin(a)).toFixed(1) +
-                '" r="2.4" fill="#ffd9f2"/>';
-            }
-          }
-          for (i = 0; i < 48; i++) {
-            a = i * Math.PI / 24;
-            ticks += "M" + (180 + 148 * Math.cos(a)).toFixed(1) + " " +
-              (75 + 57 * Math.sin(a)).toFixed(1) + " L" +
-              (180 + (i % 4 ? 154 : 160) * Math.cos(a)).toFixed(1) + " " +
-              (75 + (i % 4 ? 59.5 : 62) * Math.sin(a)).toFixed(1) + " ";
-            if (i % 2 === 0) {
-              runes += '<circle cx="' + (180 + 138 * Math.cos(a)).toFixed(1) +
-                '" cy="' + (75 + 52.5 * Math.sin(a)).toFixed(1) +
-                '" r="' + (i % 4 ? 1.7 : 2.7) + '" fill="#ffd9f2"/>';
-            }
-          }
-          return head +
-            '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="0">' +
-            '<stop offset="0" stop-color="#ff5cd8"/><stop offset="0.55" stop-color="#b48cff"/>' +
-            '<stop offset="1" stop-color="#54b8ff"/></linearGradient></defs>' +
-            '<g class="rug-magic">' +
-            '<ellipse cx="180" cy="75" rx="171" ry="68" fill="rgba(28,16,52,0.55)"/>' +
-            '<ellipse cx="180" cy="75" rx="169" ry="67" fill="none" stroke="url(#' + gid + ')" stroke-width="3.4"/>' +
-            '<ellipse cx="180" cy="75" rx="163" ry="64" fill="none" stroke="url(#' + gid + ')" stroke-width="1.4" opacity="0.8"/>' +
-            '<path d="' + ticks + '" stroke="url(#' + gid + ')" stroke-width="1.7"/>' +
-            '<ellipse cx="180" cy="75" rx="145" ry="55" fill="none" stroke="url(#' + gid + ')" stroke-width="1.8" opacity="0.9"/>' +
-            '<ellipse cx="180" cy="75" rx="122" ry="45" fill="none" stroke="url(#' + gid + ')" stroke-width="1.6" opacity="0.8"/>' +
-            '<path d="' + star + 'Z" fill="none" stroke="url(#' + gid + ')" stroke-width="2.4" stroke-linejoin="round"/>' +
-            pts + runes +
-            '<ellipse cx="180" cy="75" rx="36" ry="15" fill="none" stroke="#ffd9f2" stroke-width="1.9"/>' +
-            '<ellipse cx="180" cy="75" rx="24" ry="9.5" fill="none" stroke="url(#' + gid + ')" stroke-width="1.5"/>' +
-            '<path d="M188 66 a10 6 0 1 0 0 18 a8 5 0 1 1 0 -18 Z" fill="#ffd9f2"/>' +
-            "</g></svg>";
-        }
-        return head +
-          '<ellipse cx="180" cy="78" rx="170" ry="67" fill="#1c1428" opacity="0.38"/>' +
-          '<ellipse cx="180" cy="75" rx="169" ry="67" fill="#43404c" stroke="#2a2731" stroke-width="3.2"/>' +
-          '<ellipse cx="180" cy="75" rx="158" ry="61" fill="#3d3a44"/>' +
-          '<ellipse cx="180" cy="75" rx="150" ry="57" fill="none" stroke="#cbb98f" stroke-width="2" stroke-dasharray="6 5" opacity="0.5"/>' +
-          '<ellipse cx="180" cy="75" rx="128" ry="47" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>' +
-          '<ellipse cx="180" cy="75" rx="96" ry="34" fill="#413e4a"/>' +
-          '<path d="M38 58 C100 34 260 34 322 58" fill="none" stroke="#ffffff" stroke-width="9" opacity="0.07"/>' +
-          '<path d="M46 100 C116 126 244 126 314 100" fill="none" stroke="#140d1e" stroke-width="8" opacity="0.16"/>' +
-          "</svg>";
+      function ampTowerArt(name, filter) {
+        return gearLayers([
+          gearImg(name, filter,
+            "left:8%;top:0;width:84%;height:57%;object-position:center bottom;"),
+          gearImg(name, filter,
+            "left:8%;bottom:0;width:84%;height:57%;object-position:center bottom;")
+        ]);
       }
       var ROOM_ITEMS = [
         { id: "mic", name: "マイク", stat: "plays", need: 1,
-          cond: "プレイ1回", pos: [12.5, 59.5, 25, 30], z: 9,
-          svg: gearMicSvg() },
+          cond: "プレイ1回", pos: [12, 55.5, 23.5, 20.5], z: 9 },
         { id: "rug", name: "ラグ", stat: "plays", need: 2,
-          cond: "プレイ2回", pos: [13, 78.5, 74, 17], z: 1,
-          svg: rugSvg("plain", "base") },
+          cond: "プレイ2回", pos: [11, 76.5, 78, 16], z: 1 },
         { id: "cables", name: "ケーブル＆ケース", stat: "plays", need: 3,
-          cond: "プレイ3回", pos: [0.5, 38.5, 19, 29], z: 1,
-          svg: gearCablesSvg() },
+          cond: "プレイ3回", pos: [0, 36.8, 16.5, 12], z: 1 },
         { id: "guitar", name: "ギター", stat: "clears", need: 1,
-          cond: "Cランク以上でクリア1回", pos: [0.5, 54, 15, 27], z: 8,
-          svg: gearGuitarSvg() },
+          cond: "Cランク以上でクリア1回", pos: [0.3, 52.5, 13.5, 23], z: 8 },
         { id: "amp", name: "ギターアンプ", stat: "plays", need: 5,
-          cond: "プレイ5回", pos: [1, 52, 21.5, 23], z: 3,
-          svg: gearAmpSvg() },
+          cond: "プレイ5回", pos: [1, 49.5, 22, 16], z: 3 },
         { id: "keyboard", name: "キーボード", stat: "plays", need: 10,
-          cond: "プレイ10回", pos: [56.5, 50, 24, 14], z: 2,
-          svg: gearKeyboardSvg() },
+          cond: "プレイ10回", pos: [52, 48, 30, 13], z: 2 },
         { id: "drums", name: "ドラムセット", stat: "fullCombos", need: 1,
-          cond: "フルコンボ1回", pos: [19, 46.5, 28, 17.5], z: 2,
-          svg: gearDrumsSvg() },
+          cond: "フルコンボ1回", pos: [19.5, 44.5, 31, 15], z: 2 },
         { id: "wallguitars", name: "壁掛けギター", stat: "sRanks", need: 1,
-          cond: "Sランク1回", pos: [58.5, 36.5, 20, 20], z: 1,
-          svg: gearWallGuitarsSvg() },
+          cond: "Sランク1回", pos: [56.5, 36.8, 23, 12], z: 1 },
         { id: "bass", name: "ベース", stat: "sRanks", need: 3,
-          cond: "Sランク3回", pos: [83.5, 52.5, 16, 29], z: 8,
-          svg: gearBassSvg() },
+          cond: "Sランク3回", pos: [84.5, 51.5, 14, 26.5], z: 8 },
         { id: "speakers", name: "スピーカー", stat: "clears", need: 5,
-          cond: "Cランク以上でクリア5回", pos: [10, 38.5, 82, 16], z: 1,
-          svg: gearSpeakersSvg() },
+          cond: "Cランク以上でクリア5回", pos: [14, 36.8, 78, 10], z: 1 },
         { id: "effector", name: "エフェクター", stat: "fullCombos", need: 2,
-          cond: "フルコンボ2回", pos: [69, 69, 16, 7.5], z: 7,
-          svg: gearEffectorSvg() },
+          cond: "フルコンボ2回", pos: [66.5, 69.5, 18, 5.5], z: 7 },
         { id: "ampstack", name: "アンプタワー", stat: "sRanks", need: 5,
-          cond: "Sランク5回", pos: [78, 46, 21, 28], z: 3,
-          svg: gearAmpStackSvg() }
+          cond: "Sランク5回", pos: [75.5, 47, 23, 24], z: 3 }
       ];
       /* ---------- kinds (種類) for every collection piece ----------
          Touching any gear, the rug or an artwork frame opens a
-         picker of finishes. Gear finishes are recolourings of
-         the same drawing (map: old colour -> new colour), the
-         rug has three drawings of its own, the vintage mic is
-         a drawing of its own (variant.svg), and frames swap
-         their moulding class. The alternate room illustration
-         (red keyboard, sunburst guitars, wine-red drums with a
-         white bass head, tweed combo, round silver mic) lives
-         here as finishes, not as a second background. Choices
-         are free once the piece itself is earned, and are kept
-         on this device beside the collection record. */
-      var VINTAGE_MIC_SVG = gearVintageMicSvg();
+         picker of finishes. Each finish is its own illustrated
+         sprite (or the same sprite through a colour filter);
+         frames swap their moulding class. Choices are free
+         once the piece itself is earned, and are kept on this
+         device beside the collection record. Variant ids from
+         the earlier drawings are kept where the finish carries
+         over, so a saved choice survives the redraw. */
       var ROOM_VARIANTS = {
         mic: [
-          { id: "skull", name: "白ドクロ", map: {} },
+          { id: "skull", name: "白ドクロ", art: gearImg("mic_skull") },
           { id: "black", name: "黒ドクロ",
-            map: { "#ddd6c9": "#3b3648", "#cfc6b4": "#2c2738" } },
+            art: gearImg("mic_skull", "brightness(0.42) contrast(1.15)") },
           { id: "pink", name: "ピンクドクロ",
-            map: { "#ddd6c9": "#f3b8d0", "#cfc6b4": "#e58fb4" } },
-          { id: "vintage", name: "ヴィンテージ", svg: VINTAGE_MIC_SVG }
+            art: gearImg("mic_skull",
+              "sepia(0.65) hue-rotate(295deg) saturate(2.4) brightness(1.12)") },
+          { id: "vintage", name: "ヴィンテージ", art: gearImg("mic_vintage") }
         ],
         rug: [
-          { id: "plain", name: "無地" },
-          { id: "persian", name: "ペルシャ絨毯" },
-          { id: "magic", name: "魔法陣" }
+          { id: "plain", name: "無地", art: gearImg("rug_dark") },
+          { id: "persian", name: "ペルシャ絨毯", art: gearImg("rug_persian") },
+          { id: "magic", name: "魔法陣", cls: "rug-magic",
+            art: gearImg("rug_persian",
+              "hue-rotate(205deg) saturate(1.7) brightness(1.18)") }
         ],
         cables: [
-          { id: "black", name: "黒紫", map: {} },
+          { id: "black", name: "黒紫", art: gearImg("cable_case") },
           { id: "red", name: "赤",
-            map: { "#241e30": "#4a1f28", "#2e263c": "#5e2833",
-              "#574a6e": "#a04a5e", "#6f86b8": "#ff8fc0" } },
+            art: gearImg("cable_case",
+              "sepia(0.7) hue-rotate(-48deg) saturate(2.2) brightness(0.95)") },
           { id: "blue", name: "青",
-            map: { "#241e30": "#1f2c4a", "#2e263c": "#28395e",
-              "#574a6e": "#4a6ea8", "#6f86b8": "#7fd4ff" } }
+            art: gearImg("cable_case",
+              "sepia(0.6) hue-rotate(185deg) saturate(1.9) brightness(1.05)") }
         ],
         guitar: [
-          { id: "black", name: "黒", map: {} },
-          { id: "red", name: "赤",
-            map: { "#2c2434": "#8e2434", "#26202e": "#a02a3c", "#c9a86a": "#e8e2d8" } },
-          { id: "white", name: "白",
-            map: { "#2c2434": "#e8e2d8", "#26202e": "#dcd4c4", "#c9a86a": "#574a6e" } },
+          { id: "black", name: "黒", art: gearImg("guitar_black") },
+          { id: "red", name: "赤", art: gearImg("guitar_red") },
+          { id: "white", name: "ゴールド", art: gearImg("guitar_gold") },
           { id: "sunburst", name: "サンバースト",
-            map: { "#2c2434": "#d98a3d", "#26202e": "#a85a24", "#c9a86a": "#5e2f14" } }
+            art: gearImg("guitar_sunburst") }
         ],
         amp: [
-          { id: "black", name: "黒", map: {} },
-          { id: "tweed", name: "ツイード",
-            map: { "#211b2c": "#9a743f", "#1d1828": "#8a6535", "#2c2538": "#7a5a34",
-              "#453759": "#a8844f", "#cbb98f": "#e8d9ae", "#4a3a5e": "#5e4626" } },
+          { id: "black", name: "黒", art: gearImg("amp_stack") },
+          { id: "tweed", name: "ツイード", art: gearImg("amp_tweed") },
           { id: "white", name: "白",
-            map: { "#211b2c": "#e6e0d4", "#1d1828": "#dcd4c4", "#2c2538": "#cfc6b4",
-              "#cbb98f": "#3a3049", "#4a3a5e": "#8d84a8" } }
+            art: gearImg("amp_tweed",
+              "brightness(1.55) saturate(0.32) contrast(0.94)") }
         ],
         keyboard: [
-          { id: "black", name: "黒", map: {} },
-          { id: "white", name: "白", map: { "#2a2236": "#e8e2d8" } },
-          { id: "red", name: "赤",
-            map: { "#2a2236": "#b02a34", "#7fd4ff": "#ffd94d" } }
+          { id: "black", name: "黒", art: gearImg("keyboard_black") },
+          { id: "white", name: "白",
+            art: gearImg("keyboard_black",
+              "brightness(2.3) saturate(0.18) contrast(0.92)") },
+          { id: "red", name: "赤", art: gearImg("keyboard_red") }
         ],
         drums: [
-          { id: "black", name: "黒紫", map: {} },
+          { id: "black", name: "黒紫", art: gearImg("drums_black") },
           { id: "red", name: "ワインレッド",
-            map: { "#332a44": "#6e1f30", "#3a3049": "#7e2438",
-              "#241e30": "#4a1220", "#413654": "#ece5d8" } },
+            art: gearImg("drums_black",
+              "sepia(0.85) hue-rotate(-52deg) saturate(2.6) brightness(0.88)") },
           { id: "white", name: "白",
-            map: { "#332a44": "#dcd4c4", "#3a3049": "#e8e2d8",
-              "#241e30": "#cfc6b4", "#413654": "#f4efe4" } }
+            art: gearImg("drums_black",
+              "brightness(2.05) saturate(0.22) contrast(0.94)") }
         ],
         wallguitars: [
-          { id: "redbrown", name: "赤＆茶", map: {} },
-          { id: "blackwhite", name: "黒＆白",
-            map: { "#8e2434": "#26202e", "#a02a3c": "#2c2434",
-              "#3a2a26": "#574a6e", "#3d2c22": "#574a6e", "#4a362a": "#e8e2d8" } },
-          { id: "bluepink", name: "青＆ピンク",
-            map: { "#8e2434": "#2c5c8a", "#a02a3c": "#3a74a8",
-              "#3a2a26": "#8e3a5e", "#3d2c22": "#8e3a5e", "#4a362a": "#c94f86" } },
-          { id: "redgold", name: "赤＆ゴールド",
-            map: { "#8e2434": "#b02a34", "#a02a3c": "#c03440",
-              "#3d2c22": "#c9a83d", "#4a362a": "#d8b45e" } }
+          { id: "redbrown", name: "赤＆ゴールド＆黒ベース",
+            art: wallGuitarsArt("guitar_red", "guitar_gold", "bass_black") },
+          { id: "blackwhite", name: "黒＆サンバースト＆黒ベース",
+            art: wallGuitarsArt("guitar_black", "guitar_sunburst", "bass_black") },
+          { id: "bluepink", name: "赤＆黒＆サンバーストベース",
+            art: wallGuitarsArt("guitar_red", "guitar_black", "bass_sunburst") },
+          { id: "redgold", name: "ゴールド＆サンバースト＆サンバーストベース",
+            art: wallGuitarsArt("guitar_gold", "guitar_sunburst", "bass_sunburst") }
         ],
         bass: [
-          { id: "sunburst", name: "サンバースト", map: {} },
-          { id: "black", name: "黒",
-            map: { "#c97a34": "#26202e", "#a85a24": "#2c2434" } },
-          { id: "red", name: "赤",
-            map: { "#c97a34": "#8e2434", "#a85a24": "#a02a3c" } }
+          { id: "sunburst", name: "サンバースト",
+            art: gearImg("bass_sunburst") },
+          { id: "black", name: "黒", art: gearImg("bass_black") }
         ],
         speakers: [
-          { id: "black", name: "黒", map: {} },
-          { id: "white", name: "白", map: { "#211b2c": "#dcd4c4" } },
-          { id: "red", name: "赤", map: { "#211b2c": "#6e2434" } }
+          { id: "black", name: "黒", art: speakersArt("") },
+          { id: "white", name: "白",
+            art: speakersArt("brightness(2.2) saturate(0.2) contrast(0.94)") },
+          { id: "red", name: "赤",
+            art: speakersArt(
+              "sepia(0.8) hue-rotate(-50deg) saturate(2.4) brightness(0.9)") }
         ],
         effector: [
-          { id: "classic", name: "青・赤・紫", map: {} },
-          { id: "pop", name: "ピンク・黄・緑",
-            map: { "#2c5c8a": "#c94f86", "#a02a3c": "#c9a83d", "#574a6e": "#3a7a4a" } },
-          { id: "mono", name: "黒・金・銀",
-            map: { "#2c5c8a": "#26202e", "#a02a3c": "#c9a86a", "#574a6e": "#8d84a8" } }
+          { id: "classic", name: "青・赤・黄", art: gearImg("effector") },
+          { id: "pop", name: "ピンク系",
+            art: gearImg("effector", "hue-rotate(75deg) saturate(1.25)") },
+          { id: "mono", name: "モノトーン",
+            art: gearImg("effector", "grayscale(0.85) contrast(1.08)") }
         ],
         ampstack: [
-          { id: "black", name: "黒", map: {} },
+          { id: "black", name: "黒", art: ampTowerArt("amp_stack", "") },
           { id: "white", name: "白",
-            map: { "#211b2c": "#e6e0d4", "#1d1828": "#dcd4c4", "#2c2538": "#cfc6b4" } },
+            art: ampTowerArt("amp_stack",
+              "brightness(2.15) saturate(0.2) contrast(0.94)") },
           { id: "red", name: "赤",
-            map: { "#211b2c": "#6e2434", "#1d1828": "#5e1f2e", "#2c2538": "#7e2a3c" } },
-          { id: "tweed", name: "ツイード",
-            map: { "#211b2c": "#9a743f", "#1d1828": "#8a6535",
-              "#2c2538": "#7a5a34", "#332a44": "#e8d9ae" } }
+            art: ampTowerArt("amp_stack",
+              "sepia(0.8) hue-rotate(-50deg) saturate(2.4) brightness(0.92)") },
+          { id: "tweed", name: "ツイード", art: ampTowerArt("amp_tweed", "") }
         ]
       };
       var FRAME_VARIANTS = [
@@ -6302,7 +5737,8 @@
         return variants[0];
       }
       function itemVariants(item) {
-        return ROOM_VARIANTS[item.id] || [{ id: "default", name: "標準", map: {} }];
+        return ROOM_VARIANTS[item.id] || [{ id: "default", name: "標準",
+          art: "" }];
       }
       function itemVariant(item) {
         return variantOf(item.id, itemVariants(item));
@@ -6310,37 +5746,102 @@
       function frameVariant(songId) {
         return variantOf("frame:" + songId, FRAME_VARIANTS);
       }
-      /* One piece drawn in a chosen finish. uid keeps the magic
-         rug's gradient id unique per place it is drawn. */
+      /* One piece drawn in a chosen finish. In the room the rug
+         gets the mask class that cuts Kill Me's silhouette out
+         of it, so she sits on it instead of under it. */
       function itemSvg(item, variant, uid) {
         variant = variant || itemVariant(item);
-        if (item.id === "rug") return rugSvg(variant.id, uid || "room");
-        if (variant.svg) return variant.svg;
-        var svg = item.svg, map = variant.map || {};
-        var keys = Object.keys(map);
-        keys.forEach(function (from, i) {
-          svg = svg.split(from).join("\u0001" + i + "\u0002");
-        });
-        keys.forEach(function (from, i) {
-          svg = svg.split("\u0001" + i + "\u0002").join(map[from]);
-        });
-        return svg;
+        var cls = "gear-art" +
+          (uid === "room" && item.id === "rug" ? " gear-rug-room" : "");
+        return '<span class="' + cls + '" aria-hidden="true">' +
+          variant.art + "</span>";
       }
-      /* In the room the rug lies under Kill Me: a mask cuts her
-         silhouette (body and stretched-out legs) out of the
-         drawing, so she sits on it instead of under it. */
       function roomSceneSvg(item) {
-        var svg = itemSvg(item, null, "room");
-        if (item.id !== "rug") return svg;
-        var mask = "<defs><mask id=\"rugRoomMask\">" +
-          '<rect x="0" y="0" width="360" height="150" fill="#fff"/>' +
-          '<ellipse cx="185" cy="16" rx="60" ry="44" fill="#000"/>' +
-          '<polygon points="196,10 122,48 86,66 92,95 152,95 208,46" fill="#000"/>' +
-          '<ellipse cx="114" cy="80" rx="36" ry="19" fill="#000"/>' +
-          "</mask></defs>";
-        return svg.replace(/^(<svg[^>]*>)/,
-            "$1" + mask + '<g mask="url(#rugRoomMask)">')
-          .replace(/<\/svg>$/, "</g></svg>");
+        return itemSvg(item, null, "room");
+      }
+      /* Tap target = the sprite's own pixels. A tap on the
+         transparent corner of a front piece falls through to
+         the gear behind it (or to nothing), so overlapping
+         pieces each stay reachable where they are visible.
+         Alpha is sampled from a cached offscreen copy of each
+         sprite; the rug's masked-out silhouette counts as
+         transparent too. Keyboard activation (detail 0) skips
+         the test entirely. */
+      var gearAlphaCache = {};
+      function gearAlphaAt(img, clientX, clientY) {
+        if (!img.naturalWidth) return true;
+        var rect = img.getBoundingClientRect();
+        if (!rect.width || !rect.height) return false;
+        var cs = window.getComputedStyle(img);
+        var cw = rect.width, ch = rect.height, ox = 0, oy = 0;
+        if (cs.objectFit !== "fill") {
+          var scale = Math.min(rect.width / img.naturalWidth,
+            rect.height / img.naturalHeight);
+          cw = img.naturalWidth * scale;
+          ch = img.naturalHeight * scale;
+          var pos = (cs.objectPosition || "50% 50%").split(" ");
+          var px = parseFloat(pos[0]) / 100, py = parseFloat(pos[1]) / 100;
+          if (isNaN(px)) px = 0.5;
+          if (isNaN(py)) py = 0.5;
+          ox = (rect.width - cw) * px;
+          oy = (rect.height - ch) * py;
+        }
+        var u = (clientX - rect.left - ox) / cw;
+        var v = (clientY - rect.top - oy) / ch;
+        if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+        var src = img.getAttribute("src");
+        var canvas = gearAlphaCache[src];
+        if (!canvas) {
+          canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          try {
+            canvas.getContext("2d").drawImage(img, 0, 0);
+          } catch (e) { return true; }
+          gearAlphaCache[src] = canvas;
+        }
+        try {
+          var x = Math.min(canvas.width - 1,
+            Math.floor(u * canvas.width));
+          var y = Math.min(canvas.height - 1,
+            Math.floor(v * canvas.height));
+          return canvas.getContext("2d")
+            .getImageData(x, y, 1, 1).data[3] > 24;
+        } catch (e) { return true; }
+      }
+      function roomItemAtPoint(clientX, clientY) {
+        var host = document.getElementById("roomItems");
+        if (!host) return null;
+        var nodes = Array.prototype.slice.call(host.children);
+        nodes.sort(function (a, b) {
+          return (parseInt(b.style.zIndex, 10) || 0) -
+            (parseInt(a.style.zIndex, 10) || 0);
+        });
+        for (var i = 0; i < nodes.length; i++) {
+          var id = nodes[i].getAttribute("data-room-item");
+          var rect = nodes[i].getBoundingClientRect();
+          if (clientX < rect.left || clientX > rect.right ||
+              clientY < rect.top || clientY > rect.bottom) continue;
+          if (id === "rug") {
+            var u = (clientX - rect.left) / rect.width;
+            var v = (clientY - rect.top) / rect.height;
+            var inHole = function (cx, cy, rx, ry) {
+              var dx = (u - cx) / rx, dy = (v - cy) / ry;
+              return dx * dx + dy * dy < 1;
+            };
+            if (inHole(0.53, 0.15, 0.16, 0.32) ||
+                inHole(0.39, 0.39, 0.14, 0.26)) continue;
+          }
+          var imgs = nodes[i].querySelectorAll(".gear-img");
+          for (var j = 0; j < imgs.length; j++) {
+            if (gearAlphaAt(imgs[j], clientX, clientY)) {
+              for (var k = 0; k < ROOM_ITEMS.length; k++) {
+                if (ROOM_ITEMS[k].id === id) return ROOM_ITEMS[k];
+              }
+            }
+          }
+        }
+        return null;
       }
       function roomItemUnlocked(item, stats) {
         return stats[item.stat] >= item.need;
@@ -6701,8 +6202,108 @@
         data.equipped = (id && data.unlocked[id]) ? id : null;
         saveTitleData(data);
         syncEquippedTitleDisplays();
+        syncRecordTitleUI();
         renderTitles();
       }
+      /* The record form's own title row and picker. Titles this
+         result just announced are remembered by name so the
+         picker can flag them NEW; they are already unlocked by
+         the time the form shows (the run was judged before the
+         finale), so they can be equipped and registered with
+         on the spot. Only unlocked titles are listed. */
+      var resultNewTitleNames = [];
+      function syncRecordTitleUI() {
+        var name = equippedTitleName();
+        var btn = document.getElementById("recordTitleBtn");
+        var current = document.getElementById("recordTitleCurrent");
+        var note = document.getElementById("recordNote");
+        if (current) current.textContent = name ? "『" + name + "』" : "称号なし";
+        if (btn) btn.classList.toggle("has-title", !!name);
+        if (note) {
+          note.textContent = name
+            ? "称号『" + name + "』も一緒に登録されます（オンラインランキングとこの端末）"
+            : "オンラインランキングとこの端末に登録されます";
+        }
+      }
+      function recordTitlePickerOpen() {
+        return document.getElementById("recordTitlePicker")
+          .classList.contains("open");
+      }
+      function closeRecordTitlePicker() {
+        document.getElementById("recordTitlePicker")
+          .classList.remove("open");
+      }
+      function openRecordTitlePicker() {
+        var input = document.getElementById("recordName");
+        if (input && input.blur) input.blur();
+        var data = loadTitleData();
+        var unlocked = TITLES.filter(function (t) {
+          return data.unlocked[t.id];
+        });
+        document.getElementById("recordTitlePickerSub").textContent =
+          "解放済み " + unlocked.length + "種。選んだ称号は装備として保存され、このスコアにも付きます";
+        var list = document.getElementById("recordTitleList");
+        list.innerHTML = "";
+        function option(id, name, cond, isNew) {
+          var selected = (data.equipped || null) === id;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "record-title-option" +
+            (id ? "" : " none-option") + (selected ? " selected" : "");
+          btn.setAttribute("data-record-title", id || "");
+          btn.setAttribute("aria-pressed", selected ? "true" : "false");
+          var text = document.createElement("span");
+          text.className = "title-text";
+          var nameEl = document.createElement("span");
+          nameEl.className = "title-name";
+          nameEl.textContent = name;
+          text.appendChild(nameEl);
+          if (cond) {
+            var condEl = document.createElement("span");
+            condEl.className = "title-cond";
+            condEl.textContent = cond;
+            text.appendChild(condEl);
+          }
+          btn.appendChild(text);
+          if (isNew) {
+            var chip = document.createElement("span");
+            chip.className = "record-title-new";
+            chip.textContent = "NEW";
+            btn.appendChild(chip);
+          }
+          if (selected) {
+            var worn = document.createElement("span");
+            worn.className = "record-title-worn";
+            worn.textContent = "装備中";
+            btn.appendChild(worn);
+          }
+          btn.addEventListener("click", function () {
+            setEquippedTitle(id);
+            closeRecordTitlePicker();
+          });
+          list.appendChild(btn);
+        }
+        option(null, "称号なし", "称号を付けずに登録する", false);
+        unlocked.forEach(function (title) {
+          option(title.id, "『" + title.name + "』", title.cond,
+            resultNewTitleNames.indexOf(title.name) >= 0);
+        });
+        if (!unlocked.length) {
+          var empty = document.createElement("p");
+          empty.className = "record-title-empty";
+          empty.textContent = "まだ解放した称号がありません。プレイでゲットしよう！";
+          list.appendChild(empty);
+        }
+        var picker = document.getElementById("recordTitlePicker");
+        picker.classList.add("open");
+        picker.querySelector(".record-title-sheet").scrollTop = 0;
+      }
+      document.getElementById("recordTitleBtn")
+        .addEventListener("click", openRecordTitlePicker);
+      document.getElementById("recordTitleCloseBtn")
+        .addEventListener("click", closeRecordTitlePicker);
+      document.getElementById("recordTitleBackdrop")
+        .addEventListener("click", closeRecordTitlePicker);
       /* One finished run, judged for titles. The cumulative
          counters fold this run in first, then every title is
          tested; newly earned ones queue for the result-screen
@@ -6892,7 +6493,8 @@
           if (!roomItemUnlocked(item, stats)) return;
           var node = document.createElement("button");
           node.type = "button";
-          node.className = "room-item" + (item.cls ? " " + item.cls : "");
+          node.className = "room-item" +
+            (itemVariant(item).cls ? " " + itemVariant(item).cls : "");
           node.setAttribute("data-room-item", item.id);
           node.setAttribute("data-variant", itemVariant(item).id);
           node.setAttribute("aria-label", item.name + "（" +
@@ -6903,7 +6505,12 @@
           node.style.height = item.pos[3] + "%";
           node.style.zIndex = item.z || 2;
           node.innerHTML = roomSceneSvg(item);
-          node.addEventListener("click", function () {
+          node.addEventListener("click", function (e) {
+            if (e.detail > 0) {
+              var hit = roomItemAtPoint(e.clientX, e.clientY);
+              if (hit) openItemPicker(hit);
+              return;
+            }
             openItemPicker(item);
           });
           itemsHost.appendChild(node);
@@ -7893,7 +7500,10 @@
           var data = noiseBuffer.getChannelData(0);
           for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         }
-        if (actx.state === "suspended") actx.resume();
+        if (actx.state === "suspended") {
+          var rp = actx.resume();
+          if (rp && rp.catch) rp.catch(function () {});
+        }
         /* The voice clips decode on the same context, ahead of
            the GO! / combo moments that need them. */
         ensureVoiceBuffers();
@@ -9353,7 +8963,7 @@
       /* If the browser still refused the deferred start, the
          first tap or key on the result screen (name entry
          included) starts it inside that gesture. */
-      ["pointerdown", "keydown"].forEach(function (type) {
+      ["pointerdown", "touchend", "click", "keydown"].forEach(function (type) {
         document.addEventListener(type, function () {
           if (clearBgmWanted && state === "result" && clearBgm.paused) {
             playClearBgm();
@@ -9406,7 +9016,8 @@
         }
         titleBgmWanted = true;
         if (!titleBgm.paused) { fadeTitleBgmTo(titleBgmTargetVolume(), 300); return; }
-        setMediaSource(titleBgm, TITLE_BGM_SRC);
+        if (titleBgm.error) reloadMediaSource(titleBgm, TITLE_BGM_SRC);
+        else setMediaSource(titleBgm, TITLE_BGM_SRC);
         titleBgm.muted = false;
         titleBgm.loop = true;
         titleBgm.volume = 0;
@@ -9472,7 +9083,12 @@
       }
       titleBgm.muted = true;
       clearBgm.muted = true;
-      ["pointerdown", "keydown"].forEach(function (type) {
+      /* pointerdown alone is not a media-playback gesture in
+         some iOS webviews (play() and AudioContext.resume()
+         are refused there), so the unlock also runs on
+         touchend / click, which every browser counts. The
+         paused check keeps it from ever double-starting. */
+      ["pointerdown", "touchend", "click", "keydown"].forEach(function (type) {
         document.addEventListener(type, function () {
           titleBgmUnlocked = true;
           if (bgmPhase === "menu" && state === "title") {
@@ -9652,10 +9268,49 @@
           if (gen !== voiceGen) return; // superseded while decoding
           pendingVoiceId = null;
           var record = { id: id, gen: gen, startedAt: performance.now() };
-          var started = false;
-          if (buffer && actx) {
+          var announced = false;
+          var announce = function () {
+            if (announced) return;
+            announced = true;
+            lastVoice = {
+              id: id, text: def.text, reason: opts.reason || id,
+              combo: opts.combo || null, at: record.startedAt,
+              duration: record.duration || null
+            };
+            logSound({
+              type: "voice", lane: -1, source: opts.reason || id,
+              voice: id, text: def.text, combo: opts.combo || null
+            });
+          };
+          var startElement = function () {
+            /* No running WebAudio (decode/fetch failed, or the
+               context never unlocked): a plain media element
+               still says the line. An error or a refused play()
+               counts as failed, so the title line re-arms for
+               the next tap instead of being spent silently. */
+            var element = new Audio(mediaUrl(def.src));
+            element.volume = def.elementVolume || 1;
+            record.element = element;
+            record.source = null;
+            element.addEventListener("ended", function () {
+              finishVoice(record, false);
+            });
+            element.addEventListener("error", function () {
+              finishVoice(record, true);
+            });
+            activeVoice = record;
+            announce();
+            var p;
+            try { p = element.play(); }
+            catch (e) { finishVoice(record, true); return; }
+            if (p && p.then) {
+              p.then(function () {}).catch(function () {
+                finishVoice(record, true);
+              });
+            }
+          };
+          var startBuffer = function () {
             ensureVoiceMaster();
-            if (actx.state === "suspended") actx.resume();
             var source = actx.createBufferSource();
             source.buffer = buffer;
             var gain = actx.createGain();
@@ -9666,37 +9321,34 @@
             record.duration = buffer.duration;
             source.onended = function () { finishVoice(record, false); };
             activeVoice = record;
-            try { source.start(); started = true; } catch (e) {}
-          }
-          if (!started) {
-            /* No WebAudio buffer (decode or fetch failed): a
-               plain media element still says the line. */
-            var element = new Audio(mediaUrl(def.src));
-            element.volume = def.elementVolume || 1;
-            record.element = element;
-            record.source = null;
-            element.addEventListener("ended", function () {
-              finishVoice(record, false);
-            });
-            activeVoice = record;
-            var p;
-            try { p = element.play(); }
-            catch (e) { finishVoice(record, true); return; }
-            if (p && p.then) {
-              p.then(function () {}).catch(function () {
-                finishVoice(record, true);
-              });
-            }
-          }
-          lastVoice = {
-            id: id, text: def.text, reason: opts.reason || id,
-            combo: opts.combo || null, at: record.startedAt,
-            duration: record.duration || null
+            try {
+              source.start();
+              announce();
+            } catch (e) { startElement(); }
           };
-          logSound({
-            type: "voice", lane: -1, source: opts.reason || id,
-            voice: id, text: def.text, combo: opts.combo || null
-          });
+          if (buffer && actx) {
+            if (actx.state === "running") {
+              startBuffer();
+            } else {
+              /* Never start a source into a suspended context:
+                 it would sit silent and the line would be lost.
+                 Resume first (the tap that asked for the line
+                 is the gesture), and only speak once running;
+                 if it stays locked, the element fallback tries. */
+              var rp = actx.resume();
+              if (rp && rp.then) {
+                rp.then(function () {
+                  if (gen !== voiceGen) return;
+                  if (actx.state === "running") startBuffer();
+                  else startElement();
+                }).catch(function () {
+                  if (gen === voiceGen) startElement();
+                });
+              } else startElement();
+            }
+          } else {
+            startElement();
+          }
         });
         return true;
       }
@@ -9711,7 +9363,10 @@
         titleVoiceArmed = false;
         return playVoice("title", { reason: reason });
       }
-      ["pointerdown", "keydown"].forEach(function (type) {
+      /* Release gestures only: on pointerdown some iOS
+         webviews refuse to unlock WebAudio, which would spend
+         the one armed first-tap line on a suspended context. */
+      ["touchend", "click", "keydown"].forEach(function (type) {
         document.addEventListener(type, function () {
           if (titleVoiceArmed && state === "title" && menuScreen === "title") {
             triggerTitleVoice("title-first-tap");
@@ -10375,6 +10030,7 @@
         document.getElementById("countMiss").textContent = counts.MISS;
         syncEquippedTitleDisplays();
         var newTitles = takePendingTitles();
+        resultNewTitleNames = newTitles.slice();
         var titleNote = document.getElementById("titleGetNote");
         if (newTitles.length) {
           document.getElementById("titleGetList").textContent =
@@ -10902,6 +10558,7 @@
         var box = document.getElementById("recordBox");
         var done = document.getElementById("recordDone");
         var btn = document.getElementById("recordBtn");
+        closeRecordTitlePicker();
         if (box) box.classList.remove("show");
         if (done) done.classList.remove("show");
         if (btn) { btn.disabled = false; btn.textContent = "登録する"; }
@@ -10923,10 +10580,7 @@
           document.getElementById("recordTitle").textContent =
             pos <= 10 ? "★ NEW RECORD! " + pos + "位" : "★ スコア登録";
           document.getElementById("recordName").value = lastRecordName();
-          var wornTitle = equippedTitleName();
-          document.getElementById("recordNote").textContent = wornTitle
-            ? "称号『" + wornTitle + "』も一緒に登録されます（オンラインランキングとこの端末）"
-            : "オンラインランキングとこの端末に登録されます";
+          syncRecordTitleUI();
           if (typeof syncRecordCount === "function") syncRecordCount();
           if (box) box.classList.add("show");
         }
@@ -10935,8 +10589,10 @@
       function registerRecord() {
         if (!pendingRecord || pendingRecord.registering) return;
         var rec = pendingRecord;
-        /* The title equipped at registration rides on the record. */
-        if (!rec.localSaved) rec.titleName = equippedTitleName();
+        /* The title equipped at registration rides on the record
+           -- including one just picked in the form, and on a
+           retry after a failed online attempt. */
+        rec.titleName = equippedTitleName();
         var input = document.getElementById("recordName");
         var name = Array.from((input.value || "").trim()).slice(0, 12).join("") || "NO NAME";
         /* The rules' size() counts UTF-16 units, so an emoji
@@ -10968,13 +10624,19 @@
           registeredEntryId = entry.id;
           var localIdx = list.findIndex(function (en) { return en.id === entry.id; });
           rec.localPos = localIdx >= 0 ? localIdx + 1 : 0;
-        } else if (name !== rec.localName) {
-          /* Retry after a failure with a corrected name: keep
-             the local row in step. */
+        } else {
+          /* Retry after a failure, maybe with a corrected name
+             or a different title picked in the form: keep the
+             local row in step with what goes online. */
           var all2 = loadScores();
           var list2 = all2[rec.song] && all2[rec.song][rec.diff];
           if (Array.isArray(list2)) {
-            list2.forEach(function (en) { if (en.id === rec.localId) en.name = name; });
+            list2.forEach(function (en) {
+              if (en.id !== rec.localId) return;
+              en.name = name;
+              if (rec.titleName) en.title = rec.titleName;
+              else delete en.title;
+            });
             saveScores(all2);
           }
         }
@@ -13291,7 +12953,10 @@
           e.preventDefault();
           if (!e.repeat) inputDown(KEY_LANES[e.code], "k" + e.code);
         } else if (e.code === "Escape") {
-          if (songStartConfirmOpen()) {
+          if (recordTitlePickerOpen()) {
+            playSelectClick("key-escape"); closeRecordTitlePicker();
+          }
+          else if (songStartConfirmOpen()) {
             playSelectClick("key-escape"); closeSongStartConfirm(true);
           }
           else if (document.getElementById("artworkViewer").classList.contains("open")) {
@@ -13315,7 +12980,7 @@
           else if (state === "finale") {
             e.preventDefault();
             if (!e.repeat) skipFinale();
-          } else if (state === "result") {
+          } else if (state === "result" && !recordTitlePickerOpen()) {
             e.preventDefault(); playSelectClick("key-enter"); startGame();
           }
         }
@@ -15069,10 +14734,18 @@
          the logo only, never the menu. */
       var titleLogoTap = document.getElementById("titleLogoTap");
       var selectLogoTap = document.getElementById("selectLogoTap");
-      function playLogoVoice(reason, flashTarget) {
-        recordLogoTap();
+      var lastLogoVoiceAt = 0;
+      function playLogoVoice(reason, flashTarget, record) {
+        if (record) recordLogoTap();
         initTouchAudio();
-        triggerTitleVoice(reason);
+        /* touchend and the click after it are one tap: the
+           line sounds once (triggerTitleVoice also refuses to
+           stack while it is speaking or decoding). */
+        var now = performance.now();
+        if (now - lastLogoVoiceAt > 600) {
+          lastLogoVoiceAt = now;
+          triggerTitleVoice(reason);
+        }
         if (flashTarget) {
           flashTarget.classList.remove("tap-flash");
           void flashTarget.getBoundingClientRect();
@@ -15081,15 +14754,24 @@
       }
       function bindLogoTap(btn, reason, flashTarget) {
         if (!btn) return;
-        btn.addEventListener("pointerdown", function (e) {
-          e.preventDefault();
-          playLogoVoice(reason, flashTarget);
+        /* Press: flash and count the tap. The voice itself
+           waits for the release -- pointerdown does not unlock
+           audio in some iOS webviews, touchend / click do. */
+        btn.addEventListener("pointerdown", function () {
+          recordLogoTap();
+          if (flashTarget) {
+            flashTarget.classList.remove("tap-flash");
+            void flashTarget.getBoundingClientRect();
+            flashTarget.classList.add("tap-flash");
+          }
         });
-        /* Keyboard activation (Enter / Space) arrives as a click
-           with no pointer detail; pointer taps already sounded on
-           pointerdown, so they must not sound twice here. */
+        btn.addEventListener("touchend", function () {
+          playLogoVoice(reason, null, false);
+        });
+        /* Mouse click, and keyboard activation (Enter / Space,
+           a click with no pointer detail, which also counts). */
         btn.addEventListener("click", function (e) {
-          if (e.detail === 0) playLogoVoice(reason, flashTarget);
+          playLogoVoice(reason, null, e.detail === 0);
         });
       }
       bindLogoTap(titleLogoTap, "title-logo",
@@ -15316,6 +14998,11 @@
             titles.stats.bestMash + " / 空タップ " +
             titles.stats.emptyTaps + " / ロゴタップ " +
             titles.stats.logoTaps,
+          "タイトルBGM：" + (titleBgm.paused ? "停止" : "再生中") +
+            " " + titleBgm.currentTime.toFixed(1) + "秒" +
+            (titleBgm.muted ? "（ミュート）" : "") +
+            " ・ 音声ctx：" + (actx ? actx.state : "未生成") +
+            " ・ ボイス：" + (lastVoice ? lastVoice.id : "なし"),
           "オートプレイ " + (devAutoplay ? "ON" : "OFF") +
             " ・ 無敵 " + (devInvincible ? "ON" : "OFF") +
             (devAssistedRun &&

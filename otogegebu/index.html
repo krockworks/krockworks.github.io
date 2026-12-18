@@ -459,6 +459,17 @@
          keeps a hard, unblurred shadow so it stays readable over
          the lanes. Canvas-side q3 (1.0x, no beams, near-no
          particles, flat fills) is in the JS. */
+      /* Still lagged with the room merely stilled, so in game the
+         whole decorative room now goes: no artwork screen, EQ,
+         truss/side bulbs, crowd or shade layer composites under
+         the canvas at all -- flat stage colour, the still dancers
+         and the lanes are the whole picture. Menus keep the room. */
+      #stage.q3.in-game { background: #0a0514; }
+      #stage.q3.in-game #liveHouse,
+      #stage.q3.in-game #bgShade,
+      #stage.q3.in-game .lh-side,
+      #stage.q3.in-game #crowd,
+      #stage.q3.in-game #dancerStage,
       #stage.q3.in-game #songArtworkBg,
       #stage.q3.in-game .lh-eq,
       #stage.q3.in-game .lh-speaker,
@@ -4294,6 +4305,18 @@
         box-shadow: 0 0 12px rgba(255, 201, 61, 0.45);
       }
       #devBadge[hidden] { display: none; }
+      /* Dev-only FPS readout (syncDevUi unhides it with the badge):
+         frame rate / mean frame time / worst frame in the window,
+         so a lag report from a real device carries numbers. */
+      #devFps {
+        position: absolute; z-index: 60; pointer-events: none;
+        left: 8px; top: calc(8px + env(safe-area-inset-top, 0px));
+        padding: 3px 9px; border-radius: 6px;
+        background: rgba(10, 6, 18, 0.78); color: #ffe93c;
+        font-family: Oswald, monospace; font-size: 12px; font-weight: 700;
+        letter-spacing: 0.08em; white-space: nowrap;
+      }
+      #devFps[hidden] { display: none; }
       #devPanel { position: absolute; inset: 0; z-index: 70; display: none; }
       #devPanel.open { display: block; }
       .dev-backdrop {
@@ -4443,7 +4466,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=a3ca00c8"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=ac86ce1b"></script><script src="assets5.js?v=9dd7831b"></script></head>
+  <script src="assets1.js?v=eaf626f6"></script><script src="assets2.js?v=760c84a0"></script><script src="assets3.js?v=07522117"></script><script src="assets4.js?v=f9ccbf59"></script><script src="assets5.js?v=6f6c5ba4"></script><script src="assets6.js?v=c8651f3b"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -4466,13 +4489,13 @@
            at which that dancer joins (centre first, then alternating
            wings). Alternating slots are mirrored. -->
       <div id="dancerTroupe" data-count="1" aria-hidden="true">
-        <div class="dancer-slot flip" data-rank="6"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot" data-rank="4"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot flip" data-rank="2"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot on" data-rank="1"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot flip" data-rank="3"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot" data-rank="5"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot flip" data-rank="7"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="6"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot" data-rank="4"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="2"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot on" data-rank="1"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="3"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot" data-rank="5"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="7"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
       </div>
       <canvas id="game"></canvas>
       <div class="lh-side left" aria-hidden="true"></div>
@@ -4849,7 +4872,7 @@
       <!-- Result -->
       <section id="resultScreen" class="overlay">
         <div class="sheet center-sheet">
-          <img class="result-dancer" src="" data-asset-src="4cbe38a5b1" alt="" aria-hidden="true" draggable="false" />
+          <img class="result-dancer" src="" data-asset-src="e7940f0a65" alt="" aria-hidden="true" draggable="false" />
           <p class="kicker">RESULT</p>
           <h2 class="result-title">オトゲゲ部</h2>
           <p class="result-song" id="resultSong">alpha — krockworks（1:15）・NORMAL・166ノーツ</p>
@@ -4889,7 +4912,7 @@
           </div>
           <p id="roomItemNote" hidden></p>
           <div id="recordBox">
-            <p id="recordTitle">★ NEW RECORD!</p>
+            <p id="recordTitle">★ スコア登録</p>
             <div class="record-form">
               <span class="record-input-wrap">
                 <input id="recordName" type="text" placeholder="名前（12文字まで）"
@@ -4923,10 +4946,8 @@
             <div class="count-row"><span class="name c-good">GOOD</span><span class="num" id="countGood">0</span></div>
             <div class="count-row"><span class="name c-miss">MISS</span><span class="num" id="countMiss">0</span></div>
           </div>
-          <div class="ranking-tabs" role="group" aria-label="ランキング切替">
-            <button class="ranking-tab selected" type="button" data-rank-mode="online" aria-pressed="true">オンライン</button>
-            <button class="ranking-tab" type="button" data-rank-mode="local" aria-pressed="false">この端末</button>
-          </div>
+          <!-- Result ranking is the worldwide online board only;
+               the high-score screen keeps its online/local tabs. -->
           <div id="resultRankingWrap" class="ranking-panel always">
             <p class="ranking-head"><span id="resultRankingTitle">★ ONLINE TOP 10</span> <span class="sub" id="resultRankingSub"></span></p>
             <div id="resultRankingList"></div>
@@ -5019,6 +5040,7 @@
            Unlocks, autoplay / invincible, song skip and a
            progress reset for debugging HELL and friends. -->
       <button id="devBadge" type="button" hidden aria-label="開発者パネルを開く">DEV</button>
+      <div id="devFps" hidden aria-hidden="true">FPS --</div>
       <div id="devPanel" role="dialog" aria-modal="true" aria-labelledby="devTitle">
         <button class="dev-backdrop" id="devBackdrop" type="button" aria-label="開発者パネルを閉じる"></button>
         <div class="dev-sheet">
@@ -8134,7 +8156,13 @@
          animated WebP from restarting on every screen change. */
       function applyDancerCharacter() {
         var id = selectedCharacter();
-        var src = CHARACTERS[id].dance;
+        /* Android: the 72-frame animated WebP (x up to three
+           clones) was a standing decode/composite load, so the
+           troupe and the result dancer are the still portrait
+           there. isAndroid is assigned in the adaptive-quality
+           block below, before the first top-level call here. */
+        var src = (typeof isAndroid !== "undefined" && isAndroid)
+          ? CHARACTERS[id].still : CHARACTERS[id].dance;
         el.troupe.classList.toggle("guitar", id === "guitar");
         el.dancerSlots.forEach(function (slot) {
           var img = slot.querySelector(".dancer-img");
@@ -8514,7 +8542,7 @@
       var qualityTier = isAndroid ? 3 : weakHardware ? 1 : 0;
       function lightestQuality() { return qualityTier >= 3; }
       function particleCapFor() {
-        return qualityTier >= 3 ? 12
+        return qualityTier >= 3 ? 0
           : qualityTier >= 2 ? 80 : qualityTier >= 1 ? 120 : 240;
       }
       /* Animated-WebP dancers are a decode/composite load Android
@@ -8526,6 +8554,12 @@
       var frameLongCount = 0;
       var lastFrameAt = 0, frameCount = 0;
       var lastProgressStep = -1; // q3 progress bar, last step written
+      /* Dev FPS meter: frames counted over a rolling half-second
+         window, worst frame kept, read by the dev overlay/panel.
+         Counting only -- the text is written twice a second and
+         only while dev mode is on. */
+      var fpsValue = 0, fpsFrameMs = 0, fpsWorstMs = 0;
+      var fpsWindowStart = 0, fpsWindowFrames = 0, fpsWindowWorst = 0;
       /* Frame-time record for automated checks: worst main-thread
          work inside frame() and every long frame's song position /
          combo, so a stutter report can be pinned to a moment. */
@@ -8838,7 +8872,7 @@
       function playKick(velocity) {
         if (!kickBuffer) { ensureKickBuffer(); playKickSynth(velocity); return; }
         var t = actx.currentTime;
-        while (activeKickVoices.length >= 4) {
+        while (activeKickVoices.length >= (isAndroid ? 2 : 4)) {
           var old = activeKickVoices.shift();
           try {
             old.gain.gain.cancelScheduledValues(t);
@@ -8948,7 +8982,7 @@
       function playSnare(velocity) {
         if (!snareBuffer) { ensureSnareBuffer(); playSnareSynth(velocity); return; }
         var t = actx.currentTime;
-        while (activeSnareVoices.length >= 4) {
+        while (activeSnareVoices.length >= (isAndroid ? 2 : 4)) {
           var old = activeSnareVoices.shift();
           try {
             old.gain.gain.cancelScheduledValues(t);
@@ -9062,7 +9096,7 @@
       function playHihat(velocity) {
         if (!hatBuffer) { ensureHatBuffer(); playHihatSynth(velocity); return; }
         var t = actx.currentTime;
-        while (activeHatVoices.length >= 4) {
+        while (activeHatVoices.length >= (isAndroid ? 2 : 4)) {
           var old = activeHatVoices.shift();
           try {
             old.gain.gain.cancelScheduledValues(t);
@@ -9152,7 +9186,7 @@
       function playCrash(velocity) {
         if (!cymbalBuffer) { ensureCymbalBuffer(); playCrashSynth(velocity); return; }
         var t = actx.currentTime;
-        while (activeCymbalVoices.length >= 2) {
+        while (activeCymbalVoices.length >= (isAndroid ? 1 : 2)) {
           var old = activeCymbalVoices.shift();
           try {
             old.gain.gain.cancelScheduledValues(t);
@@ -9249,7 +9283,7 @@
       function playTom(velocity) {
         if (!tomBuffer) { ensureTomBuffer(); playTomSynth(velocity); return; }
         var t = actx.currentTime;
-        while (activeTomVoices.length >= 2) {
+        while (activeTomVoices.length >= (isAndroid ? 1 : 2)) {
           var old = activeTomVoices.shift();
           try {
             old.gain.gain.cancelScheduledValues(t);
@@ -11237,7 +11271,10 @@
          and the song no longer queues behind the video. */
       var titleVideoAllowed = false;
       function allowTitleVideo() {
-        if (titleVideoAllowed) return;
+        /* Android keeps the poster still: the loop's decode was
+           one more standing load, and its source is never even
+           assigned there. */
+        if (titleVideoAllowed || isAndroid) return;
         titleVideoAllowed = true;
         /* The loop gets its source only now (the poster covered
            the wait), converted to a Blob URL like the songs. */
@@ -11252,7 +11289,7 @@
         window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       function syncTitleVideo() {
         if (!titleVideo) return;
-        if (titleVideoWanted && titleVideoAllowed &&
+        if (titleVideoWanted && titleVideoAllowed && !isAndroid &&
             !titleVideoCalm && !document.hidden) {
           var p = titleVideo.play();
           if (p && p.catch) p.catch(function () {});
@@ -12285,17 +12322,18 @@
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
         var title = rankingMode === "online" ? "★ ONLINE TOP 10" : "★ BEST 10";
-        ["titleRankingTitle", "resultRankingTitle"].forEach(function (id) {
-          var head = document.getElementById(id);
-          if (head) head.textContent = title;
-        });
+        var head = document.getElementById("titleRankingTitle");
+        if (head) head.textContent = title;
+        /* The result panel is always the online board. */
+        var resultHead = document.getElementById("resultRankingTitle");
+        if (resultHead) resultHead.textContent = "★ ONLINE TOP 10";
       }
       /* Online panel: cached rows paint instantly, a fresh fetch
          replaces them, and a failure leaves the notice plus this
          device's records so the screen is never blank. The
          isCurrent guard drops answers for a panel the player
          has already switched away from. */
-      function renderOnlinePanel(listEl, song, diff, isCurrent) {
+      function renderOnlinePanel(listEl, song, diff, isCurrent, noLocalFallback) {
         var cached = onlineCache[song + "|" + diff];
         if (cached && Date.now() - cached.at < 20000) {
           renderEntries(listEl, cached.entries, registeredOnlineId, false);
@@ -12315,7 +12353,11 @@
           if (!isCurrent()) return;
           listEl.innerHTML = "";
           renderRankStatus(listEl, "オンラインランキングに接続できませんでした（Museのプレビューでは外部通信が制限される場合があります。公開版では表示できます）", true);
-          renderEntries(listEl, scoreList(song, diff), registeredEntryId, true);
+          /* Result screen: a failed fetch shows no ranking at
+             all, never this device's rows in online clothing. */
+          if (!noLocalFallback) {
+            renderEntries(listEl, scoreList(song, diff), registeredEntryId, true);
+          }
         });
       }
       function refreshRankings() {
@@ -12342,19 +12384,19 @@
         var resultSub = document.getElementById("resultRankingSub");
         if (resultSub) resultSub.textContent = rankingSubText(songId, difficulty);
         var resultList = document.getElementById("resultRankingList");
-        if (rankingMode === "local") {
-          renderRanking(resultList, songId, difficulty, registeredEntryId);
-        } else if (state === "result") {
+        /* Worldwide online only here, whatever tab the
+           high-score screen is on; no local rows, no fallback. */
+        if (state === "result") {
           (function (song, diff) {
             renderOnlinePanel(resultList, song, diff, function () {
-              return rankingMode === "online" && state === "result" &&
+              return state === "result" &&
                 songId === song && difficulty === diff;
-            });
+            }, true);
           })(songId, difficulty);
         } else {
           var cachedResult = onlineCache[songId + "|" + difficulty];
           if (cachedResult) renderEntries(resultList, cachedResult.entries, registeredOnlineId, false);
-          else renderRanking(resultList, songId, difficulty, registeredEntryId);
+          else resultList.innerHTML = "";
         }
       }
       /* ---------- Firestore REST ---------- */
@@ -12673,8 +12715,10 @@
             char: selectedCharacter(),
             localSaved: false, localPos: 0, localName: "", registering: false
           };
+          /* No rank before registering: the only rank the result
+             ever shows is the online one read back afterwards. */
           document.getElementById("recordTitle").textContent =
-            pos <= 10 ? "★ NEW RECORD! " + pos + "位" : "★ スコア登録";
+            "★ スコア登録";
           document.getElementById("recordName").value = lastRecordName();
           syncRecordTitleUI();
           if (typeof syncRecordCount === "function") syncRecordCount();
@@ -12773,8 +12817,7 @@
             }
             if (state === "result") {
               done.textContent = rankPos
-                ? "★ オンライン " + rankPos + "位に登録しました" +
-                  (rec.localPos ? "（この端末 " + rec.localPos + "位）" : "")
+                ? "★ オンライン " + rankPos + "位に登録しました"
                 : "★ オンラインに登録しました（TOP10圏外）";
             }
           }).catch(function () {
@@ -15646,7 +15689,7 @@
         }
 
         /* pressed / flash columns, following the trapezoid */
-        for (var l = 0; l < laneStage; l++) {
+        for (var l = 0; l < (lightestQuality() ? 0 : laneStage); l++) {
           var held = laneHeld(l);
           var flashAge = (now - laneFlash[l]) / 1000;
           var a = held ? 0.38 : Math.max(0, 0.34 - flashAge * 1.15);
@@ -15695,7 +15738,7 @@
         /* beat lines flowing from far to near */
         var beat = 60 / BPM;
         var firstBeat = Math.floor((t - 0.3) / beat);
-        for (var b = firstBeat; !waitingForGo && b * beat < t + APPROACH + 0.25; b++) {
+        for (var b = firstBeat; !waitingForGo && !lightestQuality() && b * beat < t + APPROACH + 0.25; b++) {
           if (b < 0) continue;
           var bp = project(b * beat - t);
           if (bp.y < horizonY - 14 || bp.y > H + 10) continue;
@@ -16307,7 +16350,9 @@
             LANE_COLORS[n.lane], alpha, isMiss);
         }
 
-        /* hit rings */
+        /* hit rings (q3: judgment text + ring flash are feedback
+           enough; the expanding ring sprites go) */
+        if (lightestQuality()) effects.length = 0;
         for (var ei = effects.length - 1; ei >= 0; ei--) {
           if (now - effects[ei].born >= 340) effects.splice(ei, 1);
         }
@@ -16356,7 +16401,7 @@
         ctx.fillRect(0, laneTop, W, horizonY + 78 - laneTop);
         }
         ctx.restore();
-        drawSpecialFx(now);
+        if (!lightestQuality()) drawSpecialFx(now);
       }
 
       /* Set pieces, drawn unclipped so the up pillar can reach the
@@ -16563,6 +16608,26 @@
         requestAnimationFrame(frame);
         var now = performance.now();
         frameCount++;
+        if (lastFrameAt) {
+          var fpsDelta = now - lastFrameAt;
+          if (fpsDelta > 0 && fpsDelta < 1000 &&
+              fpsDelta > fpsWindowWorst) fpsWindowWorst = fpsDelta;
+        }
+        if (!fpsWindowStart) fpsWindowStart = now;
+        fpsWindowFrames++;
+        if (now - fpsWindowStart >= 500) {
+          fpsValue = Math.round(
+            fpsWindowFrames * 1000 / (now - fpsWindowStart));
+          fpsFrameMs = (now - fpsWindowStart) / fpsWindowFrames;
+          fpsWorstMs = fpsWindowWorst;
+          fpsWindowStart = now; fpsWindowFrames = 0; fpsWindowWorst = 0;
+          if (typeof devMode !== "undefined" && devMode) {
+            var fpsEl = document.getElementById("devFps");
+            if (fpsEl) fpsEl.textContent = "FPS " + fpsValue +
+              " / " + fpsFrameMs.toFixed(1) + "ms / max " +
+              Math.round(fpsWorstMs) + "ms / q" + qualityTier;
+          }
+        }
         /* Frame watchdog: average real frame time plus a
            long-frame count, so a struggling device steps the
            quality tier down instead of playing through the lag.
@@ -16633,8 +16698,9 @@
            the 23 bulbs every fourth frame. */
         var inPlay = state === "playing" || state === "countin" ||
           state === "finale";
-        if (lightestQuality() ? frameCount % 4 === 0
-            : inPlay && qualityTier === 0 || frameCount % 2 === 0) {
+        if (!(lightestQuality() && inPlay) &&
+            (lightestQuality() ? frameCount % 4 === 0
+            : inPlay && qualityTier === 0 || frameCount % 2 === 0)) {
           updateLights(lightT, now);
         }
         updateChainGuide(songTime());
@@ -17333,6 +17399,8 @@
       function syncDevUi() {
         var badge = devEl("devBadge");
         if (badge) badge.hidden = !devMode;
+        var fpsEl = devEl("devFps");
+        if (fpsEl) fpsEl.hidden = !devMode;
         stage.classList.toggle("dev-on", devMode);
         var values = { hell: hellUnlocked(), guitar: guitarUnlocked(),
                        auto: devAutoplay, invincible: devInvincible };
@@ -17382,6 +17450,10 @@
             (titleBgm.muted ? "（ミュート）" : "") +
             " ・ 音声ctx：" + (actx ? actx.state : "未生成") +
             " ・ ボイス：" + (lastVoice ? lastVoice.id : "なし"),
+          "FPS：" + fpsValue + "（平均 " + fpsFrameMs.toFixed(1) +
+            "ms / 最悪 " + Math.round(fpsWorstMs) + "ms）" +
+            " ・ 画質ティア q" + qualityTier +
+            (isAndroid ? "（Android）" : ""),
           "オートプレイ " + (devAutoplay ? "ON" : "OFF") +
             " ・ 無敵 " + (devInvincible ? "ON" : "OFF") +
             (devAssistedRun &&

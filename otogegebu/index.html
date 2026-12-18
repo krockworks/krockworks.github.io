@@ -6432,7 +6432,11 @@
         { id: "donmai", name: "どんまい",
           hint: "ブーイングの数だけ、強くなれる",
           cond: "どんまい（Dランク完走）を通算100回",
-          test: function (c) { return c.stats.totalDonmai >= 100; } }
+          test: function (c) { return c.stats.totalDonmai >= 100; } },
+        { id: "makeinu", name: "負け犬",
+          hint: "500回負けても、ステージを降りない。それが負け犬の矜持",
+          cond: "どんまい（Dランク完走）を通算500回",
+          test: function (c) { return c.stats.totalDonmai >= 500; } }
       ];
       function titleById(id) {
         for (var i = 0; i < TITLES.length; i++) {

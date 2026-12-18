@@ -3208,6 +3208,18 @@
         position: absolute; inset: 0; width: 100%; height: 100%;
         object-fit: cover; pointer-events: none;
       }
+      /* Kill Me's lower body, cut from the room picture and laid
+         back over the rug (same full-frame size, so it lands
+         exactly on herself) with a soft shadow baked in: she
+         sits on the rug instead of the rug being masked around
+         her, which left a bright floor-coloured hole. Gear in
+         front of her (mic, guitars, effector) still draws over
+         this layer; the drums and keyboard behind her do too,
+         as they did over the picture. */
+      .room-killme {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; z-index: 2; pointer-events: none;
+      }
       /* Band gear: illustrated transparent sprites in the room
          picture's own style, placed by percentage in script and
          layered by each item's z (wall pieces behind, the mic
@@ -3254,20 +3266,10 @@
       }
       .gear-layers { position: relative; display: block; width: 100%; height: 100%; }
       .gear-layers .gear-img { position: absolute; }
-      /* The rug lies flat (squashed ellipse) under Kill Me: a
-         mask cuts her hips, legs and feet out of it so she
-         sits on the rug instead of under it. */
-      .gear-rug-room .gear-img {
-        object-fit: fill;
-        -webkit-mask-image:
-          radial-gradient(ellipse 16% 32% at 53% 15%, transparent 97%, #000 100%),
-          radial-gradient(ellipse 14% 26% at 39% 39%, transparent 97%, #000 100%);
-        -webkit-mask-composite: source-in;
-        mask-image:
-          radial-gradient(ellipse 16% 32% at 53% 15%, transparent 97%, #000 100%),
-          radial-gradient(ellipse 14% 26% at 39% 39%, transparent 97%, #000 100%);
-        mask-composite: intersect;
-      }
+      /* The rug lies flat (squashed ellipse) under Kill Me: the
+         whole ellipse is drawn and her cut-out lower body sits
+         on top of it (see .room-killme), so no hole is cut. */
+      .gear-rug-room .gear-img { object-fit: fill; }
       /* The wall of frames, hung over the picture. */
       .collection-wall { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
       .collection-item {
@@ -3872,7 +3874,7 @@
       }
       .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
     </style>
-  <script src="assets1.js?v=bf3f797d"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=d940ce13"></script></head>
+  <script src="assets1.js?v=bf3f797d"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=cecfeab2"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -4187,6 +4189,7 @@
             <div class="room-layout" id="roomLayout">
               <div class="room-scene" id="roomScene">
                 <img class="room-bg" id="roomBg" alt="紫グレーの壁の部屋で、床に座る黒フードのちびキルミー" draggable="false" />
+                <img class="room-killme" id="roomKillme" alt="" aria-hidden="true" draggable="false" />
                 <div id="roomItems"></div>
                 <div class="collection-wall" id="collectionWall"></div>
               </div>
@@ -5464,7 +5467,11 @@
          the same stat thresholds the room's earlier furniture
          used, so gear already earned stays earned. */
       var ROOM_KEY = "otogegebu.room.v1";
-      var ROOM_BG = window.__A["7013599e2c"];
+      var ROOM_BG = window.__A["35a7461113"];
+      /* Her lower body cut from the room picture, laid over the
+         rug so she sits on it (full literal path, like the gear
+         sprites, so the public export inlines it). */
+      var ROOM_KILLME = window.__A["f74d9307e2"];
       function loadRoomStats() {
         var stats = { plays: 0, clears: 0, fullCombos: 0, sRanks: 0 };
         try {
@@ -5536,8 +5543,8 @@
         keyboard_red: window.__A["0b294f4e80"],
         mic_skull: window.__A["006e32728a"],
         mic_vintage: window.__A["1f4763772e"],
-        rug_dark: window.__A["2da6a2f34f"],
-        rug_persian: window.__A["14a37bd177"],
+        rug_dark: window.__A["b420caefb3"],
+        rug_persian: window.__A["bdcb60f808"],
         speaker_black: window.__A["16cf0c0037"]
       };
       function gearImg(name, filter, style) {
@@ -5576,7 +5583,7 @@
         { id: "mic", name: "マイク", stat: "plays", need: 1,
           cond: "プレイ1回", pos: [12, 55.5, 23.5, 20.5], z: 9 },
         { id: "rug", name: "ラグ", stat: "plays", need: 2,
-          cond: "プレイ2回", pos: [11, 76.5, 78, 16], z: 1 },
+          cond: "プレイ2回", pos: [12, 76.8, 76, 15.6], z: 1 },
         { id: "cables", name: "ケーブル＆ケース", stat: "plays", need: 3,
           cond: "プレイ3回", pos: [0, 36.8, 16.5, 12], z: 1 },
         { id: "guitar", name: "ギター", stat: "clears", need: 1,
@@ -5747,8 +5754,8 @@
         return variantOf("frame:" + songId, FRAME_VARIANTS);
       }
       /* One piece drawn in a chosen finish. In the room the rug
-         gets the mask class that cuts Kill Me's silhouette out
-         of it, so she sits on it instead of under it. */
+         gets the class that stretches its ellipse flat; Kill
+         Me's cut-out layer sits on top of it. */
       function itemSvg(item, variant, uid) {
         variant = variant || itemVariant(item);
         var cls = "gear-art" +
@@ -5764,9 +5771,9 @@
          the gear behind it (or to nothing), so overlapping
          pieces each stay reachable where they are visible.
          Alpha is sampled from a cached offscreen copy of each
-         sprite; the rug's masked-out silhouette counts as
-         transparent too. Keyboard activation (detail 0) skips
-         the test entirely. */
+         sprite. On the rug, the patch Kill Me sits on counts as
+         hers, not the rug's. Keyboard activation (detail 0)
+         skips the test entirely. */
       var gearAlphaCache = {};
       function gearAlphaAt(img, clientX, clientY) {
         if (!img.naturalWidth) return true;
@@ -5825,12 +5832,12 @@
           if (id === "rug") {
             var u = (clientX - rect.left) / rect.width;
             var v = (clientY - rect.top) / rect.height;
-            var inHole = function (cx, cy, rx, ry) {
+            var onKillMe = function (cx, cy, rx, ry) {
               var dx = (u - cx) / rx, dy = (v - cy) / ry;
               return dx * dx + dy * dy < 1;
             };
-            if (inHole(0.53, 0.15, 0.16, 0.32) ||
-                inHole(0.39, 0.39, 0.14, 0.26)) continue;
+            if (onKillMe(0.53, 0.15, 0.16, 0.32) ||
+                onKillMe(0.39, 0.39, 0.14, 0.26)) continue;
           }
           var imgs = nodes[i].querySelectorAll(".gear-img");
           for (var j = 0; j < imgs.length; j++) {
@@ -6472,6 +6479,10 @@
       function renderCollection() {
         var bg = document.getElementById("roomBg");
         if (bg && !bg.getAttribute("src")) bg.src = ROOM_BG;
+        var killme = document.getElementById("roomKillme");
+        if (killme && !killme.getAttribute("src")) {
+          killme.src = ROOM_KILLME;
+        }
         var wall = document.getElementById("collectionWall");
         var owned = loadCollection();
         var songs = collectionSongs();

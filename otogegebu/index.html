@@ -2045,8 +2045,9 @@
       .rank-row .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
       /* The equipped title a record was registered with, under
          the name. Local rows carry it in the record itself;
-         online rows only ever show this device's own titles,
-         matched locally -- nothing extra is sent to Firestore. */
+         online rows carry it in the record's title field (older
+         records without one show no title, except this device's
+         own pre-title-field records, matched locally). */
       .rank-row .rank-title {
         display: block; font-size: 10px; font-weight: 900;
         letter-spacing: 0.06em; color: var(--gold);
@@ -3087,7 +3088,7 @@
       .variant-frame-preview img {
         display: block; width: 42px; height: 52px; object-fit: cover;
       }
-      .variant-name { font-size: 12.5px; font-weight: 900; letter-spacing: 0.04em; }
+      .variant-name { font-size: 11.5px; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap; }
       .variant-check {
         position: absolute; top: 6px; right: 6px;
         width: 21px; height: 21px; border-radius: 50%;
@@ -4479,7 +4480,7 @@
           "</svg>";
       }
       var ROOM_ITEMS = [
-        { id: "mic", name: "ドクロマイク", stat: "plays", need: 1,
+        { id: "mic", name: "マイク", stat: "plays", need: 1,
           cond: "プレイ1回", pos: [12.5, 59.5, 25, 30], z: 9,
           svg: '<svg viewBox="0 0 80 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
             '<ellipse cx="34" cy="166" rx="30" ry="5" fill="#241c30" opacity="0.55"/>' +
@@ -4551,7 +4552,7 @@
             '<ellipse cx="80" cy="150" rx="66" ry="6" fill="#241c30" opacity="0.5"/>' +
             '<path d="M36 64 L124 142 M124 64 L36 142" stroke="#241e30" stroke-width="7" stroke-linecap="round"/>' +
             '<path d="M20 146 H52 M108 146 H140" stroke="#241e30" stroke-width="6" stroke-linecap="round"/>' +
-            '<rect x="6" y="30" width="148" height="34" rx="6" fill="#241e30" stroke="#4a3a5e" stroke-width="2.4"/>' +
+            '<rect x="6" y="30" width="148" height="34" rx="6" fill="#2a2236" stroke="#4a3a5e" stroke-width="2.4"/>' +
             '<rect x="14" y="46" width="132" height="13" rx="2" fill="#e8e2d8"/>' +
             '<path d="M28 46 V59 M42 46 V59 M56 46 V59 M70 46 V59 M84 46 V59 M98 46 V59 M112 46 V59 M126 46 V59" stroke="#8d84a8" stroke-width="1.6"/>' +
             '<rect x="24" y="46" width="6" height="8" fill="#241c30"/><rect x="38" y="46" width="6" height="8" fill="#241c30"/>' +
@@ -4576,7 +4577,7 @@
             '<ellipse cx="106" cy="57" rx="18" ry="6" fill="#e8e2d8" stroke="#8d84a8" stroke-width="1.8"/>' +
             '<ellipse cx="46" cy="92" rx="21" ry="7" fill="#cfc6e8" stroke="#574a6e" stroke-width="2"/>' +
             '<circle cx="88" cy="126" r="39" fill="#241e30" stroke="#574a6e" stroke-width="3"/>' +
-            '<circle cx="88" cy="126" r="30" fill="#3a3049"/>' +
+            '<circle cx="88" cy="126" r="30" fill="#413654"/>' +
             '<circle cx="100" cy="138" r="8" fill="#17121f"/>' +
             '<path d="M58 104 L44 78 M112 100 L128 72" stroke="#d8c9a8" stroke-width="3" stroke-linecap="round"/></svg>' },
         { id: "wallguitars", name: "壁掛けギター", stat: "sRanks", need: 1,
@@ -4592,8 +4593,8 @@
             '<path d="M25.5 30 V138 M28.5 30 V138" stroke="#e8e2d8" stroke-width="0.9" opacity="0.85"/>' +
             '<rect x="69.5" y="26" width="7" height="66" rx="3" fill="#2c211c" stroke="#17121f" stroke-width="1.5"/>' +
             '<path d="M67 10 L80 10 L78 30 L69 30 Z" fill="#3a2a26" stroke="#17121f" stroke-width="1.5"/>' +
-            '<ellipse cx="73" cy="104" rx="16" ry="19" fill="#3a2a26" stroke="#17121f" stroke-width="2"/>' +
-            '<ellipse cx="73" cy="132" rx="21" ry="33" fill="#46332a" stroke="#17121f" stroke-width="2"/>' +
+            '<ellipse cx="73" cy="104" rx="16" ry="19" fill="#3d2c22" stroke="#17121f" stroke-width="2"/>' +
+            '<ellipse cx="73" cy="132" rx="21" ry="33" fill="#4a362a" stroke="#17121f" stroke-width="2"/>' +
             '<ellipse cx="73" cy="122" rx="12" ry="20" fill="#e8e2d8" opacity="0.9"/>' +
             '<rect x="64" y="102" width="18" height="6" rx="2" fill="#241c30"/>' +
             '<rect x="64" y="118" width="18" height="6" rx="2" fill="#241c30"/>' +
@@ -4608,8 +4609,8 @@
             '<path d="M22 4 L35 4 L33 26 L24 26 Z" fill="#e8e2d8" stroke="#17121f" stroke-width="1.6"/>' +
             '<circle cx="25" cy="9" r="2.2" fill="#8d84a8"/><circle cx="32" cy="9" r="2.2" fill="#8d84a8"/>' +
             '<circle cx="25" cy="17" r="2.2" fill="#8d84a8"/><circle cx="32" cy="17" r="2.2" fill="#8d84a8"/>' +
-            '<ellipse cx="28" cy="108" rx="17" ry="20" fill="#7a4a2c" stroke="#3d2412" stroke-width="2"/>' +
-            '<ellipse cx="28" cy="136" rx="21.5" ry="32" fill="#8a5a34" stroke="#3d2412" stroke-width="2"/>' +
+            '<ellipse cx="28" cy="108" rx="17" ry="20" fill="#c97a34" stroke="#3d2412" stroke-width="2"/>' +
+            '<ellipse cx="28" cy="136" rx="21.5" ry="32" fill="#a85a24" stroke="#3d2412" stroke-width="2"/>' +
             '<ellipse cx="28" cy="124" rx="10" ry="17" fill="#e8e2d8"/>' +
             '<rect x="19" y="112" width="18" height="6" rx="2" fill="#241c30"/>' +
             '<rect x="19" y="130" width="18" height="6" rx="2" fill="#241c30"/>' +
@@ -4663,17 +4664,35 @@
          Touching any gear, the rug or an artwork frame opens a
          picker of finishes. Gear finishes are recolourings of
          the same drawing (map: old colour -> new colour), the
-         rug has three drawings of its own, and frames swap
-         their moulding class. Choices are free once the piece
-         itself is earned, and are kept on this device beside
-         the collection record. */
+         rug has three drawings of its own, the vintage mic is
+         a drawing of its own (variant.svg), and frames swap
+         their moulding class. The alternate room illustration
+         (red keyboard, sunburst guitars, wine-red drums with a
+         white bass head, tweed combo, round silver mic) lives
+         here as finishes, not as a second background. Choices
+         are free once the piece itself is earned, and are kept
+         on this device beside the collection record. */
+      var VINTAGE_MIC_SVG =
+        '<svg viewBox="0 0 80 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
+        '<ellipse cx="34" cy="166" rx="30" ry="5" fill="#241c30" opacity="0.55"/>' +
+        '<path d="M52 48 C44 78 40 104 34 128 C31 143 36 154 30 164" fill="none" stroke="#191420" stroke-width="2"/>' +
+        '<path d="M28 148 L6 166 M28 148 L28 168 M28 148 L54 164" stroke="#241e30" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<rect x="25.5" y="68" width="5" height="84" rx="2.5" fill="#2c2538" stroke="#17121f" stroke-width="1.6"/>' +
+        '<path d="M28 76 L50 46" stroke="#574a6e" stroke-width="5.5" stroke-linecap="round"/>' +
+        '<path d="M39 40 Q54 58 69 40" fill="none" stroke="#3a3548" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="50" y="44" width="8" height="10" rx="2" fill="#3a3548" stroke="#17121f" stroke-width="1.6"/>' +
+        '<ellipse cx="54" cy="27" rx="15.5" ry="17.5" fill="#c9ccd4" stroke="#5e636e" stroke-width="2.2"/>' +
+        '<path d="M43 16 H65 M40.5 22 H67.5 M39.5 28 H68.5 M41 34 H67 M44.5 40 H63.5" stroke="#8a8f9a" stroke-width="1.9"/>' +
+        '<path d="M54 10.5 V43.5" stroke="#9aa0ab" stroke-width="1.6"/>' +
+        '<ellipse cx="48" cy="19" rx="4.5" ry="7" fill="#eef0f4" opacity="0.75"/></svg>';
       var ROOM_VARIANTS = {
         mic: [
           { id: "skull", name: "白ドクロ", map: {} },
           { id: "black", name: "黒ドクロ",
             map: { "#ddd6c9": "#3b3648", "#cfc6b4": "#2c2738" } },
           { id: "pink", name: "ピンクドクロ",
-            map: { "#ddd6c9": "#f3b8d0", "#cfc6b4": "#e58fb4" } }
+            map: { "#ddd6c9": "#f3b8d0", "#cfc6b4": "#e58fb4" } },
+          { id: "vintage", name: "ヴィンテージ", svg: VINTAGE_MIC_SVG }
         ],
         rug: [
           { id: "plain", name: "無地" },
@@ -4694,45 +4713,52 @@
           { id: "red", name: "赤",
             map: { "#2c2434": "#8e2434", "#26202e": "#a02a3c", "#c9a86a": "#e8e2d8" } },
           { id: "white", name: "白",
-            map: { "#2c2434": "#e8e2d8", "#26202e": "#dcd4c4", "#c9a86a": "#574a6e" } }
+            map: { "#2c2434": "#e8e2d8", "#26202e": "#dcd4c4", "#c9a86a": "#574a6e" } },
+          { id: "sunburst", name: "サンバースト",
+            map: { "#2c2434": "#d98a3d", "#26202e": "#a85a24", "#c9a86a": "#5e2f14" } }
         ],
         amp: [
           { id: "black", name: "黒", map: {} },
           { id: "tweed", name: "ツイード",
-            map: { "#211b2c": "#8a6a3d", "#1d1828": "#7a5c33", "#2c2538": "#a8844f",
-              "#cbb98f": "#e8d9ae", "#4a3a5e": "#5e4626" } },
+            map: { "#211b2c": "#9a743f", "#1d1828": "#8a6535", "#2c2538": "#7a5a34",
+              "#453759": "#a8844f", "#cbb98f": "#e8d9ae", "#4a3a5e": "#5e4626" } },
           { id: "white", name: "白",
             map: { "#211b2c": "#e6e0d4", "#1d1828": "#dcd4c4", "#2c2538": "#cfc6b4",
               "#cbb98f": "#3a3049", "#4a3a5e": "#8d84a8" } }
         ],
         keyboard: [
           { id: "black", name: "黒", map: {} },
-          { id: "white", name: "白", map: { "#241e30": "#e8e2d8" } },
+          { id: "white", name: "白", map: { "#2a2236": "#e8e2d8" } },
           { id: "red", name: "赤",
-            map: { "#241e30": "#8e2434", "#7fd4ff": "#ffd94d" } }
+            map: { "#2a2236": "#b02a34", "#7fd4ff": "#ffd94d" } }
         ],
         drums: [
           { id: "black", name: "黒紫", map: {} },
-          { id: "red", name: "赤",
-            map: { "#332a44": "#7e2233", "#3a3049": "#8e2434", "#241e30": "#4a1220" } },
+          { id: "red", name: "ワインレッド",
+            map: { "#332a44": "#6e1f30", "#3a3049": "#7e2438",
+              "#241e30": "#4a1220", "#413654": "#ece5d8" } },
           { id: "white", name: "白",
-            map: { "#332a44": "#dcd4c4", "#3a3049": "#e8e2d8", "#241e30": "#cfc6b4" } }
+            map: { "#332a44": "#dcd4c4", "#3a3049": "#e8e2d8",
+              "#241e30": "#cfc6b4", "#413654": "#f4efe4" } }
         ],
         wallguitars: [
           { id: "redbrown", name: "赤＆茶", map: {} },
           { id: "blackwhite", name: "黒＆白",
             map: { "#8e2434": "#26202e", "#a02a3c": "#2c2434",
-              "#3a2a26": "#574a6e", "#46332a": "#e8e2d8" } },
+              "#3a2a26": "#574a6e", "#3d2c22": "#574a6e", "#4a362a": "#e8e2d8" } },
           { id: "bluepink", name: "青＆ピンク",
             map: { "#8e2434": "#2c5c8a", "#a02a3c": "#3a74a8",
-              "#3a2a26": "#8e3a5e", "#46332a": "#c94f86" } }
+              "#3a2a26": "#8e3a5e", "#3d2c22": "#8e3a5e", "#4a362a": "#c94f86" } },
+          { id: "redgold", name: "赤＆ゴールド",
+            map: { "#8e2434": "#b02a34", "#a02a3c": "#c03440",
+              "#3d2c22": "#c9a83d", "#4a362a": "#d8b45e" } }
         ],
         bass: [
           { id: "sunburst", name: "サンバースト", map: {} },
           { id: "black", name: "黒",
-            map: { "#7a4a2c": "#26202e", "#8a5a34": "#2c2434" } },
+            map: { "#c97a34": "#26202e", "#a85a24": "#2c2434" } },
           { id: "red", name: "赤",
-            map: { "#7a4a2c": "#8e2434", "#8a5a34": "#a02a3c" } }
+            map: { "#c97a34": "#8e2434", "#a85a24": "#a02a3c" } }
         ],
         speakers: [
           { id: "black", name: "黒", map: {} },
@@ -4751,7 +4777,10 @@
           { id: "white", name: "白",
             map: { "#211b2c": "#e6e0d4", "#1d1828": "#dcd4c4", "#2c2538": "#cfc6b4" } },
           { id: "red", name: "赤",
-            map: { "#211b2c": "#6e2434", "#1d1828": "#5e1f2e", "#2c2538": "#7e2a3c" } }
+            map: { "#211b2c": "#6e2434", "#1d1828": "#5e1f2e", "#2c2538": "#7e2a3c" } },
+          { id: "tweed", name: "ツイード",
+            map: { "#211b2c": "#9a743f", "#1d1828": "#8a6535",
+              "#2c2538": "#7a5a34", "#332a44": "#e8d9ae" } }
         ]
       };
       var FRAME_VARIANTS = [
@@ -4800,6 +4829,7 @@
       function itemSvg(item, variant, uid) {
         variant = variant || itemVariant(item);
         if (item.id === "rug") return rugSvg(variant.id, uid || "room");
+        if (variant.svg) return variant.svg;
         var svg = item.svg, map = variant.map || {};
         var keys = Object.keys(map);
         keys.forEach(function (from, i) {
@@ -4862,11 +4892,13 @@
          outside a run (the logo-tapping title) waits in a
          pending list for the next result. The equipped title
          rides on the result screen and on high-score records:
-         local records carry it in the record itself, while
-         online records send nothing extra to Firestore (its
-         rules whitelist fields) -- this device simply
-         remembers which of its own online records wore which
-         title and paints it back on. */
+         local records carry it in the record itself, and online
+         records send it as the optional title field (the rules
+         allow it, up to 20 characters), so everyone's title
+         shows in the online list. Records registered before
+         the field existed have no title; this device still
+         remembers its own such records locally and paints
+         those back on. */
       var TITLES_KEY = "otogegebu.titles.v1";
       var TITLES = [
         { id: "nyubu", name: "入部届", hint: "まずは一曲、最後まで",
@@ -5113,19 +5145,6 @@
           if (data.pending.indexOf(title.id) < 0) {
             data.pending.push(title.id);
           }
-        }
-        saveTitleData(data);
-      }
-      /* Remember which title this device's own online record
-         wore, so the online list can paint it back locally.
-         Nothing about titles is ever sent to Firestore. */
-      function rememberOnlineTitle(docId, titleName) {
-        if (!docId || !titleName) return;
-        var data = loadTitleData();
-        data.onlineTitles[docId] = titleName;
-        var keys = Object.keys(data.onlineTitles);
-        while (keys.length > 60) {
-          delete data.onlineTitles[keys.shift()];
         }
         saveTitleData(data);
       }
@@ -8745,9 +8764,11 @@
             span.className = cell[0];
             span.textContent = cell[1];
             if (cell[0] === "rank-name") {
-              /* The title this record wore: stored in local
-                 records, remembered locally for this device's
-                 own online records, never sent to Firestore. */
+              /* The title this record wore: the record's own
+                 title (local record or online title field),
+                 falling back to this device's memory of its
+                 own pre-title-field online records. One span
+                 either way, never both. */
               var worn = en.title || onlineTitles[en.id];
               if (worn) {
                 var titleSpan = document.createElement("span");
@@ -8910,6 +8931,7 @@
             score: Number((f.score && f.score.integerValue) || 0),
             maxCombo: Number((f.maxCombo && f.maxCombo.integerValue) || 0),
             rank: (f.rank && f.rank.stringValue) || "",
+            title: (f.title && f.title.stringValue) || "",
             date: (f.createdAt && f.createdAt.timestampValue) || ""
           });
         });
@@ -8960,19 +8982,30 @@
       }
       function submitOnline(rec, name) {
         var docId = randomDocId();
+        /* The equipped title rides along as the optional title
+           field (rules: at most 20 characters; size() counts
+           UTF-16 units, so trim whole characters to fit).
+           No title equipped, no field at all -- the old record
+           shape, still accepted. */
+        var titleName = String(rec.titleName || "").trim();
+        while (titleName.length > 20) {
+          titleName = Array.from(titleName).slice(0, -1).join("");
+        }
         function attempt(scoreValue) {
+          var fields = {
+            name: { stringValue: name },
+            song: { stringValue: ONLINE_SONG[rec.song] },
+            difficulty: { stringValue: ONLINE_DIFF[rec.diff] },
+            score: { integerValue: String(scoreValue) },
+            maxCombo: { integerValue: String(Math.min(166, Math.max(0, Math.floor(rec.maxCombo)))) },
+            rank: { stringValue: rec.rank }
+          };
+          if (titleName) fields.title = { stringValue: titleName };
           var body = {
             writes: [{
               update: {
                 name: "projects/otogegebu-198df/databases/(default)/documents/scores/" + docId,
-                fields: {
-                  name: { stringValue: name },
-                  song: { stringValue: ONLINE_SONG[rec.song] },
-                  difficulty: { stringValue: ONLINE_DIFF[rec.diff] },
-                  score: { integerValue: String(scoreValue) },
-                  maxCombo: { integerValue: String(Math.min(166, Math.max(0, Math.floor(rec.maxCombo)))) },
-                  rank: { stringValue: rec.rank }
-                }
+                fields: fields
               },
               updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }],
               currentDocument: { exists: false }
@@ -9086,7 +9119,6 @@
         submitOnline(rec, name).then(function (sent) {
           rec.registering = false;
           registeredOnlineId = sent.id;
-          rememberOnlineTitle(sent.id, rec.titleName);
           delete onlineCache[rec.song + "|" + rec.diff];
           rankingMode = "online";
           pendingRecord = null;
@@ -13187,6 +13219,13 @@
           };
         },
         getState: function () { return state; },
+        /* Online ranking pieces, for intercepting the commit
+           body and painting parsed rows in automated checks. */
+        ranking: {
+          submitOnline: submitOnline,
+          parseOnlineDocs: parseOnlineDocs,
+          renderEntries: renderEntries
+        },
         countdown: function () {
           return {
             state: state, step: countdownStep,

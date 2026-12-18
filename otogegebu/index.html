@@ -434,21 +434,17 @@
       @media (prefers-reduced-motion: reduce) {
         .lh-eq, .lh-shard { animation: none; }
       }
-      /* Adaptive quality (JS frame-time watchdog): q1 stills the
-         purely decorative loops, q2 also drops the crystal layer
-         and the big background figure. q3 (below) is the Light
-         display mode the player picks on the title screen; the
-         watchdog alone never reaches it. */
-      #stage.q1 .lh-eq, #stage.q1 .lh-shard { animation-play-state: paused; }
-      #stage.q2 .lh-crystals, #stage.q2 .lh-bigkillme { display: none; }
-      #stage.q2 .lh-eq { animation-play-state: paused; }
+      /* Adaptive quality (JS frame-time watchdog): q1/q2 only
+         shed invisible paint cost (canvas resolution, glow,
+         particle counts, blend modes). They never hide a
+         decoration or freeze an animation -- that simplified
+         look is Light (q3, below), the display mode the player
+         picks on the title screen, and the watchdog alone
+         never reaches it. */
       /* Screen blending forces a backdrop readback for both side
          columns every frame; at q1+ the bulbs composite plainly
          (their gradients already fade to transparent). */
       #stage.q1 .lh-side { mix-blend-mode: normal; }
-      /* At q2 the crowd keeps bobbing as one layer of fans, but
-         the per-arm / per-glowstick animations rest. */
-      #stage.q2 .fan-arm, #stage.q2 .fan-glow { animation-play-state: paused; }
       /* q3 is the Light display mode, picked on the title screen
          by a player whose device lags -- never forced by the
          watchdog or the platform, so Normal is the default
@@ -1755,7 +1751,6 @@
         clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
         will-change: transform, opacity;
       }
-      #stage.q2 #thankYouBurst .thank-spark.full-only:nth-of-type(even) { display: none; }
       #thankYouBurst.show .thank-core {
         animation: thankZoom 3.2s cubic-bezier(0.16, 1.2, 0.3, 1) forwards;
       }
@@ -8984,11 +8979,11 @@
          Normal is the default on every device, Android included:
          the full show, with the frame watchdog in frame()
          stepping quality down within Normal when frames run
-         long (q1 halves canvas glow, caps particles, stills
-         decorative loops and drives bulbs at half rate; q2 also
-         drops the canvas resolution and the crystal/background
-         layers; weak hardware starts at q1). The watchdog never
-         demotes anyone into Light.
+         long (q1 halves canvas glow, caps particles and drives
+         bulbs at half rate; q2 also drops the canvas
+         resolution). Decorations stay visible and animated at
+         every Normal tier, and the watchdog never demotes
+         anyone into Light.
          Light (q3) is the player's own choice on the title
          screen for a device that still lags: the picture stays
          -- artwork, live house, crowd, animated dancers with a
@@ -9003,20 +8998,30 @@
       var isAndroid = /Android/i.test(navigator.userAgent || "") ||
         !!(navigator.userAgentData &&
            /Android/i.test(navigator.userAgentData.platform || ""));
-      var weakHardware =
-        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
-        (navigator.deviceMemory && navigator.deviceMemory <= 2);
-      var DISPLAY_KEY = "otogegebu.display.v1";
+      /* v2 key: a Light choice saved under v1 (from the era when
+         Light was forced on some devices, or a one-off test tap)
+         must not silently stick -- everyone starts in Normal
+         until they pick Light again, which saves under v2. The
+         old key is removed so it cannot resurface. Nothing
+         writes this key except the title-screen toggle. */
+      var DISPLAY_KEY = "otogegebu.display.v2";
       var displayMode = "normal";
       try {
-        if (window.localStorage &&
-            window.localStorage.getItem(DISPLAY_KEY) === "light") {
-          displayMode = "light";
+        if (window.localStorage) {
+          window.localStorage.removeItem("otogegebu.display.v1");
+          if (window.localStorage.getItem(DISPLAY_KEY) === "light") {
+            displayMode = "light";
+          }
         }
       } catch (e) {}
       function lightMode() { return displayMode === "light"; }
       var maxQualityTier = lightMode() ? 3 : 2;
-      var qualityTier = lightMode() ? 3 : weakHardware ? 1 : 0;
+      /* Normal always starts at full quality on every device;
+         no hardware guess pre-demotes it (iPhone Safari reports
+         few cores and was starting simplified). Only the frame
+         watchdog may step q1/q2 down, mid-song, and reset()
+         restores q0 for the next song. */
+      var qualityTier = lightMode() ? 3 : 0;
       function lightestQuality() { return qualityTier >= 3; }
       function particleCapFor() {
         return qualityTier >= 3 ? 0
@@ -9065,7 +9070,7 @@
       function setDisplayMode(mode, save) {
         displayMode = mode === "light" ? "light" : "normal";
         maxQualityTier = lightMode() ? 3 : 2;
-        qualityTier = lightMode() ? 3 : weakHardware ? 1 : 0;
+        qualityTier = lightMode() ? 3 : 0;
         applyQuality();
         syncDisplayToggle();
         /* The title loop is part of Normal; Light keeps the
@@ -11077,6 +11082,13 @@
         accents = 0; runEmptyTaps = 0;
         frameStats = { workMaxMs: 0, deltaMaxMs: 0, long: [] };
         frameSampleSum = 0; frameSampleCount = 0; frameLongCount = 0;
+        /* A watchdog demotion lasts one song only: Normal starts
+           every song back at full quality instead of staying
+           simplified for the rest of the session. */
+        if (!lightMode() && qualityTier !== 0) {
+          qualityTier = 0;
+          applyQuality();
+        }
         lastProgressStep = -1;
         devAssistedRun = devAutoplay || devInvincible;
         devMashNextAt = 0;
@@ -17172,10 +17184,8 @@
         /* Frame watchdog: average real frame time plus a
            long-frame count, so a struggling device steps the
            quality tier down instead of playing through the lag.
-           The first four seconds judge in short 20-frame windows
-           (a verdict inside the first second of play, and a
-           badly struggling device drops straight to its ceiling
-           tier in one step); after that, calmer 45-frame windows
+           Early play judges in short 20-frame windows; after
+           that, calmer 45-frame windows
            catch a song that gets heavy later. A handful of >34ms
            frames in one window (milestone hitches) counts too,
            even when the average still looks healthy. In Normal
@@ -17195,11 +17205,11 @@
               combo: combo, lanes: laneStage, tier: qualityTier
             });
           }
-          /* Grace for the count-in and the GO! instant: the first
-             paint and dancer decode happen during 3・2・1, and
-             the tier never rises again mid-song, so only the
-             first half second of play is excused. */
-          if (delta < 250 && watchT > 0.5) {
+          /* Grace for the count-in, the GO! instant and the
+             first dancer decode: none of those hitches say
+             anything about steady-state speed, so the first
+             1.5 seconds of play are excused. */
+          if (delta < 250 && watchT > 1.5) {
             frameSampleSum += delta;
             if (delta > 34) frameLongCount++;
             var windowFrames = watchT < 4 ? 20 : 45;
@@ -17208,12 +17218,15 @@
               var longInWindow = frameLongCount;
               var judgedFrames = frameSampleCount;
               frameSampleSum = 0; frameSampleCount = 0; frameLongCount = 0;
-              var severe = frameAvgMs > 26 ||
-                longInWindow >= Math.ceil(judgedFrames / 3);
-              if ((frameAvgMs > 18.5 ||
-                   longInWindow >= (judgedFrames < 45 ? 3 : 4)) &&
+              /* A healthy 60Hz phone averages ~16.7ms, so the
+                 bar sits well clear of that plus jitter, and
+                 demotion is one tier per judged window -- never
+                 a straight drop to the ceiling on one hitchy
+                 window. */
+              if ((frameAvgMs > 20 ||
+                   longInWindow >= (judgedFrames < 45 ? 4 : 6)) &&
                   qualityTier < maxQualityTier) {
-                qualityTier = severe ? maxQualityTier : qualityTier + 1;
+                qualityTier = qualityTier + 1;
                 applyQuality();
               }
             }

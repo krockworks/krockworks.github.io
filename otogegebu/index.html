@@ -2131,6 +2131,7 @@
       @media (prefers-reduced-motion: reduce) {
         .pick-btn.hell.denied { animation: none; }
       }
+      .pick-btn[hidden] { display: none !important; }
       .pick-btn.selected {
         color: #ffd3e6; border-color: rgba(255, 92, 200, 0.9);
         background: linear-gradient(130deg, rgba(255, 47, 150, 0.5), rgba(124, 58, 237, 0.45));
@@ -3583,6 +3584,45 @@
         #guitarJoinBurst.show .get-rays,
         #guitarJoinNote { animation: none; }
       }
+      /* New song added: vermilion shrine rays behind the framed
+         jacket, modelled on the Guitar join burst. */
+      #newSongBurst {
+        position: absolute; inset: 0; z-index: 25;
+        display: none; place-items: center; overflow: hidden;
+        background: radial-gradient(82% 58% at 50% 46%,
+          rgba(74, 16, 8, 0.76), rgba(10, 4, 12, 0.9) 68%);
+        cursor: pointer; touch-action: manipulation;
+      }
+      #newSongBurst.show { display: grid; animation: getFadeIn 0.3s ease-out; }
+      #newSongBurst .get-rays {
+        background: repeating-conic-gradient(from 0deg,
+          rgba(255, 92, 60, 0.44) 0deg 5deg, transparent 5deg 13deg,
+          rgba(255, 217, 77, 0.3) 13deg 18deg, transparent 18deg 26deg);
+      }
+      #newSongBurst.show .get-rays { animation: getRays 7s linear infinite; }
+      #newSongBurst.show .get-core {
+        animation: getZoom 0.72s cubic-bezier(0.16, 1.3, 0.3, 1) both;
+      }
+      .new-song-title { margin-bottom: 12px; }
+      #newSongBurst .get-frame img { height: min(40dvh, 340px); }
+      #newSongNote {
+        margin: 16px 0 2px; padding: 12px 18px; text-align: center;
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+        background: linear-gradient(150deg, rgba(84, 20, 10, 0.92), rgba(26, 8, 20, 0.92));
+        box-shadow: inset 0 0 0 1px rgba(255, 122, 80, 0.65);
+        animation: titleGetPop 0.55s cubic-bezier(0.16, 1.35, 0.3, 1) both;
+      }
+      #newSongNote[hidden] { display: none; }
+      .new-song-head {
+        margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.06em;
+        color: #ffe3d4;
+        text-shadow: 0 0 16px rgba(255, 92, 60, 0.9);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #newSongBurst.show .get-core,
+        #newSongBurst.show .get-rays,
+        #newSongNote { animation: none; }
+      }
 
       /* Character select cards. */
       .character-note {
@@ -4450,7 +4490,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=eaf626f6"></script><script src="assets2.js?v=760c84a0"></script><script src="assets3.js?v=07522117"></script><script src="assets4.js?v=f9ccbf59"></script><script src="assets5.js?v=6f6c5ba4"></script><script src="assets6.js?v=c8651f3b"></script></head>
+  <script src="assets1.js?v=eaf626f6"></script><script src="assets2.js?v=760c84a0"></script><script src="assets3.js?v=07522117"></script><script src="assets4.js?v=80242caf"></script><script src="assets5.js?v=f5ff520f"></script><script src="assets6.js?v=6f6c5ba4"></script><script src="assets7.js?v=c8651f3b"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -4546,6 +4586,17 @@
           <p class="get-tap">タップで閉じる</p>
         </div>
       </div>
+      <div id="newSongBurst" role="dialog" aria-label="新曲『とおりゃんせ』が追加されました">
+        <div class="get-rays" aria-hidden="true"></div>
+        <div class="get-core">
+          <p class="get-kicker">NEW SONG</p>
+          <p class="get-title new-song-title">新曲追加！</p>
+          <span class="gilt-frame get-frame"><span class="gilt-mat"><img id="newSongArtwork" alt="とおりゃんせのアートワーク（狐面と巫女装束のキルミー）" draggable="false" /></span></span>
+          <p class="get-song">⛩ とおりゃんせ</p>
+          <p class="get-sub">3曲クリア達成！ 楽曲選択に追加されました</p>
+          <p class="get-tap">タップで閉じる</p>
+        </div>
+      </div>
       <div id="mashFx" aria-hidden="true"></div>
       <div id="mashWrap" aria-hidden="true">
         <div id="mashTitle">連打！</div>
@@ -4617,6 +4668,8 @@
 137ノーツ</span></button>
                       <button class="pick-btn" type="button" data-song="zeta" aria-pressed="false"><span class="clear-marks" data-clear-marks="zeta" aria-hidden="true"></span><span class="pick-name">ZETA</span><span class="pick-sub" id="songSubZeta">BPM 200・1:15
 123ノーツ</span></button>
+                      <button class="pick-btn" type="button" data-song="toryanse" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="toryanse" aria-hidden="true"></span><span class="pick-name">とおりゃんせ</span><span class="pick-sub" id="songSubToryanse">BPM 137・1:15
+142ノーツ</span></button>
                     </div>
                   </div>
                   <button class="carousel-arrow next" id="songNextBtn" type="button" aria-label="次の曲">›</button>
@@ -4683,6 +4736,7 @@
                   <button class="pick-btn selected" type="button" data-score-song="alpha" aria-pressed="true"><span class="pick-name">alpha<span class="alpha-glyph">α</span></span><span class="pick-sub">krockworks・BPM 135</span></button>
                   <button class="pick-btn" type="button" data-score-song="killme" aria-pressed="false"><span class="pick-name">KILL Me BaBY</span><span class="pick-sub">krockworks・BPM 140</span></button>
                   <button class="pick-btn" type="button" data-score-song="zeta" aria-pressed="false"><span class="pick-name">ZETA</span><span class="pick-sub">krockworks・BPM 200</span></button>
+                  <button class="pick-btn" type="button" data-score-song="toryanse" aria-pressed="false" hidden><span class="pick-name">とおりゃんせ</span><span class="pick-sub">krockworks・BPM 137</span></button>
                 </div>
               </div>
               <div class="picker">
@@ -4747,7 +4801,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★★★</div></div>
-                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてCランク以上でクリアすると新キャラ『ギター』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
+                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてCランク以上でクリアすると新キャラ『ギター』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>初期3曲をすべてCランク以上でクリアすると、新曲が楽曲選択に追加されます。同じレーンをダカダカ連打する区間があります</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">HELL</div></div>
@@ -4884,6 +4938,10 @@
               <span class="get-banner-main" id="getBannerMain"></span>
               <span class="get-banner-sub" id="getBannerSub"></span>
             </span>
+          </div>
+          <div id="newSongNote" hidden>
+            <p class="new-song-head">新曲追加！『とおりゃんせ』</p>
+            <p class="hell-unlock-sub">3曲クリア達成！ 楽曲選択に追加されました</p>
           </div>
           <div id="guitarJoinNote" hidden>
             <p class="guitar-join-head">『ギター』参戦！</p>
@@ -5040,6 +5098,7 @@
             <p class="dev-group-head">解放</p>
             <button class="dev-toggle" type="button" data-dev="hell" aria-pressed="false"><span>HELL解放<small>即時反映。OFFでロック状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <button class="dev-toggle" type="button" data-dev="guitar" aria-pressed="false"><span>ギター解放<small>新キャラ『ギター』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
+            <button class="dev-toggle" type="button" data-dev="toryanse" aria-pressed="false"><span>新曲『とおりゃんせ』解放<small>初期3曲クリアで現れる新曲の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <div class="dev-btn-row">
               <button class="dev-btn" type="button" id="devUnlockTitlesBtn">全称号解放</button>
               <button class="dev-btn" type="button" id="devUnlockArtworkBtn">全アートワーク解放</button>
@@ -5381,6 +5440,56 @@
       var ZETA_LANES_4_TO = "-----1-------------1----2-------2-------------12-0---------2--2------2-1--------2----2-------12121-22-12121-1-----------2--";
       var ZETA_LANES_5 = "240134120131034131441020003102431410242321344332024413131402011413003144132432420213003424413323230012212121342024203020044";
       var ZETA_LANES_5_TO = "-----3-------------3----1-------2-------------23-2---------3--2------3-3--------0----1-------23232-11-12121-2-----------1--";
+
+      /* とおりゃんせ / krockworks — 75s chart (BPM 137, 142 notes:
+         120 taps, 5 trace holds, 17 slides of which 2 point up;
+         roles drum 87 / vocal 55). The audio is toryanse_75s.mp3,
+         the chorus-break-final-chorus segment. Same chart rules
+         as the other songs, plus the requested same-lane burst
+         sections (burst: true): eight 16th taps on one lane at
+         45.547-46.314s and again at 56.058-56.825s, the lane
+         staying put at every stage (left edge, then right edge),
+         so the finger hammers one spot — ダカダカダカダカ. EASY
+         thins each burst to its first tap. Hidden until the
+         three starting songs are all cleared (see
+         toryanseUnlocked). */
+      var TORYANSE_CHART = [
+        {"t":0.876,"l":0,"k":"tap","role":"drum","s":1.188},{"t":1.314,"l":1,"k":"tap","role":"drum","s":0.734},{"t":1.533,"l":0,"k":"tap","role":"drum","s":0.85},{"t":1.971,"l":1,"k":"tap","role":"vocal","s":1.311},{"t":2.19,"l":1,"k":"tap","role":"drum","s":1.387},
+        {"t":2.628,"l":1,"k":"tap","role":"vocal","s":0.833},{"t":2.847,"l":0,"k":"tap","role":"drum","s":1.311},{"t":3.066,"l":1,"k":"tap","role":"drum","s":1.393},{"t":3.504,"l":0,"k":"tap","role":"drum","s":0.932},{"t":3.504,"l":1,"k":"tap","role":"drum","s":0.932},
+        {"t":3.723,"l":1,"k":"tap","role":"vocal","s":1.025},{"t":3.942,"l":0,"k":"tap","role":"drum","s":1.326},{"t":4.161,"l":1,"k":"tap","role":"vocal","s":1.118},{"t":4.38,"l":0,"k":"tap","role":"drum","s":1.35},{"t":4.599,"l":1,"k":"tap","role":"vocal","s":1.024},
+        {"t":4.818,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.491},{"t":5.036,"l":1,"k":"tap","role":"vocal","s":0.977},{"t":5.255,"l":0,"k":"tap","role":"drum","s":1.451},{"t":5.255,"l":1,"k":"tap","role":"drum","s":1.451},{"t":5.474,"l":1,"k":"tap","role":"vocal","s":1.035},
+        {"t":5.693,"l":0,"k":"tap","role":"drum","s":1.251},{"t":5.912,"l":1,"k":"tap","role":"vocal","s":1.051},{"t":6.131,"l":0,"k":"tap","role":"drum","s":1.513},{"t":6.35,"l":1,"k":"tap","role":"vocal","s":0.946},{"t":6.569,"l":0,"k":"tap","role":"drum","s":1.262},
+        {"t":6.788,"l":1,"k":"tap","role":"drum","s":1.477},{"t":7.007,"l":0,"k":"tap","role":"drum","s":1.373},{"t":7.007,"l":1,"k":"tap","role":"drum","s":1.373},{"t":7.445,"l":0,"k":"tap","role":"drum","s":1.129},{"t":7.664,"l":1,"k":"tap","role":"vocal","s":1.037},
+        {"t":7.883,"l":0,"k":"tap","role":"drum","s":1.346},{"t":8.102,"l":1,"k":"tap","role":"vocal","s":1.069},{"t":8.321,"l":0,"k":"tap","role":"drum","s":1.063},{"t":8.54,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.096},{"t":8.759,"l":0,"k":"hold","d":3.504,"chainId":"trace-1","chainColor":"rainbow","trace":true,"traceEnd":12.263,"role":"vocal"},
+        {"t":10.511,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-1","chainColor":"rainbow","trace":true,"role":"vocal"},{"t":12.263,"l":0,"k":"tap","role":"drum","s":1.139},{"t":12.263,"l":1,"k":"tap","role":"drum","s":1.139},{"t":12.701,"l":1,"k":"tap","role":"drum","s":1.468},{"t":12.92,"l":0,"k":"tap","role":"drum","s":1.053},
+        {"t":13.139,"l":1,"k":"tap","role":"vocal","s":0.846},{"t":13.358,"l":0,"k":"tap","role":"drum","s":1.332},{"t":13.577,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.514},{"t":13.796,"l":0,"k":"tap","role":"drum","s":1.028},{"t":14.015,"l":0,"k":"tap","role":"drum","s":1.337},
+        {"t":14.015,"l":1,"k":"tap","role":"drum","s":1.337},{"t":14.453,"l":1,"k":"tap","role":"drum","s":1.24},{"t":14.672,"l":1,"k":"tap","role":"vocal","s":1.07},{"t":14.891,"l":0,"k":"tap","role":"drum","s":1.034},{"t":15.328,"l":1,"k":"tap","role":"drum","s":1.323},
+        {"t":15.766,"l":0,"k":"tap","role":"drum","s":1.11},{"t":15.766,"l":1,"k":"tap","role":"drum","s":1.11},{"t":15.985,"l":0,"k":"tap","role":"drum","s":1.06},{"t":16.204,"l":1,"k":"tap","role":"drum","s":0.868},{"t":16.423,"l":1,"k":"tap","role":"drum","s":1.232},
+        {"t":16.642,"l":0,"k":"tap","role":"drum","s":1.29},{"t":17.08,"l":0,"k":"tap","role":"drum","s":1.012},{"t":17.299,"l":1,"k":"tap","role":"drum","s":0.969},{"t":17.518,"l":0,"k":"tap","role":"drum","s":0.74},{"t":17.518,"l":1,"k":"tap","role":"drum","s":0.74},
+        {"t":18.175,"l":0,"k":"tap","role":"drum","s":1.083},{"t":18.394,"l":1,"k":"tap","role":"vocal","s":0.875},{"t":18.832,"l":1,"k":"tap","role":"vocal","s":0.634},{"t":19.051,"l":1,"k":"tap","role":"drum","s":1.624},{"t":19.27,"l":0,"k":"tap","role":"drum","s":0.765},
+        {"t":19.489,"l":0,"k":"tap","role":"drum","s":1.172},{"t":19.489,"l":1,"k":"tap","role":"vocal","s":1.172},{"t":19.708,"l":1,"k":"tap","role":"drum","s":0.811},{"t":20.146,"l":1,"k":"tap","role":"vocal","s":1.139},{"t":21.022,"l":0,"k":"slide","to":0,"dir":"up","role":"vocal","s":1.575},
+        {"t":21.679,"l":1,"k":"tap","role":"drum","s":1.191},{"t":22.336,"l":1,"k":"tap","role":"vocal","s":0.561},{"t":22.555,"l":1,"k":"tap","role":"drum","s":1.393},{"t":22.774,"l":1,"k":"hold","d":3.503,"chainId":"trace-2","chainColor":"rainbow","trace":true,"traceEnd":26.277,"role":"vocal"},{"t":24.526,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-2","chainColor":"rainbow","trace":true,"role":"vocal"},
+        {"t":26.277,"l":0,"k":"tap","role":"vocal","s":0.753},{"t":26.496,"l":1,"k":"tap","role":"vocal","s":0.875},{"t":26.715,"l":0,"k":"tap","role":"vocal","s":1.017},{"t":27.153,"l":1,"k":"tap","role":"vocal","s":0.842},{"t":28.029,"l":0,"k":"tap","role":"vocal","s":0.834},
+        {"t":28.467,"l":1,"k":"tap","role":"drum","s":0.888},{"t":29.124,"l":0,"k":"tap","role":"vocal","s":0.804},{"t":29.343,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.042},{"t":30.219,"l":1,"k":"tap","role":"drum","s":0.59},{"t":30.657,"l":0,"k":"tap","role":"vocal","s":0.797},
+        {"t":31.095,"l":1,"k":"tap","role":"drum","s":0.777},{"t":31.533,"l":0,"k":"tap","role":"drum","s":0.765},{"t":32.409,"l":0,"k":"tap","role":"drum","s":0.628},{"t":35.474,"l":1,"k":"tap","role":"vocal","s":0.647},{"t":35.693,"l":0,"k":"tap","role":"vocal","s":0.86},
+        {"t":35.912,"l":1,"k":"tap","role":"vocal","s":0.376},{"t":36.788,"l":0,"k":"hold","d":5.256,"chainId":"trace-3","chainColor":"rainbow","trace":true,"traceEnd":42.044,"rainbow":true,"role":"vocal"},{"t":38.102,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":39.416,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":40.73,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},
+        {"t":42.701,"l":1,"k":"tap","role":"drum","s":0.785},{"t":43.358,"l":1,"k":"tap","role":"drum","s":0.494},{"t":44.234,"l":0,"k":"tap","role":"drum","s":0.301},{"t":44.672,"l":0,"k":"tap","role":"drum","s":0.411},{"t":45.109,"l":0,"k":"tap","role":"drum","s":0.402},
+        {"t":45.547,"l":0,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":45.657,"l":0,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":45.766,"l":0,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":45.876,"l":0,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":45.985,"l":0,"k":"tap","role":"drum","s":1.0,"burst":true},
+        {"t":46.095,"l":0,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":46.204,"l":0,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":46.314,"l":0,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":46.423,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":0.997},{"t":46.642,"l":0,"k":"tap","role":"drum","s":0.681},
+        {"t":46.861,"l":0,"k":"tap","role":"drum","s":1.061},{"t":47.737,"l":1,"k":"tap","role":"drum","s":0.31},{"t":48.613,"l":1,"k":"tap","role":"drum","s":0.426},{"t":49.708,"l":0,"k":"tap","role":"vocal","s":0.615},{"t":49.927,"l":1,"k":"tap","role":"vocal","s":0.352},
+        {"t":50.803,"l":1,"k":"hold","d":3.504,"chainId":"trace-4","chainColor":"rainbow","trace":true,"traceEnd":54.307,"role":"vocal"},{"t":52.555,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-4","chainColor":"rainbow","trace":true,"role":"vocal"},{"t":55.182,"l":0,"k":"tap","role":"drum","s":0.483},{"t":55.62,"l":0,"k":"tap","role":"drum","s":0.361},{"t":56.058,"l":1,"k":"tap","role":"drum","s":1.0,"burst":true},
+        {"t":56.168,"l":1,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":56.277,"l":1,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":56.387,"l":1,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":56.496,"l":1,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":56.606,"l":1,"k":"tap","role":"drum","s":1.0,"burst":true},
+        {"t":56.715,"l":1,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":56.825,"l":1,"k":"tap","role":"drum","s":1.0,"burst":true},{"t":60.0,"l":1,"k":"tap","role":"vocal","s":0.593},{"t":60.438,"l":1,"k":"slide","to":1,"dir":"up","role":"vocal","s":0.841},{"t":61.314,"l":0,"k":"hold","d":5.255,"chainId":"trace-5","chainColor":"rainbow","trace":true,"traceEnd":66.569,"rainbow":true,"role":"vocal"},
+        {"t":62.628,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-5","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":63.942,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-5","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":65.255,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-5","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":67.664,"l":0,"k":"tap","role":"drum","s":0.63},{"t":67.883,"l":0,"k":"tap","role":"drum","s":0.893},
+        {"t":69.197,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.254},{"t":69.416,"l":1,"k":"tap","role":"vocal","s":0.937},{"t":69.635,"l":0,"k":"tap","role":"drum","s":0.367},{"t":71.825,"l":0,"k":"tap","role":"drum","s":0.36},{"t":72.263,"l":0,"k":"tap","role":"drum","s":0.34},
+        {"t":72.701,"l":1,"k":"tap","role":"vocal","s":0.602},{"t":73.139,"l":0,"k":"tap","role":"drum","s":0.404}
+      ];
+      var TORYANSE_LANES_3 = "0102120102102012102102010201020102000120102001210201021002010212001210212220102010210200102002021000000000002001201220022222222210020002200010";
+      var TORYANSE_LANES_3_TO = "---------------1-----------------1-1------1--------------------------0----1-------1---------111-------------1-------1-----------1-111--1------";
+      var TORYANSE_LANES_4 = "0213230213203123203213021302130213110231203102321302132013021323012320323221203120321301203112132010000000003102312220133333333321121102310120";
+      var TORYANSE_LANES_4_TO = "---------------1-----------------1-2------1--------------------------0----1-------1---------212-------------1-------1-----------2-212--1------";
+      var TORYANSE_LANES_5 = "0314340314304134304314031403140314110341304103431403143014031434013430434331304130431401304113143010000000004103413330144444444431131103410130";
+      var TORYANSE_LANES_5_TO = "---------------2-----------------2-2------2--------------------------0----2-------2---------222-------------2-------2-----------3-222--2------";
       /* HARD / HELL density: extra taps layered over the base
          chart, [time, lane@2, lane@3, lane@4, lane@5] -- one lane
          per lane stage, since a note freezes its stage at spawn
@@ -5449,6 +5558,29 @@
           [41.709,1,2,2,1],[41.784,0,1,3,2],[42.084,1,1,2,1],[42.834,1,0,1,0],[43.434,0,1,0,1],[47.034,1,2,3,0],[48.534,0,0,0,1],[50.034,0,1,0,1],
           [52.734,0,0,0,0],[53.184,1,1,2,3],[53.259,0,0,1,2],[53.634,1,2,3,4],[70.284,1,1,2,1],[70.359,0,0,1,0],[71.334,0,2,0,0],[73.809,0,0,1,2],
           [73.884,1,1,2,3]
+          ]
+        },
+        /* とおりゃんせ: offbeats and simultaneous partners over
+           the base chart, HELL adding 16th pickups; nothing
+           inside a trace tube, on a slide's moment, in the two
+           beats before a rainbow trace, or inside either
+           same-lane burst section. */
+        toryanse: {
+          hard: [
+          [0.876,1,2,3,4],[3.066,0,0,0,0],[4.38,1,2,3,4],[6.131,1,2,3,4],[7.883,1,2,3,4],[12.701,0,0,0,0],
+          [15.328,0,0,0,0],[16.642,1,2,3,4],[19.051,0,0,0,0],[20.584,0,2,3,1],[22.555,0,0,0,0],[27.591,0,1,0,0],
+          [29.781,0,0,0,2],[31.971,1,1,3,3],[33.941,1,2,3,4],[43.796,0,2,3,4],[47.299,0,2,3,4],[49.16,0,1,2,2],
+          [55.401,1,1,3,3],[58.413,0,1,1,3],[60.219,0,0,0,2],[68.54,0,1,3,1],[70.73,1,2,2,4],[72.044,1,1,3,3]
+          ],
+          hell: [
+          [0.876,1,2,3,4],[2.19,0,0,0,0],[3.066,0,0,0,0],[4.38,1,2,3,4],[5.145,0,2,0,2],[6.131,1,2,3,4],
+          [6.788,0,0,0,0],[7.883,1,2,3,4],[12.701,0,0,0,0],[13.358,1,2,3,4],[14.453,0,0,0,0],[15.328,0,0,0,0],
+          [15.985,1,2,3,4],[16.642,1,2,3,4],[17.409,0,1,1,3],[18.175,1,2,3,4],[19.051,0,0,0,0],[20.146,0,0,0,0],
+          [20.584,0,2,3,1],[21.679,0,0,0,0],[22.555,0,0,0,0],[26.387,1,1,2,4],[27.591,0,1,0,0],[28.795,0,2,3,4],
+          [29.781,0,0,0,2],[30.547,1,1,0,0],[31.204,0,0,2,2],[31.971,1,1,3,3],[33.941,1,2,3,4],[35.364,0,2,1,1],
+          [43.029,0,0,0,0],[43.796,0,2,3,4],[44.562,1,1,0,0],[47.299,0,2,3,4],[48.175,0,0,0,2],[49.16,0,1,2,2],
+          [50.365,0,0,1,1],[55.073,1,1,3,3],[55.401,1,1,3,3],[58.413,0,1,1,3],[60.219,0,0,0,2],[68.54,0,1,3,1],
+          [70.73,1,2,2,4],[72.044,1,1,3,3]
           ]
         }
       };
@@ -5551,6 +5683,27 @@
             { t: 74.434, dur: 1.2, finish: true }
           ],
           guide: { from: 11.734, head: 12.534, next: 13.734, until: 14.134, color: "#ff4fd8" }
+        },
+        toryanse: {
+          id: "toryanse", title: "とおりゃんせ", bpm: 137, audio: window.__A["81a3825ef0"],
+          /* Jacket art (fox mask and shrine-maiden outfit): the
+             mask sits in the upper centre, so the card crop
+             keeps it and the red bow in frame. Hidden from song
+             select until the starting three are all cleared. */
+          artwork: window.__A["df13ac0eaa"],
+          artworkBlur: window.__A["edab02dd5d"],
+          artworkScreen: window.__A["df13ac0eaa"],
+          wallpaper: window.__A["478094fe40"],
+          wallpaperSize: "720 × 1280",
+          artworkAlt: "とおりゃんせのアートワーク（狐面と巫女装束のキルミー）",
+          artworkPosition: "50% 30%",
+          artworkScreenPosition: "50% 32%",
+          artworkBrightness: 1.05,
+          mark: "⛩",
+          chart: TORYANSE_CHART, lanes3: TORYANSE_LANES_3, lanes3To: TORYANSE_LANES_3_TO,
+          lanes4: TORYANSE_LANES_4, lanes4To: TORYANSE_LANES_4_TO,
+          lanes5: TORYANSE_LANES_5, lanes5To: TORYANSE_LANES_5_TO,
+          guide: { from: 7.9, head: 8.759, next: 10.511, until: 10.95, color: "#ff5c3c" }
         }
       };
       /* srcIdx keeps a note's place in its song's lane strings even
@@ -5848,6 +6001,9 @@
       function syncSongArtwork() {
         document.querySelectorAll("[data-song]").forEach(function (btn) {
           var s = SONGS[btn.getAttribute("data-song")];
+          /* The hidden song's card stays bare (and its jacket
+             unloaded) until it is unlocked. */
+          if (s && s.id === "toryanse" && !toryanseUnlocked()) return;
           var has = !!(s && s.artwork);
           btn.classList.toggle("has-artwork", has);
           if (has && !btn.querySelector(".pick-artwork")) {
@@ -7300,7 +7456,9 @@
           frame.setAttribute("data-frame-variant", frameVariant(song.id).id);
           frame.setAttribute("aria-label", win
             ? song.title + "の額縁の種類を選ぶ・壁紙ダウンロード"
-            : song.title + "のアートワークの解放条件を見る");
+            : song.id === "toryanse" && !toryanseUnlocked()
+              ? "未解放の曲のアートワークの解放条件を見る"
+              : song.title + "のアートワークの解放条件を見る");
           frame.addEventListener("click", function () {
             openFramePicker(song);
           });
@@ -7432,11 +7590,17 @@
           variants = FRAME_VARIANTS;
           current = frameVariant(song.id);
           saveKey = "frame:" + song.id;
-          title.textContent = song.title + " の額縁";
+          /* The hidden song's frame keeps its secret: no title,
+             no jacket preview, until the song itself appears. */
+          var secret = song.id === "toryanse" && !toryanseUnlocked();
+          title.textContent = secret ? "？？？ の額縁"
+            : song.title + " の額縁";
           sub.textContent = unlocked
             ? "額縁の種類を選んでください（現在：" + current.name +
               "）\n壁紙ダウンロードもここからどうぞ"
-            : "解放条件：NORMAL以上でフルコンボ\n解放されると額縁の種類を選べます";
+            : secret
+              ? "解放条件：初期3曲すべてクリアで新曲追加、その曲をNORMAL以上でフルコンボ\n解放されると額縁の種類を選べます"
+              : "解放条件：NORMAL以上でフルコンボ\n解放されると額縁の種類を選べます";
           wallpaperBtn.hidden = !unlocked;
         }
         sub.style.whiteSpace = "pre-line";
@@ -7458,11 +7622,23 @@
             var mini = document.createElement("span");
             mini.className = "gilt-frame variant-frame-preview frame-var-" +
               variant.id;
-            var img = document.createElement("img");
-            img.src = variantTarget.song.artwork;
-            img.alt = "";
-            img.draggable = false;
-            mini.appendChild(img);
+            if (variantTarget.song.id === "toryanse" &&
+                !toryanseUnlocked()) {
+              var dark = document.createElement("span");
+              dark.className = "art-locked";
+              var q = document.createElement("span");
+              q.className = "locked-q";
+              q.setAttribute("aria-hidden", "true");
+              q.textContent = "？";
+              dark.appendChild(q);
+              mini.appendChild(dark);
+            } else {
+              var img = document.createElement("img");
+              img.src = variantTarget.song.artwork;
+              img.alt = "";
+              img.draggable = false;
+              mini.appendChild(img);
+            }
             preview.appendChild(mini);
           }
           var name = document.createElement("span");
@@ -7613,6 +7789,7 @@
       function buildPrefetchQueue() {
         var q = [{ url: CLEAR_BGM_SRC, media: true }];
         Object.keys(SONGS).forEach(function (id) {
+          if (id === "toryanse" && !toryanseUnlocked()) return;
           var sng = SONGS[id];
           if (!loadedAudio[sng.audio]) {
             q.push({ url: sng.audio, song: sng.audio, media: true });
@@ -7734,6 +7911,11 @@
         syncSongStartConfirm();
       }
       function applySelection() {
+        /* The hidden song cannot be selected before it appears. */
+        if (songId === "toryanse" && !toryanseUnlocked()) {
+          songId = "alpha";
+        }
+        syncSongVisibility();
         /* HELL is per song: carrying it onto a song whose HELL
            is still locked falls back to HARD. */
         if (difficulty === "HELL" && !hellUnlocked(songId)) {
@@ -7765,6 +7947,8 @@
           "BPM " + SONGS.killme.bpm + "・1:15\n" + chartFor("killme", difficulty).length + "ノーツ";
         document.getElementById("songSubZeta").textContent =
           "BPM " + SONGS.zeta.bpm + "・1:15\n" + chartFor("zeta", difficulty).length + "ノーツ";
+        document.getElementById("songSubToryanse").textContent =
+          "BPM " + SONGS.toryanse.bpm + "・1:15\n" + chartFor("toryanse", difficulty).length + "ノーツ";
         document.getElementById("chipBpm").textContent = song.bpm;
         document.getElementById("chipNotes").textContent = CHART.length;
         document.getElementById("chipLanes").textContent = d.lanesLabel;
@@ -8252,8 +8436,10 @@
       function characterClearDots(data, id) {
         var wrap = document.createElement("span");
         wrap.className = "character-clears";
-        var marks = { alpha: "α", killme: "♥", zeta: "ζ" };
-        GUITAR_SONGS.forEach(function (song) {
+        var marks = { alpha: "α", killme: "♥", zeta: "ζ", toryanse: "⛩" };
+        var dotSongs = toryanseUnlocked()
+          ? GUITAR_SONGS.concat(["toryanse"]) : GUITAR_SONGS;
+        dotSongs.forEach(function (song) {
           var dot = document.createElement("span");
           dot.className = "character-clear-dot" +
             (data.clears[id][song] ? " on" : "");
@@ -8528,6 +8714,179 @@
           showGuitarJoinBurst();
         }, delayMs || 1100);
         return "new";
+      }
+      /* ---------- hidden song: とおりゃんせ ----------
+         Clearing all three starting songs (rank C or better, any
+         difficulty — the same set that brings Guitar in) adds
+         『とおりゃんせ』 to song select as the fourth card. Until
+         then it does not appear there or on the scores screen,
+         its audio and jacket are never prefetched, and its
+         collection frame keeps the secret. Players who already
+         cleared the three unlock it from their existing records
+         (finished songs, title counters, local score rows) and
+         meet the 『新曲追加！』 burst once, at the title; the run
+         that completes the set gets it on the result screen,
+         queued behind the HELL / artwork bursts and ahead of
+         Guitar's join burst. The dev toggle can re-lock it
+         (locked wins over the records) for checking. */
+      var SONG_UNLOCK_KEY = "otogegebu.songUnlock.v1";
+      function loadSongUnlock() {
+        var data = { unlocked: false, announced: false, locked: false };
+        try {
+          var raw = window.localStorage &&
+            window.localStorage.getItem(SONG_UNLOCK_KEY);
+          var saved = raw ? JSON.parse(raw) : null;
+          if (saved && typeof saved === "object") {
+            data.unlocked = !!saved.unlocked;
+            data.announced = !!saved.announced;
+            data.locked = !!saved.locked;
+          }
+        } catch (e) {}
+        return data;
+      }
+      function saveSongUnlock(data) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(SONG_UNLOCK_KEY,
+              JSON.stringify(data));
+          }
+        } catch (e) {}
+      }
+      function initialSongsCleared() {
+        var finished = loadCharacterData().finishedSongs || {};
+        if (GUITAR_SONGS.every(function (id) {
+              return !!finished[id];
+            })) return true;
+        var cleared = loadTitleData().stats.clearedSongs || {};
+        if (GUITAR_SONGS.every(function (id) {
+              return !!cleared[id];
+            })) return true;
+        var scores = loadScores();
+        return GUITAR_SONGS.every(function (id) {
+          var byDiff = scores[id] || {};
+          return Object.keys(byDiff).some(function (diff) {
+            return (byDiff[diff] || []).some(function (en) {
+              return en && en.rank && en.rank !== "D";
+            });
+          });
+        });
+      }
+      function toryanseUnlocked() {
+        var data = loadSongUnlock();
+        if (data.locked) return false;
+        if (data.unlocked) return true;
+        if (initialSongsCleared()) {
+          data.unlocked = true;
+          saveSongUnlock(data);
+          return true;
+        }
+        return false;
+      }
+      /* Show / hide the fourth card everywhere it could appear,
+         rebuilding the carousel (cards + dots) when it flips. */
+      var songVisibilityCache = null;
+      function syncSongVisibility() {
+        var unlocked = toryanseUnlocked();
+        document.querySelectorAll(
+          '[data-song="toryanse"], [data-score-song="toryanse"]')
+          .forEach(function (btn) { btn.hidden = !unlocked; });
+        if (!unlocked && scoreSong === "toryanse") {
+          scoreSong = "alpha";
+        }
+        if (songVisibilityCache !== unlocked) {
+          songVisibilityCache = unlocked;
+          if (typeof songCards !== "undefined" && songCards) {
+            rebuildSongCarousel();
+          }
+          syncSongArtwork();
+          syncClearMarks();
+        }
+        return unlocked;
+      }
+      /* A bright shrine-bell fanfare over the clear BGM:
+         pentatonic steps up to a held top note with a shimmer. */
+      function playNewSongJingle() {
+        if (!actx || actx.state !== "running") return;
+        var t = actx.currentTime;
+        [[440.0, 0], [523.3, 0.1], [587.3, 0.2], [659.3, 0.3],
+         [880.0, 0.44]].forEach(function (n) {
+          var osc = actx.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.value = n[0];
+          osc.connect(envGain(0.12, t + n[1], 0.005, 0.75));
+          osc.start(t + n[1]);
+          osc.stop(t + n[1] + 0.82);
+          var shimmer = actx.createOscillator();
+          shimmer.type = "sine";
+          shimmer.frequency.value = n[0] * 2;
+          shimmer.connect(envGain(0.04, t + n[1], 0.004, 0.6));
+          shimmer.start(t + n[1]);
+          shimmer.stop(t + n[1] + 0.68);
+        });
+        logSound({ type: "new-song", lane: -1, source: "song-unlock" });
+      }
+      var newSongWaitTimer = 0, newSongHideTimer = 0;
+      function hideNewSong() {
+        clearTimeout(newSongWaitTimer);
+        clearTimeout(newSongHideTimer);
+        newSongWaitTimer = 0; newSongHideTimer = 0;
+        var burst = document.getElementById("newSongBurst");
+        if (burst) burst.classList.remove("show");
+      }
+      function showNewSongBurst() {
+        var burst = document.getElementById("newSongBurst");
+        var img = document.getElementById("newSongArtwork");
+        if (img && !img.getAttribute("src")) {
+          img.src = window.__A["df13ac0eaa"];
+        }
+        burst.classList.remove("show");
+        void burst.getBoundingClientRect();
+        burst.classList.add("show");
+        playNewSongJingle();
+        if (navigator.vibrate) {
+          try { navigator.vibrate([24, 40, 24, 40, 80]); } catch (e) {}
+        }
+        clearTimeout(newSongHideTimer);
+        newSongHideTimer = setTimeout(hideNewSong, 6200);
+      }
+      /* The 『新曲追加！』 announcement, once: on the result
+         screen of the run that completed the set, or at the
+         title for a player whose old records already qualify.
+         Marks itself announced so it never repeats. */
+      function settleNewSong(delayMs) {
+        if (!toryanseUnlocked()) return null;
+        var data = loadSongUnlock();
+        if (data.announced) return null;
+        data.announced = true;
+        saveSongUnlock(data);
+        syncSongVisibility();
+        var note = document.getElementById("newSongNote");
+        if (note && state === "result") {
+          note.hidden = false;
+          note.style.animation = "none";
+          void note.offsetWidth;
+          note.style.animation = "";
+        }
+        clearTimeout(newSongWaitTimer);
+        newSongWaitTimer = setTimeout(function () {
+          newSongWaitTimer = 0;
+          showNewSongBurst();
+        }, delayMs || 1200);
+        return "new";
+      }
+      function setDevToryanse(on) {
+        var data = loadSongUnlock();
+        data.unlocked = !!on;
+        data.locked = !on;
+        data.announced = !!on;
+        saveSongUnlock(data);
+        if (!on && songId === "toryanse") songId = "alpha";
+        syncSongVisibility();
+        if (state === "title" || state === "result") applySelection();
+        syncDevUi();
+        renderDevStatus();
+        devFlash(on ? "新曲『とおりゃんせ』を解放しました"
+          : "新曲『とおりゃんせ』をロックしました");
       }
       function setDevGuitar(on) {
         var data = loadCharacterData();
@@ -11424,7 +11783,9 @@
         if (name === "character") renderCharacterScreen();
         if (name === "scores") syncEquippedTitleDisplays();
         else closeArtworkViewer();
-        if (name !== "result" && name !== "title") hideGuitarJoin();
+        if (name !== "result" && name !== "title") {
+          hideGuitarJoin(); hideNewSong();
+        }
         if (name !== "result") { hideArtworkGet(); hideHellUnlock(); }
         if (name === "title" || name === "select" ||
             name === "scores" || name === "manual" ||
@@ -11466,8 +11827,11 @@
           triggerTitleVoice("title-return");
         }
         /* A player whose old records already clear all three
-           songs meets Guitar at the title. */
-        if (name === "title") settleGuitarJoin(700);
+           songs meets Guitar at the title, then the new song. */
+        if (name === "title") {
+          var guitarSettled = settleGuitarJoin(700);
+          settleNewSong(guitarSettled === "new" ? 7200 : 700);
+        }
       }
 
       /* ---------- 3・2・1・GO! countdown ----------
@@ -12060,6 +12424,7 @@
           titleNote.hidden = true;
         }
         document.getElementById("guitarJoinNote").hidden = true;
+        document.getElementById("newSongNote").hidden = true;
         var roomNote = document.getElementById("roomItemNote");
         if (f.newRoomItems && f.newRoomItems.length) {
           roomNote.textContent = "コレクションルームに「" +
@@ -12095,9 +12460,16 @@
            follows a breath later, on this side of the fade. */
         var artworkSettled = settleArtworkGet(
           f.full && f.cleared && !f.devAssisted);
-        /* The run that completes the three-song set brings
-           Guitar in, queued behind the bursts above. */
-        settleGuitarJoin(hellSettled === "new" ? 12800
+        /* The run that completes the three-song set adds the
+           new song and brings Guitar in, queued behind the
+           bursts above: HELL, artwork, 『新曲追加！』, Guitar. */
+        var newSongDelay = artworkSettled === "new"
+          ? (hellSettled === "new" ? 12800 : 7000)
+          : hellSettled === "new" ? 7000 : 1200;
+        var newSongSettled = settleNewSong(newSongDelay);
+        settleGuitarJoin(newSongSettled === "new"
+          ? newSongDelay + 6500
+          : hellSettled === "new" ? 12800
           : artworkSettled === "new" ? 7000 : 1200);
       }
 
@@ -12255,7 +12627,7 @@
       var ONLINE_CHAR_KEY = "otogegebu.onlineChars.v1";
       var FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/otogegebu-198df/databases/(default)/documents";
       var FIRESTORE_KEY = "AIzaSyDGn-BUBmE-qmoYqUtViMF6z_IbSCmkqRY";
-      var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta" };
+      var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta", toryanse: "toryanse" };
       var ONLINE_DIFF = { EASY: "easy", NORMAL: "normal", HARD: "hard", HELL: "hell" };
       var ONLINE_SCORE_CAP = 100000000; // ceiling in the published rules
       var rankingMode = "online";       // online | local
@@ -17050,8 +17422,15 @@
           else updateCarouselVisuals();
         }, 120);
       }
-      (function initSongCarousel() {
+      /* The visible cards and their dots, rebuilt when the
+         hidden song appears (or the dev toggle re-locks it):
+         a hidden card is out of the row, the dots and every
+         nearest / arrow calculation. */
+      function rebuildSongCarousel() {
+        songCards = Array.prototype.slice.call(
+          document.querySelectorAll("#songTrack [data-song]:not([hidden])"));
         var dots = document.getElementById("songDots");
+        dots.innerHTML = "";
         songCards.forEach(function (card, i) {
           var dot = document.createElement("button");
           dot.type = "button";
@@ -17063,8 +17442,22 @@
             selectSongIndex(i, true);
           });
           dots.appendChild(dot);
+        });
+        syncCarouselChrome(carouselIndex());
+        if (menuScreen === "select") {
+          requestAnimationFrame(function () {
+            centerSongCarousel(false);
+          });
+        }
+      }
+      (function initSongCarousel() {
+        rebuildSongCarousel();
+        document.querySelectorAll("#songTrack [data-song]")
+          .forEach(function (card) {
           card.addEventListener("click", function () {
             if (carouselSuppressClick) return;
+            var i = songCards.indexOf(card);
+            if (i < 0) return;
             /* The centred, selected card asks first; any other
                card (a neighbour, or the selected one still
                off-centre mid-swipe) only centres and selects,
@@ -17075,7 +17468,7 @@
               selectSongIndex(i, true);
             }
           });
-        });
+          });
         document.getElementById("songPrevBtn")
           .addEventListener("click", function () { stepSongCarousel(-1); });
         document.getElementById("songNextBtn")
@@ -17356,6 +17749,7 @@
         closeRoomCharPicker();
       });
       document.getElementById("guitarJoinBurst").addEventListener("click", hideGuitarJoin);
+      document.getElementById("newSongBurst").addEventListener("click", hideNewSong);
       applyDancerCharacter();
       applyRoomCharacter();
       syncClearMarks();
@@ -17501,6 +17895,7 @@
         if (fpsEl) fpsEl.hidden = !devMode;
         stage.classList.toggle("dev-on", devMode);
         var values = { hell: hellAllUnlocked(), guitar: guitarUnlocked(),
+                       toryanse: toryanseUnlocked(),
                        auto: devAutoplay, invincible: devInvincible };
         document.querySelectorAll("[data-dev]").forEach(function (btn) {
           var on = !!values[btn.getAttribute("data-dev")];
@@ -17661,11 +18056,14 @@
       function devResetProgress() {
         try {
           [HELL_KEY, COLLECTION_KEY, ROOM_KEY, VARIANT_KEY,
-           TITLES_KEY, SCORE_KEY, CHAR_KEY].forEach(function (key) {
+           TITLES_KEY, SCORE_KEY, CHAR_KEY,
+           SONG_UNLOCK_KEY].forEach(function (key) {
             if (window.localStorage) window.localStorage.removeItem(key);
           });
         } catch (e) {}
         hellSongsCache = {}; hellLockedCache = false;
+        if (songId === "toryanse") songId = "alpha";
+        songVisibilityCache = null;
         pendingRecord = null;
         registeredEntryId = null;
         registeredOnlineId = null;
@@ -17920,6 +18318,9 @@
             setDevGuitar(!guitarUnlocked());
             syncDevUi();
             renderDevStatus();
+          }
+          else if (kind === "toryanse") {
+            setDevToryanse(!toryanseUnlocked());
           }
           else if (kind === "auto") setDevAutoplay(!devAutoplay);
           else if (kind === "invincible") {
@@ -18499,6 +18900,9 @@
         openDevPanel: openDevPanel,
         closeDevPanel: closeDevPanel,
         setDevHell: setDevHell,
+        setDevToryanse: setDevToryanse,
+        toryanseUnlocked: toryanseUnlocked,
+        settleNewSong: settleNewSong,
         setDevAutoplay: setDevAutoplay,
         setDevInvincible: setDevInvincible,
         devSkip: devSkip,
@@ -18556,6 +18960,20 @@
             "All 3 songs cleared! Choose Guitar under CHARACTER on the title screen",
           "3曲クリア達成！ タイトルの「キャラクター」で選べるようになりました":
             "All 3 songs cleared! Guitar can now be chosen under CHARACTER on the title screen",
+          "新曲『とおりゃんせ』が追加されました": "A new song, とおりゃんせ, has been added",
+          "新曲追加！": "NEW SONG!",
+          "新曲追加！『とおりゃんせ』": "NEW SONG! とおりゃんせ",
+          "3曲クリア達成！ 楽曲選択に追加されました":
+            "All 3 songs cleared! Added to song select",
+          "とおりゃんせのアートワーク（狐面と巫女装束のキルミー）":
+            "とおりゃんせ artwork (Kill Me in a fox mask and shrine-maiden outfit)",
+          "未解放の曲のアートワークの解放条件を見る":
+            "See how to unlock the hidden song's artwork",
+          "？？？ の額縁": "??? frame",
+          "解放条件：初期3曲すべてクリアで新曲追加、その曲をNORMAL以上でフルコンボ\n解放されると額縁の種類を選べます":
+            "Unlock: clear all 3 starting songs to add the new song, then full-combo it on NORMAL or above\nOnce unlocked, you can choose its frame style",
+          "初期3曲をすべてCランク以上でクリアすると、新曲が楽曲選択に追加されます。同じレーンをダカダカ連打する区間があります":
+            "Clear all 3 starting songs with rank C or better and a new song joins song select. It has sections where you hammer one lane over and over.", 
           "連打！": "MASH!",
           "回": "",
           "◀ 左": "◀ LEFT", "右 ▶": "RIGHT ▶", "左": "LEFT", "右": "RIGHT",

@@ -248,7 +248,10 @@
         display: flex; flex-direction: column; align-items: center;
         justify-content: space-between;
         pointer-events: none;
-        mix-blend-mode: screen;
+        /* No screen blend: it forced a backdrop readback of both
+           columns every frame over the changing canvas, and the
+           bulbs' gradients already fade to transparent over the
+           dark room, so plain compositing reads the same. */
       }
       .lh-side::before {
         content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
@@ -441,10 +444,6 @@
          look is Light (q3, below), the display mode the player
          picks on the title screen, and the watchdog alone
          never reaches it. */
-      /* Screen blending forces a backdrop readback for both side
-         columns every frame; at q1+ the bulbs composite plainly
-         (their gradients already fade to transparent). */
-      #stage.q1 .lh-side { mix-blend-mode: normal; }
       /* q3 is the Light display mode, picked on the title screen
          by a player whose device lags -- never forced by the
          watchdog or the platform, so Normal is the default
@@ -4527,13 +4526,13 @@
            at which that dancer joins (centre first, then alternating
            wings). Alternating slots are mirrored. -->
       <div id="dancerTroupe" data-count="1" aria-hidden="true">
-        <div class="dancer-slot flip" data-rank="6"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot" data-rank="4"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot flip" data-rank="2"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot on" data-rank="1"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot flip" data-rank="3"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot" data-rank="5"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
-        <div class="dancer-slot flip" data-rank="7"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
+        <div class="dancer-slot flip" data-rank="6"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot" data-rank="4"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="2"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot on" data-rank="1"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="3"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot" data-rank="5"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="7"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" decoding="async" /></span></div>
       </div>
       <canvas id="game"></canvas>
       <div class="lh-side left" aria-hidden="true"></div>
@@ -4931,7 +4930,7 @@
       <!-- Result -->
       <section id="resultScreen" class="overlay">
         <div class="sheet center-sheet">
-          <img class="result-dancer" src="" data-asset-src="4cbe38a5b1" alt="" aria-hidden="true" draggable="false" />
+          <img class="result-dancer" src="" data-asset-src="4cbe38a5b1" alt="" aria-hidden="true" draggable="false" decoding="async" />
           <p class="kicker">RESULT</p>
           <h2 class="result-title">オトゲゲ部</h2>
           <p class="result-song" id="resultSong">alpha — krockworks（1:15）・NORMAL・166ノーツ</p>
@@ -8341,12 +8340,22 @@
          per hit and milestones up to 92, and fresh objects each
          time fed the GC work that landed as a mid-song hitch. */
       var particlePool = [];
+      var particleColorIds = {}, particleColors = [];
       function allocParticle(x, y, vx, vy, born, life, color, size) {
         var p = particlePool.pop() || {};
         p.x = x; p.y = y; p.vx = vx; p.vy = vy;
         p.born = born; p.life = life; p.color = color; p.size = size;
+        if (particleColorIds[color] === undefined) {
+          particleColorIds[color] = particleColors.length;
+          particleColors.push(color);
+        }
+        p.colorId = particleColorIds[color];
         particles.push(p);
       }
+      /* Reused draw buckets: particles batch by colour x alpha
+         step, so ~170 sparks cost a dozen fills, not 170
+         beginPath/arc/fill rounds. */
+      var particleBuckets = [];
       function trimFx() {
         if (particles.length > particleCap) {
           var dropped = particles.splice(0, particles.length - particleCap);
@@ -8542,14 +8551,21 @@
            only caps how many clones join (dancerCapFor). */
         var src = CHARACTERS[id].dance;
         el.troupe.classList.toggle("guitar", id === "guitar");
-        el.dancerSlots.forEach(function (slot) {
+        el.dancerSlots.forEach(function (slot, slotIdx) {
           var img = slot.querySelector(".dancer-img");
           if (!img) return;
           if (img.getAttribute("src") !== src) {
             img.src = src;
           } else if (restart) {
+            /* Centre dancer back at once, the clones one by one
+               across the count-in: restarting all seven animated
+               WebPs in one frame stacked their decodes into the
+               GO! hitch. Same URL throughout, so the clones share
+               the one decoded animation where the browser allows. */
             img.removeAttribute("src");
-            requestAnimationFrame(function () { img.src = src; });
+            var delay = slot.getAttribute("data-rank") === "1"
+              ? 0 : 60 + slotIdx * 55;
+            setTimeout(function () { img.src = src; }, delay);
           }
         });
         var resultDancer = document.querySelector(".result-dancer");
@@ -9122,8 +9138,13 @@
       function lightestQuality() { return qualityTier >= 3; }
       function particleCapFor() {
         return qualityTier >= 3 ? 0
-          : qualityTier >= 2 ? 80 : qualityTier >= 1 ? 120 : 240;
+          : qualityTier >= 2 ? 64 : qualityTier >= 1 ? 100 : 170;
       }
+      /* Tier the watchdog had to learn on this device this
+         session: the next song starts there instead of paying
+         the same laggy opening again. Picking Normal on the
+         title screen clears it (setDisplayMode). */
+      var learnedTier = 0;
       /* Animated-WebP dancers keep dancing in Light; the troupe
          cap drops so fewer clones decode/composite at once. */
       function dancerCapFor() { return lightestQuality() ? 3 : 7; }
@@ -9143,6 +9164,7 @@
          work inside frame() and every long frame's song position /
          combo, so a stutter report can be pinned to a moment. */
       var frameStats = { workMaxMs: 0, deltaMaxMs: 0, long: [] };
+      var lastDrawAt = 0, canvasCleared = false;
       function syncQualityClasses() {
         stage.classList.toggle("q1", qualityTier >= 1);
         stage.classList.toggle("q2", qualityTier >= 2);
@@ -9167,6 +9189,7 @@
       function setDisplayMode(mode, save) {
         displayMode = mode === "light" ? "light" : "normal";
         maxQualityTier = lightMode() ? 3 : 2;
+        learnedTier = 0;
         qualityTier = lightMode() ? 3 : 0;
         applyQuality();
         applyDancerCharacter();
@@ -9201,13 +9224,14 @@
       var canvasDpr = 0;
       var laneBgKey = "", laneBgCanvas = null;
       function resize() {
-        /* 1.5x is plenty for glow-heavy art and cuts canvas pixels
-           by 44% vs 2x on a 3x phone; q1 eases to 1.3x and q2 to
-           1.15x, so a tier step actually sheds fill rate. Light
-           (q3) renders the canvas at 1.0x outright. */
+        /* 1.3x is plenty for glow-heavy art (notes and rings are
+           baked sprites, labels bake at 2x) and cuts canvas
+           pixels by 25% vs the old 1.5x on a 3x phone; q1 eases
+           to 1.2x and q2 to 1.08x, so a tier step actually sheds
+           fill rate. Light (q3) renders at 1.0x outright. */
         var dpr = Math.min(window.devicePixelRatio || 1,
           qualityTier >= 3 ? 1
-          : qualityTier >= 2 ? 1.15 : qualityTier >= 1 ? 1.3 : 1.5);
+          : qualityTier >= 2 ? 1.08 : qualityTier >= 1 ? 1.2 : 1.3);
         var newW = stage.clientWidth, newH = stage.clientHeight;
         var pxW = Math.round(newW * dpr), pxH = Math.round(newH * dpr);
         /* Reallocating the canvas (even to the same size) clears it
@@ -10822,14 +10846,19 @@
            the milestone frame that also bursts, jumps and splits
            the lanes. Their start times are unchanged; a batch
            that runs late just starts its earliest claps at once. */
+        /* Fewer hands on a device the watchdog already demoted:
+           the roar reads the same, the node count does not. */
+        var clapTotal = Math.round(spec.claps *
+          (qualityTier >= 3 ? 0.5 : qualityTier >= 2 ? 0.6
+           : qualityTier >= 1 ? 0.8 : 1));
         var clapToken = { cancelled: false, timer: 0 };
         var clapIndex = 0;
         var scheduleClaps = function () {
           if (clapToken.cancelled) return;
-          var batchEnd = Math.min(spec.claps, clapIndex + 24);
+          var batchEnd = Math.min(clapTotal, clapIndex + 12);
           for (; clapIndex < batchEnd; clapIndex++) {
             var c = clapIndex;
-            var at = t + 0.02 + (c < spec.claps * 0.28
+            var at = t + 0.02 + (c < clapTotal * 0.28
               ? Math.random() * Math.min(0.45, dur * 0.3)
               : Math.random() * dur * 0.92);
             at = Math.max(at, actx.currentTime + 0.01);
@@ -10846,8 +10875,8 @@
             clap.stop(at + 0.14);
             sources.push(clap);
           }
-          if (clapIndex < spec.claps) {
-            clapToken.timer = setTimeout(scheduleClaps, 24);
+          if (clapIndex < clapTotal) {
+            clapToken.timer = setTimeout(scheduleClaps, 16);
           }
         };
         scheduleClaps();
@@ -11180,11 +11209,13 @@
         accents = 0; runEmptyTaps = 0;
         frameStats = { workMaxMs: 0, deltaMaxMs: 0, long: [] };
         frameSampleSum = 0; frameSampleCount = 0; frameLongCount = 0;
-        /* A watchdog demotion lasts one song only: Normal starts
-           every song back at full quality instead of staying
-           simplified for the rest of the session. */
-        if (!lightMode() && qualityTier !== 0) {
-          qualityTier = 0;
+        /* A watchdog demotion carries to the next song this
+           session (learnedTier): restarting at q0 made a lagging
+           phone pay the same hitchy opening every song. The
+           tiers only shed invisible paint, and picking Normal
+           on the title screen clears the lesson. */
+        if (!lightMode() && qualityTier !== learnedTier) {
+          qualityTier = learnedTier;
           applyQuality();
         }
         lastProgressStep = -1;
@@ -11235,9 +11266,16 @@
         var root = notes[n.traceRootIdx];
         if (root && root.traceSecured) return false;
         if (root && root.traceBroken) return true;
-        for (var i = 0; i < notes.length; i++) {
-          var m = notes[i];
-          if (m.chainId === n.chainId && m.state === "done" && m.judgment === "MISS") return true;
+        /* Scan only this chain's members (draw asks per tube
+           per frame; the whole chart scan was ~200 checks), and
+           remember a broken verdict on the root. */
+        var group = chainGroup(n);
+        for (var i = 0; i < group.length; i++) {
+          var m = group[i];
+          if (m.state === "done" && m.judgment === "MISS") {
+            if (root) root.traceBroken = true;
+            return true;
+          }
         }
         return false;
       }
@@ -16010,6 +16048,73 @@
         return spr;
       }
 
+
+      /* Baked radial glow sprite per colour set: the combo pulse
+         and hold flash used to build a radial gradient (and pay
+         its fill) every frame they showed. Stops carry their own
+         alpha; the caller fades with globalAlpha and stretches
+         the sprite to the ellipse it needs. */
+      var glowSprites = {};
+      function radialGlowSprite(key, stops) {
+        if (glowSprites[key]) return glowSprites[key];
+        var S = 256, cv = document.createElement("canvas");
+        cv.width = S; cv.height = S;
+        var g2 = cv.getContext("2d");
+        var grad = g2.createRadialGradient(S/2, S/2, 4, S/2, S/2, S/2);
+        stops.forEach(function (st) { grad.addColorStop(st[0], st[1]); });
+        g2.fillStyle = grad;
+        g2.fillRect(0, 0, S, S);
+        glowSprites[key] = cv;
+        return cv;
+      }
+      /* Unit gradients for slide shafts / the up pillar: built
+         once per colour in 0..1 space, then mapped onto the
+         shaft with a transform inside a clip, instead of a new
+         gradient object per note per frame. */
+      var unitGrads = {};
+      function unitGradient(key, horizontal, stops) {
+        if (unitGrads[key]) return unitGrads[key];
+        var grad = horizontal
+          ? ctx.createLinearGradient(0, 0, 1, 0)
+          : ctx.createLinearGradient(0, 0, 0, 1);
+        stops.forEach(function (st) { grad.addColorStop(st[0], st[1]); });
+        unitGrads[key] = grad;
+        return grad;
+      }
+      /* Rainbow disc for the trace head, baked once (conic where
+         available, wedges otherwise) and rotated at draw time,
+         instead of a conic gradient per frame. */
+      var rainbowDisc = null;
+      function rainbowDiscSprite() {
+        if (rainbowDisc) return rainbowDisc;
+        var S = 192, cv = document.createElement("canvas");
+        cv.width = S; cv.height = S;
+        var g2 = cv.getContext("2d");
+        if (g2.createConicGradient) {
+          var cg = g2.createConicGradient(0, S/2, S/2);
+          RAINBOW_PALETTE.forEach(function (col, i) {
+            cg.addColorStop(i / (RAINBOW_PALETTE.length - 1), col);
+          });
+          g2.fillStyle = cg;
+          g2.beginPath();
+          g2.arc(S/2, S/2, S/2, 0, Math.PI * 2);
+          g2.fill();
+        } else {
+          RAINBOW_PALETTE.forEach(function (col, i) {
+            g2.fillStyle = col;
+            g2.beginPath();
+            g2.moveTo(S/2, S/2);
+            g2.arc(S/2, S/2, S/2,
+              i / RAINBOW_PALETTE.length * Math.PI * 2,
+              (i + 1) / RAINBOW_PALETTE.length * Math.PI * 2);
+            g2.closePath();
+            g2.fill();
+          });
+        }
+        rainbowDisc = cv;
+        return cv;
+      }
+
       /* Spotlights from the truss: translucent cones that sway on a
          four-beat cycle, pulse gently on each beat, flash on hits
          and accents, and cross in a bright sweep at combo
@@ -16137,6 +16242,7 @@
       }
 
       function draw(t, now) {
+        canvasCleared = false;
         ctx.clearRect(0, 0, W, H);
         drawnNoteCount = 0;
         if (state === "title" || state === "result") return;
@@ -16411,20 +16517,29 @@
         if (comboAge >= 0 && comboAge < 0.55 && !lightestQuality()) {
           var cp = 1 - comboAge / 0.55;
           var cy2 = laneTop + (judgeY - laneTop) * 0.3;
-          var cg = ctx.createRadialGradient(centerX, cy2, 8, centerX, cy2, playW * (0.62 - 0.2 * cp));
-          var cCol = comboFlashTier >= 2 ? "rgba(255,190,60," : "rgba(255,80,140,";
-          cg.addColorStop(0, cCol + 0.34 * cp + ")");
-          cg.addColorStop(1, cCol + "0)");
-          ctx.fillStyle = cg;
-          ctx.fillRect(0, laneTop, W, H - laneTop);
+          var cRad = playW * (0.62 - 0.2 * cp);
+          var cSpr = comboFlashTier >= 2
+            ? radialGlowSprite("combo-gold",
+                [[0, "rgba(255,190,60,0.34)"], [1, "rgba(255,190,60,0)"]])
+            : radialGlowSprite("combo-pink",
+                [[0, "rgba(255,80,140,0.34)"], [1, "rgba(255,80,140,0)"]]);
+          ctx.save();
+          ctx.globalAlpha = cp;
+          ctx.drawImage(cSpr, centerX - cRad, cy2 - cRad, cRad * 2, cRad * 2);
+          ctx.restore();
         }
 
         var noteH = 31;
 
         /* judgment line across the near end */
         ctx.save();
-        ctx.shadowColor = "rgba(255,39,72,0.9)";
-        ctx.shadowBlur = (12) * shadowScale;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(255,39,72,0.32)";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(centerX - playW / 2 - 4, judgeY);
+        ctx.lineTo(centerX + playW / 2 + 4, judgeY);
+        ctx.stroke();
         ctx.strokeStyle = "rgba(255,220,230,0.95)";
         ctx.lineWidth = 2.4;
         ctx.beginPath();
@@ -16505,12 +16620,15 @@
           var h = emphasis ? 25 : 22;
           var cxp = Math.max(x0 + w / 2 + 2, Math.min(x0 + playW - w / 2 - 2, x));
           var cyp = Math.max(laneTop + h / 2 + 2, y);
-          ctx.shadowColor = gray ? CHAIN_GRAY.glow + "0.9)" : RAINBOW_COLOR.glow + "0.95)";
-          ctx.shadowBlur = (emphasis ? 16 : 9) * shadowScale;
+          var halo = emphasis ? 7 : 5;
+          ctx.fillStyle = gray ? CHAIN_GRAY.glow + "0.30)"
+            : RAINBOW_COLOR.glow + "0.34)";
+          roundRect(cxp - w / 2 - halo, cyp - h / 2 - halo,
+            w + halo * 2, h + halo * 2, (h + halo * 2) / 2);
+          ctx.fill();
           ctx.fillStyle = "rgba(8,5,10,0.85)";
           roundRect(cxp - w / 2, cyp - h / 2, w, h, h / 2);
           ctx.fill();
-          ctx.shadowBlur = 0;
           ctx.strokeStyle = gray ? CHAIN_GRAY.main : "#ffffff";
           ctx.lineWidth = emphasis ? 2.2 : 1.6;
           ctx.stroke();
@@ -16521,6 +16639,17 @@
           ctx.restore();
         }
         function traceNodes(root) {
+          /* Cache the node list instead of rebuilding (and
+             re-sorting) it every frame, keyed by the stages:
+             a checkpoint's stage only freezes when it spawns,
+             later than the head, so the key must notice it. */
+          var nodeKey = (root.stage || 2) + "|" +
+            traceCheckpoints(root).map(function (cp) {
+              return cp.stage || 2;
+            }).join(",");
+          if (root._traceNodes && root._traceNodeKey === nodeKey) {
+            return root._traceNodes;
+          }
           var nodes = [{
             time: root.time, lane: root.lane, stage: root.stage || 2,
             frac: laneFrac(root.lane, root.stage || 2), kind: "start"
@@ -16567,18 +16696,20 @@
           } else {
             last.kind = "end";
           }
+          root._traceNodes = nodes;
+          root._traceNodeKey = nodeKey;
           return nodes;
         }
-        function tracePointAt(nodeTime, frac, stage) {
+        function tracePointAt(nodeTime, frac, stage, out) {
           var pr = project(nodeTime - t);
           var scale = Math.max(FAR_SCALE, Math.min(1.12, pr.scale));
-          return {
-            x: centerX + frac * playW * scale,
-            y: Math.max(horizonY - 6, Math.min(H - 30, pr.y)),
-            scale: scale,
-            width: noteWidthFor(stage) * scale,
-            time: nodeTime, frac: frac, stage: stage
-          };
+          var pt = out || {};
+          pt.x = centerX + frac * playW * scale;
+          pt.y = Math.max(horizonY - 6, Math.min(H - 30, pr.y));
+          pt.scale = scale;
+          pt.width = noteWidthFor(stage) * scale;
+          pt.time = nodeTime; pt.frac = frac; pt.stage = stage;
+          return pt;
         }
         function drawTraceArrow(cp, broken, alpha) {
           var stage = cp.stage || 2;
@@ -16589,11 +16720,20 @@
           ctx.globalAlpha = alpha;
           ctx.lineJoin = "round";
           ctx.lineCap = "round";
-          ctx.shadowColor = broken ? CHAIN_GRAY.glow + "0.9)" : "rgba(255,255,255,0.95)";
-          ctx.shadowBlur = (14 * scale + 4) * shadowScale;
+          /* Halo pass first (same path, fat translucent stroke)
+             instead of a per-frame shadowBlur. */
+          ctx.strokeStyle = broken ? CHAIN_GRAY.glow + "0.45)"
+            : "rgba(255,190,230,0.5)";
+          ctx.lineWidth = Math.max(7, 13 * scale);
+          arrowPath();
+          ctx.stroke();
           ctx.fillStyle = broken ? "rgba(220,210,216,0.85)" : "#ffffff";
           ctx.strokeStyle = "rgba(24,4,28,0.85)";
           ctx.lineWidth = Math.max(1.6, 3 * scale);
+          arrowPath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+          function arrowPath() {
           if (cp.dir === "up") {
             var aw = Math.max(16, 38 * scale);
             var ah = Math.max(22, 54 * scale);
@@ -16607,7 +16747,6 @@
             ctx.lineTo(cx - aw * 0.22, cy - ah * 0.05);
             ctx.lineTo(cx - aw / 2, cy - ah * 0.05);
             ctx.closePath();
-            ctx.fill(); ctx.stroke();
           } else {
             var sign = cp.dir === "right" ? 1 : -1;
             var len = Math.max(42, Math.min(104, Math.abs(b.x - a.x) * 0.8));
@@ -16622,9 +16761,8 @@
             ctx.lineTo(mx + sign * len * 0.08, my + hh * 0.22);
             ctx.lineTo(mx + sign * len * 0.08, my + hh / 2);
             ctx.closePath();
-            ctx.fill(); ctx.stroke();
           }
-          ctx.restore();
+          }
         }
         for (var ti = 0; ti < (waitingForGo ? 0 : notes.length); ti++) {
           var root = notes[ti];
@@ -16646,7 +16784,9 @@
              checkpoint segments share one time and sweep the lane;
              segments between checkpoints may drift lane to lane
              (the tube curving on to the next arrow). */
-          var pts = [];
+          var pts = root._pts || (root._pts = []);
+          pts.length = 0;
+          var ptPool = root._ptPool || (root._ptPool = []);
           for (var ni = 0; ni < nodes.length - 1; ni++) {
             var na = nodes[ni], nb = nodes[ni + 1];
             var segDt = nb.time - na.time;
@@ -16661,7 +16801,9 @@
               if (segDt <= 0.001 && (pTime < visFrom - 0.001 || pTime > visTo + 0.001)) continue;
               var pFrac = na.frac + (nb.frac - na.frac) * f;
               var pStage = Math.round(na.stage + (nb.stage - na.stage) * f);
-              pts.push(tracePointAt(pTime, pFrac, pStage));
+              var ptIdx = pts.length;
+              if (!ptPool[ptIdx]) ptPool[ptIdx] = {};
+              pts.push(tracePointAt(pTime, pFrac, pStage, ptPool[ptIdx]));
             }
           }
           if (pts.length < 2) continue;
@@ -16674,10 +16816,9 @@
           /* Four passes: dark edge, rainbow glow, rainbow body,
              white core. Segment strokes let width taper with
              perspective and hue flow along the tube. */
-          /* Passes: dark edge, one wide glow stroke under the
-             whole tube, rainbow body per segment (hue flows),
-             white core. Only the single glow stroke pays
-             shadowBlur; segment strokes are plain. */
+          /* Passes: dark edge, one wide translucent glow stroke
+             under the whole tube, rainbow body per segment (hue
+             flows), white core. No shadowBlur anywhere. */
           function tubeColor(phase, a) {
             if (broken) return CHAIN_GRAY.main;
             if (isLong) return a === undefined ? rainbowCss(phase)
@@ -16694,7 +16835,6 @@
           /* edge */
           ctx.globalAlpha = tubeAlpha * 0.55;
           ctx.strokeStyle = "rgba(18,2,24,0.9)";
-          ctx.shadowBlur = 0;
           for (pi = 0; pi < pts.length - 1; pi++) {
             pa = pts[pi]; pb = pts[pi + 1];
             ctx.lineWidth = segWidth(pa, pb, 1.1);
@@ -16704,18 +16844,14 @@
              dark edge, body and white core still read clearly) */
           if (!lightestQuality()) {
           var midPt = pts[Math.floor(pts.length / 2)];
-          ctx.globalAlpha = tubeAlpha * 0.34;
+          ctx.globalAlpha = tubeAlpha * 0.30;
           ctx.strokeStyle = broken ? CHAIN_GRAY.glow + "0.8)"
             : tubeColor(midPt.time * 0.5 - flow);
-          ctx.shadowColor = broken ? CHAIN_GRAY.glow + "0.9)"
-            : tubeColor(midPt.time * 0.5 - flow, 0.95);
-          ctx.shadowBlur = (20) * shadowScale;
-          ctx.lineWidth = Math.max(2, midPt.width * widthMul * 1.22);
+          ctx.lineWidth = Math.max(2, midPt.width * widthMul * 1.45);
           ctx.beginPath();
           ctx.moveTo(pts[0].x, pts[0].y);
           for (pi = 1; pi < pts.length; pi++) ctx.lineTo(pts[pi].x, pts[pi].y);
           ctx.stroke();
-          ctx.shadowBlur = 0;
           }
           /* body */
           ctx.globalAlpha = tubeAlpha * 0.96;
@@ -16743,21 +16879,24 @@
             var hry = Math.max(13, (noteH + 8) * (0.5 + 0.5 * hp.scale));
             ctx.save();
             ctx.globalAlpha = tubeAlpha;
-            ctx.shadowColor = broken ? CHAIN_GRAY.glow + "0.95)" : RAINBOW_COLOR.glow + "0.95)";
-            ctx.shadowBlur = (20) * shadowScale;
-            if (!broken && isLong && !lightestQuality() && ctx.createConicGradient) {
-              var cg = ctx.createConicGradient(reducedMotion ? 0 : now / 900, hp.x, hp.y);
-              RAINBOW_PALETTE.forEach(function (col, ci2) {
-                cg.addColorStop(ci2 / (RAINBOW_PALETTE.length - 1), col);
-              });
-              ctx.fillStyle = cg;
+            ctx.fillStyle = broken ? CHAIN_GRAY.glow + "0.32)"
+              : RAINBOW_COLOR.glow + "0.36)";
+            ctx.beginPath();
+            ctx.ellipse(hp.x, hp.y, hrx * 1.32, hry * 1.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+            if (!broken && isLong && !lightestQuality()) {
+              ctx.save();
+              ctx.translate(hp.x, hp.y);
+              ctx.scale(hrx / 96, hry / 96);
+              ctx.rotate(reducedMotion ? 0 : now / 900);
+              ctx.drawImage(rainbowDiscSprite(), -96, -96, 192, 192);
+              ctx.restore();
             } else {
               ctx.fillStyle = broken ? CHAIN_GRAY.main : isLong ? rainbowCss(root.time * 0.5 - flow) : "#e83ee8";
+              ctx.beginPath();
+              ctx.ellipse(hp.x, hp.y, hrx, hry, 0, 0, Math.PI * 2);
+              ctx.fill();
             }
-            ctx.beginPath();
-            ctx.ellipse(hp.x, hp.y, hrx, hry, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.shadowBlur = 0;
             ctx.strokeStyle = "#ffffff";
             ctx.lineWidth = Math.max(2.4, 4.2 * hp.scale);
             ctx.stroke();
@@ -16794,14 +16933,17 @@
             var ery = Math.max(12, (noteH + 4) * (0.5 + 0.5 * ep.scale));
             ctx.save();
             ctx.globalAlpha = tubeAlpha * spawnAlpha(endDt);
-            ctx.shadowColor = broken ? CHAIN_GRAY.glow + "0.95)" : RAINBOW_COLOR.glow + "0.95)";
-            ctx.shadowBlur = (18) * shadowScale;
+            ctx.strokeStyle = broken ? CHAIN_GRAY.glow + "0.4)"
+              : RAINBOW_COLOR.glow + "0.45)";
+            ctx.lineWidth = Math.max(8, 13 * ep.scale);
+            ctx.beginPath();
+            ctx.ellipse(ep.x, ep.y, erx, ery, 0, 0, Math.PI * 2);
+            ctx.stroke();
             ctx.strokeStyle = broken ? CHAIN_GRAY.light : "#ffffff";
             ctx.lineWidth = Math.max(2.6, 4.6 * ep.scale);
             ctx.beginPath();
             ctx.ellipse(ep.x, ep.y, erx, ery, 0, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.shadowBlur = 0;
             ctx.strokeStyle = broken ? CHAIN_GRAY.main : isLong ? rainbowCss(root.end * 0.5 - flow) : "#e83ee8";
             ctx.lineWidth = Math.max(1.6, 2.6 * ep.scale);
             ctx.beginPath();
@@ -16820,10 +16962,13 @@
           if (sess && root.state === "holding") {
             ctx.save();
             ctx.globalAlpha = 0.9;
+            ctx.strokeStyle = RAINBOW_COLOR.glow + "0.45)";
+            ctx.lineWidth = 9;
+            ctx.beginPath();
+            ctx.arc(sess.x, Math.min(sess.y, judgeY + 46), 17, 0, Math.PI * 2);
+            ctx.stroke();
             ctx.strokeStyle = "#ffffff";
             ctx.lineWidth = 2.6;
-            ctx.shadowColor = RAINBOW_COLOR.glow + "1)";
-            ctx.shadowBlur = (16) * shadowScale;
             ctx.beginPath();
             ctx.arc(sess.x, Math.min(sess.y, judgeY + 46), 17, 0, Math.PI * 2);
             ctx.stroke();
@@ -16865,15 +17010,6 @@
             ctx.save();
             ctx.globalAlpha = sAlpha;
             var shaftTop = sy - (34 + 78 * sp.scale);
-            if (lightestQuality()) {
-              ctx.fillStyle = sMiss ? "rgba(87,74,82,0.25)"
-                : sCol.glow + (nearLine ? "0.34)" : "0.22)");
-            } else {
-              var ug = ctx.createLinearGradient(0, shaftTop, 0, sy);
-              ug.addColorStop(0, sCol.glow + "0)");
-              ug.addColorStop(1, sMiss ? "rgba(87,74,82,0.4)" : sCol.glow + (nearLine ? "0.55)" : "0.36)"));
-              ctx.fillStyle = ug;
-            }
             var shaftW = sNoteW * 0.4;
             ctx.beginPath();
             ctx.moveTo(scx - shaftW * 0.22, shaftTop);
@@ -16881,7 +17017,24 @@
             ctx.lineTo(scx + shaftW / 2, sy);
             ctx.lineTo(scx - shaftW / 2, sy);
             ctx.closePath();
-            ctx.fill();
+            if (lightestQuality()) {
+              ctx.fillStyle = sMiss ? "rgba(87,74,82,0.25)"
+                : sCol.glow + (nearLine ? "0.34)" : "0.22)");
+              ctx.fill();
+            } else {
+              ctx.save();
+              ctx.clip();
+              ctx.translate(0, shaftTop);
+              ctx.scale(1, Math.max(1, sy - shaftTop));
+              ctx.fillStyle = unitGradient(
+                "upshaft|" + sCol.main + "|" + (sMiss ? "m" : nearLine ? "n" : "f"),
+                false,
+                [[0, sCol.glow + "0)"],
+                 [1, sMiss ? "rgba(87,74,82,0.4)"
+                   : sCol.glow + (nearLine ? "0.55)" : "0.36)")]]);
+              ctx.fillRect(scx - shaftW / 2, 0, shaftW, 1);
+              ctx.restore();
+            }
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
             for (var ch = 0; ch < 3; ch++) {
@@ -16889,10 +17042,15 @@
               var chy = sy - sNoteH * 0.85 - rise * (26 + 52 * sp.scale);
               var chW = Math.max(5, 15 * sp.scale) * (1 - rise * 0.35);
               ctx.globalAlpha = sAlpha * (sMiss ? 0.4 : (1 - rise) * 0.95);
+              ctx.strokeStyle = sCol.glow + "0.4)";
+              ctx.lineWidth = Math.max(5, 9 * sp.scale);
+              ctx.beginPath();
+              ctx.moveTo(scx - chW, chy + chW * 0.62);
+              ctx.lineTo(scx, chy - chW * 0.3);
+              ctx.lineTo(scx + chW, chy + chW * 0.62);
+              ctx.stroke();
               ctx.strokeStyle = sMiss ? "rgba(255,255,255,0.5)" : sCol.light;
               ctx.lineWidth = Math.max(1.6, 3.4 * sp.scale);
-              ctx.shadowColor = sCol.glow + "0.9)";
-              ctx.shadowBlur = (10) * shadowScale;
               ctx.beginPath();
               ctx.moveTo(scx - chW, chy + chW * 0.62);
               ctx.lineTo(scx, chy - chW * 0.3);
@@ -16922,22 +17080,27 @@
           ctx.save();
           ctx.globalAlpha = sAlpha;
           var shaftH = sNoteH * 0.74;
+          roundRect(Math.min(scx, stx), sy - shaftH / 2, Math.abs(stx - scx), shaftH, shaftH / 2);
           if (lightestQuality()) {
             ctx.fillStyle = sMiss ? "rgba(87,74,82,0.4)"
               : sCol.glow + (nearLine ? "0.5)" : "0.36)");
+            ctx.fill();
           } else {
-            var sg = ctx.createLinearGradient(scx, 0, stx, 0);
-            if (sMiss) {
-              sg.addColorStop(0, "rgba(87,74,82,0.25)");
-              sg.addColorStop(1, "rgba(87,74,82,0.55)");
-            } else {
-              sg.addColorStop(0, sCol.glow + "0.18)");
-              sg.addColorStop(1, sCol.glow + (nearLine ? "0.78)" : "0.52)"));
-            }
-            ctx.fillStyle = sg;
+            ctx.save();
+            ctx.clip();
+            ctx.translate(scx, 0);
+            ctx.scale(stx - scx, 1);
+            ctx.fillStyle = unitGradient(
+              "sideshaft|" + sCol.main + "|" + (sMiss ? "m" : nearLine ? "n" : "f"),
+              true,
+              sMiss
+                ? [[0, "rgba(87,74,82,0.25)"], [1, "rgba(87,74,82,0.55)"]]
+                : [[0, sCol.glow + "0.18)"],
+                   [1, sCol.glow + (nearLine ? "0.78)" : "0.52)")]]);
+            ctx.fillRect(0, sy - shaftH / 2, 1, shaftH);
+            ctx.restore();
+            roundRect(Math.min(scx, stx), sy - shaftH / 2, Math.abs(stx - scx), shaftH, shaftH / 2);
           }
-          roundRect(Math.min(scx, stx), sy - shaftH / 2, Math.abs(stx - scx), shaftH, shaftH / 2);
-          ctx.fill();
           ctx.strokeStyle = sMiss ? "rgba(255,255,255,0.2)" : sCol.glow + "0.65)";
           ctx.lineWidth = Math.max(0.8, 1.4 * sp.scale);
           ctx.stroke();
@@ -17025,15 +17188,31 @@
             if (particlePool.length < 260) particlePool.push(dead);
           }
         }
+        for (var pbi = 0; pbi < particleBuckets.length; pbi++) {
+          if (particleBuckets[pbi]) particleBuckets[pbi].length = 0;
+        }
         for (var pti = 0; pti < particles.length; pti++) {
           var p = particles[pti];
           var age = (now - p.born) / 1000;
-          var px = p.x + p.vx * age;
-          var py = p.y + p.vy * age + 340 * age * age;
-          ctx.globalAlpha = Math.max(0, 1 - (now - p.born) / p.life);
-          ctx.fillStyle = p.color;
+          p._px = p.x + p.vx * age;
+          p._py = p.y + p.vy * age + 340 * age * age;
+          var alphaStep = Math.min(3, Math.max(0,
+            Math.floor((1 - (now - p.born) / p.life) * 4)));
+          var bucketId = p.colorId * 4 + alphaStep;
+          if (!particleBuckets[bucketId]) particleBuckets[bucketId] = [];
+          particleBuckets[bucketId].push(p);
+        }
+        for (var pbi2 = 0; pbi2 < particleBuckets.length; pbi2++) {
+          var bucket = particleBuckets[pbi2];
+          if (!bucket || !bucket.length) continue;
+          ctx.globalAlpha = ((pbi2 % 4) + 0.5) / 4;
+          ctx.fillStyle = particleColors[Math.floor(pbi2 / 4)];
           ctx.beginPath();
-          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          for (var pbj = 0; pbj < bucket.length; pbj++) {
+            var bp2 = bucket[pbj];
+            ctx.moveTo(bp2._px + bp2.size, bp2._py);
+            ctx.arc(bp2._px, bp2._py, bp2.size, 0, Math.PI * 2);
+          }
           ctx.fill();
         }
         ctx.globalAlpha = 1;
@@ -17078,11 +17257,16 @@
             ctx.rotate(b.rot * ease);
             ctx.drawImage(gs, -gd / 2, -gd / 2, gd, gd);
           } else {
-            ctx.shadowColor = b.color;
-            ctx.shadowBlur = (9) * shadowScale;
             ctx.strokeStyle = b.color;
-            ctx.lineWidth = 2;
             ctx.lineCap = "round";
+            ctx.globalAlpha *= 0.35;
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx - b.vx * 0.045, by - b.vy * 0.045);
+            ctx.stroke();
+            ctx.globalAlpha /= 0.35;
+            ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(bx, by);
             ctx.lineTo(bx - b.vx * 0.045, by - b.vy * 0.045);
@@ -17108,25 +17292,32 @@
             /* Core flash. */
             if (p < 0.4 && !lightestQuality()) {
               var fr = Math.max(1, fx.w * (0.5 + ease * 1.1) * (0.7 + q * 0.5));
-              var fg = ctx.createRadialGradient(fx.x, fx.y, 2, fx.x, fx.y, fr);
-              fg.addColorStop(0, "rgba(255,255,255," + (0.85 * (1 - p / 0.4)) + ")");
-              fg.addColorStop(0.4, fx.color.glow + (0.5 * (1 - p / 0.4)) + ")");
-              fg.addColorStop(1, fx.color.glow + "0)");
-              ctx.fillStyle = fg;
-              ctx.beginPath();
-              ctx.ellipse(fx.x, fx.y, fr, fr * 0.62, 0, 0, Math.PI * 2);
-              ctx.fill();
+              var fSpr = radialGlowSprite("hold|" + fx.color.main,
+                [[0, "rgba(255,255,255,0.85)"],
+                 [0.4, fx.color.glow + "0.5)"],
+                 [1, fx.color.glow + "0)"]]);
+              ctx.save();
+              ctx.globalAlpha = 1 - p / 0.4;
+              ctx.drawImage(fSpr, fx.x - fr, fx.y - fr * 0.62,
+                fr * 2, fr * 1.24);
+              ctx.restore();
             }
             /* Two rings blowing out of the judgment ring. */
             [0, 0.16].forEach(function (delay, ri) {
               var rp = Math.max(0, Math.min(1, (p - delay) / (1 - delay)));
               if (rp <= 0) return;
               var re = 1 - Math.pow(1 - rp, 3);
+              ctx.globalAlpha = (1 - rp) * (ri ? 0.3 : 0.42);
+              ctx.strokeStyle = fx.color.glow + "0.9)";
+              ctx.lineWidth = (ri ? 9 : 13) * (1 - rp) + 2;
+              ctx.beginPath();
+              ctx.ellipse(fx.x, fx.y,
+                fx.w * 0.5 + re * fx.w * (0.9 + q * 1.15),
+                26 + re * (70 + q * 95), 0, 0, Math.PI * 2);
+              ctx.stroke();
               ctx.globalAlpha = (1 - rp) * (ri ? 0.65 : 0.95);
               ctx.strokeStyle = ri ? "#ffd94d" : "#ffffff";
               ctx.lineWidth = (ri ? 3 : 5) * (1 - rp) + 0.8;
-              ctx.shadowColor = fx.color.glow + "0.95)";
-              ctx.shadowBlur = (18) * shadowScale;
               ctx.beginPath();
               ctx.ellipse(fx.x, fx.y,
                 fx.w * 0.5 + re * fx.w * (0.9 + q * 1.15),
@@ -17158,22 +17349,28 @@
             /* Pillar of light in the note's colour (rainbow on a
                trace), wide at the ring, narrow at the truss. */
             var pw = fx.w * (0.25 + fx.quality * 0.1) * (0.65 + fade * 0.35);
-            if (lightestQuality()) {
-              ctx.fillStyle = fx.color.glow + (0.2 * fade) + ")";
-            } else {
-              var pg = ctx.createLinearGradient(fx.x - pw, 0, fx.x + pw, 0);
-              pg.addColorStop(0, fx.color.glow + "0)");
-              pg.addColorStop(0.5, fx.color.glow + (0.42 * fade) + ")");
-              pg.addColorStop(1, fx.color.glow + "0)");
-              ctx.fillStyle = pg;
-            }
             ctx.beginPath();
             ctx.moveTo(fx.x - pw * 0.3, headY);
             ctx.lineTo(fx.x + pw * 0.3, headY);
             ctx.lineTo(fx.x + pw, fx.y + 8);
             ctx.lineTo(fx.x - pw, fx.y + 8);
             ctx.closePath();
-            ctx.fill();
+            if (lightestQuality()) {
+              ctx.fillStyle = fx.color.glow + (0.2 * fade) + ")";
+              ctx.fill();
+            } else {
+              ctx.save();
+              ctx.clip();
+              ctx.globalAlpha = fade;
+              ctx.translate(fx.x - pw, 0);
+              ctx.scale(pw * 2, 1);
+              ctx.fillStyle = unitGradient("pillar|" + fx.color.main, true,
+                [[0, fx.color.glow + "0)"],
+                 [0.5, fx.color.glow + "0.42)"],
+                 [1, fx.color.glow + "0)"]]);
+              ctx.fillRect(0, headY, 1, fx.y + 8 - headY);
+              ctx.restore();
+            }
             ctx.fillStyle = "rgba(255,255,255," + (0.5 * fade) + ")";
             ctx.beginPath();
             ctx.moveTo(fx.x - 3, headY);
@@ -17206,10 +17403,8 @@
               var bx2 = fx.x + Math.cos(bm.angle) * bm.len * be;
               var by2 = fx.y + Math.sin(bm.angle) * bm.len * be;
               ctx.strokeStyle = bm.color;
-              ctx.shadowColor = bm.color;
-              ctx.shadowBlur = (12) * shadowScale;
-              ctx.globalAlpha = (1 - bp) * 0.32;
-              ctx.lineWidth = bm.width * 2.6 * (1 - bp * 0.5);
+              ctx.globalAlpha = (1 - bp) * 0.3;
+              ctx.lineWidth = bm.width * 3.4 * (1 - bp * 0.5);
               ctx.beginPath();
               ctx.moveTo(fx.x, fx.y);
               ctx.lineTo(bx2, by2);
@@ -17222,7 +17417,6 @@
               ctx.stroke();
             });
             ctx.globalAlpha = 1;
-            ctx.shadowBlur = 0;
             /* The fan itself: stars, notes and light streaks flying
                every which way from the judgment ring, arcing down
                under a little gravity. */
@@ -17231,11 +17425,15 @@
             if (age > 0.18) {
               var fp = Math.min(1, (age - 0.18) / 0.72);
               var fe = 1 - Math.pow(1 - fp, 3);
+              ctx.globalAlpha = (1 - fp) * 0.38;
+              ctx.strokeStyle = fx.color.glow + "0.9)";
+              ctx.lineWidth = 10 * (1 - fp) + 2;
+              ctx.beginPath();
+              ctx.arc(fx.x, topY + 16, 10 + fe * (58 + fx.quality * 36), 0, Math.PI * 2);
+              ctx.stroke();
               ctx.globalAlpha = (1 - fp) * 0.8;
               ctx.strokeStyle = fx.color.light;
               ctx.lineWidth = 3 * (1 - fp) + 0.7;
-              ctx.shadowColor = fx.color.glow + "0.95)";
-              ctx.shadowBlur = (16) * shadowScale;
               ctx.beginPath();
               ctx.arc(fx.x, topY + 16, 10 + fe * (58 + fx.quality * 36), 0, Math.PI * 2);
               ctx.stroke();
@@ -17259,6 +17457,17 @@
       function frameStep() {
         requestAnimationFrame(frame);
         var now = performance.now();
+        /* Pace play to 60fps: a 120Hz phone otherwise redraws
+           the whole stage twice as often for motion the eye
+           reads the same at 60, and the extra fill is exactly
+           the slight lag reported on iPhone. Judgment and input
+           run off the audio clock / pointer events, not this
+           loop, so nothing playable changes. Menus keep the
+           display's own rate. */
+        if ((state === "playing" || state === "countin" ||
+             state === "finale" || state === "paused") &&
+            now - lastDrawAt < 14.2) return;
+        lastDrawAt = now;
         frameCount++;
         if (lastFrameAt) {
           var fpsDelta = now - lastFrameAt;
@@ -17304,28 +17513,30 @@
               combo: combo, lanes: laneStage, tier: qualityTier
             });
           }
-          /* Grace for the count-in, the GO! instant and the
-             first dancer decode: none of those hitches say
-             anything about steady-state speed, so the first
-             1.5 seconds of play are excused. */
-          if (delta < 250 && watchT > 1.5) {
+          /* Grace for the GO! instant and the first dancer
+             decode only: 0.8s, so a lagging phone is thinned
+             inside the opening bars, not after them. */
+          if (delta < 250 && watchT > 0.8) {
             frameSampleSum += delta;
-            if (delta > 34) frameLongCount++;
-            var windowFrames = watchT < 4 ? 20 : 45;
+            if (delta > 30) frameLongCount++;
+            var windowFrames = watchT < 5 ? 20 : 30;
             if (++frameSampleCount >= windowFrames) {
               frameAvgMs = frameSampleSum / frameSampleCount;
               var longInWindow = frameLongCount;
               var judgedFrames = frameSampleCount;
               frameSampleSum = 0; frameSampleCount = 0; frameLongCount = 0;
-              /* A healthy 60Hz phone averages ~16.7ms, so the
-                 bar sits well clear of that plus jitter, and
-                 demotion is one tier per judged window -- never
-                 a straight drop to the ceiling on one hitchy
-                 window. */
-              if ((frameAvgMs > 20 ||
-                   longInWindow >= (judgedFrames < 45 ? 4 : 6)) &&
+              /* A healthy 60Hz phone averages ~16.7ms; 19.2ms
+                 (~52fps) is already the slight lag players
+                 feel, so the bar sits there -- still clear of
+                 jitter, and demotion stays one tier per judged
+                 window, never a straight drop on one hitch. */
+              if ((frameAvgMs > 19.2 ||
+                   longInWindow >= (judgedFrames < 30 ? 3 : 4)) &&
                   qualityTier < maxQualityTier) {
                 qualityTier = qualityTier + 1;
+                if (!lightMode() && qualityTier > learnedTier) {
+                  learnedTier = qualityTier;
+                }
                 applyQuality();
               }
             }
@@ -17347,13 +17558,11 @@
         var lightT = state === "finale" ? finaleStageTime(now)
           : (state === "playing" || state === "countin" || state === "paused")
             ? songTime() : now / 1000;
-        /* Bulbs at half rate off-stage and at q1+: the beat
-           pattern reads the same, style writes halve. Light
-           writes the 23 bulbs every fourth frame, in game too. */
-        var inPlay = state === "playing" || state === "countin" ||
-          state === "finale";
+        /* Bulbs at half rate everywhere (30Hz): the beat pattern
+           and input blink read the same, style writes halve.
+           Light writes the 23 bulbs every fourth frame. */
         if (lightestQuality() ? frameCount % 4 === 0
-            : inPlay && qualityTier === 0 || frameCount % 2 === 0) {
+            : frameCount % 2 === 0) {
           updateLights(lightT, now);
         }
         updateChainGuide(songTime());
@@ -17386,8 +17595,15 @@
                 "scaleX(" + (progressStep / 300) + ")";
             }
           } else {
-            el.progress.style.transform =
-              "scaleX(" + Math.min(1, ct / SONG_LENGTH).toFixed(4) + ")";
+            /* 900 steps over the song: sub-pixel on a phone,
+               without a style write every frame. */
+            var progressStepN =
+              Math.floor(Math.min(1, ct / SONG_LENGTH) * 900);
+            if (progressStepN !== lastProgressStep) {
+              lastProgressStep = progressStepN;
+              el.progress.style.transform =
+                "scaleX(" + (progressStepN / 900) + ")";
+            }
           }
           draw(ct, now);
           if (ct >= SONG_LENGTH - 0.05 && audio.paused) finishGame();
@@ -17395,7 +17611,11 @@
         }
         if (state === "finale") { draw(finaleStageTime(now), now); return; }
         if (state === "paused") { draw(audio.currentTime, now); return; }
-        ctx.clearRect(0, 0, W, H);
+        /* Menus: clear once, not a full-canvas clear per rAF. */
+        if (!canvasCleared) {
+          canvasCleared = true;
+          ctx.clearRect(0, 0, W, H);
+        }
       }
       requestAnimationFrame(frame);
 

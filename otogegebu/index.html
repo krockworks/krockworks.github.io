@@ -4485,7 +4485,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=eaf626f6"></script><script src="assets2.js?v=760c84a0"></script><script src="assets3.js?v=07522117"></script><script src="assets4.js?v=80242caf"></script><script src="assets5.js?v=f5ff520f"></script><script src="assets6.js?v=6f6c5ba4"></script><script src="assets7.js?v=c8651f3b"></script></head>
+  <script src="assets1.js?v=a3ca00c8"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=80242caf"></script><script src="assets5.js?v=21a05830"></script><script src="assets6.js?v=9dd7831b"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -4508,13 +4508,13 @@
            at which that dancer joins (centre first, then alternating
            wings). Alternating slots are mirrored. -->
       <div id="dancerTroupe" data-count="1" aria-hidden="true">
-        <div class="dancer-slot flip" data-rank="6"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot" data-rank="4"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot flip" data-rank="2"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot on" data-rank="1"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot flip" data-rank="3"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot" data-rank="5"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
-        <div class="dancer-slot flip" data-rank="7"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="e7940f0a65" alt="" draggable="false" decoding="async" /></span></div>
+        <div class="dancer-slot flip" data-rank="6"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
+        <div class="dancer-slot" data-rank="4"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
+        <div class="dancer-slot flip" data-rank="2"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
+        <div class="dancer-slot on" data-rank="1"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
+        <div class="dancer-slot flip" data-rank="3"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
+        <div class="dancer-slot" data-rank="5"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
+        <div class="dancer-slot flip" data-rank="7"><span class="dancer-bob"><img class="dancer-img" src="" data-asset-src="4cbe38a5b1" alt="" draggable="false" /></span></div>
       </div>
       <canvas id="game"></canvas>
       <div class="lh-side left" aria-hidden="true"></div>
@@ -4909,7 +4909,7 @@
       <!-- Result -->
       <section id="resultScreen" class="overlay">
         <div class="sheet center-sheet">
-          <img class="result-dancer" src="" data-asset-src="e7940f0a65" alt="" aria-hidden="true" draggable="false" />
+          <img class="result-dancer" src="" data-asset-src="4cbe38a5b1" alt="" aria-hidden="true" draggable="false" />
           <p class="kicker">RESULT</p>
           <h2 class="result-title">オトゲゲ部</h2>
           <p class="result-song" id="resultSong">alpha — krockworks（1:15）・NORMAL・166ノーツ</p>
@@ -8443,9 +8443,14 @@
         return loadCharacterData().room;
       }
       /* Stage dancers follow the play character, clones and
-         all. Swapping the src only when it changes keeps the
-         animated WebP from restarting on every screen change. */
-      function applyDancerCharacter() {
+         all. The troupe markup already carries the animated
+         Kill Me dance, so it dances from first paint with no
+         JS swap; this only re-points it when Guitar is picked.
+         restart (song start) re-sets the src so a browser that
+         froze the animated WebP while the troupe was
+         display:none on the menus starts the dance again --
+         the clones restart in sync, during the countdown. */
+      function applyDancerCharacter(restart) {
         var id = selectedCharacter();
         /* The animated dance plays in both display modes; Light
            only caps how many clones join (dancerCapFor). */
@@ -8453,7 +8458,13 @@
         el.troupe.classList.toggle("guitar", id === "guitar");
         el.dancerSlots.forEach(function (slot) {
           var img = slot.querySelector(".dancer-img");
-          if (img && img.getAttribute("src") !== src) img.src = src;
+          if (!img) return;
+          if (img.getAttribute("src") !== src) {
+            img.src = src;
+          } else if (restart) {
+            img.removeAttribute("src");
+            requestAnimationFrame(function () { img.src = src; });
+          }
         });
         var resultDancer = document.querySelector(".result-dancer");
         if (resultDancer &&
@@ -9072,6 +9083,7 @@
         maxQualityTier = lightMode() ? 3 : 2;
         qualityTier = lightMode() ? 3 : 0;
         applyQuality();
+        applyDancerCharacter();
         syncDisplayToggle();
         /* The title loop is part of Normal; Light keeps the
            poster still. Switching back to Normal lets it load. */
@@ -12031,6 +12043,7 @@
           audio.muted = false;
           el.progress.style.transform = "scaleX(0)";
           drawnNoteCount = 0;
+          applyDancerCharacter(true);
           showScreen("game");
           state = "countin";
           countinStart = performance.now();

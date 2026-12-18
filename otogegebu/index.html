@@ -3768,7 +3768,7 @@
       }
       .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
     </style>
-  <script src="assets1.js?v=223fa321"></script><script src="assets2.js?v=ca8b0829"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=a3d8d06c"></script></head>
+  <script src="assets1.js?v=bf3f797d"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=a3d8d06c"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -3876,7 +3876,7 @@
           <div class="title-art">
             <h1 class="sr-only">オトゲゲ部</h1>
             <img class="title-art-img" src="" data-asset-src="3ddf623296" width="736" height="384" alt="『オトゲゲ部』ロゴとヘッドホンのキルミー" draggable="false" />
-            <video id="titleVideo" class="title-art-video" src="" data-asset-src="366100819e" poster="" data-asset-poster="3ddf623296" width="736" height="384" muted autoplay loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+            <video id="titleVideo" class="title-art-video" poster="" data-asset-poster="3ddf623296" width="736" height="384" muted autoplay loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
             <button id="titleLogoTap" class="title-logo-tap" type="button" aria-label="オトゲゲ部のロゴ（タップで「オトゲゲブー」）"></button>
           </div>
           <nav class="title-menu" aria-label="メインメニュー">
@@ -4302,12 +4302,117 @@
       </div>
     </div>
 
-    <audio id="song" src="" data-asset-src="bd366947eb" preload="auto"></audio>
-    <audio id="clearBgm" src="" data-asset-src="56d0092a4d" preload="none" loop></audio>
-    <audio id="titleBgm" src="" data-asset-src="155cbd1bae" preload="auto" loop></audio>
+    <!-- Media sources are assigned by the script below: in the
+         single-file published build they arrive as large data URIs,
+         which are converted to Blob URLs before an element sees
+         them (some Android in-app browsers cannot load a song
+         straight from a multi-megabyte data URI). -->
+    <audio id="song" preload="auto"></audio>
+    <audio id="clearBgm" preload="none" loop></audio>
+    <audio id="titleBgm" preload="auto" loop></audio>
 
     <script>
       "use strict";
+
+      /* ---------- media sources: data URI -> Blob URL ----------
+         The published single-file build inlines every asset, so a
+         song reaches this script as a multi-megabyte data URI.
+         Handing that string straight to an <audio> element fails
+         in some Android in-app browsers (LINE reported 「音源を
+         読み込めませんでした」 even though the bytes were already
+         on the page), so every media source -- the three songs,
+         title / clear BGM, the voice clips and the title loop
+         video -- is converted to a Blob URL first and only that
+         short URL is given to the element. The original source
+         string stays the identity the rest of the game keys on
+         (loadedAudio, selection checks); the element remembers it
+         as _canonicalMediaSrc while its src attribute holds the
+         resolved URL. Conversions are cached, so re-picking a
+         song never re-decodes it; only an explicit load retry
+         forces a fresh Blob. A conversion failure falls back to
+         the original data URI, and ordinary asset paths (the
+         multi-file build) pass through untouched. */
+      var TITLE_BGM_SRC = window.__A["155cbd1bae"];
+      var CLEAR_BGM_SRC = window.__A["56d0092a4d"];
+      var TITLE_VIDEO_SRC = window.__A["366100819e"];
+      var mediaUrlCache = new Map(); // canonical src -> {url, blob}
+      function isDataUri(src) {
+        return typeof src === "string" &&
+          src.slice(0, 5).toLowerCase() === "data:";
+      }
+      function convertDataUriToBlobUrl(src) {
+        var comma = src.indexOf(",");
+        if (comma < 0) throw new Error("data URI without payload");
+        var header = src.slice(5, comma).split(";");
+        var mime = header[0] || "application/octet-stream";
+        var payload = src.slice(comma + 1);
+        var blob;
+        var isBase64 = header.some(function (part) {
+          return part.toLowerCase() === "base64";
+        });
+        if (isBase64) {
+          var binary = atob(payload.replace(/\s/g, ""));
+          var chunks = [];
+          for (var i = 0; i < binary.length; i += 32768) {
+            var slice = binary.slice(i, i + 32768);
+            var bytes = new Uint8Array(slice.length);
+            for (var j = 0; j < slice.length; j++) {
+              bytes[j] = slice.charCodeAt(j);
+            }
+            chunks.push(bytes);
+          }
+          blob = new Blob(chunks, { type: mime });
+        } else {
+          blob = new Blob([decodeURIComponent(payload)], { type: mime });
+        }
+        if (!window.URL || !URL.createObjectURL) {
+          throw new Error("Blob URLs unavailable");
+        }
+        return URL.createObjectURL(blob);
+      }
+      function mediaUrl(src, forceFresh) {
+        if (!isDataUri(src)) return src;
+        var cached = mediaUrlCache.get(src);
+        if (cached && !forceFresh) return cached.url;
+        var entry;
+        try {
+          entry = { url: convertDataUriToBlobUrl(src), blob: true };
+        } catch (e) {
+          /* Fall back to the data URI itself; a later explicit
+             retry (forceFresh) tries the conversion again. */
+          entry = { url: src, blob: false };
+        }
+        mediaUrlCache.set(src, entry);
+        return entry.url;
+      }
+      function canonicalMediaSrc(el) {
+        if (!el) return "";
+        return el._canonicalMediaSrc || el.getAttribute("src") || "";
+      }
+      function setMediaSource(el, src, forceFresh) {
+        if (!el || !src) return false;
+        var url = mediaUrl(src, forceFresh);
+        var changed = el.getAttribute("src") !== url;
+        el._canonicalMediaSrc = src;
+        el._resolvedMediaSrc = url;
+        if (changed) el.setAttribute("src", url);
+        return changed;
+      }
+      /* Load retry: re-resolve through the Blob conversion (a
+         fresh Blob URL, in case the old one is what failed) and
+         reload the element, exactly like the old audio.load()
+         retry but never handing back a raw data URI that could
+         have been converted. */
+      function reloadMediaSource(el, src) {
+        setMediaSource(el, src, true);
+        try { el.load(); } catch (e) {}
+      }
+      function fetchMediaArrayBuffer(src) {
+        return fetch(mediaUrl(src)).then(function (res) {
+          if (!res.ok) throw new Error("media fetch");
+          return res.arrayBuffer();
+        });
+      }
 
       /* alpha / krockworks — 75s chart (BPM 135, 166 notes: 128 taps,
          9 trace holds, 29 slides of which 4 point up;
@@ -6640,11 +6745,11 @@
          data-saver / 2G, and never while playing. */
       var prefetchQueue = null, prefetchRunning = false, prefetchAbort = null;
       function buildPrefetchQueue() {
-        var q = [{ url: window.__A["56d0092a4d"] }];
+        var q = [{ url: CLEAR_BGM_SRC, media: true }];
         Object.keys(SONGS).forEach(function (id) {
           var sng = SONGS[id];
           if (!loadedAudio[sng.audio]) {
-            q.push({ url: sng.audio, song: sng.audio });
+            q.push({ url: sng.audio, song: sng.audio, media: true });
           }
           [sng.artworkScreen, sng.artworkBlur].forEach(function (u) {
             if (u) q.push({ url: u });
@@ -6667,6 +6772,23 @@
           var item = prefetchQueue[0];
           if (!item) return;
           if (item.song && loadedAudio[item.song]) {
+            prefetchQueue.shift();
+            scheduleIdlePrefetch();
+            return;
+          }
+          if (isDataUri(item.url)) {
+            /* Single-file build: the bytes are already on the
+               page, so there is nothing to download. For media,
+               prefetching means doing the Blob conversion now
+               (cached for the pick); a song whose conversion
+               succeeded is as ready as a fetched one. Artwork
+               needs no warming at all. A failed conversion does
+               not mark the song loaded -- selecting it still goes
+               through the normal load / error path. */
+            if (item.media && mediaUrl(item.url) !== item.url &&
+                item.song) {
+              loadedAudio[item.song] = true;
+            }
             prefetchQueue.shift();
             scheduleIdlePrefetch();
             return;
@@ -6785,11 +6907,14 @@
         syncSongArtwork();
         refreshRankings();
         stage.style.setProperty("--beat", (60 / BPM).toFixed(3) + "s");
-        if (audio.getAttribute("src") !== song.audio) {
+        if (canonicalMediaSrc(audio) !== song.audio) {
           el.audioError.classList.remove("show");
           startBtnRetry = false;
+          audio._loadRetried = null;
           audio.preload = "auto";
-          audio.setAttribute("src", song.audio);
+          /* Blob URL in the single-file build (cached after the
+             first pick), the asset path otherwise. */
+          setMediaSource(audio, song.audio);
           audio.load();
           if (loadedAudio[song.audio]) {
             /* Cached (played or idle-prefetched): instant ready. */
@@ -6919,6 +7044,15 @@
       var audio = document.getElementById("song");
       var clearBgm = document.getElementById("clearBgm");
       var titleBgm = document.getElementById("titleBgm");
+      /* First sources go through the same Blob conversion as a
+         song pick, so no element ever receives a raw data URI.
+         The clear BGM keeps preload="none": its Blob URL is
+         ready, but nothing loads until it is primed / played. */
+      setMediaSource(audio, SONGS.alpha.audio);
+      setMediaSource(clearBgm, CLEAR_BGM_SRC);
+      setMediaSource(titleBgm, TITLE_BGM_SRC);
+      try { audio.load(); } catch (e) {}
+      try { titleBgm.load(); } catch (e) {}
       var el = {
         score: document.getElementById("score"),
         progress: document.getElementById("progressFill"),
@@ -8631,6 +8765,7 @@
           stopClearBgm(0, "phase-guard");
           return;
         }
+        setMediaSource(clearBgm, CLEAR_BGM_SRC);
         clearBgm.muted = false;
         clearBgm.loop = true;
         clearBgm.volume = CLEAR_BGM_VOLUME;
@@ -8688,6 +8823,7 @@
         if (clearBgmPrimed || clearBgmPrimePending ||
             clearBgmWanted || !clearBgm.paused) return;
         clearBgmPrimePending = true;
+        setMediaSource(clearBgm, CLEAR_BGM_SRC);
         clearBgm.muted = true;
         var done = function (ok) {
           clearBgmPrimePending = false;
@@ -8757,6 +8893,7 @@
         }
         titleBgmWanted = true;
         if (!titleBgm.paused) { fadeTitleBgmTo(titleBgmTargetVolume(), 300); return; }
+        setMediaSource(titleBgm, TITLE_BGM_SRC);
         titleBgm.muted = false;
         titleBgm.loop = true;
         titleBgm.volume = 0;
@@ -8896,9 +9033,9 @@
         if (!window.fetch || voicesFetchStarted) return;
         voicesFetchStarted = true;
         VOICE_DEFS.forEach(function (def) {
-          fetch(def.src).then(function (res) {
-            return res.ok ? res.arrayBuffer() : null;
-          }).then(function (buf) {
+          /* Via the Blob URL in the single-file build, so the
+             clip is never fetched as a raw data URI either. */
+          fetchMediaArrayBuffer(def.src).then(function (buf) {
             if (buf) voiceData[def.id] = buf;
           }).catch(function () { /* retried on demand below */ });
         });
@@ -8928,10 +9065,8 @@
         var dataPromise = voiceData[def.id]
           ? Promise.resolve(voiceData[def.id])
           : (window.fetch
-              ? fetch(def.src).then(function (res) {
-                  if (!res.ok) throw new Error("voice fetch");
-                  return res.arrayBuffer();
-                }).then(function (buf) { voiceData[def.id] = buf; return buf; })
+              ? fetchMediaArrayBuffer(def.src)
+                  .then(function (buf) { voiceData[def.id] = buf; return buf; })
               : Promise.reject(new Error("no fetch")));
         voiceLoadPromises[def.id] = dataPromise.then(function (buf) {
           return new Promise(function (resolve, reject) {
@@ -9023,7 +9158,7 @@
           if (!started) {
             /* No WebAudio buffer (decode or fetch failed): a
                plain media element still says the line. */
-            var element = new Audio(def.src);
+            var element = new Audio(mediaUrl(def.src));
             element.volume = def.elementVolume || 1;
             record.element = element;
             record.source = null;
@@ -9092,6 +9227,12 @@
       function allowTitleVideo() {
         if (titleVideoAllowed) return;
         titleVideoAllowed = true;
+        /* The loop gets its source only now (the poster covered
+           the wait), converted to a Blob URL like the songs. */
+        if (titleVideo) {
+          setMediaSource(titleVideo, TITLE_VIDEO_SRC);
+          try { titleVideo.load(); } catch (e) {}
+        }
         syncTitleVideo();
       }
       setTimeout(allowTitleVideo, 9000);
@@ -9131,6 +9272,7 @@
             audio.preload = "auto";
             if (audio.readyState < 2 &&
                 (audio.networkState === 0 || audio.networkState === 3)) {
+              setMediaSource(audio, currentSong().audio);
               try { audio.load(); } catch (e) {}
             }
             if (el.startBtn.disabled && !startBtnRetry) {
@@ -9238,11 +9380,12 @@
 
       function startGame() {
         if (startBtnRetry) {
-          /* The button is showing 読み込みエラー: tap = reload. */
+          /* The button is showing 読み込みエラー: tap = reload,
+             re-resolving the source through a fresh Blob URL. */
           startBtnRetry = false;
           el.audioError.classList.remove("show");
           setStartLoading();
-          try { audio.load(); } catch (e) {}
+          reloadMediaSource(audio, currentSong().audio);
           watchSongLoad(currentSong().audio);
           return;
         }
@@ -9273,7 +9416,11 @@
         /* Unlock the audio element inside the user gesture (muted blip),
            pause and rewind it to 0, then run the 3・2・1 countdown
            with the game still stopped. GO! is the first instant
-           the song plays and the notes start flowing. */
+           the song plays and the notes start flowing. The source
+           is re-asserted first (cached Blob URL; a no-op when the
+           element already holds it) so the tap that forces a
+           still-loading song always plays the converted source. */
+        setMediaSource(audio, currentSong().audio);
         audio.muted = true;
         var p = audio.play();
         var begin = function () {
@@ -14519,7 +14666,7 @@
       });
 
       function audioReady(force) {
-        var src = audio.getAttribute("src");
+        var src = canonicalMediaSrc(audio);
         /* A canplay for a song already switched away from (or the
            canplaythrough echo of a canplay) changes nothing: the
            src must still be the chosen song, and a real event
@@ -14532,6 +14679,7 @@
         if (!src || src !== currentSong().audio) return;
         if (force !== true && !songPlayable()) return;
         loadedAudio[src] = true;
+        audio._loadRetried = null;
         if (el.startBtn.classList.contains("ready") && !el.startBtn.disabled) {
           /* The deadline enabled the button first; the song
              landing for real is what releases the decorative
@@ -14555,16 +14703,17 @@
            song that has played before: the button stays as it is,
            and startGame's own play() failure note covers a tap
            that truly cannot sound. */
-        var src = audio.getAttribute("src");
+        var src = canonicalMediaSrc(audio);
         if (!audio.error || src !== currentSong().audio || loadedAudio[src]) return;
         if (state !== "title") return;
         if (!audio._loadRetried) {
-          /* One automatic retry before bothering the player. */
+          /* One automatic retry before bothering the player,
+             through a fresh Blob URL. */
           audio._loadRetried = src;
           setStartLoading();
           setTimeout(function () {
             if (currentSong().audio === src && state === "title") {
-              try { audio.load(); } catch (e) {}
+              reloadMediaSource(audio, src);
               watchSongLoad(src);
             }
           }, 1200);
@@ -15072,7 +15221,9 @@
             song: songId, title: currentSong().title, difficulty: difficulty,
             bpm: BPM, total: CHART.length, approach: APPROACH,
             win: Object.assign({}, WIN), traceWin: TRACE_WIN,
-            audio: audio.getAttribute("src"), label: selectionLabel()
+            audio: canonicalMediaSrc(audio),
+            audioUrl: audio.getAttribute("src"),
+            label: selectionLabel()
           };
         },
         getState: function () { return state; },

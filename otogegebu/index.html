@@ -265,6 +265,9 @@
          box-shadow on 23 bulbs. */
       .lh-bulb {
         position: relative; flex: none; border-radius: 50%;
+        /* Opacity is written from JS at 30Hz; promote each bulb so
+           the write composites instead of repainting its gradient. */
+        will-change: opacity;
         width: var(--bulb, 24px); height: var(--bulb, 24px);
         background: radial-gradient(circle, #ffffff 0 20%,
           var(--bulb-color, #ff8fc0) 42%,
@@ -610,11 +613,15 @@
         animation: fanArm var(--beat) ease-in-out var(--phase, 0s) infinite alternate;
         animation-play-state: paused;
       }
-      .fan-arm.left { left: 16%; transform: rotate(24deg); }
-      .fan-arm.right { right: 16%; transform: rotate(-24deg); }
+      .fan-arm.left { left: 16%; --arm-base: 24deg; transform: rotate(24deg); }
+      .fan-arm.right { right: 16%; --arm-base: -24deg; transform: rotate(-24deg); }
+      /* Same net swing as the old rotate-property keyframes
+         (base -7deg .. base +9deg), but on transform, which every
+         compositor accelerates; the individual rotate property
+         repainted on some mobile browsers. */
       @keyframes fanArm {
-        from { rotate: -7deg; }
-        to { rotate: 9deg; }
+        from { transform: rotate(calc(var(--arm-base, 0deg) - 7deg)); }
+        to { transform: rotate(calc(var(--arm-base, 0deg) + 9deg)); }
       }
       /* Arms join in as hype rises: arm-at-N shows from level N. */
       #crowd[data-hype="0"] .arm-at-0,
@@ -837,6 +844,7 @@
       #progressFill {
         height: 100%; width: 100%;
         transform: scaleX(0);
+        will-change: transform;
         transform-origin: 0 50%;
         background: linear-gradient(90deg, var(--magenta), var(--violet), var(--blue));
         box-shadow: 0 0 12px rgba(255, 79, 216, 0.85);
@@ -1163,6 +1171,7 @@
       }
       #mashGaugeFill {
         position: absolute; inset: 0; transform: scaleX(0); transform-origin: 0 50%;
+        will-change: transform;
         background: linear-gradient(90deg, #ff3355, #ff9f1c, #ffe93c, #37e08b, #28d7ff, #b26bff);
       }
       .mash-tick {
@@ -1181,6 +1190,7 @@
       }
       #mashTimeFill {
         height: 100%; background: #fff; transform-origin: 0 50%;
+        will-change: transform;
         box-shadow: 0 0 10px rgba(255,255,255,0.8);
       }
       .mash-sides {
@@ -8208,11 +8218,32 @@
          turns grey. */
       var RAINBOW_COLOR = { main: "#ff4fd8", light: "#ffffff", deep: "#7c3aed", glow: "rgba(255,79,216," };
       var CHAIN_GRAY = { main: "#6b5f68", light: "#a79aa2", deep: "#453c44", glow: "rgba(150,135,145," };
+      /* Prebuilt rainbow palette (720 steps, 0.5deg apart): the
+         tube strokes every segment in a flowing hue, and building
+         + parsing an hsl() string per segment per frame was pure
+         churn. Lookup lands within 0.25deg of the exact hue --
+         the flow, speed and colours read identically. */
+      var RAINBOW_PALETTE = [];
+      for (var rpi = 0; rpi < 720; rpi++) {
+        RAINBOW_PALETTE.push("hsl(" + (rpi / 2) + ",100%,64%)");
+      }
       function rainbowCss(phase, alpha) {
         var hue = ((phase % 1) + 1) % 1 * 360;
-        return alpha === undefined
-          ? "hsl(" + hue.toFixed(1) + ",100%,64%)"
-          : "hsla(" + hue.toFixed(1) + ",100%,64%," + alpha + ")";
+        if (alpha === undefined) {
+          return RAINBOW_PALETTE[Math.round(hue * 2) % 720];
+        }
+        return "hsla(" + hue.toFixed(1) + ",100%,64%," + alpha + ")";
+      }
+      /* Short-trace tube hues (292deg +- 52deg), same palette trick
+         at 0.5deg steps over the 240..344deg swing. */
+      var SHORT_TRACE_PALETTE = [];
+      for (var spi = 0; spi <= 208; spi++) {
+        SHORT_TRACE_PALETTE.push("hsl(" + (240 + spi / 2) + ",100%,66%)");
+      }
+      function shortTraceCss(phase) {
+        var hue = 292 + 52 * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2));
+        return SHORT_TRACE_PALETTE[
+          Math.max(0, Math.min(208, Math.round((hue - 240) * 2)))];
       }
       /* The colour a note is drawn in: rainbow for trace members,
          else the slide / lane colour. */
@@ -8338,6 +8369,28 @@
       var menuScreen = "title";
       var scoreSong = "alpha", scoreDiff = "NORMAL";
       var notes = [];
+      /* Per-song note indexes, rebuilt in reset(): whether chart
+         times ascend (they do; checked, never assumed), the trace
+         roots and hold notes alone, and two monotone cursors so
+         the per-frame loops scan the notes near the playhead
+         instead of the whole chart from note zero every frame. */
+      var notesSorted = true;
+      var traceRootNotes = [];
+      var holdNotes = [];
+      var assignIdx = 0;
+      var updateIdx = 0;
+      /* First index whose note time is >= t (binary search when
+         the chart ascends, 0 otherwise so callers fall back to a
+         full scan with identical results). */
+      function lowerBoundNote(t) {
+        if (!notesSorted) return 0;
+        var lo = 0, hi = notes.length;
+        while (lo < hi) {
+          var mid = (lo + hi) >> 1;
+          if (notes[mid].time < t) lo = mid + 1; else hi = mid;
+        }
+        return lo;
+      }
       var score = 0, combo = 0, maxCombo = 0;
       /* ZETA trial features: both-hands mash section and cymbal
          bonus notes (defs in SONGS; other songs have neither). */
@@ -9246,6 +9299,14 @@
       var gradCache = {};
       var canvasDpr = 0;
       var laneBgKey = "", laneBgCanvas = null;
+      /* Device-pixel-aligned sub-rect the lane backdrop is baked
+         into and blitted from (see draw): only the trapezoid's
+         bounding box below the dancer strip, never the whole
+         screen. Alignment keeps the blit a 1:1 copy. */
+      var laneBgX = 0, laneBgY = 0;
+      /* Per-frame lane geometry caches, refilled by draw(). */
+      var boundaryFracs = [0, 0, 0, 0, 0, 0];
+      var displayLaneFracs = [0, 0, 0, 0, 0];
       function resize() {
         /* 1.3x is plenty for glow-heavy art (notes and rings are
            baked sprites, labels bake at 2x) and cuts canvas
@@ -9356,6 +9417,24 @@
         };
       }
       function project(dt) { return projectU(1 - dt / APPROACH); }
+      /* Same projection into a caller-owned scratch object: the
+         per-frame note / streak / beat-line loops used to allocate
+         a fresh {u,persp,y,scale} for every item every frame. */
+      function projectInto(dt, out) {
+        var u = 1 - dt / APPROACH;
+        var persp = u < 0 ? u * 0.3 : Math.pow(u, 1.55);
+        out.u = u; out.persp = persp;
+        out.y = horizonY + (judgeY - horizonY) * persp;
+        out.scale = FAR_SCALE + (1 - FAR_SCALE) * persp;
+        return out;
+      }
+      function projectUInto(u, out) {
+        var persp = u < 0 ? u * 0.3 : Math.pow(u, 1.55);
+        out.u = u; out.persp = persp;
+        out.y = horizonY + (judgeY - horizonY) * persp;
+        out.scale = FAR_SCALE + (1 - FAR_SCALE) * persp;
+        return out;
+      }
       function laneXAt(lane, count, scale) {
         return x0 + playW / 2 + laneFrac(lane, count) * playW * scale;
       }
@@ -9452,6 +9531,21 @@
         ensureFinishCheerBuffer();
       }
 
+      /* Gain-node pool for the sample voices: a BufferSource is
+         single-use, but its gain can be reset and reused, so a
+         dense section stops minting a node per hit. Gains return
+         here only from onended, never while a voice is live. */
+      var gainPool = [];
+      function acquireGain() {
+        var g = gainPool.pop() || actx.createGain();
+        g.gain.cancelScheduledValues(0);
+        g.gain.value = 1;
+        return g;
+      }
+      function releaseGain(g) {
+        try { g.disconnect(); } catch (e) {}
+        if (gainPool.length < 16) gainPool.push(g);
+      }
       function noiseSource() {
         var src = actx.createBufferSource();
         src.buffer = noiseBuffer;
@@ -9545,7 +9639,7 @@
         }
         var src = actx.createBufferSource();
         src.buffer = kickBuffer;
-        var g = actx.createGain();
+        var g = acquireGain();
         g.gain.value = 2.0 * velocity;
         src.connect(g);
         g.connect(touchMaster);
@@ -9554,7 +9648,7 @@
         src.onended = function () {
           var i = activeKickVoices.indexOf(voice);
           if (i >= 0) activeKickVoices.splice(i, 1);
-          try { g.disconnect(); } catch (e) {}
+          releaseGain(g);
         };
         src.start(t);
       }
@@ -9655,7 +9749,7 @@
         }
         var src = actx.createBufferSource();
         src.buffer = snareBuffer;
-        var g = actx.createGain();
+        var g = acquireGain();
         g.gain.value = 2.0 * velocity;
         src.connect(g);
         g.connect(touchMaster);
@@ -9664,7 +9758,7 @@
         src.onended = function () {
           var i = activeSnareVoices.indexOf(voice);
           if (i >= 0) activeSnareVoices.splice(i, 1);
-          try { g.disconnect(); } catch (e) {}
+          releaseGain(g);
         };
         src.start(t);
       }
@@ -9769,7 +9863,7 @@
         }
         var src = actx.createBufferSource();
         src.buffer = hatBuffer;
-        var g = actx.createGain();
+        var g = acquireGain();
         g.gain.value = 3.6 * velocity;
         src.connect(g);
         g.connect(touchMaster);
@@ -9778,7 +9872,7 @@
         src.onended = function () {
           var i = activeHatVoices.indexOf(voice);
           if (i >= 0) activeHatVoices.splice(i, 1);
-          try { g.disconnect(); } catch (e) {}
+          releaseGain(g);
         };
         src.start(t);
       }
@@ -9859,7 +9953,7 @@
         }
         var src = actx.createBufferSource();
         src.buffer = cymbalBuffer;
-        var g = actx.createGain();
+        var g = acquireGain();
         var peak = 1.7 * velocity;
         var dur = 1.5 * Math.min(velocity, 1.3);
         g.gain.setValueAtTime(peak, t);
@@ -9872,7 +9966,7 @@
         src.onended = function () {
           var i = activeCymbalVoices.indexOf(voice);
           if (i >= 0) activeCymbalVoices.splice(i, 1);
-          try { g.disconnect(); } catch (e) {}
+          releaseGain(g);
         };
         src.start(t);
         src.stop(t + dur + 0.05);
@@ -9956,7 +10050,7 @@
         }
         var src = actx.createBufferSource();
         src.buffer = tomBuffer;
-        var g = actx.createGain();
+        var g = acquireGain();
         var peak = 0.7 * velocity;
         var dur = 1.0;
         g.gain.setValueAtTime(peak, t);
@@ -9969,7 +10063,7 @@
         src.onended = function () {
           var i = activeTomVoices.indexOf(voice);
           if (i >= 0) activeTomVoices.splice(i, 1);
-          try { g.disconnect(); } catch (e) {}
+          releaseGain(g);
         };
         src.start(t);
         src.stop(t + dur + 0.05);
@@ -11195,6 +11289,20 @@
             chord: false, partnerIdx: -1, accentFired: false
           };
         });
+        notesSorted = true;
+        traceRootNotes = [];
+        holdNotes = [];
+        assignIdx = 0;
+        updateIdx = 0;
+        for (var ni2 = 0; ni2 < notes.length; ni2++) {
+          if (ni2 > 0 && notes[ni2].time < notes[ni2 - 1].time) {
+            notesSorted = false;
+          }
+          if (notes[ni2].kind === "hold") {
+            holdNotes.push(notes[ni2]);
+            if (notes[ni2].trace) traceRootNotes.push(notes[ni2]);
+          }
+        }
         /* Simultaneous notes (same time, different lanes in every
            stage mapping) are accents when both land. Slides never pair. */
         notes.forEach(function (n, i) {
@@ -13624,7 +13732,12 @@
            stage freeze that comes with it) starts at GO!. Nor in
            the finale beat, where the chart is already settled. */
         if (state === "countin" || state === "finale") return;
-        for (var i = 0; i < notes.length; i++) {
+        /* Notes stage in chart order, so a cursor over the staged
+           prefix keeps this O(new spawns) instead of rescanning
+           every already-staged note on every call. */
+        while (assignIdx < notes.length &&
+               notes[assignIdx].stage !== null) assignIdx++;
+        for (var i = assignIdx; i < notes.length; i++) {
           var n = notes[i];
           if (n.stage !== null) continue;
           if (n.time - t > APPROACH) break;
@@ -13783,15 +13896,28 @@
          their own wall only, the 3-lane centre shares both evenly,
          and 4-lane inner lanes hit the near wall hard with a weak
          echo across, so the position reads at a glance. */
-      function sideWeights(lane, stageCount) {
+      function sideWeightsInto(out, lane, stageCount) {
         var count = stageCount || laneStage;
-        if (count === 3 && lane === 1) return [0.68, 0.68];
-        if (count === 4 && lane === 1) return [1, 0.34];
-        if (count === 4 && lane === 2) return [0.34, 1];
-        if (count === 5 && lane === 2) return [0.68, 0.68];
-        if (count === 5 && lane === 1) return [1, 0.34];
-        if (count === 5 && lane === 3) return [0.34, 1];
-        return lane >= count - 1 ? [0, 1] : [1, 0];
+        if ((count === 3 && lane === 1) ||
+            (count === 5 && lane === 2)) { out[0] = 0.68; out[1] = 0.68; }
+        else if ((count === 4 && lane === 1) ||
+                 (count === 5 && lane === 1)) { out[0] = 1; out[1] = 0.34; }
+        else if ((count === 4 && lane === 2) ||
+                 (count === 5 && lane === 3)) { out[0] = 0.34; out[1] = 1; }
+        else if (lane >= count - 1) { out[0] = 0; out[1] = 1; }
+        else { out[0] = 1; out[1] = 0; }
+        return out;
+      }
+      var sideWeightsScratch = [0, 0];
+      function sideWeights(lane, stageCount) {
+        return sideWeightsInto(sideWeightsScratch, lane, stageCount);
+      }
+      /* One stage's lane for a screen fraction, without building
+         the whole four-stage interp object. Same clamp + floor
+         interpForFrac applies. */
+      function laneForFrac(frac, count) {
+        var f = Math.max(0, Math.min(0.9999, frac));
+        return Math.floor(f * count);
       }
       /* One input blink: two smooth peaks (about 45ms and 185ms in,
          gone by ~265ms) rather than a hard strobe. In game only —
@@ -13822,7 +13948,7 @@
          out to white), a is how active the blink is, used to dip
          the beat lighting slightly between peaks so the flicker
          still reads when the rig is already bright. */
-      function inputBlinkValue(sd, now) {
+      function inputBlinkValue(sd, now, out) {
         var events = inputBlinkEvents[sd];
         while (events.length && now - events[0].at > 300) events.shift();
         var sum = 0, act = 0;
@@ -13837,21 +13963,31 @@
           sum += events[i].amp * bumps;
           act += events[i].amp * win;
         }
-        return { e: 0.72 * Math.tanh(sum / 0.72), a: Math.min(1, act / 0.58) };
+        out = out || {};
+        out.e = 0.72 * Math.tanh(sum / 0.72);
+        out.a = Math.min(1, act / 0.58);
+        return out;
       }
       /* A held long note keeps its wall weakly lit for the whole
          hold, following the tracing finger when the tube bends.
          Several holds take the brightest, never the sum. */
+      var holdGlowScratch = [0, 0];
+      var holdWeightsScratch = [0, 0];
       function holdSideGlow() {
-        var glow = [0, 0];
+        var glow = holdGlowScratch;
+        glow[0] = 0; glow[1] = 0;
         if (state !== "playing" && state !== "countin") return glow;
-        for (var i = 0; i < notes.length; i++) {
-          var n = notes[i];
+        /* Only hold notes can be holding; scanning the whole
+           chart at 30Hz for them was wasted work. */
+        for (var i = 0; i < holdNotes.length; i++) {
+          var n = holdNotes[i];
           if (n.state !== "holding") continue;
           var sess = n.trace ? sessionForRoot(n) : null;
           var weights = sess
-            ? sideWeights(interpForFrac(sess.frac)[laneStage], laneStage)
-            : sideWeights(n.lane, n.stage || laneStage);
+            ? sideWeightsInto(holdWeightsScratch,
+                laneForFrac(sess.frac, laneStage), laneStage)
+            : sideWeightsInto(holdWeightsScratch,
+                n.lane, n.stage || laneStage);
           for (var sd = 0; sd < 2; sd++) {
             glow[sd] = Math.max(glow[sd], weights[sd] * 0.17);
           }
@@ -13882,19 +14018,30 @@
           : hype >= 1 ? "colors" : "alternate";
         var base = 0.24 + hype * 0.04;
         var shared = mileBoost + holdBoost + upBoost;
-        var sides = [lightBulbs.left, lightBulbs.right];
-        var sideVals = [[], []];
+        /* Reused buffers: this runs at 30Hz for the whole song,
+           and fresh arrays/objects each call were steady GC
+           churn. Values written are exactly as before. */
+        var sides = updateLights._sides ||
+          (updateLights._sides = [lightBulbs.left, lightBulbs.right]);
+        var sideVals = updateLights._sideVals ||
+          (updateLights._sideVals = [[], []]);
         /* Input blink and hold glow ride over the beat pattern, in
            game only; everywhere else the walls just play the song. */
         var inGame = state === "playing" || state === "countin";
-        var blink = inGame
-          ? [inputBlinkValue(0, now), inputBlinkValue(1, now)]
-          : [{ e: 0, a: 0 }, { e: 0, a: 0 }];
+        var blink = updateLights._blink ||
+          (updateLights._blink = [{ e: 0, a: 0 }, { e: 0, a: 0 }]);
+        if (inGame) {
+          inputBlinkValue(0, now, blink[0]);
+          inputBlinkValue(1, now, blink[1]);
+        } else {
+          blink[0].e = 0; blink[0].a = 0;
+          blink[1].e = 0; blink[1].a = 0;
+        }
         var holdGlow = holdSideGlow();
-        inputBlinkState = {
-          left: blink[0].e, right: blink[1].e,
-          holdLeft: holdGlow[0], holdRight: holdGlow[1]
-        };
+        inputBlinkState.left = blink[0].e;
+        inputBlinkState.right = blink[1].e;
+        inputBlinkState.holdLeft = holdGlow[0];
+        inputBlinkState.holdRight = holdGlow[1];
         for (var sd = 0; sd < 2; sd++) {
           var hitAge = (now - sideHitAt[sd]) / 1000;
           var hitBoost = hitAge < 0.3 ? (1 - hitAge / 0.3) * 0.28 : 0;
@@ -13925,10 +14072,11 @@
             v = v * missMul * (1 - 0.2 * blink[sd].a) +
               blink[sd].e * (1 - Math.abs(i - 3) * 0.035) +
               holdGlow[sd] * (0.8 + 0.35 * pulseBeat);
-            sideVals[sd].push(setBulb(sides[sd][i], v));
+            sideVals[sd][i] = setBulb(sides[sd][i], v);
           }
         }
-        var trussVals = [];
+        var trussVals = updateLights._trussVals ||
+          (updateLights._trussVals = []);
         var barIndex = Math.floor(beatFloat / 4);
         for (var j = 0; j < lightBulbs.truss.length; j++) {
           /* Chase across the truss; from 50 combo it sweeps back
@@ -13941,7 +14089,7 @@
           if (hype >= 4) tv += pulseBeat * 0.4;
           if (full) tv = Math.max(tv, 0.92 + pulseBeat * 0.08);
           if (reducedMotion) tv = 0.42;
-          trussVals.push(setBulb(lightBulbs.truss[j], tv * missMul));
+          trussVals[j] = setBulb(lightBulbs.truss[j], tv * missMul);
         }
         /* 100+ combo (and FULL COMBO): colours rotate a step per
            beat by swapping bulb colours -- a hue-rotate filter on
@@ -13958,10 +14106,12 @@
               });
             });
         }
-        lightState = {
-          beat: beatFloat, hype: hype, pattern: pattern,
-          left: sideVals[0], right: sideVals[1], truss: trussVals
-        };
+        lightState.beat = beatFloat;
+        lightState.hype = hype;
+        lightState.pattern = pattern;
+        lightState.left = sideVals[0];
+        lightState.right = sideVals[1];
+        lightState.truss = trussVals;
       }
       /* Trace guide: the first tube (7.111 -> 9.333, arrow at
          8.222) teaches press -> keep holding and trace -> release
@@ -14220,6 +14370,7 @@
       }
       function startMash() {
         mashActive = true;
+        updateMashCymbal._step = -1;
         clearMashDoka();
         el.mashTitle.textContent = "連打！";
         el.mashCount.textContent = "0";
@@ -14438,6 +14589,7 @@
         activeCymbal = c;
         el.cymbalBonus.textContent = "";
         el.cymbalRingFg.style.strokeDashoffset = "0";
+        updateMashCymbal._ring = -1;
         el.cymbalBtn.className = "show" + (c.finish ? " finish" : "");
       }
       function expireCymbal(c) {
@@ -14510,7 +14662,14 @@
           if (mashActive && (!lightestQuality() || frameCount % 4 === 0)) {
             var p = Math.max(0, Math.min(1,
               (t - mashDef.from) / (mashDef.to - mashDef.from)));
-            el.mashTimeFill.style.transform = "scaleX(" + (1 - p) + ")";
+            /* 240 steps across the section: sub-pixel movement,
+               without a style write on every frame. */
+            var mashStep = Math.floor((1 - p) * 240);
+            if (mashStep !== updateMashCymbal._step) {
+              updateMashCymbal._step = mashStep;
+              el.mashTimeFill.style.transform =
+                "scaleX(" + (mashStep / 240) + ")";
+            }
           }
           if (mashResultUntil && performance.now() > mashResultUntil) {
             mashResultUntil = 0;
@@ -14526,8 +14685,12 @@
             var remain = (c.expiresAt - now) / (c.dur * 1000);
             if (remain <= 0) expireCymbal(c);
             else if (!lightestQuality() || frameCount % 3 === 0) {
-              el.cymbalRingFg.style.strokeDashoffset =
-                String(289 * (1 - Math.max(0, Math.min(1, remain))));
+              var ringStep = Math.round(
+                289 * (1 - Math.max(0, Math.min(1, remain))) * 2) / 2;
+              if (ringStep !== updateMashCymbal._ring) {
+                updateMashCymbal._ring = ringStep;
+                el.cymbalRingFg.style.strokeDashoffset = String(ringStep);
+              }
             }
           }
         }
@@ -14825,7 +14988,9 @@
         var t = songTime();
         assignStages(t);
         var best = null, bestAbs = Infinity;
-        for (var i = 0; i < notes.length; i++) {
+        /* Only notes inside the judgment window can be best;
+           start the scan at the window instead of note zero. */
+        for (var i = lowerBoundNote(t - WIN.GOOD); i < notes.length; i++) {
           var n = notes[i];
           if (n.state !== "pending" || n.kind === "slide") continue;
           if (interp[n.stage || 2] !== n.lane) continue;
@@ -14950,7 +15115,7 @@
       }
       function sidewaysSatisfied(cp, sess) {
         var stage = cp.stage || 2;
-        if (interpForFrac(sess.frac)[stage] === cp.toLane) return true;
+        if (laneForFrac(sess.frac, stage) === cp.toLane) return true;
         /* Not strictly in the target lane: still counts if the
            finger genuinely travelled toward it since the last
            checkpoint and reached the rough target side. The travel
@@ -15087,7 +15252,7 @@
         var t = songTime();
         assignStages(t);
         var best = null, bestAbs = Infinity, upcoming = null;
-        for (var i = 0; i < notes.length; i++) {
+        for (var i = lowerBoundNote(t - SLIDE_WIN); i < notes.length; i++) {
           var n = notes[i];
           if (n.kind !== "slide" || n.trace || n.state !== "pending" ||
               n.finalized || n.dir !== dir) continue;
@@ -15433,7 +15598,7 @@
           var landing = slideLanding && slideLanding.inputId === id &&
             t <= slideLanding.until;
           var laneMatch = interp[root.stage || 2] === root.lane ||
-            interpForFrac(info.frac)[root.stage || 2] === root.lane;
+            laneForFrac(info.frac, root.stage || 2) === root.lane;
           if (!laneMatch && !landing) return;
           var cand = { id: id, info: info, laneMatch: laneMatch };
           if (!best || (cand.laneMatch && !best.laneMatch) ||
@@ -15468,7 +15633,15 @@
           }
         }
         checkSlideLanding(t);
-        for (var i = 0; i < notes.length; i++) {
+        /* Settled prefix cursor: a done note two seconds behind
+           the playhead can never be judged, ticked or grabbed
+           again, so the scan starts after the contiguous run of
+           them instead of at note zero. A pending or holding
+           note stops the cursor, so nothing live is skipped. */
+        while (updateIdx < notes.length &&
+               notes[updateIdx].state === "done" &&
+               notes[updateIdx].time < t - 2) updateIdx++;
+        for (var i = updateIdx; i < notes.length; i++) {
           var n = notes[i];
           if (n.state === "pending" && !n.finalized) {
             if (n.trace && n.kind === "slide") {
@@ -15539,6 +15712,18 @@
           4: Math.floor(f * 4),
           5: Math.floor(f * 5)
         };
+      }
+      /* Same lanes written into a finger's existing interp:
+         move events can arrive at 120Hz per finger, and a fresh
+         object (two, while tracing) per event was needless GC
+         pressure in the middle of play. */
+      function updateInterp(interp, frac) {
+        var f = Math.max(0, Math.min(0.9999, frac));
+        interp[2] = Math.floor(f * 2);
+        interp[3] = Math.floor(f * 3);
+        interp[4] = Math.floor(f * 4);
+        interp[5] = Math.floor(f * 5);
+        return interp;
       }
       function inputDown(interp, id, frac, py) {
         /* Lane presses during 3・2・1 are ignored outright (no drum,
@@ -15643,7 +15828,7 @@
         /* The held press's lane follows the finger, so sliding
            across into a hold head's lane while staying down still
            grabs that head (e.g. into the zigzag tube). */
-        p.interp = interpForFrac(px / W);
+        updateInterp(p.interp, px / W);
         if (heldInputs.has(id)) heldInputs.set(id, p.interp);
         var sess = traceSessions.get(id);
         if (sess) {
@@ -15659,9 +15844,8 @@
           var root = notes[sess.rootIdx];
           var t = songTime();
           sess.x = px; sess.y = py; sess.frac = px / W;
-          var interp = interpForFrac(sess.frac);
+          var interp = p.interp; // already updated to this position
           heldInputs.set(id, interp);
-          p.interp = interp;
           if (root && root.state === "holding") {
             recordTraceMove(sess, root, t);
             laneFlash[interp[laneStage]] = performance.now();
@@ -16149,17 +16333,28 @@
         "255,47,150", "56,182,255", "167,120,255",
         "255,79,216", "90,140,255", "255,120,190"
       ];
+      /* Beam fill colours as ready rgb() strings, paired with
+         globalAlpha for the per-layer alpha: identical blended
+         result, no rgba() string built and parsed per cone. */
+      var BEAM_RGB = BEAM_COLORS.map(function (c) {
+        return "rgb(" + c + ")";
+      });
+      var BEAM_FIXTURES = [0.07, 0.24, 0.42, 0.58, 0.76, 0.93];
+      /* Centre-out join order per fixture index. */
+      var BEAM_ORDER = [4, 2, 0, 1, 3, 5];
+      var BEAM_LIGHT_FRACS = [0.24, 0.42, 0.58, 0.76];
       function drawBeams(t, now) {
         if (lightestQuality()) {
           /* Light: fixed cones, no sway / pulse / additive blend
              recomputed every frame -- the rig still reads as
              spotlights, the truss / side bulbs play the beat. */
           ctx.save();
-          [0.24, 0.42, 0.58, 0.76].forEach(function (f, i) {
+          for (var li = 0; li < BEAM_LIGHT_FRACS.length; li++) {
+            var f = BEAM_LIGHT_FRACS[li];
             var fx = f * W, tx = f * W, ty = H * 0.94;
             var spread = W * 0.055;
-            ctx.fillStyle = "rgba(" +
-              BEAM_COLORS[i % BEAM_COLORS.length] + ",0.055)";
+            ctx.globalAlpha = 0.055;
+            ctx.fillStyle = BEAM_RGB[li % BEAM_RGB.length];
             ctx.beginPath();
             ctx.moveTo(fx - 3, 30);
             ctx.lineTo(fx + 3, 30);
@@ -16167,15 +16362,16 @@
             ctx.lineTo(tx - spread, ty);
             ctx.closePath();
             ctx.fill();
-            ctx.fillStyle = "rgba(255,255,255,0.4)";
+            ctx.globalAlpha = 0.4;
+            ctx.fillStyle = "#ffffff";
             ctx.beginPath();
             ctx.arc(fx, 30, 3.2, 0, Math.PI * 2);
             ctx.fill();
-          });
+          }
           ctx.restore();
           return;
         }
-        var fixtures = [0.07, 0.24, 0.42, 0.58, 0.76, 0.93];
+        var fixtures = BEAM_FIXTURES;
         var beamCount = Math.min(fixtures.length, 2 + hypeLevel);
         var beatPhase = ((t * BPM / 60) % 1 + 1) % 1;
         var beatPulse = reducedMotion ? 0 : Math.exp(-beatPhase * 3.5);
@@ -16205,8 +16401,7 @@
         for (var i = 0; i < fixtures.length; i++) {
           /* Outer fixtures join as hype rises; the middle pair is
              always on. Order: centre-out. */
-          var order = [2, 3, 1, 4, 0, 5].indexOf(i);
-          if (order >= beamCount) continue;
+          if (BEAM_ORDER[i] >= beamCount) continue;
           var fx = fixtures[i] * W;
           var fy = 30;
           var sway = Math.sin((t * BPM / 60 / 4) * Math.PI * 2 + i * 1.7) * swingAmp;
@@ -16221,13 +16416,14 @@
           var sideBoost = (i === 0 || i === fixtures.length - 1) ? accentBoost : accentBoost * 0.4;
           var alpha = 0.06 + hypeLevel * 0.016 + beatPulse * 0.038 +
             hitBoost + sideBoost + mileBoost + holdBoost + upBoost * 0.11 + unisonBoost;
-          var beamColor = BEAM_COLORS[(i + colorShift) % BEAM_COLORS.length];
+          var beamColor = BEAM_RGB[(i + colorShift) % BEAM_RGB.length];
+          ctx.fillStyle = beamColor;
           /* Layered flat cones instead of two gradients per beam
              per frame; additive blending keeps the soft falloff.
              At q1+ the wide outer cone (the biggest fill) is
              dropped and the core cone carries the beam. */
           if (qualityTier === 0) {
-            ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.55) + ")";
+            ctx.globalAlpha = alpha * 0.55;
             ctx.beginPath();
             ctx.moveTo(fx - 5, fy);
             ctx.lineTo(fx + 5, fy);
@@ -16236,7 +16432,7 @@
             ctx.closePath();
             ctx.fill();
           }
-          ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.8) + ")";
+          ctx.globalAlpha = alpha * 0.8;
           ctx.beginPath();
           ctx.moveTo(fx - 3, fy);
           ctx.lineTo(fx + 3, fy);
@@ -16246,17 +16442,18 @@
           ctx.fill();
           /* Light pool where the beam lands. */
           if (qualityTier === 0) {
-            ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.4) + ")";
+            ctx.globalAlpha = alpha * 0.4;
             ctx.beginPath();
             ctx.ellipse(tx, ty, spread * 1.5, spread * 0.34, 0, 0, Math.PI * 2);
             ctx.fill();
           }
-          ctx.fillStyle = "rgba(" + beamColor + "," + (alpha * 0.55) + ")";
+          ctx.globalAlpha = alpha * 0.55;
           ctx.beginPath();
           ctx.ellipse(tx, ty, spread * 0.85, spread * 0.2, 0, 0, Math.PI * 2);
           ctx.fill();
           /* Fixture glint. */
-          ctx.fillStyle = "rgba(255,255,255," + (0.35 + alpha * 2.2) + ")";
+          ctx.globalAlpha = Math.min(1, 0.35 + alpha * 2.2);
+          ctx.fillStyle = "#ffffff";
           ctx.beginPath();
           ctx.arc(fx, fy, 3.2, 0, Math.PI * 2);
           ctx.fill();
@@ -16305,12 +16502,20 @@
           g.lineTo(centerX + fracL * playW * botScale, botY);
           g.closePath();
         }
+        /* Which lanes are held, resolved once per frame instead
+           of a heldInputs scan (with a fresh closure) per lane. */
+        var heldLaneMask = 0;
+        heldInputs.forEach(function (interp) {
+          heldLaneMask |= 1 << interp[laneStage];
+        });
         function laneHeld(lane) {
-          var held = false;
-          heldInputs.forEach(function (interp) {
-            if (interp[laneStage] === lane) held = true;
-          });
-          return held;
+          return (heldLaneMask & (1 << lane)) !== 0;
+        }
+        for (var bf = 0; bf <= laneStage; bf++) {
+          boundaryFracs[bf] = displayBoundaryFrac(bf, now);
+        }
+        for (var lf = 0; lf < laneStage; lf++) {
+          displayLaneFracs[lf] = displayLaneFrac(lf, now);
         }
 
         /* Everything about the lane room that does not move
@@ -16352,7 +16557,7 @@
               gradCache[tintKey] = tint;
             }
             g.fillStyle = gradCache[tintKey];
-            fracPolygon(g, displayBoundaryFrac(l, now), displayBoundaryFrac(l + 1, now),
+            fracPolygon(g, boundaryFracs[l], boundaryFracs[l + 1],
               horizonY, FAR_SCALE, H, bottomScale);
             g.fill();
           }
@@ -16395,7 +16600,7 @@
 
           /* lane dividers; they glow while the lanes split or fold */
           for (var db = 1; db < laneStage; db++) {
-            var dFrac = displayBoundaryFrac(db, now);
+            var dFrac = boundaryFracs[db];
             g.save();
             if (splitting) {
               g.shadowColor = "rgba(255,190,220,0.95)";
@@ -16458,16 +16663,31 @@
           if (laneBgKey !== bgKey || !laneBgCanvas) {
             laneBgKey = bgKey;
             if (!laneBgCanvas) laneBgCanvas = document.createElement("canvas");
-            laneBgCanvas.width = canvas.width;
-            laneBgCanvas.height = canvas.height;
+            /* Bake only the trapezoid's bounding box (plus glow
+               margin) below the dancer strip, snapped to the
+               device-pixel grid so the blit stays 1:1 -- the
+               full-screen blit repainted the strip and the room
+               margins with transparency every frame. */
+            var devL = Math.max(0,
+              Math.floor((centerX - bottomHalf - 28) * canvasDpr));
+            var devR = Math.min(canvas.width,
+              Math.ceil((centerX + bottomHalf + 28) * canvasDpr));
+            var devT = Math.max(0, Math.floor(laneTop * canvasDpr));
+            laneBgX = devL / canvasDpr;
+            laneBgY = devT / canvasDpr;
+            laneBgCanvas.width = Math.max(1, devR - devL);
+            laneBgCanvas.height = Math.max(1,
+              Math.ceil(H * canvasDpr) - devT);
             var bg = laneBgCanvas.getContext("2d");
-            bg.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+            bg.setTransform(canvasDpr, 0, 0, canvasDpr, -devL, -devT);
             bg.beginPath();
             bg.rect(0, laneTop, W, H - laneTop);
             bg.clip();
             drawLaneStatic(bg, now, 1, false);
           }
-          ctx.drawImage(laneBgCanvas, 0, 0, W, H);
+          ctx.drawImage(laneBgCanvas, laneBgX, laneBgY,
+            laneBgCanvas.width / canvasDpr,
+            laneBgCanvas.height / canvasDpr);
         }
 
         /* Pressed / flash columns, following the trapezoid
@@ -16490,7 +16710,7 @@
             ctx.globalAlpha = a;
             ctx.fillStyle = lightestQuality()
               ? c.glow + "0.55)" : gradCache[flashKey];
-            fracPolygon(ctx, displayBoundaryFrac(l, now), displayBoundaryFrac(l + 1, now),
+            fracPolygon(ctx, boundaryFracs[l], boundaryFracs[l + 1],
               horizonY, FAR_SCALE, H, bottomScale);
             ctx.fill();
             ctx.restore();
@@ -16500,16 +16720,22 @@
         /* speed streaks rushing along the floor, synced to note speed */
         ctx.save();
         ctx.lineCap = "round";
+        var streakA = draw._streakA || (draw._streakA = {});
+        var streakB = draw._streakB || (draw._streakB = {});
         for (var si = 0; si < (waitingForGo ? 0 : lightestQuality() ? 7 : STREAK_FRACS.length); si++) {
           var phase = t / APPROACH + si * 0.371;
           phase = phase - Math.floor(phase);
-          var pA = projectU(phase);
-          var pB = projectU(Math.min(1.06, phase + 0.075));
+          var pA = projectUInto(phase, streakA);
+          var pB = projectUInto(Math.min(1.06, phase + 0.075), streakB);
           var sxA = centerX + STREAK_FRACS[si] * (playW / 2) * pA.scale;
           var sxB = centerX + STREAK_FRACS[si] * (playW / 2) * pB.scale;
-          ctx.strokeStyle = si % 3 === 0
-            ? "rgba(255,170,205," + (0.05 + 0.2 * pA.persp) + ")"
-            : "rgba(255,255,255," + (0.04 + 0.15 * pA.persp) + ")";
+          if (si % 3 === 0) {
+            ctx.strokeStyle = "rgb(255,170,205)";
+            ctx.globalAlpha = 0.05 + 0.2 * pA.persp;
+          } else {
+            ctx.strokeStyle = "#ffffff";
+            ctx.globalAlpha = 0.04 + 0.15 * pA.persp;
+          }
           ctx.lineWidth = 0.8 + 2.2 * pA.persp;
           ctx.beginPath();
           ctx.moveTo(sxA, pA.y);
@@ -16521,19 +16747,23 @@
         /* beat lines flowing from far to near */
         var beat = 60 / BPM;
         var firstBeat = Math.floor((t - 0.3) / beat);
+        var beatScratch = draw._beat || (draw._beat = {});
+        ctx.save();
         for (var b = firstBeat; !waitingForGo && b * beat < t + APPROACH + 0.25; b++) {
           if (b < 0) continue;
-          var bp = project(b * beat - t);
+          var bp = projectInto(b * beat - t, beatScratch);
           if (bp.y < horizonY - 14 || bp.y > H + 10) continue;
           var isBar = b % 4 === 0;
-          var bAlpha = (isBar ? 0.34 : 0.13) * (0.3 + 0.7 * Math.max(0, Math.min(1, bp.persp)));
-          ctx.strokeStyle = isBar ? "rgba(255,150,195," + bAlpha + ")" : "rgba(255,255,255," + bAlpha + ")";
+          ctx.globalAlpha = (isBar ? 0.34 : 0.13) *
+            (0.3 + 0.7 * Math.max(0, Math.min(1, bp.persp)));
+          ctx.strokeStyle = isBar ? "rgb(255,150,195)" : "#ffffff";
           ctx.lineWidth = (isBar ? 2.2 : 1.3) * Math.max(0.4, bp.scale);
           ctx.beginPath();
           ctx.moveTo(centerX - (playW / 2) * bp.scale, bp.y);
           ctx.lineTo(centerX + (playW / 2) * bp.scale, bp.y);
           ctx.stroke();
         }
+        ctx.restore();
 
         /* combo milestone glow pulse behind the burst text */
         var comboAge = (now - comboFlashAt) / 1000;
@@ -16599,7 +16829,7 @@
           }
         }
         for (l = 0; l < laneStage; l++) {
-          var cx = centerX + displayLaneFrac(l, now) * playW;
+          var cx = centerX + displayLaneFracs[l] * playW;
           var isNewLane = splitting && laneAnim.to > laneAnim.from && l >= laneAnim.from;
           var ringScale = isNewLane ? 0.55 + 0.45 * animP : 1;
           var isHeld = laneHeld(l);
@@ -16724,7 +16954,8 @@
           return nodes;
         }
         function tracePointAt(nodeTime, frac, stage, out) {
-          var pr = project(nodeTime - t);
+          var pr = projectInto(nodeTime - t,
+            draw._tracePr || (draw._tracePr = {}));
           var scale = Math.max(FAR_SCALE, Math.min(1.12, pr.scale));
           var pt = out || {};
           pt.x = centerX + frac * playW * scale;
@@ -16787,9 +17018,10 @@
           }
           }
         }
-        for (var ti = 0; ti < (waitingForGo ? 0 : notes.length); ti++) {
-          var root = notes[ti];
-          if (!root.trace || root.kind !== "hold") continue;
+        /* Trace tubes: iterate the song's handful of roots, not
+           every note in the chart. */
+        for (var ti = 0; ti < (waitingForGo ? 0 : traceRootNotes.length); ti++) {
+          var root = traceRootNotes[ti];
           if (root.end - t < -0.45 || root.time - t > APPROACH + 0.3) continue;
           if (root.state === "done" && root.holdSuccess) continue;
           var cps = traceCheckpoints(root);
@@ -16846,10 +17078,9 @@
             if (broken) return CHAIN_GRAY.main;
             if (isLong) return a === undefined ? rainbowCss(phase)
               : rainbowCss(phase, a);
+            if (a === undefined) return shortTraceCss(phase);
             var hue = 292 + 52 * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2));
-            return a === undefined
-              ? "hsl(" + hue.toFixed(1) + ",100%,66%)"
-              : "hsla(" + hue.toFixed(1) + ",100%,66%," + a + ")";
+            return "hsla(" + hue.toFixed(1) + ",100%,66%," + a + ")";
           }
           function segWidth(pa, pb, mul) {
             return Math.max(2, ((pa.width + pb.width) / 2) * widthMul * mul);
@@ -16931,23 +17162,26 @@
           }
           /* Checkpoint arrows on the tube, and the end cap. No
              other rings or heads anywhere along the band. */
-          cps.forEach(function (cp) {
-            if (cp.state === "done" && cp.judgment !== "MISS") return;
+          for (var cpi = 0; cpi < cps.length; cpi++) {
+            var cp = cps[cpi];
+            if (cp.state === "done" && cp.judgment !== "MISS") continue;
             var cdt = cp.time - t;
-            if (cdt > APPROACH + 0.28 || cdt < -0.4) return;
+            if (cdt > APPROACH + 0.28 || cdt < -0.4) continue;
             drawTraceArrow(cp, broken || cp.state === "done",
               tubeAlpha * (cp.state === "done" ? Math.max(0, 0.65 + cdt * 1.6) : spawnAlpha(cdt)));
-          });
+          }
           /* EASY guide folds wear a fainter arrow pointing the way
              the band folds, so the slide back is never a surprise
              even though that peak is not judged. */
-          (root.zigzagGuide || []).forEach(function (g) {
+          var guideList = root.zigzagGuide || [];
+          for (var gi2 = 0; gi2 < guideList.length; gi2++) {
+            var g = guideList[gi2];
             var gdt = g.t - t;
-            if (gdt > APPROACH + 0.28 || gdt < -0.4) return;
+            if (gdt > APPROACH + 0.28 || gdt < -0.4) continue;
             drawTraceArrow(
               { time: g.t, lane: g.from, toLane: g.lane, dir: g.dir, stage: 2 },
               broken, tubeAlpha * 0.42 * spawnAlpha(gdt));
-          });
+          }
           var endNode = nodes[nodes.length - 1];
           var endDt = root.end - t;
           if (endDt <= APPROACH + 0.28 && endDt >= -0.4) {
@@ -17009,15 +17243,20 @@
            crossing reads in perspective. Cyan sideways / gold up.
            Trace checkpoints are drawn on their tube above. */
         var i, n;
-        for (i = 0; i < (waitingForGo ? 0 : notes.length); i++) {
+        /* Visible window only: notes outside [-0.5, APPROACH+0.3]
+           were skipped by the checks below anyway. */
+        var noteScratch = draw._notePr || (draw._notePr = {});
+        for (i = waitingForGo ? notes.length : lowerBoundNote(t - 0.5);
+             i < notes.length; i++) {
           n = notes[i];
+          if (notesSorted && n.time - t > APPROACH + 0.3) break;
           if (n.kind !== "slide" || n.trace) continue;
           var sdt = n.time - t;
           if (sdt > APPROACH + 0.3 || sdt < -0.5) continue;
           if (n.state === "done" && n.judgment !== "MISS") continue;
           var sMiss = n.state === "done";
           var sAlpha = sMiss ? Math.max(0, 0.6 + sdt * 1.4) : spawnAlpha(sdt);
-          var sp = project(sdt);
+          var sp = projectInto(sdt, noteScratch);
           var sy = sp.y;
           var scx = laneXAt(n.lane, n.stage || 2, sp.scale);
           var stx = laneXAt(n.toLane, n.stage || 2, sp.scale);
@@ -17132,17 +17371,17 @@
           ctx.lineWidth = Math.max(1.2, 2.6 * sp.scale);
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-          [0.3, 0.5, 0.7].forEach(function (f) {
-            var chx = scx + (stx - scx) * f;
+          for (var chf = 0; chf < 3; chf++) {
+            var chx = scx + (stx - scx) * (0.3 + chf * 0.2);
             var chS = Math.max(3, 7 * sp.scale);
             ctx.beginPath();
             ctx.moveTo(chx - sign * chS, sy - chS * 1.15);
             ctx.lineTo(chx + sign * chS, sy);
             ctx.lineTo(chx - sign * chS, sy + chS * 1.15);
             ctx.stroke();
-          });
+          }
           /* dashed ghost target in the destination lane */
-          ctx.setLineDash([5, 4]);
+          ctx.setLineDash(draw._dash || (draw._dash = [5, 4]));
           ctx.strokeStyle = sMiss ? "rgba(255,255,255,0.3)" : sCol.glow + (nearLine ? "1)" : "0.8)");
           ctx.lineWidth = nearLine ? 2.4 : Math.max(1, 1.8 * sp.scale);
           ctx.fillStyle = sMiss ? "rgba(87,74,82,0.2)" : sCol.glow + "0.14)";
@@ -17175,8 +17414,10 @@
         }
 
         /* taps: small at the back, big at the rings */
-        for (i = 0; i < (waitingForGo ? 0 : notes.length); i++) {
+        for (i = waitingForGo ? notes.length : lowerBoundNote(t - 0.5);
+             i < notes.length; i++) {
           n = notes[i];
+          if (notesSorted && n.time - t > APPROACH + 0.3) break;
           if (n.kind !== "tap") continue;
           var dt = n.time - t;
           if (dt > APPROACH + 0.3 || dt < -0.5) continue;
@@ -17184,7 +17425,7 @@
           var isMiss = n.state === "done";
           var alpha = isMiss ? Math.max(0, 0.6 + dt * 1.4) : spawnAlpha(dt);
           if (alpha > 0.02) drawnNoteCount++;
-          var tp = project(dt);
+          var tp = projectInto(dt, noteScratch);
           drawCapsule(laneXAt(n.lane, n.stage || 2, tp.scale), tp.y,
             noteWidthFor(n.stage || 2) * tp.scale, noteH * (0.5 + 0.5 * tp.scale),
             LANE_COLORS[n.lane], alpha, isMiss);
@@ -17262,9 +17503,10 @@
          truss over the dancers. Everything is additive light, hollow
          rings and glyphs: bright, but never a solid cover. */
       function drawBurstBits(bits, x, y, age, life, gravity) {
-        bits.forEach(function (b) {
+        for (var bi = 0; bi < bits.length; bi++) {
+          var b = bits[bi];
           var a = age - b.delay;
-          if (a < 0) return;
+          if (a < 0) continue;
           var p = Math.min(1, (age * 1000) / life);
           var ease = 1 - Math.pow(1 - Math.min(1, a / (life / 1000)), 2);
           var bx = x + b.vx * ease * (life / 1000) * 0.82;
@@ -17296,7 +17538,7 @@
             ctx.stroke();
           }
           ctx.restore();
-        });
+        }
       }
       function drawSpecialFx(now) {
         for (var sfi = specialFx.length - 1; sfi >= 0; sfi--) {
@@ -17326,9 +17568,10 @@
               ctx.restore();
             }
             /* Two rings blowing out of the judgment ring. */
-            [0, 0.16].forEach(function (delay, ri) {
+            for (var ri = 0; ri < 2; ri++) {
+              var delay = ri ? 0.16 : 0;
               var rp = Math.max(0, Math.min(1, (p - delay) / (1 - delay)));
-              if (rp <= 0) return;
+              if (rp <= 0) continue;
               var re = 1 - Math.pow(1 - rp, 3);
               ctx.globalAlpha = (1 - rp) * (ri ? 0.3 : 0.42);
               ctx.strokeStyle = fx.color.glow + "0.9)";
@@ -17346,7 +17589,7 @@
                 fx.w * 0.5 + re * fx.w * (0.9 + q * 1.15),
                 26 + re * (70 + q * 95), 0, 0, Math.PI * 2);
               ctx.stroke();
-            });
+            }
             /* Short rays. */
             ctx.globalAlpha = Math.max(0, 1 - p * 1.7) * 0.9;
             ctx.strokeStyle = fx.color.light;
@@ -17491,6 +17734,11 @@
              state === "finale" || state === "paused") &&
             now - lastDrawAt < 14.2) return;
         lastDrawAt = now;
+        /* One song-clock read per frame, shared by the watchdog,
+           lighting, chain guide and the draw itself (it was read
+           up to four times, each a fresh audio.currentTime). */
+        var frameSongT = (state === "playing" || state === "countin" ||
+          state === "paused") ? songTime() : 0;
         frameCount++;
         if (lastFrameAt) {
           var fpsDelta = now - lastFrameAt;
@@ -17525,7 +17773,7 @@
            tier is already q3 and stays there. */
         if (lastFrameAt && (state === "playing" || state === "countin")) {
           var delta = now - lastFrameAt;
-          var watchT = state === "playing" ? songTime() : -1;
+          var watchT = state === "playing" ? frameSongT : -1;
           if (delta > frameStats.deltaMaxMs && delta < 1000) {
             frameStats.deltaMaxMs = delta;
           }
@@ -17580,7 +17828,7 @@
            the same BPM on the title / result screens. */
         var lightT = state === "finale" ? finaleStageTime(now)
           : (state === "playing" || state === "countin" || state === "paused")
-            ? songTime() : now / 1000;
+            ? frameSongT : now / 1000;
         /* Bulbs at half rate everywhere (30Hz): the beat pattern
            and input blink read the same, style writes halve.
            Light writes the 23 bulbs every fourth frame. */
@@ -17588,9 +17836,9 @@
             : frameCount % 2 === 0) {
           updateLights(lightT, now);
         }
-        updateChainGuide(songTime());
+        updateChainGuide(frameSongT);
         if (state === "countin") {
-          var t = songTime();
+          var t = frameSongT;
           if (t >= 0) { beginSong(); }
           else {
             updateCountdown(t);
@@ -17605,7 +17853,7 @@
           return;
         }
         if (state === "playing") {
-          var ct = audio.currentTime;
+          var ct = frameSongT;
           update(ct);
           if (lightestQuality()) {
             /* 300 steps over the song: the bar still moves a few
@@ -17633,7 +17881,7 @@
           return;
         }
         if (state === "finale") { draw(finaleStageTime(now), now); return; }
-        if (state === "paused") { draw(audio.currentTime, now); return; }
+        if (state === "paused") { draw(frameSongT, now); return; }
         /* Menus: clear once, not a full-canvas clear per rAF. */
         if (!canvasCleared) {
           canvasCleared = true;

@@ -804,7 +804,8 @@
       /* Mirrored wings so the line reads as a group dance, not clones
          marching in lockstep; the bob phase offsets help too. */
       .dancer-slot.flip .dancer-img { transform: scaleX(-1); }
-      #dancerTroupe.guitar .dancer-img {
+      #dancerTroupe.guitar .dancer-img,
+      #dancerTroupe.bass .dancer-img {
         height: calc(var(--dh, 120px) * var(--dscale, 1) * 0.93);
       }
       /* Join sparkles: stars and notes bursting off the new dancer. */
@@ -2419,6 +2420,12 @@
         border-color: rgba(120, 230, 255, 0.9);
         box-shadow: 0 0 9px rgba(80, 200, 255, 0.4), 0 2px 6px rgba(0, 0, 0, 0.55);
       }
+      /* Bass's ring runs amber, against Kill Me's pink and
+         Guitar's cyan. */
+      .rank-row .rank-face.bass {
+        border-color: rgba(255, 176, 92, 0.95);
+        box-shadow: 0 0 9px rgba(255, 150, 60, 0.45), 0 2px 6px rgba(0, 0, 0, 0.55);
+      }
       .rank-row .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
       /* The equipped title a record was registered with, under
          the name. Local rows carry it in the record itself;
@@ -3232,14 +3239,14 @@
          gold "selected" language as the character screen, whose
          saved choice this shares. */
       .select-char-row {
-        display: grid; gap: 8px;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        display: grid; gap: 7px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
       .select-char-btn {
         position: relative; appearance: none; cursor: pointer;
         min-width: 0; min-height: 52px;
         display: flex; align-items: center; justify-content: center;
-        gap: 9px; padding: 5px 12px; border-radius: 14px;
+        gap: 6px; padding: 5px 6px; border-radius: 14px;
         border: 1.5px solid rgba(167, 120, 255, 0.4);
         background: linear-gradient(160deg, rgba(52, 28, 88, 0.72), rgba(18, 9, 34, 0.88));
         color: #fff; font: inherit; touch-action: manipulation;
@@ -3255,7 +3262,7 @@
       .select-char-btn:disabled { cursor: default; }
       .select-char-btn:disabled:active { transform: none; }
       .select-char-face {
-        width: 40px; height: 40px; flex: none; border-radius: 50%;
+        width: 32px; height: 32px; flex: none; border-radius: 50%;
         object-fit: cover; display: block; pointer-events: none;
         border: 1.5px solid rgba(167, 120, 255, 0.55);
         background: radial-gradient(circle at 50% 38%, #3a1c5c, #140a24 78%);
@@ -3269,7 +3276,7 @@
           drop-shadow(0 0 8px rgba(167, 120, 255, 0.5));
       }
       .select-char-name {
-        font-size: 15px; font-weight: 900; letter-spacing: 0.1em;
+        font-size: 13.5px; font-weight: 900; letter-spacing: 0.04em;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         text-shadow: 0 0 12px rgba(255, 79, 216, 0.55);
       }
@@ -3283,7 +3290,7 @@
         box-shadow: 0 0 10px rgba(255, 200, 60, 0.85);
       }
       .select-char-note {
-        margin: 2px 0 0; text-align: center;
+        margin: 2px 0 0; text-align: center; white-space: pre-line;
         font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
         color: var(--muted);
       }
@@ -3545,21 +3552,21 @@
       #artworkGetBurst.show .get-spark {
         animation: thankSpark 1.25s ease-out var(--w, 0s) forwards;
       }
-      #guitarJoinBurst {
+      #guitarJoinBurst, #bassJoinBurst {
         position: absolute; inset: 0; z-index: 24;
         display: none; place-items: center; overflow: hidden;
         background: radial-gradient(82% 58% at 50% 46%,
           rgba(24, 30, 46, 0.74), rgba(7, 3, 16, 0.9) 68%);
         cursor: pointer; touch-action: manipulation;
       }
-      #guitarJoinBurst.show { display: grid; animation: getFadeIn 0.3s ease-out; }
-      #guitarJoinBurst .get-rays {
+      #guitarJoinBurst.show, #bassJoinBurst.show { display: grid; animation: getFadeIn 0.3s ease-out; }
+      #guitarJoinBurst .get-rays, #bassJoinBurst .get-rays {
         background: repeating-conic-gradient(from 0deg,
           rgba(159, 216, 255, 0.4) 0deg 5deg, transparent 5deg 13deg,
           rgba(255, 79, 216, 0.3) 13deg 18deg, transparent 18deg 26deg);
       }
-      #guitarJoinBurst.show .get-rays { animation: getRays 7s linear infinite; }
-      #guitarJoinBurst.show .get-core {
+      #guitarJoinBurst.show .get-rays, #bassJoinBurst.show .get-rays { animation: getRays 7s linear infinite; }
+      #guitarJoinBurst.show .get-core, #bassJoinBurst.show .get-core {
         animation: getZoom 0.72s cubic-bezier(0.16, 1.3, 0.3, 1) both;
       }
       .guitar-join-title { margin-bottom: 6px; }
@@ -3570,23 +3577,48 @@
         filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.75))
           drop-shadow(0 0 26px rgba(159, 216, 255, 0.45));
       }
-      #guitarJoinNote {
+      #guitarJoinNote, #bassJoinNote {
         margin: 16px 0 2px; padding: 12px 18px; text-align: center;
         clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
         background: linear-gradient(150deg, rgba(20, 34, 58, 0.92), rgba(10, 8, 26, 0.92));
         box-shadow: inset 0 0 0 1px rgba(159, 216, 255, 0.6);
         animation: titleGetPop 0.55s cubic-bezier(0.16, 1.35, 0.3, 1) both;
       }
-      #guitarJoinNote[hidden] { display: none; }
+      #guitarJoinNote[hidden], #bassJoinNote[hidden] { display: none; }
       .guitar-join-head {
         margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.06em;
         color: #cfeaff;
         text-shadow: 0 0 16px rgba(56, 182, 255, 0.9);
       }
+      /* Bass joins in amber and vermilion where Guitar came in
+         cyan: the same burst, warmed up for the low end. */
+      #bassJoinBurst {
+        background: radial-gradient(82% 58% at 50% 46%,
+          rgba(52, 30, 18, 0.74), rgba(10, 4, 14, 0.9) 68%);
+      }
+      #bassJoinBurst .get-rays {
+        background: repeating-conic-gradient(from 0deg,
+          rgba(255, 196, 110, 0.42) 0deg 5deg, transparent 5deg 13deg,
+          rgba(255, 92, 60, 0.3) 13deg 18deg, transparent 18deg 26deg);
+      }
+      #bassJoinBurst .guitar-join-img {
+        filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.75))
+          drop-shadow(0 0 26px rgba(255, 170, 80, 0.5));
+      }
+      #bassJoinNote {
+        background: linear-gradient(150deg, rgba(58, 34, 16, 0.92), rgba(16, 8, 22, 0.92));
+        box-shadow: inset 0 0 0 1px rgba(255, 190, 110, 0.6);
+      }
+      .bass-join-head {
+        color: #ffe6c4;
+        text-shadow: 0 0 16px rgba(255, 150, 60, 0.9);
+      }
       @media (prefers-reduced-motion: reduce) {
         #guitarJoinBurst.show .get-core,
         #guitarJoinBurst.show .get-rays,
-        #guitarJoinNote { animation: none; }
+        #bassJoinBurst.show .get-core,
+        #bassJoinBurst.show .get-rays,
+        #guitarJoinNote, #bassJoinNote { animation: none; }
       }
       /* New song added: vermilion shrine rays behind the framed
          jacket, modelled on the Guitar join burst. */
@@ -3635,15 +3667,15 @@
         color: var(--pink-soft);
       }
       .character-grid {
-        display: grid; gap: 12px;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        display: grid; gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         width: min(100%, 560px); margin: 0 auto;
       }
       .character-card {
         position: relative; appearance: none; cursor: pointer;
         min-width: 0;
         display: flex; flex-direction: column; align-items: center;
-        gap: 6px; padding: 16px 10px 14px; border-radius: 16px;
+        gap: 6px; padding: 14px 6px 12px; border-radius: 16px;
         border: 1.5px solid rgba(167, 120, 255, 0.4);
         background: linear-gradient(160deg, rgba(52, 28, 88, 0.72), rgba(18, 9, 34, 0.88));
         color: #fff; font: inherit; touch-action: manipulation;
@@ -3662,43 +3694,45 @@
          Guitar, whose art fills its frame, stands a touch
          shorter than Kill Me's headroom art. */
       .character-img-wrap {
-        height: min(32dvh, 244px); width: 100%;
+        height: min(25dvh, 190px); width: 100%;
         display: flex; align-items: flex-end;
         justify-content: center;
         overflow: hidden; pointer-events: none;
       }
       .character-img {
-        height: min(32dvh, 244px); width: auto; max-width: none;
+        height: auto; max-height: min(25dvh, 190px);
+        width: auto; max-width: 100%;
         object-fit: contain; pointer-events: none;
         filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
       }
-      .character-card[data-character="guitar"] .character-img {
-        height: calc(min(32dvh, 244px) * 0.93);
+      .character-card[data-character="guitar"] .character-img,
+      .character-card[data-character="bass"] .character-img {
+        max-height: calc(min(25dvh, 190px) * 0.93);
       }
       .character-card.locked .character-img {
         filter: brightness(0) opacity(0.55)
           drop-shadow(0 0 14px rgba(167, 120, 255, 0.5));
       }
       .character-name {
-        font-size: 19px; font-weight: 900; letter-spacing: 0.14em;
+        font-size: 17px; font-weight: 900; letter-spacing: 0.14em;
         text-indent: 0.14em;
         text-shadow: 0 0 14px rgba(255, 79, 216, 0.6);
       }
       .character-status {
-        font-size: 11.5px; font-weight: 900; letter-spacing: 0.06em;
+        font-size: 11px; font-weight: 900; letter-spacing: 0.06em;
         line-height: 1.6; color: var(--cyan); text-align: center;
       }
       .character-card.selected .character-status { color: var(--gold); }
       .character-card.locked .character-status { color: var(--muted); }
       .character-clears {
-        display: flex; gap: 5px; align-items: center;
+        display: flex; gap: 3px; align-items: center;
         font-size: 10.5px; font-weight: 700; color: var(--muted);
         letter-spacing: 0.04em;
       }
       .character-clear-dot {
-        width: 21px; height: 21px; border-radius: 50%;
+        width: 18px; height: 18px; border-radius: 50%;
         display: grid; place-items: center;
-        font-size: 11px; font-weight: 900; color: #8d84a8;
+        font-size: 10px; font-weight: 900; color: #8d84a8;
         border: 1.5px solid rgba(167, 120, 255, 0.4);
         background: rgba(14, 8, 26, 0.8);
       }
@@ -3801,7 +3835,12 @@
       .room-char-btn.guitar {
         left: 35.3%; width: 29.5%; aspect-ratio: 307 / 520;
       }
-      .room-char-grid { grid-template-columns: 1fr 1fr; }
+      /* Bass's art is wider (the headstock reaches out), so he
+         stands a touch shorter to keep the same floor line. */
+      .room-char-btn.bass {
+        left: 30%; top: 61.7%; width: 40%; aspect-ratio: 452 / 520;
+      }
+      .room-char-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .room-char-grid .variant-preview { height: 110px; }
       .room-char-grid .variant-preview img {
         height: 110px; width: auto; max-width: 100%;
@@ -4513,7 +4552,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=a3ca00c8"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=908be2ba"></script><script src="assets6.js?v=9dd7831b"></script></head>
+  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=908be2ba"></script><script src="assets6.js?v=0de981c3"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -4617,6 +4656,16 @@
           <span class="gilt-frame get-frame"><span class="gilt-mat"><img id="newSongArtwork" alt="とおりゃんせのアートワーク（狐面と巫女装束のキルミー）" draggable="false" /></span></span>
           <p class="get-song">⛩ とおりゃんせ</p>
           <p class="get-sub">3曲クリア達成！ 楽曲選択に追加されました</p>
+          <p class="get-tap">タップで閉じる</p>
+        </div>
+      </div>
+      <div id="bassJoinBurst" role="dialog" aria-label="新キャラクター、ベースが参戦しました">
+        <div class="get-rays" aria-hidden="true"></div>
+        <div class="get-core">
+          <p class="get-kicker">NEW CHARACTER</p>
+          <p class="get-title guitar-join-title">『ベース』参戦！</p>
+          <img class="guitar-join-img" src="" data-asset-src="f3273b2e1e" alt="黒いフードとペストマスクでベースを抱えたベース" draggable="false" />
+          <p class="get-sub">通算100回プレイ達成！ タイトルの「キャラクター」で選べます</p>
           <p class="get-tap">タップで閉じる</p>
         </div>
       </div>
@@ -4827,7 +4876,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★★★</div></div>
-                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてCランク以上でクリアすると新キャラ『ギター』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>初期3曲をすべてCランク以上でクリアすると、新曲が楽曲選択に追加されます。同じレーンをダカダカ連打する区間があります</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
+                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>初期3曲をすべてCランク以上でクリアすると、新曲が楽曲選択に追加されます。同じレーンをダカダカ連打する区間があります</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">HELL</div></div>
@@ -4839,7 +4888,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-rank">S</div></div>
-                <div>判定とランク<small>判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。85%以上でS、40%以上でA、5%以上でB、0.03%以上でC、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます</small></div>
+                <div>判定とランク<small>判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。85%以上でS、40%以上でA、5%以上でB、0.03%以上でC、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★ GET</div></div>
@@ -4893,7 +4942,8 @@
       </section>
 
       <!-- Character select: Kill Me from the start, Guitar joins
-           once all three songs have been cleared. The stage
+           once all three songs have been cleared, Bass at 100
+           total plays. The stage
            dancers follow this choice; the collection room keeps
            its own, picked by tapping the character in the room. -->
       <section id="characterScreen" class="overlay">
@@ -4972,6 +5022,10 @@
           <div id="guitarJoinNote" hidden>
             <p class="guitar-join-head">『ギター』参戦！</p>
             <p class="hell-unlock-sub">3曲クリア達成！ タイトルの「キャラクター」で選べるようになりました</p>
+          </div>
+          <div id="bassJoinNote" hidden>
+            <p class="guitar-join-head bass-join-head">『ベース』参戦！</p>
+            <p class="hell-unlock-sub">通算100回プレイ達成！ タイトルの「キャラクター」で選べるようになりました</p>
           </div>
           <div id="hellUnlockNote" hidden>
             <p class="hell-unlock-head">HELLモード解放！</p>
@@ -5124,6 +5178,7 @@
             <p class="dev-group-head">解放</p>
             <button class="dev-toggle" type="button" data-dev="hell" aria-pressed="false"><span>HELL解放<small>即時反映。OFFでロック状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <button class="dev-toggle" type="button" data-dev="guitar" aria-pressed="false"><span>ギター解放<small>新キャラ『ギター』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
+            <button class="dev-toggle" type="button" data-dev="bass" aria-pressed="false"><span>ベース解放<small>新キャラ『ベース』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <button class="dev-toggle" type="button" data-dev="toryanse" aria-pressed="false"><span>新曲『とおりゃんせ』解放<small>初期3曲クリアで現れる新曲の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <div class="dev-btn-row">
               <button class="dev-btn" type="button" id="devUnlockTitlesBtn">全称号解放</button>
@@ -8498,12 +8553,14 @@
       var pointers = new Map(); // input id -> {interp, anchorX, anchorY, x, y}
       var finished = false;
 
-      /* ---------- characters: Kill Me & Guitar ----------
+      /* ---------- characters: Kill Me, Guitar & Bass ----------
          Kill Me dances from the start. Guitar joins once all
          three songs have been cleared (finished, any difficulty,
-         any rank); a player who already cleared them before he
+         any rank); Bass joins at 100 total plays (the room
+         statistics' play count, any rank -- a D still counts as
+         a play). A player who already qualified before they
          existed is seeded from the records on the device and
-         gets the join announcement at the next result / title.
+         gets the join announcement at the title / next result.
          The stage character and the collection-room character
          are chosen separately and saved separately. Clearing a
          song stamps that character's face on its select card.
@@ -8524,16 +8581,32 @@
           still: window.__A["f6f601d222"],
           room: window.__A["f6f601d222"],
           face: window.__A["f4d271f7fd"]
+        },
+        bass: {
+          id: "bass", name: "ベース",
+          dance: window.__A["bfa796034b"],
+          still: window.__A["f3273b2e1e"],
+          room: window.__A["f3273b2e1e"],
+          face: window.__A["1a85cc67a6"]
         }
       };
-      var CHAR_IDS = ["killme", "guitar"];
+      var CHAR_IDS = ["killme", "guitar", "bass"];
       var GUITAR_SONGS = ["alpha", "killme", "zeta"];
+      var BASS_PLAYS = 100;
+      /* Total finished plays on this device: the room
+         statistics count every finished run (any rank, dev-
+         assisted runs excluded), seeded from the local score
+         rows for a player from before the room existed. */
+      function totalPlays() {
+        try { return loadRoomStats().plays || 0; } catch (e) { return 0; }
+      }
       function loadCharacterData() {
         var data = {
           selected: "killme", room: "killme",
           guitarUnlocked: false, guitarAnnounced: false,
+          bassUnlocked: false, bassAnnounced: false,
           finishedSongs: {},
-          clears: { killme: {}, guitar: {} }
+          clears: { killme: {}, guitar: {}, bass: {} }
         };
         var saved = null;
         try {
@@ -8545,6 +8618,8 @@
             if (CHARACTERS[saved.room]) data.room = saved.room;
             data.guitarUnlocked = !!saved.guitarUnlocked;
             data.guitarAnnounced = !!saved.guitarAnnounced;
+            data.bassUnlocked = !!saved.bassUnlocked;
+            data.bassAnnounced = !!saved.bassAnnounced;
             if (saved.finishedSongs) data.finishedSongs = saved.finishedSongs;
             if (saved.clears) {
               CHAR_IDS.forEach(function (id) {
@@ -8581,10 +8656,22 @@
             guitarConditionMet(data)) {
           data.guitarUnlocked = true;
         }
-        if (!data.guitarUnlocked) {
-          if (data.selected === "guitar") data.selected = "killme";
-          if (data.room === "guitar") data.room = "killme";
+        /* Bass's first run on a device that already has 100
+           plays behind it: seeded from the existing statistics,
+           announcement still to come. Once the bass fields have
+           been saved (including a dev OFF), they are trusted,
+           so the dev toggle can re-lock him for checking; the
+           next finished run then re-earns him, like Guitar. */
+        if ((!saved || saved.bassUnlocked === undefined) &&
+            !data.bassUnlocked && totalPlays() >= BASS_PLAYS) {
+          data.bassUnlocked = true;
         }
+        CHAR_IDS.forEach(function (id) {
+          if (!characterUnlocked(id, data)) {
+            if (data.selected === id) data.selected = "killme";
+            if (data.room === id) data.room = "killme";
+          }
+        });
         return data;
       }
       function saveCharacterData(data) {
@@ -8603,9 +8690,28 @@
       function guitarUnlocked() {
         return loadCharacterData().guitarUnlocked;
       }
+      function bassConditionMet() {
+        return totalPlays() >= BASS_PLAYS;
+      }
+      function bassUnlocked() {
+        return loadCharacterData().bassUnlocked;
+      }
       function characterUnlocked(id, data) {
         if (id === "killme") return true;
-        return !!(data || loadCharacterData()).guitarUnlocked;
+        data = data || loadCharacterData();
+        if (id === "bass") return !!data.bassUnlocked;
+        return !!data.guitarUnlocked;
+      }
+      /* The locked card's condition + progress, per character. */
+      function lockedStatusText(id, data) {
+        if (id === "bass") {
+          return "通算100回プレイで参戦（" +
+            Math.min(totalPlays(), BASS_PLAYS) + "/100）";
+        }
+        var done = GUITAR_SONGS.filter(function (song) {
+          return data.finishedSongs[song];
+        }).length;
+        return "3曲すべてクリアで参戦（" + done + "/3）";
       }
       function selectedCharacter() {
         return loadCharacterData().selected;
@@ -8627,6 +8733,7 @@
            only caps how many clones join (dancerCapFor). */
         var src = CHARACTERS[id].dance;
         el.troupe.classList.toggle("guitar", id === "guitar");
+        el.troupe.classList.toggle("bass", id === "bass");
         el.dancerSlots.forEach(function (slot, slotIdx) {
           var img = slot.querySelector(".dancer-img");
           if (!img) return;
@@ -8660,6 +8767,7 @@
         var btn = document.getElementById("roomCharBtn");
         var img = document.getElementById("roomKillme");
         if (btn) btn.classList.toggle("guitar", id === "guitar");
+        if (btn) btn.classList.toggle("bass", id === "bass");
         if (img && img.getAttribute("src") !== CHARACTERS[id].room) {
           img.src = CHARACTERS[id].room;
         }
@@ -8736,11 +8844,7 @@
           var status = document.createElement("span");
           status.className = "character-status";
           if (!unlocked) {
-            var done = GUITAR_SONGS.filter(function (song) {
-              return data.finishedSongs[song];
-            }).length;
-            status.textContent = "3曲すべてクリアで参戦（" +
-              done + " / 3曲クリア済み）";
+            status.textContent = lockedStatusText(id, data);
           } else {
             status.textContent = selected
               ? "選択中 ・ ステージで踊ります"
@@ -8764,14 +8868,14 @@
       /* The same play-character choice, as face pills on song
          select: tapping one goes through selectCharacter(), so
          the title's character screen, the stage dancers and the
-         saved choice all stay in step. A locked Guitar shows as
-         a silhouette with the join condition under the row. */
+         saved choice all stay in step. A locked character shows
+         as a silhouette with the join condition under the row. */
       function renderSelectCharacters() {
         var row = document.getElementById("selectCharRow");
         if (!row) return;
         var data = loadCharacterData();
         row.innerHTML = "";
-        var lockedNote = "";
+        var lockedNotes = [];
         CHAR_IDS.forEach(function (id) {
           var ch = CHARACTERS[id];
           var unlocked = characterUnlocked(id, data);
@@ -8787,11 +8891,7 @@
             ? ch.name + "を選ぶ" : "未解放のキャラクター");
           if (!unlocked) {
             btn.disabled = true;
-            var done = GUITAR_SONGS.filter(function (song) {
-              return data.finishedSongs[song];
-            }).length;
-            lockedNote = "3曲すべてクリアで参戦（" +
-              done + " / 3曲クリア済み）";
+            lockedNotes.push(lockedStatusText(id, data));
           }
           var img = document.createElement("img");
           img.className = "select-char-face";
@@ -8816,8 +8916,8 @@
         });
         var note = document.getElementById("selectCharNote");
         if (note) {
-          note.textContent = lockedNote;
-          note.hidden = !lockedNote;
+          note.textContent = lockedNotes.join("\n");
+          note.hidden = !lockedNotes.length;
         }
       }
       function selectCharacter(id) {
@@ -8854,7 +8954,12 @@
           opt.appendChild(preview);
           var name = document.createElement("span");
           name.className = "variant-name";
-          name.textContent = unlocked ? ch.name : "？？？（3曲クリアで参戦）";
+          name.textContent = unlocked ? ch.name
+            : id === "bass"
+              ? "？？？（" + Math.min(totalPlays(), BASS_PLAYS) + "/100回）"
+              : "？？？（" + GUITAR_SONGS.filter(function (song) {
+                  return data.finishedSongs[song];
+                }).length + "/3曲）";
           opt.appendChild(name);
           if (selected) {
             var check = document.createElement("span");
@@ -8902,6 +9007,24 @@
         return {
           character: data.selected,
           guitarJustUnlocked: !wasUnlocked && data.guitarUnlocked
+        };
+      }
+      /* One finished run towards Bass: the play count has just
+         been folded into the room statistics (any rank counts,
+         a D included), so the run that reaches 100 brings him
+         in. Assisted runs never count, like every other
+         progression record. */
+      function recordBassUnlock(assisted) {
+        if (assisted) return null;
+        var data = loadCharacterData();
+        var wasUnlocked = data.bassUnlocked;
+        if (!data.bassUnlocked && bassConditionMet()) {
+          data.bassUnlocked = true;
+          saveCharacterData(data);
+        }
+        return {
+          bassJustUnlocked: !wasUnlocked && data.bassUnlocked,
+          plays: totalPlays()
         };
       }
       /* Guitar's join fanfare: a bright power-chord arpeggio
@@ -8969,6 +9092,83 @@
           showGuitarJoinBurst();
         }, delayMs || 1100);
         return "new";
+      }
+      /* Bass's join fanfare: a low riff climbing to the octave,
+         felt as much as heard, over the clear BGM. */
+      function playBassJoinJingle() {
+        if (!actx || actx.state !== "running") return;
+        var t = actx.currentTime;
+        [[82.4, 0], [82.4, 0.14], [98.0, 0.28], [110.0, 0.42],
+         [123.5, 0.56], [164.8, 0.72]].forEach(function (n) {
+          var osc = actx.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.value = n[0];
+          osc.connect(envGain(0.16, t + n[1], 0.006, 0.55));
+          osc.start(t + n[1]);
+          osc.stop(t + n[1] + 0.62);
+          var shimmer = actx.createOscillator();
+          shimmer.type = "sine";
+          shimmer.frequency.value = n[0] * 2;
+          shimmer.connect(envGain(0.05, t + n[1], 0.004, 0.45));
+          shimmer.start(t + n[1]);
+          shimmer.stop(t + n[1] + 0.52);
+        });
+        logSound({ type: "bass-join", lane: -1, source: "character" });
+      }
+      var bassJoinWaitTimer = 0, bassJoinHideTimer = 0;
+      function hideBassJoin() {
+        clearTimeout(bassJoinWaitTimer);
+        clearTimeout(bassJoinHideTimer);
+        bassJoinWaitTimer = 0; bassJoinHideTimer = 0;
+        var burst = document.getElementById("bassJoinBurst");
+        if (burst) burst.classList.remove("show");
+      }
+      function showBassJoinBurst() {
+        var burst = document.getElementById("bassJoinBurst");
+        burst.classList.remove("show");
+        void burst.getBoundingClientRect();
+        burst.classList.add("show");
+        playBassJoinJingle();
+        if (navigator.vibrate) {
+          try { navigator.vibrate([40, 40, 40, 40, 80]); } catch (e) {}
+        }
+        clearTimeout(bassJoinHideTimer);
+        bassJoinHideTimer = setTimeout(hideBassJoin, 6200);
+      }
+      /* The join announcement, once: on the result screen of
+         the run that reached 100 plays (queued last, behind
+         HELL, artwork, the new song and Guitar), or at the
+         title for a player whose existing statistics already
+         qualify. Marks itself announced so it never repeats. */
+      function settleBassJoin(delayMs) {
+        var data = loadCharacterData();
+        if (!data.bassUnlocked || data.bassAnnounced) return null;
+        data.bassAnnounced = true;
+        saveCharacterData(data);
+        var note = document.getElementById("bassJoinNote");
+        if (note && state === "result") {
+          note.hidden = false;
+          note.style.animation = "none";
+          void note.offsetWidth;
+          note.style.animation = "";
+        }
+        clearTimeout(bassJoinWaitTimer);
+        bassJoinWaitTimer = setTimeout(function () {
+          bassJoinWaitTimer = 0;
+          showBassJoinBurst();
+        }, delayMs || 1100);
+        return "new";
+      }
+      /* The title-screen join queue, in order: Guitar, the new
+         song, then Bass -- each burst waits for the one ahead
+         of it (6.2s on screen, a breath between). Runs on
+         arriving at the title and once at first load, so a
+         player seeded from old records meets them there. */
+      function settleTitleJoins() {
+        var delay = 700;
+        if (settleGuitarJoin(delay) === "new") delay += 6500;
+        if (settleNewSong(delay) === "new") delay += 6500;
+        settleBassJoin(delay);
       }
       /* ---------- hidden song: とおりゃんせ ----------
          Clearing all three starting songs (rank C or better, any
@@ -9155,6 +9355,22 @@
           data.guitarAnnounced = false;
           if (data.selected === "guitar") data.selected = "killme";
           if (data.room === "guitar") data.room = "killme";
+        }
+        saveCharacterData(data);
+        applyDancerCharacter();
+        applyRoomCharacter();
+        renderCharacterScreen();
+        syncClearMarks();
+      }
+      function setDevBass(on) {
+        var data = loadCharacterData();
+        data.bassUnlocked = !!on;
+        if (on) {
+          data.bassAnnounced = true;
+        } else {
+          data.bassAnnounced = false;
+          if (data.selected === "bass") data.selected = "killme";
+          if (data.room === "bass") data.room = "killme";
         }
         saveCharacterData(data);
         applyDancerCharacter();
@@ -12134,7 +12350,7 @@
         if (name === "scores") syncEquippedTitleDisplays();
         else closeArtworkViewer();
         if (name !== "result" && name !== "title") {
-          hideGuitarJoin(); hideNewSong();
+          hideGuitarJoin(); hideNewSong(); hideBassJoin();
         }
         if (name !== "result") { hideArtworkGet(); hideHellUnlock(); }
         if (name === "title" || name === "select" ||
@@ -12176,12 +12392,10 @@
         if (name === "title" && !wasTitle) {
           triggerTitleVoice("title-return");
         }
-        /* A player whose old records already clear all three
-           songs meets Guitar at the title, then the new song. */
-        if (name === "title") {
-          var guitarSettled = settleGuitarJoin(700);
-          settleNewSong(guitarSettled === "new" ? 7200 : 700);
-        }
+        /* A player whose old records already qualify meets
+           Guitar, the new song and Bass at the title, in
+           that order. */
+        if (name === "title") settleTitleJoins();
       }
 
       /* ---------- 3・2・1・GO! countdown ----------
@@ -12775,6 +12989,7 @@
           titleNote.hidden = true;
         }
         document.getElementById("guitarJoinNote").hidden = true;
+        document.getElementById("bassJoinNote").hidden = true;
         document.getElementById("newSongNote").hidden = true;
         var roomNote = document.getElementById("roomItemNote");
         if (f.newRoomItems && f.newRoomItems.length) {
@@ -12812,16 +13027,17 @@
         var artworkSettled = settleArtworkGet(
           f.full && f.cleared && !f.devAssisted);
         /* The run that completes the three-song set adds the
-           new song and brings Guitar in, queued behind the
-           bursts above: HELL, artwork, 『新曲追加！』, Guitar. */
-        var newSongDelay = artworkSettled === "new"
+           new song and brings Guitar in, and the run that
+           reaches 100 plays brings Bass in -- all queued
+           behind the bursts above, in order: HELL, artwork,
+           『新曲追加！』, Guitar, Bass. Each waits for the
+           burst ahead of it to clear. */
+        var joinDelay = artworkSettled === "new"
           ? (hellSettled === "new" ? 12800 : 7000)
           : hellSettled === "new" ? 7000 : 1200;
-        var newSongSettled = settleNewSong(newSongDelay);
-        settleGuitarJoin(newSongSettled === "new"
-          ? newSongDelay + 6500
-          : hellSettled === "new" ? 12800
-          : artworkSettled === "new" ? 7000 : 1200);
+        if (settleNewSong(joinDelay) === "new") joinDelay += 6500;
+        if (settleGuitarJoin(joinDelay) === "new") joinDelay += 6500;
+        settleBassJoin(joinDelay);
       }
 
       /* Rank is score-based: the run's score as a share of the
@@ -12958,6 +13174,10 @@
            song brings Guitar in (announced on the result
            screen). */
         if (rank !== "D") recordCharacterClear(songId, devAssistedRun);
+        /* The play itself counts towards Bass whatever the
+           rank: the 100th finished run brings him in
+           (announced on the result screen, last in queue). */
+        recordBassUnlock(devAssistedRun);
         /* And the run is judged for titles, from the counters
            the game already keeps. The announcement itself waits
            for the result screen, after the finale beat. */
@@ -13081,7 +13301,7 @@
          records, by document id. It covers the gap while the
          Firestore rules do not know the char field yet (the
          registration then goes through without it, below), so
-         a Guitar run still wears Guitar's face here. */
+         a Guitar or Bass run still wears their face here. */
       function loadOnlineChars() {
         try {
           var raw = window.localStorage &&
@@ -13156,7 +13376,8 @@
           var charId = knownChar || "killme";
           var face = document.createElement("img");
           face.className = "rank-face" +
-            (charId === "guitar" ? " guitar" : "");
+            (charId === "guitar" ? " guitar"
+              : charId === "bass" ? " bass" : "");
           face.src = CHARACTERS[charId].face;
           face.alt = CHARACTERS[charId].name;
           if (knownChar) {
@@ -13344,7 +13565,8 @@
             rank: (f.rank && f.rank.stringValue) || "",
             title: (f.title && f.title.stringValue) || "",
             char: f.char && (f.char.stringValue === "killme" ||
-              f.char.stringValue === "guitar")
+              f.char.stringValue === "guitar" ||
+              f.char.stringValue === "bass")
               ? f.char.stringValue : "",
             date: (f.createdAt && f.createdAt.timestampValue) || ""
           });
@@ -18503,9 +18725,14 @@
       });
       document.getElementById("guitarJoinBurst").addEventListener("click", hideGuitarJoin);
       document.getElementById("newSongBurst").addEventListener("click", hideNewSong);
+      document.getElementById("bassJoinBurst").addEventListener("click", hideBassJoin);
       applyDancerCharacter();
       applyRoomCharacter();
       syncClearMarks();
+      /* First load lands on the title: a player seeded from
+         old records (three songs cleared, 100 plays behind
+         them) meets the joins here, in queue order. */
+      settleTitleJoins();
       ["selectBackBtn", "scoresBackBtn", "manualBackBtn", "collectionBackBtn", "characterBackBtn"].forEach(function (id) {
         document.getElementById(id).addEventListener("click", function () {
           showScreen("title");
@@ -18648,6 +18875,7 @@
         if (fpsEl) fpsEl.hidden = !devMode;
         stage.classList.toggle("dev-on", devMode);
         var values = { hell: hellAllUnlocked(), guitar: guitarUnlocked(),
+                       bass: bassUnlocked(),
                        toryanse: toryanseUnlocked(),
                        auto: devAutoplay, invincible: devInvincible };
         document.querySelectorAll("[data-dev]").forEach(function (btn) {
@@ -19069,6 +19297,11 @@
           if (kind === "hell") setDevHell(!hellAllUnlocked());
           else if (kind === "guitar") {
             setDevGuitar(!guitarUnlocked());
+            syncDevUi();
+            renderDevStatus();
+          }
+          else if (kind === "bass") {
+            setDevBass(!bassUnlocked());
             syncDevUi();
             renderDevStatus();
           }
@@ -19568,10 +19801,14 @@
             selected: data.selected, room: data.room,
             guitarUnlocked: data.guitarUnlocked,
             guitarAnnounced: data.guitarAnnounced,
+            bassUnlocked: data.bassUnlocked,
+            bassAnnounced: data.bassAnnounced,
+            plays: totalPlays(),
             finishedSongs: Object.keys(data.finishedSongs),
             clears: {
               killme: Object.keys(data.clears.killme),
-              guitar: Object.keys(data.clears.guitar)
+              guitar: Object.keys(data.clears.guitar),
+              bass: Object.keys(data.clears.bass)
             },
             dancerSrc: (document.querySelector(".dancer-img") || {})
               .getAttribute ? document.querySelector(".dancer-img")
@@ -19581,6 +19818,9 @@
             burst: document.getElementById("guitarJoinBurst")
               .classList.contains("show"),
             note: !document.getElementById("guitarJoinNote").hidden,
+            bassBurst: document.getElementById("bassJoinBurst")
+              .classList.contains("show"),
+            bassNote: !document.getElementById("bassJoinNote").hidden,
             marks: Array.prototype.map.call(
               document.querySelectorAll("[data-clear-marks]"),
               function (host) {
@@ -19594,6 +19834,9 @@
         recordCharacterClear: recordCharacterClear,
         settleGuitarJoin: settleGuitarJoin,
         setDevGuitar: setDevGuitar,
+        settleBassJoin: settleBassJoin,
+        setDevBass: setDevBass,
+        recordBassUnlock: recordBassUnlock,
         openArtworkViewer: function (id) { if (SONGS[id]) openArtworkViewer(SONGS[id]); },
         scoreList: scoreList,
         pendingRecord: function () { return pendingRecord; },
@@ -19713,6 +19956,14 @@
             "All 3 songs cleared! Choose Guitar under CHARACTER on the title screen",
           "3曲クリア達成！ タイトルの「キャラクター」で選べるようになりました":
             "All 3 songs cleared! Guitar can now be chosen under CHARACTER on the title screen",
+          "新キャラクター、ベースが参戦しました": "A new character, Bass, has joined",
+          "『ベース』参戦！": "BASS JOINS!",
+          "黒いフードとペストマスクでベースを抱えたベース":
+            "Bass, in a black hood and plague mask, holding a bass",
+          "通算100回プレイ達成！ タイトルの「キャラクター」で選べます":
+            "100 total plays! Choose Bass under CHARACTER on the title screen",
+          "通算100回プレイ達成！ タイトルの「キャラクター」で選べるようになりました":
+            "100 total plays! Bass can now be chosen under CHARACTER on the title screen",
           "新曲『とおりゃんせ』が追加されました": "A new song, とおりゃんせ, has been added",
           "新曲追加！": "NEW SONG!",
           "新曲追加！『とおりゃんせ』": "NEW SONG! とおりゃんせ",
@@ -19808,8 +20059,8 @@
             "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), taps on another lane during rainbow ribbons, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
           "節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります":
             "The dancers on stage multiply at every milestone, too. A miss sends everyone but one home.",
-          "3曲すべてCランク以上でクリアすると新キャラ『ギター』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます":
-            "Clear all 3 songs with rank C or better and a new character, Guitar, joins. Choose under CHARACTER on the title screen. The collection-room character is changed separately, by tapping in the room.",
+          "3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます":
+            "Clear all 3 songs with rank C or better and a new character, Guitar, joins; play 100 times in total and another, Bass, joins. Choose under CHARACTER on the title screen. The collection-room character is changed separately, by tapping in the room.",
           "10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります":
             "Every 10 combo doubles your score multiplier (×2 at 10 combo, ×4 at 20, ×8 at 30…). A miss breaks the combo and drops it back to ×1.",
           "HELLモード": "HELL mode",
@@ -19819,8 +20070,8 @@
           "2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞります（途中で離れてもミスにはなりません）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ":
             "2 lanes = F/J, 3 lanes = D/F/J, 4 lanes = D/F/J/K, HELL's 5 lanes = S/D/F/J/K. Trace ribbons with ← → ↑ while holding the lane key (letting go midway is never a miss). Space / Enter to start (ZETA's cymbal is Space too), Esc to pause.",
           "判定とランク": "Judgments and ranks",
-          "判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。85%以上でS、40%以上でA、5%以上でB、0.03%以上でC、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
-            "Four judgments: PERFECT / GREAT / GOOD / MISS. Rank is score-based: your score as a share of the theoretical maximum (an all-PERFECT full combo). 85%+ is S, 40%+ A, 5%+ B, 0.03%+ C, below that D. The combo multiplier is huge, so breaking your combo mid-song drops the share sharply. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",
+          "判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。85%以上でS、40%以上でA、5%以上でB、0.03%以上でC、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
+            "Four judgments: PERFECT / GREAT / GOOD / MISS. Rank is score-based: your score as a share of the theoretical maximum (an all-PERFECT full combo). 85%+ is S, 40%+ A, 5%+ B, 0.03%+ C, below that D. The combo multiplier is huge, so breaking your combo mid-song drops the share sharply. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (Bass's 100 total plays count D runs too, and you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",
           "アートワーク・コレクション": "Artwork & collection",
           "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材も増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
             "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room — touch gear or frames to choose colors and patterns. Your play style also earns titles; equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",
@@ -19847,9 +20098,9 @@
           "プレイ用キャラクター": "Play character",
           "キルミーを選ぶ": "Choose Kill Me",
           "ギターを選ぶ": "Choose Guitar",
+          "ベースを選ぶ": "Choose Bass",
           "選択中 ・ ステージで踊ります": "Selected · dances on stage",
           "タップで選択": "Tap to select",
-          "？？？（3曲クリアで参戦）": "??? (clear all 3 songs)",
           "プレイ": "Plays", "回 ・ クリア": "· Clears",
           "回 ・ フルコンボ": "· Full combos", "回 ・ Sランク": "· S ranks",
           /* Result / record / share */
@@ -20139,10 +20390,18 @@
             function (m, a) { return "Cleared with " + T(a); }],
           [/^(.+)でプレイ$/, function (m, a) { return "Played with " + T(a); }],
           [/^(.+)を選ぶ$/, function (m, a) { return "Choose " + T(a); }],
-          [/^3曲すべてクリアで参戦（(\d+) \/ 3曲クリア済み）$/,
+          [/^3曲すべてクリアで参戦（(\d+)\/3）$/,
             function (m, n) {
-              return "Joins when all 3 songs are cleared (" + n + " / 3 cleared)";
+              return "Joins when all 3 songs are cleared (" + n + "/3)";
             }],
+          [/^通算100回プレイで参戦（(\d+)\/100）$/,
+            function (m, n) {
+              return "Joins at 100 total plays (" + n + "/100)";
+            }],
+          [/^？？？（(\d+)\/3曲）$/,
+            function (m, n) { return "??? (" + n + "/3 songs)"; }],
+          [/^？？？（(\d+)\/100回）$/,
+            function (m, n) { return "??? (" + n + "/100 plays)"; }],
           [/^称号 (\d+)\/(\d+)$/,
             function (m, a, b) { return "TITLES " + a + "/" + b; }],
           [/^称号『(.+)』も一緒に登録されます（オンラインランキングとこの端末）$/,

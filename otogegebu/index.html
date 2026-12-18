@@ -4450,12 +4450,31 @@
         box-shadow: inset 0 0 0 1.5px rgba(167, 120, 255, 0.65),
           0 6px 18px rgba(0, 0, 0, 0.55);
       }
-      #displayToggle { right: auto; left: 12px; }
+      /* Display-mode toggle + lag note, top-left of the title.
+         Normal is the default; the note points players whose
+         device lags at Light, right where they can switch. */
+      #displayWrap {
+        position: absolute; z-index: 6;
+        top: calc(max(env(safe-area-inset-top, 0px), 0px) + 10px);
+        left: 12px;
+        display: flex; flex-direction: column; align-items: flex-start;
+        gap: 6px;
+      }
+      #displayToggle { position: static; }
+      .display-note {
+        margin: 0; max-width: min(48vw, 238px);
+        padding: 5px 10px; border-radius: 12px;
+        background: rgba(8, 5, 18, 0.82);
+        box-shadow: inset 0 0 0 1px rgba(255, 217, 77, 0.45),
+          0 6px 18px rgba(0, 0, 0, 0.55);
+        font-size: 11.5px; font-weight: 700; line-height: 1.5;
+        color: #ffe9a3; pointer-events: none;
+      }
       #langToggle button, #displayToggle button {
         appearance: none; cursor: pointer; border: 0;
-        min-width: 46px; min-height: 34px; padding: 4px 12px;
+        min-width: 52px; min-height: 38px; padding: 4px 12px;
         border-radius: 999px; background: transparent;
-        font-family: Oswald, sans-serif; font-size: 13px; font-weight: 700;
+        font-family: Oswald, sans-serif; font-size: 14px; font-weight: 700;
         letter-spacing: 0.14em; text-indent: 0.14em;
         color: rgba(220, 205, 255, 0.78);
         touch-action: manipulation;
@@ -4615,9 +4634,12 @@
           <button type="button" data-lang="jp" aria-pressed="true">JP</button>
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <div id="displayToggle" role="group" aria-label="表示モード">
-          <button type="button" data-display="normal" aria-pressed="true">通常</button>
-          <button type="button" data-display="light" aria-pressed="false">軽量</button>
+        <div id="displayWrap">
+          <div id="displayToggle" role="group" aria-label="表示モード">
+            <button type="button" data-display="normal" aria-pressed="true">通常</button>
+            <button type="button" data-display="light" aria-pressed="false">軽量</button>
+          </div>
+          <p class="display-note" data-en="※ Lagging? Try Light mode!">※ラグがひどい場合は軽量版でプレイ推奨！</p>
         </div>
         <div class="sheet title-sheet">
           <div class="title-art">

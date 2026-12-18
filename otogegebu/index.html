@@ -3373,8 +3373,8 @@
          tapping her opens the room-character picker while the
          gear around her keeps its own taps. */
       .room-char-btn {
-        position: absolute; left: 36%; top: 63.1%; width: 34%;
-        aspect-ratio: 253 / 309; z-index: 2;
+        position: absolute; left: 32.5%; top: 59.5%; width: 39%;
+        aspect-ratio: 282 / 361; z-index: 2;
         appearance: none; background: none; border: 0; padding: 0;
         cursor: pointer; touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
@@ -3387,7 +3387,7 @@
       /* Guitar standing on the rug at Kill Me's seated height:
          narrower (taller aspect), same top and floor line. */
       .room-char-btn.guitar {
-        left: 40.8%; width: 24.5%; aspect-ratio: 307 / 520;
+        left: 35.3%; width: 29.5%; aspect-ratio: 307 / 520;
       }
       .room-char-grid { grid-template-columns: 1fr 1fr; }
       .room-char-grid .variant-preview { height: 110px; }
@@ -3421,6 +3421,7 @@
       }
       /* The magic-circle rug breathes a soft pink-blue glow. */
       .rug-magic {
+        transform: scale(1.06, 1.1);
         filter: drop-shadow(0 0 5px rgba(255, 92, 216, 0.55))
           drop-shadow(0 0 13px rgba(80, 160, 255, 0.45));
         animation: rugMagicGlow 2.6s ease-in-out infinite;
@@ -4023,7 +4024,7 @@
       }
       .pause-dev-row .dev-state { min-width: 40px; padding: 2px 7px; font-size: 11px; }
     </style>
-  <script src="assets1.js?v=a3ca00c8"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=50a206ef"></script><script src="assets5.js?v=9014f183"></script></head>
+  <script src="assets1.js?v=a3ca00c8"></script><script src="assets2.js?v=1721dd5d"></script><script src="assets3.js?v=113f2e0d"></script><script src="assets4.js?v=a7febb96"></script><script src="assets5.js?v=9014f183"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5681,7 +5682,7 @@
          room: the rug ellipse stays whole under her, with no
          hole masked around her (full literal path, like the
          gear sprites, so the public export inlines it). */
-      var ROOM_KILLME = window.__A["68575531b8"];
+      var ROOM_KILLME = window.__A["74663342ca"];
       function loadRoomStats() {
         var stats = { plays: 0, clears: 0, fullCombos: 0, sRanks: 0 };
         try {
@@ -5756,6 +5757,7 @@
         mic_skull: window.__A["006e32728a"],
         mic_vintage: window.__A["1f4763772e"],
         rug_dark: window.__A["b420caefb3"],
+        rug_magic: window.__A["8ebf04c324"],
         rug_persian: window.__A["bdcb60f808"],
         speaker_black: window.__A["16cf0c0037"]
       };
@@ -5793,29 +5795,29 @@
       }
       var ROOM_ITEMS = [
         { id: "mic", name: "マイク", stat: "plays", need: 1,
-          cond: "プレイ1回", pos: [12, 55.5, 23.5, 20.5], z: 9 },
+          cond: "プレイ1回", pos: [13, 57.5, 24, 29], z: 9 },
         { id: "rug", name: "ラグ", stat: "plays", need: 2,
-          cond: "プレイ2回", pos: [12, 76.8, 76, 15.6], z: 1 },
+          cond: "プレイ2回", pos: [7, 71, 86, 21], z: 1 },
         { id: "cables", name: "ケーブル＆ケース", stat: "plays", need: 3,
-          cond: "プレイ3回", pos: [0, 36.8, 16.5, 12], z: 1 },
+          cond: "プレイ3回", pos: [0.5, 39, 15.5, 11], z: 1 },
         { id: "guitar", name: "ギター", stat: "clears", need: 1,
-          cond: "Cランク以上でクリア1回", pos: [0.3, 52.5, 13.5, 23], z: 8 },
+          cond: "Cランク以上でクリア1回", pos: [0.3, 53.5, 14.5, 24], z: 8 },
         { id: "amp", name: "ギターアンプ", stat: "plays", need: 5,
-          cond: "プレイ5回", pos: [1, 49.5, 22, 16], z: 3 },
+          cond: "プレイ5回", pos: [1, 51.5, 22, 15.5], z: 3 },
         { id: "keyboard", name: "キーボード", stat: "plays", need: 10,
-          cond: "プレイ10回", pos: [52, 48, 30, 13], z: 2 },
+          cond: "プレイ10回", pos: [51.5, 50, 30, 12.5], z: 2 },
         { id: "drums", name: "ドラムセット", stat: "fullCombos", need: 1,
-          cond: "フルコンボ1回", pos: [19.5, 44.5, 31, 15], z: 2 },
+          cond: "フルコンボ1回", pos: [19.5, 46.5, 31, 15.5], z: 2 },
         { id: "wallguitars", name: "壁掛けギター", stat: "sRanks", need: 1,
-          cond: "Sランク1回", pos: [56.5, 36.8, 23, 12], z: 1 },
+          cond: "Sランク1回", pos: [56.5, 38, 23, 14.5], z: 1 },
         { id: "bass", name: "ベース", stat: "sRanks", need: 3,
-          cond: "Sランク3回", pos: [84.5, 51.5, 14, 26.5], z: 8 },
+          cond: "Sランク3回", pos: [84, 52.5, 15, 27], z: 8 },
         { id: "speakers", name: "スピーカー", stat: "clears", need: 5,
-          cond: "Cランク以上でクリア5回", pos: [14, 36.8, 78, 10], z: 1 },
+          cond: "Cランク以上でクリア5回", pos: [13, 38.5, 80, 10.5], z: 1 },
         { id: "effector", name: "エフェクター", stat: "fullCombos", need: 2,
-          cond: "フルコンボ2回", pos: [66.5, 69.5, 18, 5.5], z: 7 },
+          cond: "フルコンボ2回", pos: [65, 71, 18, 5.5], z: 7 },
         { id: "ampstack", name: "アンプタワー", stat: "sRanks", need: 5,
-          cond: "Sランク5回", pos: [75.5, 47, 23, 24], z: 3 }
+          cond: "Sランク5回", pos: [75.5, 48.5, 23.5, 22.5], z: 3 }
       ];
       /* ---------- kinds (種類) for every collection piece ----------
          Touching any gear, the rug or an artwork frame opens a
@@ -5840,8 +5842,7 @@
           { id: "plain", name: "無地", art: gearImg("rug_dark") },
           { id: "persian", name: "ペルシャ絨毯", art: gearImg("rug_persian") },
           { id: "magic", name: "魔法陣", cls: "rug-magic",
-            art: gearImg("rug_persian",
-              "hue-rotate(205deg) saturate(1.7) brightness(1.18)") }
+            art: gearImg("rug_magic") }
         ],
         cables: [
           { id: "black", name: "黒紫", art: gearImg("cable_case") },
@@ -6765,7 +6766,7 @@
           var row = Math.floor(i / 6), col = i % 6;
           var inRow = Math.min(6, songs.length - row * 6);
           item.style.left = (50 + (col - (inRow - 1) / 2) * 14) + "%";
-          item.style.top = (10.5 + row * 11) + "%";
+          item.style.top = (9 + row * 11) + "%";
           item.style.width = "12.5%";
           var frame = document.createElement("button");
           frame.type = "button";
@@ -7560,7 +7561,7 @@
           id: "killme", name: "キルミー",
           dance: window.__A["4cbe38a5b1"],
           still: window.__A["e7940f0a65"],
-          room: window.__A["68575531b8"],
+          room: window.__A["74663342ca"],
           face: window.__A["423ad195d4"]
         },
         guitar: {

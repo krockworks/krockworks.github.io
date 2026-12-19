@@ -5248,7 +5248,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-hold"><div class="bar"></div><div class="bend"></div><div class="head"></div></div></div>
-                <div>長押しスライド（虹色・マゼンタの帯）<small>始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。途中で指が離れてもミスにはならず、帯は最後まで完走します。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端でパーンと弾けます</small></div>
+                <div>長押しスライド（虹色・マゼンタの帯）<small>始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。途中で指を離すとミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-mash"><div class="demo-pad kick">左</div><div class="demo-pad snare">右</div></div></div>
@@ -5268,7 +5268,7 @@
               </div>
               <div class="howto-row howto-keys">
                 <div class="demo keys-demo"><div class="keys"><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></div></div>
-                <div>PCは D / F / J / K<small>2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞります（途中で離れてもミスにはなりません）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ</small></div>
+                <div>PCは D / F / J / K<small>2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞり、終端でキーを離します（途中で離す・押しっぱなしのままはミス）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-rank">S</div></div>
@@ -6288,7 +6288,8 @@
            (+40% notes: 16th bursts, offbeats, simultaneous
            partners), a much shorter approach than HARD, and tap
            windows tighter than HARD's. The slide slack and the
-           trace rule (head pressed = never a miss) stay as they
+           trace rule (hold to the end, release at the end ring;
+           lifting midway or holding past it misses) stay as they
            are on every difficulty. */
         HELL: {
           approach: 1.05, win: { PERFECT: 0.04, GREAT: 0.085, GOOD: 0.13 }, traceWin: 0.27, slideWin: 0.26,
@@ -6511,8 +6512,9 @@
          lane; simultaneous presses stay at two (held tube + this
          tap). Normal/magenta traces and every other difficulty
          keep the old rule: no taps inside a tube. The trace rule
-         is untouched -- head pressed still means never a miss --
-         and these taps judge as ordinary taps. Multitouch already
+         is untouched -- hold to the end ring and release there,
+         lifting midway misses -- and these taps judge as
+         ordinary taps. Multitouch already
          tracks each finger separately (see surfaceDown), so the
          holding finger and the tapping finger coexist. */
       function hellRainbowTaps(id, takenTimes) {
@@ -8868,8 +8870,8 @@
       var TRACE_WIN = 0.3;
       /* Late side is wider still, for grading a traced checkpoint
          and for how long a head nobody pressed waits before it
-         misses. A checkpoint on a tube whose head was pressed
-         auto-clears on its beat regardless (see update). */
+         misses. TRACE_WIN doubles as the release window at a
+         tube's end: lift inside end +- TRACE_WIN to finish it. */
       var TRACE_LATE = 0.45;
       var TRACE_EARLY = 0.45; // entry this early still counts if held
       var TRACE_UP_PX = 14;   // upward travel that clears an up arrow
@@ -12048,7 +12050,7 @@
             zigzagGuide: n.zigzagGuide || null,
             role: n.role || null,
             traceEnd: n.traceEnd !== undefined ? n.traceEnd : null,
-            traceRootIdx: -1, traceBroken: false, traceSecured: false,
+            traceRootIdx: -1, traceBroken: false,
             chainPos: -1, chainPrevIdx: -1, chainNextIdx: -1,
             chainCelebrated: false,
             holdSuccess: false, chainLit: false,
@@ -12159,15 +12161,13 @@
         el.progress.style.transform = "scaleX(0)";
       }
 
-      /* A trace is broken only when its head was never pressed:
-         the tube turns grey and its checkpoints miss as their time
-         passes. Once the head is pressed (traceSecured) the tube
-         can never break or turn grey, whatever the finger or the
-         browser's pointer events do after that. */
+      /* A trace breaks when its head was never pressed, when the
+         holding finger lifts before the end ring, or when it is
+         still held past the ring: the tube turns grey and its
+         remaining checkpoints miss as their time passes. */
       function chainBroken(n) {
         if (!n.chainId) return false;
         var root = notes[n.traceRootIdx];
-        if (root && root.traceSecured) return false;
         if (root && root.traceBroken) return true;
         /* Scan only this chain's members (draw asks per tube
            per frame; the whole chart scan was ~200 checks), and
@@ -13152,6 +13152,15 @@
           activeCymbal.expiresAt = performance.now() + cymbalPauseRemaining;
           cymbalPauseRemaining = 0;
         }
+        /* A finger lifted during the pause never judged its tube
+           (releaseLane only runs in play): park that session so
+           a fresh press re-grabs it, instead of leaving a ghost
+           owner nobody can lift at the end ring. */
+        var ownerless = [];
+        traceSessions.forEach(function (sess, id) {
+          if (!sess.orphaned && !heldInputs.has(id)) ownerless.push(id);
+        });
+        ownerless.forEach(function (id) { orphanTraceSession(id); });
         audio.play();
         resumeHoldRisers();
       }
@@ -13704,7 +13713,8 @@
           if (n.state === "holding") resolveHoldRelease(n, t, true);
           else if (n.state === "pending") {
             var root = n.trace ? traceRootOf(n) : null;
-            if (root && root.traceSecured) completeCheckpoint(n, t, n.time + WIN.GOOD);
+            if (root && root.state === "holding" && !root.traceBroken)
+              completeCheckpoint(n, t, n.time + WIN.GOOD);
             else applyJudgment(n, "MISS", false);
           }
         });
@@ -15577,15 +15587,6 @@
       function applyJudgment(note, j, popup) {
         if (!note || note.finalized || note.state === "done" ||
             note.judgment !== null) return false;
-        /* A trace whose head was pressed can never miss -- not the
-           root, not a checkpoint, by any path (release, cancel,
-           timeout scan, finish sweep). Only a head nobody pressed
-           misses. This guard makes that structural, not a matter
-           of every caller remembering. */
-        if (j === "MISS" && note.trace) {
-          var traceRoot = traceRootOf(note);
-          if (traceRoot && traceRoot.traceSecured) return false;
-        }
         note.finalized = true;
         note.state = "done";
         note.judgment = j;
@@ -15847,12 +15848,11 @@
         if (note.state !== "pending" || note.finalized) return;
         note.state = "holding";
         note.headJudge = j;
-        /* Head pressed: from here the tube is guaranteed to run to
-           its end. Releasing, pointerup / pointercancel, sliding
-           off-screen or not tracing a checkpoint can no longer
-           miss it; checkpoints auto-clear on their beat and the
-           root completes at the end (see update / completeHold). */
-        if (note.trace) note.traceSecured = true;
+        /* Head pressed: the finger / lane key must stay down for
+           the whole tube and lift at the end ring. Lifting before
+           the ring -- or still holding past it -- breaks the tube
+           (breakTrace); only a browser cancel or a pause parks it
+           for a re-grab instead of missing. */
         note.tickAt = t;
         /* The pad's drum already sounded on the press; the riser
            climbs on top of it for the whole tube, checkpoints and
@@ -15930,8 +15930,9 @@
          counts if the finger stays there, so tracing the bend a
          touch early or late is fine. A checkpoint nobody traces
          still clears automatically (GOOD, with its sound and
-         effects) when its beat arrives, as long as the head was
-         pressed -- it can only miss when the head itself missed. */
+         effects) when its beat arrives, as long as the tube is
+         still being held -- it misses when the head was never
+         pressed or the finger lifted and broke the tube. */
       function nextCheckpoint(root) {
         var cps = traceCheckpoints(root);
         for (var i = 0; i < cps.length; i++) {
@@ -15978,15 +15979,10 @@
           delete sess.arrowIntent[cp.idx];
         }
         vibrateHit(j);
-        /* Final checkpoint at the tube's end: if the finger is
-           already past the end time, the root completes right away;
-           otherwise it completes on release / at the end in update. */
-        if (root && root.state === "holding" && t >= root.end &&
-            Math.abs(cp.time - root.end) < 0.01) {
-          completeHold(root, t);
-        } else {
-          maybeChainComplete(cp);
-        }
+        /* The root itself is the tube's last note: it completes
+           only when the finger lifts at the end ring, never on
+           its own (see resolveHoldRelease / breakTrace). */
+        maybeChainComplete(cp);
         return true;
       }
       /* Is the owning input currently satisfying this checkpoint?
@@ -16059,14 +16055,15 @@
         var sess = sessionForRoot(root);
         if (!sess) {
           /* No session at all (head grabbed without an owning
-             input): the secured tube still auto-clears on the beat. */
+             input): the held tube still auto-clears on the beat. */
           if (t < cp.time) return false;
           return completeCheckpoint(cp, t, cp.time + WIN.GOOD);
         }
-        /* The owning finger is gone -- lifted, cancelled by the
-           browser / host gesture, or slid off-screen. It does not
-           matter: the head was pressed, so the checkpoint clears
-           automatically (GOOD) when its beat arrives. */
+        /* Parked: the browser / host gesture cancelled the owning
+           pointer, or the game paused with the finger lifted.
+           That is not the player lifting, so the checkpoint still
+           clears automatically (GOOD) on its beat; the tube must
+           be re-grabbed and released at the end ring to finish. */
         if (sess.orphaned) {
           if (t < cp.time) return false;
           return completeCheckpoint(cp, t, cp.time + WIN.GOOD);
@@ -16205,12 +16202,13 @@
         return true;
       }
 
-      /* The tube reached its end: the riser arrives, a crash and
-         sparkle land on it, and the tube bursts open in rainbow.
-         Any checkpoint still pending at the end clears first
+      /* The finger lifted at the end ring: the riser arrives, a
+         crash and sparkle land on it, and the tube bursts open
+         in rainbow. Any checkpoint still pending clears first
          (GOOD), so no arrow may miss after -- or because of --
          the completion, even if a frame hitch jumped past its
-         deadline. The root is judged by its head press. */
+         deadline. The root is judged by its head press; how far
+         the lift landed from the ring only sizes the burst. */
       function completeHold(note, t) {
         if (note.state !== "holding" || note.finalized) return;
         if (note.trace && !note.completing) {
@@ -16228,14 +16226,15 @@
         stopHoldRiser(note, "complete");
         var j = note.headJudge || "GOOD";
         var quality = j === "PERFECT" ? 1 : j === "GREAT" ? 0.8 : 0.62;
-        var early = Math.max(0, note.end - t);
-        if (early > WIN.PERFECT) quality *= early <= WIN.GREAT ? 0.88 : 0.76;
+        var offRing = Math.abs(note.end - t);
+        if (offRing > WIN.PERFECT) quality *= offRing <= WIN.GREAT ? 0.88 : 0.76;
         if (!applyJudgment(note, j)) return;
-        /* The tube is done: its finger becomes an ordinary finger
-           again, so sliding on from the end can flick a standalone
-           slide and lifting it resolves nothing. A finger still
-           down (or cancelled by the browser, never lifted) also
-           lands the next same-side tap within a beat. */
+        /* The tube is done and its finger has lifted -- that lift
+           was the finish, so no landing grace follows it: the
+           next tap needs its own press. Only a finger that is
+           somehow still down (a plain hold auto-completing, the
+           finish sweep), or one the browser cancelled without a
+           lift, lands the next same-side tap within a beat. */
         if (sess) {
           traceSessions.delete(sess.inputId);
           if (sess.orphaned) {
@@ -16245,7 +16244,7 @@
               slideLanding = { inputId: sess.inputId, afterTime: note.end,
                 until: note.end + 0.65, orphaned: true, frac: sess.frac };
             }
-          } else {
+          } else if (heldInputs.has(sess.inputId)) {
             slideLanding = { inputId: sess.inputId, afterTime: note.end,
               until: note.end + 0.65, orphaned: false, frac: sess.frac };
             var p = pointers.get(sess.inputId);
@@ -16257,39 +16256,59 @@
         maybeChainComplete(note);
         vibrateHit(j);
       }
-      /* A release. For a trace whose head was pressed this never
-         judges anything: near the end it completes the tube, and
-         well before the end it only stops the hold sound -- the
-         tube keeps running, its checkpoints auto-clear on their
-         beats and it bursts at its end (update / completeHold).
-         Plain (non-trace) holds still miss on an early release. */
+      /* The tube breaks: the finger lifted before the end ring,
+         or was still down past it. The root misses now (combo
+         cut, tube grey), the session ends, and any checkpoint
+         still ahead misses as its beat passes (see update).
+         A finger still physically down becomes an ordinary
+         finger again -- sliding on can flick, lifting resolves
+         nothing -- so its held entry stays; a parked session's
+         synthetic entry goes with it. */
+      function breakTrace(note) {
+        if (note.state !== "holding" || note.finalized) return;
+        note.traceBroken = true;
+        stopHoldRiser(note, "release");
+        var sess = note.trace ? sessionForRoot(note) : null;
+        if (sess) {
+          traceSessions.delete(sess.inputId);
+          if (sess.orphaned) {
+            heldInputs.delete(sess.inputId);
+            inputInfo.delete(sess.inputId);
+          }
+        }
+        applyJudgment(note, "MISS");
+      }
+      /* A release: the tube's last note is the lift itself.
+         Lifting inside the end ring's window (end +- TRACE_WIN)
+         completes the tube; lifting before it -- midway -- or
+         after it (held too long) is a miss. atEnd is the finish
+         sweep, which only completes a tube whose ring window
+         has not already run out. Plain (non-trace) holds keep
+         the old shape: early release misses, the rest completes. */
       function resolveHoldRelease(note, t, atEnd) {
         if (note.state !== "holding" || note.finalized) return;
-        var cps = note.trace ? traceCheckpoints(note) : [];
-        var finalCp = cps.length ? cps[cps.length - 1] : null;
-        var finalCleared = finalCp && finalCp.state === "done" &&
-          finalCp.judgment !== "MISS" && Math.abs(finalCp.time - note.end) < 0.01;
-        if (t >= note.end - TRACE_WIN - 0.01 || atEnd) {
-          /* Released a touch early at the very end: still a complete
-             tube. A pending final checkpoint gets its chance from
-             the finger's position first, and completes with the
-             tube (GOOD) rather than missing after the burst. */
+        if (note.trace) {
+          if (t < note.end - TRACE_WIN || t > note.end + TRACE_WIN) {
+            breakTrace(note);
+            return;
+          }
+          /* A checkpoint still pending at the lift gets its chance
+             from the finger's position first, then completes with
+             the tube (GOOD) inside completeHold rather than
+             missing after the burst. */
+          var cps = traceCheckpoints(note);
+          var finalCp = cps.length ? cps[cps.length - 1] : null;
           if (finalCp && finalCp.state === "pending") {
             checkTraceCheckpoint(note, t);
-            if (finalCp.state === "pending" &&
-                Math.abs(finalCp.time - note.end) < 0.01) {
-              completeCheckpoint(finalCp, t, finalCp.time + WIN.GOOD);
-            }
           }
           completeHold(note, t);
           return;
         }
-        if (note.trace && note.traceSecured) {
-          stopHoldRiser(note, "stop");
+        if (t >= note.end - TRACE_WIN || atEnd) {
+          completeHold(note, t);
           return;
         }
         stopHoldRiser(note, "release");
-        if (note.trace) note.traceBroken = true;
         applyJudgment(note, "MISS");
       }
 
@@ -16298,18 +16317,12 @@
         var t = songTime();
         var sess = inputId !== undefined ? traceSessions.get(inputId) : null;
         if (sess) {
+          /* The owning finger / key lifted: that lift is judged
+             against the end ring -- at the ring it finishes the
+             tube, before it (midway) it breaks it. The session
+             stays in place for completeHold / breakTrace to
+             clean up. */
           var root = notes[sess.rootIdx];
-          if (root && root.state === "holding" &&
-              t < root.end - TRACE_WIN - 0.01) {
-            /* A lift well before the end judges nothing: the head
-               was pressed, so the tube is guaranteed to finish.
-               The session parks (a fresh empty press re-grabs it,
-               adoptOrphanedTrace, and the hold sound resumes);
-               until then checkpoints auto-clear on their beats
-               and the tube bursts at its end. */
-            if (orphanTraceSession(inputId, t)) return;
-          }
-          traceSessions.delete(inputId);
           if (root && root.state === "holding") resolveHoldRelease(root, t, false);
           return;
         }
@@ -16329,17 +16342,18 @@
         }
       }
 
-      /* The owning input vanished without the tube ending: the
-         browser / host shell cancelled the pointer (a second
-         finger landing can do this in some webviews), the finger
-         lifted, or it slid off-screen. None of that can miss a
-         tube whose head was pressed. The session is parked under
-         a synthetic id — the old touch / pointer id may be reused
-         by the next tap, which must not inherit the tube — the
-         hold sound stops, and a fresh empty press re-grabs it
-         (see adoptOrphanedTrace). Until then update() auto-clears
-         its checkpoints on their beats and completes it at the
-         tube's end. */
+      /* The owning input vanished without the player lifting:
+         the browser / host shell cancelled the pointer (a second
+         finger landing can do this in some webviews), or the
+         game paused with the finger up. A cancel is not a lift,
+         so it does not miss the tube. The session is parked
+         under a synthetic id — the old touch / pointer id may be
+         reused by the next tap, which must not inherit the tube
+         — the hold sound stops, and a fresh empty press re-grabs
+         it (see adoptOrphanedTrace). Until then update()
+         auto-clears its checkpoints on their beats; a tube
+         nobody re-grabs still breaks once the end ring's window
+         runs out, because it never got its finishing lift. */
       var RELEASE_GRACE = 0.3;
       function orphanTraceSession(inputId, releasedAt) {
         var sess = traceSessions.get(inputId);
@@ -16391,9 +16405,8 @@
         return adopted;
         return adopted;
       }
-      /* Parked sessions whose tube has finished (completed at its
-         end while cancelled) are dropped so their synthetic id
-         never lingers into the next tube. */
+      /* Parked sessions whose tube has finished are dropped so
+         their synthetic id never lingers into the next tube. */
       function dropFinishedOrphans() {
         var dead = [];
         traceSessions.forEach(function (sess, id) {
@@ -16406,11 +16419,11 @@
           inputInfo.delete(id);
         });
       }
-      /* A lift nobody re-grabbed: nothing happens. The parked
-         session simply stays parked until the tube completes at
-         its end (dropFinishedOrphans then drops it); the release
-         deadline is cleared so this stays a one-time no-op. A
-         secured tube has no expiry and no miss. */
+      /* A parked tube nobody re-grabs simply stays parked: its
+         checkpoints auto-clear, and update() breaks it when the
+         end ring's window runs out without a finishing lift.
+         The old release deadline is cleared so this stays a
+         one-time no-op. */
       function expireReleasedTraces(t) {
         traceSessions.forEach(function (sess) {
           if (sess.orphaned && sess.releaseDeadline !== null &&
@@ -16539,19 +16552,20 @@
           if (n.state === "pending" && !n.finalized) {
             if (n.trace && n.kind === "slide") {
               /* Checkpoint: tracing it clears it at that moment,
-                 graded by the move. If nobody traced it -- finger
-                 lifted, cancelled, off-screen, stopped short, or
-                 simply not sliding -- it clears automatically
-                 (GOOD, sound and effects included) when its beat
-                 arrives, because the head was pressed. It only
-                 misses when the head itself was never pressed. */
+                 graded by the move. If nobody traced it -- stopped
+                 short, simply not sliding, or parked by a browser
+                 cancel -- it clears automatically (GOOD, sound and
+                 effects included) when its beat arrives, as long
+                 as the tube is still held. A tube whose head was
+                 never pressed, or that broke on a midway lift,
+                 misses its remaining checkpoints instead. */
               var root = traceRootOf(n);
               if (root && root.state === "holding") checkTraceCheckpoint(root, t);
               if (n.state === "pending" && !n.finalized) {
-                if (root && root.traceSecured && t >= n.time) {
+                if (root && root.state === "holding" && t >= n.time) {
                   completeCheckpoint(n, t, n.time + WIN.GOOD);
                 } else if (t > n.time + TRACE_LATE &&
-                    !(root && root.traceSecured)) {
+                    !(root && root.state === "holding")) {
                   if (root) root.traceBroken = true;
                   applyJudgment(n, "MISS");
                 }
@@ -16578,10 +16592,14 @@
               hudCache.score = score;
               el.score.textContent = pad(score);
             }
-            /* Held to the end: complete now, clearing any pending
-               checkpoint first inside completeHold, so nothing
-               misses after the burst. */
-            if (t >= n.end) completeHold(n, t);
+            /* A trace never completes on its own: the last note
+               is the lift at the end ring. Still holding (or
+               parked, never re-grabbed) once the ring's window
+               runs out breaks the tube. Plain holds complete at
+               their end as before. */
+            if (n.trace) {
+              if (t > n.end + TRACE_WIN) breakTrace(n);
+            } else if (t >= n.end) completeHold(n, t);
           }
           if (n.time - t > APPROACH + 1 && n.kind !== "hold") break;
         }
@@ -16644,9 +16662,9 @@
         blinkLane(interp[laneStage], laneStage, 1, "press");
         laneTouchSound(interp[laneStage]);
         var hit = pressLane(interp, id, frac, py);
-        /* An empty press re-grabs a parked tube (cancelled, or
-           lifted inside its grace); a press that judged a note is
-           that note's finger and leaves any held tube to its owner. */
+        /* An empty press re-grabs a parked tube (browser cancel
+           or pause); a press that judged a note is that note's
+           finger and leaves any held tube to its owner. */
         if (!hit && !adoptOrphanedTrace(id, interp, frac, py) &&
             state === "playing") {
           runEmptyTaps++;
@@ -16665,12 +16683,28 @@
         releaseLane(interp, id);
       }
       /* A cancelled input (browser / host gesture took it) is not
-         a release: a trace owner is parked, not missed; a landing
-         finger keeps its grace; any other input simply ends
-         without resolving a hold it never owned. */
+         a release: a trace owner is parked, not missed, and a
+         fresh press re-grabs it; a landing finger keeps its
+         grace; any other input simply ends without resolving a
+         hold it never owned. The one exception is a cancel that
+         lands inside the end ring's window -- the touch ended
+         exactly where the finishing lift belonged, so it counts
+         as that lift instead of stranding the tube. */
       function inputCancel(id) {
         if (slideLanding && slideLanding.inputId === id) {
           slideLanding.orphaned = true;
+        }
+        var sess = traceSessions.get(id);
+        if (sess && state === "playing") {
+          var root = notes[sess.rootIdx];
+          var t = songTime();
+          if (root && root.state === "holding" &&
+              t >= root.end - TRACE_WIN && t <= root.end + TRACE_WIN) {
+            heldInputs.delete(id);
+            inputInfo.delete(id);
+            resolveHoldRelease(root, t, false);
+            return;
+          }
         }
         if (orphanTraceSession(id)) return;
         if (!heldInputs.has(id)) return;
@@ -19738,6 +19772,11 @@
           devAssignStage(n);
           startHold(n, target, "PERFECT", "devAuto" + n.idx,
             (n.lane + 0.5) / (n.stage || laneStage), judgeY);
+          /* Nobody is holding this tube: park it so the player's
+             next empty press re-grabs it (autoplay releases it at
+             the ring itself), instead of a ghost owner breaking
+             it at the end. */
+          orphanTraceSession("devAuto" + n.idx);
         });
         if (mashDef && !mashDone && target >= mashDef.to) {
           if (devAutoplay) {
@@ -19790,6 +19829,14 @@
       function devAutoplayStep(t) {
         if (!devAutoplay || state !== "playing") return;
         devAssistedRun = true;
+        /* Autoplay lifts at the end ring like a finger would:
+           a tube it holds (or one a skip parked) completes on
+           the ring instead of breaking past it. */
+        notes.forEach(function (n) {
+          if (n.trace && n.state === "holding" && t >= n.end) {
+            resolveHoldRelease(n, n.end, false);
+          }
+        });
         if (mashActive && mashDef) {
           if (devMashNextAt < mashDef.from || devMashNextAt > t + 0.2) {
             devMashNextAt = t;
@@ -22197,8 +22244,8 @@
           "青い矢印ノーツは矢印の方向へフリック。左右は内側へ、上矢印は上へ。画面のどこからでもOKです（PCは ← → ↑）":
             "Flick blue arrow notes in the direction of the arrow — left and right arrows point inward, up arrows go up. Anywhere on the screen works (on PC: ← → ↑).",
           "長押しスライド（虹色・マゼンタの帯）": "Trace holds (rainbow / magenta ribbons)",
-          "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。途中で指が離れてもミスにはならず、帯は最後まで完走します。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端でパーンと弾けます":
-            "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Even if your finger slips off, it never counts as a miss — the ribbon runs to the end. There are no heads in the middle and no taps during a ribbon (except in HELL, where rainbow ribbons add taps on another lane — hit them with your free finger). It bursts with a pop at the end.",
+          "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。途中で指を離すとミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます":
+            "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Lifting your finger midway is a miss. Always finish by lifting your finger at the ring at the end — keeping it held down past the end is a miss too. There are no heads in the middle and no taps during a ribbon (except in HELL, where rainbow ribbons add taps on another lane — hit them with your free finger). Lift at the end and it bursts with a pop.",
           "連打（ZETAのオイ区間）": "Mash (ZETA's shout section)",
           "「連打！」が出たら画面の左半分・右半分を交互に叩きまくれ。交互の分だけカウントされ、20・40・60回でボーナス。PCはF/J（D/Kも可）":
             "When MASH! appears, hammer the left and right halves of the screen alternately. Only alternating hits count, with bonuses at 20 / 40 / 60. On PC: F/J (D/K also work).",
@@ -22226,8 +22273,8 @@
           "曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです":
             "Unlocked per song: clear that song's HARD with a full combo (0 misses) to open its HELL. Starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75 — and a miss folds you back to 2. Far more notes (16ths, offbeats, simultaneous notes), taps on another lane during rainbow ribbons, faster and stricter than HARD.",
           "PCは D / F / J / K": "On PC: D / F / J / K",
-          "2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞります（途中で離れてもミスにはなりません）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ":
-            "2 lanes = F/J, 3 lanes = D/F/J, 4 lanes = D/F/J/K, HELL's 5 lanes = S/D/F/J/K. Trace ribbons with ← → ↑ while holding the lane key (letting go midway is never a miss). Space / Enter to start (ZETA's cymbal is Space too), Esc to pause.",
+          "2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞり、終端でキーを離します（途中で離す・押しっぱなしのままはミス）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ":
+            "2 lanes = F/J, 3 lanes = D/F/J, 4 lanes = D/F/J/K, HELL's 5 lanes = S/D/F/J/K. Trace ribbons with ← → ↑ while holding the lane key, and release the key at the end (releasing midway or holding past the end is a miss). Space / Enter to start (ZETA's cymbal is Space too), Esc to pause.",
           "判定とランク": "Judgments and ranks",
           "判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。70%以上でS、25%以上でA、2%以上でB、0.03%以上でC。フルコンボすれば最低でもAランクで、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
             "Four judgments: PERFECT / GREAT / GOOD / MISS. Rank is score-based: your score as a share of the theoretical maximum (an all-PERFECT full combo). 70%+ is S, 25%+ A, 2%+ B, 0.03%+ C. A full combo always earns at least an A; below that is D. The combo multiplier is huge, so breaking your combo mid-song drops the share sharply. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (Bass's 100 total plays count D runs too, and you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",

@@ -2059,6 +2059,83 @@
       .vs-result-meta { color: var(--pink-soft); font-size: 11.5px;
         white-space: nowrap; }
       .vs-result-score { white-space: nowrap; }
+      /* Each player's chosen character face: lobby rows, the
+         live HUD and the result rows all carry it, so who is
+         dancing as whom is visible to everyone in the room. */
+      .vs-player-face, .vs-hud-face, .vs-result-face {
+        border-radius: 50%; object-fit: cover; display: block;
+        flex: none; pointer-events: none;
+        border: 1.5px solid rgba(167, 120, 255, 0.55);
+        background: radial-gradient(circle at 50% 38%, #3a1c5c, #140a24 78%);
+      }
+      .vs-player-face { width: 38px; height: 38px; }
+      .vs-player.me .vs-player-face {
+        border-color: rgba(255, 217, 77, 0.95);
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.55);
+      }
+      .vs-player-face.empty-face {
+        border-style: dashed; background: rgba(20, 10, 36, 0.5);
+      }
+      .vs-hud-face { width: 22px; height: 22px; }
+      .vs-result-face { width: 26px; height: 26px; }
+      .vs-hud-row { grid-template-columns: 36px 22px 1fr auto auto; }
+      .vs-result-row { grid-template-columns: 40px 26px 1fr auto auto; }
+      /* The fourth song joins the versus picker once the host
+         has unlocked it: two by two instead of three across. */
+      #versusScreen .pick-row.vs-songs.four {
+        grid-template-columns: 1fr 1fr;
+      }
+      /* Leave-room confirmation: a centred card over the lobby
+         or the result panel, so a stray tap on 部屋を出る /
+         退出 never drops the room by accident. */
+      #vsLeaveConfirm {
+        position: fixed; inset: 0; z-index: 90; display: none;
+      }
+      #vsLeaveConfirm.open { display: block; }
+      .vs-leave-card {
+        position: absolute; left: 50%; top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(calc(100% - 36px), 380px); box-sizing: border-box;
+        padding: 22px 20px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        border-radius: 18px; text-align: center;
+        border: 1px solid rgba(255, 143, 192, 0.6);
+        background:
+          radial-gradient(70% 40% at 20% 0%, rgba(255, 47, 150, 0.2), transparent 70%),
+          linear-gradient(180deg, #241138 0%, #150a26 60%, #0d0518 100%);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+        animation: vsLeaveCardIn 0.18s ease-out;
+      }
+      @keyframes vsLeaveCardIn {
+        from { opacity: 0; transform: translate(-50%, -46%); }
+        to { opacity: 1; transform: translate(-50%, -50%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .vs-leave-card { animation: none; }
+      }
+      .vs-leave-title {
+        margin: 0; font-size: 20px; font-weight: 900;
+        letter-spacing: 0.06em; color: #fff;
+        text-shadow: 0 0 16px rgba(255, 79, 216, 0.55);
+      }
+      .vs-leave-sub {
+        margin: 8px 0 0; font-size: 13px; font-weight: 700;
+        line-height: 1.75; color: var(--pink-soft);
+      }
+      .vs-leave-btns {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        margin-top: 18px;
+      }
+      .vs-leave-btns .ghost-btn { min-height: 52px; }
+      .vs-leave-yes {
+        appearance: none; cursor: pointer; width: 100%;
+        min-height: 52px; border: 0; border-radius: 14px;
+        font-family: inherit; font-size: 15px; font-weight: 900;
+        letter-spacing: 0.14em; color: #fff;
+        background: linear-gradient(100deg, #ff2f4e, #c0264d 55%, #7c1d3f);
+        box-shadow: 0 6px 22px rgba(255, 47, 78, 0.45);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .vs-leave-yes:active { transform: scale(0.98); }
       #vsResultNote { text-align: center; margin: 6px 0 10px;
         font-size: 12.5px; font-weight: 700; color: var(--pink-soft); }
       .overlay {
@@ -4981,10 +5058,11 @@
               <div class="vs-players" id="vsPlayers"></div>
               <div class="picker">
                 <span class="picker-label">曲</span>
-                <div class="pick-row songs">
+                <div class="pick-row songs vs-songs" id="vsSongRow">
                   <button class="pick-btn" type="button" data-vs-song="alpha" aria-pressed="false"><span class="pick-name">alpha</span><span class="pick-sub">BPM 135</span></button>
                   <button class="pick-btn" type="button" data-vs-song="killme" aria-pressed="false"><span class="pick-name">KILL Me BaBY</span><span class="pick-sub">BPM 140</span></button>
                   <button class="pick-btn" type="button" data-vs-song="zeta" aria-pressed="false"><span class="pick-name">ZETA</span><span class="pick-sub">BPM 200</span></button>
+                  <button class="pick-btn" type="button" data-vs-song="toryanse" aria-pressed="false" hidden><span class="pick-name">⛩ とおりゃんせ</span><span class="pick-sub">BPM 137</span></button>
                 </div>
               </div>
               <div class="picker">
@@ -4994,6 +5072,11 @@
                   <button class="pick-btn" type="button" data-vs-diff="NORMAL" aria-pressed="false"><span class="pick-name">NORMAL</span></button>
                   <button class="pick-btn" type="button" data-vs-diff="HARD" aria-pressed="false"><span class="pick-name">HARD</span></button>
                 </div>
+              </div>
+              <div class="picker">
+                <span class="picker-label">キャラクター</span>
+                <div class="select-char-row" id="vsCharRow" role="group" aria-label="対戦で使うキャラクター"></div>
+                <p class="select-char-note" id="vsCharNote" hidden></p>
               </div>
               <p class="vs-note" id="vsPickNote">曲と難易度を選んでね</p>
               <button id="vsReadyBtn" class="start-btn" type="button">準備OK！</button>
@@ -5331,6 +5414,21 @@
           <p class="variant-sub">コレクションルームにいるキャラを選べます（ステージのキャラとは別です）</p>
           <div class="variant-grid room-char-grid" id="roomCharGrid"></div>
           <button class="ghost-btn variant-close" id="roomCharCloseBtn" type="button">閉じる</button>
+        </div>
+      </div>
+
+      <!-- Leave-room confirmation for versus: 部屋を出る in the
+           lobby and 退出 on the result panel both ask first, so
+           a stray tap never drops the room. -->
+      <div id="vsLeaveConfirm" role="alertdialog" aria-modal="true" aria-labelledby="vsLeaveTitle" aria-describedby="vsLeaveSub">
+        <button class="variant-backdrop" id="vsLeaveBackdrop" type="button" aria-label="部屋を出る確認を閉じる"></button>
+        <div class="vs-leave-card">
+          <h3 class="vs-leave-title" id="vsLeaveTitle">本当に部屋を出ますか？</h3>
+          <p class="vs-leave-sub" id="vsLeaveSub"></p>
+          <div class="vs-leave-btns">
+            <button class="ghost-btn" id="vsLeaveCancelBtn" type="button">キャンセル</button>
+            <button class="vs-leave-yes" id="vsLeaveYesBtn" type="button">部屋を出る</button>
+          </div>
         </div>
       </div>
 
@@ -8501,8 +8599,12 @@
         syncSongStartConfirm();
       }
       function applySelection() {
-        /* The hidden song cannot be selected before it appears. */
-        if (songId === "toryanse" && !toryanseUnlocked()) {
+        /* The hidden song cannot be selected before it appears --
+           except in a versus room where the host (who has it
+           unlocked) picked it: everyone in the room plays it,
+           unlocked or not. Leaving the room drops the pick. */
+        if (songId === "toryanse" && !toryanseUnlocked() &&
+            !(VS && VS.room && VS.room.song === "toryanse")) {
           songId = "alpha";
         }
         syncSongVisibility();
@@ -16690,6 +16792,9 @@
           else if (songStartConfirmOpen()) {
             playSelectClick("key-escape"); closeSongStartConfirm(true);
           }
+          else if (vsLeaveConfirmOpen()) {
+            playSelectClick("key-escape"); closeVsLeaveConfirm();
+          }
           else if (document.getElementById("roomCharPicker").classList.contains("open")) {
             playSelectClick("key-escape"); closeRoomCharPicker();
           }
@@ -20311,17 +20416,23 @@
          verdict feeds the versus titles. Any failure leaves
          the run itself untouched: the HUD notes the lost
          contact and the song plays out as a normal solo run,
-         still registrable on the ranking. Versus offers the
-         three base songs on EASY/NORMAL/HARD only, so everyone
-         can always play the host's pick (no locked HELL /
-         hidden song).
+         still registrable on the ranking. Versus offers
+         EASY/NORMAL/HARD only (no locked HELL); the hidden
+         song joins the picker once the HOST has unlocked it,
+         and then everyone in the room can play it, unlocked
+         or not. Each player also picks their character in
+         the lobby (the room's *Char fields), and every
+         player's face shows in the lobby, HUD and results.
+         Leaving from the lobby or the result panel asks
+         first (本当に部屋を出ますか？), so a stray tap never
+         drops the room.
 
          Rooms made before the 4-player rules are pasted into
          Firestore (or by an older client) carry only the host
          and guest fields; those stay playable as 2-player
          rooms -- writes are filtered down to the old field set
          (VS.legacy) so the old rules accept them. */
-      var VS_SONGS = ["alpha", "killme", "zeta"];
+      var VS_SONGS = ["alpha", "killme", "zeta", "toryanse"];
       var VS_DIFFS = ["EASY", "NORMAL", "HARD"];
       var VS_PREFIXES = ["host", "guest", "guest2", "guest3"];
       var VS_ROLE_LABELS = { host: "ホスト", guest: "2P",
@@ -20332,7 +20443,10 @@
        "vsName", "vsCodeInput", "vsCreateBtn", "vsJoinBtn", "vsCodeBig",
        "vsPlayers", "vsPickNote", "vsReadyBtn", "vsLeaveBtn", "vsStatus",
        "vsBackBtn", "vsResultPanel", "vsVerdict", "vsResultRows",
-       "vsResultNote", "vsRematchBtn", "vsExitBtn"].forEach(function (id) {
+       "vsResultNote", "vsRematchBtn", "vsExitBtn", "vsSongRow",
+       "vsCharRow", "vsCharNote", "vsLeaveConfirm", "vsLeaveSub",
+       "vsLeaveBackdrop", "vsLeaveCancelBtn",
+       "vsLeaveYesBtn"].forEach(function (id) {
         vsEl[id] = document.getElementById(id);
       });
 
@@ -20486,7 +20600,7 @@
           startedRound: 0, startSentRound: 0,
           resultSent: false, resultAt: 0, verdictDone: false,
           titlesRecorded: false, wasBehind: false,
-          lobbySig: "", errors: 0
+          lobbySig: "", charSig: "", errors: 0
         };
         return VS;
       }
@@ -20500,6 +20614,7 @@
         document.querySelectorAll("[data-vs-song],[data-vs-diff]")
           .forEach(function (btn) { btn.disabled = !vsIsHost(); });
         VS.lobbySig = "";
+        VS.charSig = "";
         vsRenderLobby();
       }
       function vsShowEntry() {
@@ -20522,8 +20637,8 @@
         if (!VS) return;
         var r = VS.room;
         var sig = VS_PREFIXES.map(function (p) {
-          return [r[p + "Id"], r[p + "Name"], r[p + "Ready"] ? 1 : 0]
-            .join(":");
+          return [r[p + "Id"], r[p + "Name"], r[p + "Char"],
+            r[p + "Ready"] ? 1 : 0].join(":");
         }).join("|") + "#" + VS.role;
         if (sig !== VS.lobbySig) {
           VS.lobbySig = sig;
@@ -20536,6 +20651,20 @@
             var role = document.createElement("span");
             role.className = "vs-role";
             role.textContent = VS_ROLE_LABELS[p];
+            var face;
+            if (present) {
+              var ch = CHARACTERS[r[p + "Char"]] || CHARACTERS.killme;
+              face = document.createElement("img");
+              face.className = "vs-player-face";
+              face.src = ch.face;
+              face.alt = ch.name;
+              face.title = ch.name;
+              face.draggable = false;
+            } else {
+              face = document.createElement("span");
+              face.className = "vs-player-face empty-face";
+              face.setAttribute("aria-hidden", "true");
+            }
             var name = document.createElement("span");
             name.className = "vs-name";
             name.textContent = present ? (r[p + "Name"] || "") : "空き";
@@ -20545,12 +20674,21 @@
             badge.textContent = !present ? "待機中…"
               : r[p + "Ready"] ? "準備OK" : "準備中";
             row.appendChild(role);
+            row.appendChild(face);
             row.appendChild(name);
             row.appendChild(badge);
             vsEl.vsPlayers.appendChild(row);
           });
         }
+        /* The hidden song shows for a host who has unlocked it,
+           and for everyone once the host has picked it. */
+        var showToryanse = r.song === "toryanse" ||
+          (vsIsHost() && toryanseUnlocked());
+        vsEl.vsSongRow.classList.toggle("four", showToryanse);
         document.querySelectorAll("[data-vs-song]").forEach(function (btn) {
+          if (btn.getAttribute("data-vs-song") === "toryanse") {
+            btn.hidden = !showToryanse;
+          }
           var on = btn.getAttribute("data-vs-song") === r.song;
           btn.classList.toggle("selected", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -20560,11 +20698,105 @@
           btn.classList.toggle("selected", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
+        vsRenderCharRow();
         var myReady = !!r[vsPrefix() + "Ready"];
         vsEl.vsReadyBtn.textContent = myReady
           ? "準備OKを取り消す" : "準備OK！";
         vsEl.vsReadyBtn.disabled =
           r.phase !== "lobby" || VS.phase !== "lobby";
+      }
+      /* My character, picked in the lobby: the same saved play
+         character as song select (selectCharacter), written to
+         my room slot so every player's lobby / HUD / result
+         rows show the face. Locked characters stay silhouettes
+         with their join condition, like song select. */
+      function vsRenderCharRow() {
+        if (!VS) return;
+        var data = loadCharacterData();
+        var mine = VS.room[vsPrefix() + "Char"];
+        if (!CHARACTERS[mine]) mine = data.selected;
+        var sig = CHAR_IDS.map(function (id) {
+          return id + (characterUnlocked(id, data) ? "1" : "0");
+        }).join("|") + "#" + mine + "#" + VS.role;
+        if (sig === VS.charSig) return;
+        VS.charSig = sig;
+        var row = vsEl.vsCharRow;
+        row.innerHTML = "";
+        var lockedNotes = [];
+        CHAR_IDS.forEach(function (id) {
+          var ch = CHARACTERS[id];
+          var unlocked = characterUnlocked(id, data);
+          var selected = mine === id;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-char-btn" +
+            (selected ? " selected" : "") +
+            (unlocked ? "" : " locked");
+          btn.setAttribute("data-vs-character", id);
+          btn.setAttribute("aria-pressed", selected ? "true" : "false");
+          btn.setAttribute("aria-label", unlocked
+            ? ch.name + "を選ぶ" : "未解放のキャラクター");
+          if (!unlocked) {
+            btn.disabled = true;
+            lockedNotes.push(lockedStatusText(id, data));
+          }
+          var img = document.createElement("img");
+          img.className = "select-char-face";
+          img.src = ch.face;
+          img.alt = "";
+          img.draggable = false;
+          btn.appendChild(img);
+          var name = document.createElement("span");
+          name.className = "select-char-name";
+          name.textContent = unlocked ? ch.name : "？？？";
+          btn.appendChild(name);
+          if (selected) {
+            var check = document.createElement("span");
+            check.className = "select-char-check";
+            check.textContent = "✓";
+            btn.appendChild(check);
+          }
+          btn.addEventListener("click", function () {
+            vsPickCharacter(id);
+          });
+          row.appendChild(btn);
+        });
+        vsEl.vsCharNote.textContent = lockedNotes.join("\n");
+        vsEl.vsCharNote.hidden = !lockedNotes.length;
+      }
+      function vsPickCharacter(id) {
+        if (!VS || VS.phase !== "lobby") return;
+        if (!selectCharacter(id)) return;
+        playSelectClick("vs-char-" + id);
+        var fields = {};
+        fields[vsPrefix() + "Char"] = id;
+        fields[vsPrefix() + "Seen"] = Date.now();
+        Object.assign(VS.room, fields);
+        VS.lobbySig = "";
+        vsRenderLobby();
+        vsPatch(fields).catch(function () {});
+      }
+      /* Leaving asks first, from the lobby and from the result
+         panel alike. The pending destination is remembered so
+         退出 still lands on the title and 部屋を出る on the
+         versus entry. Internal leaves (poll loop, host closed)
+         never come through here. */
+      var vsLeavePending = null; // null | { toTitle: bool }
+      function vsLeaveConfirmOpen() {
+        return !!vsLeavePending;
+      }
+      function vsAskLeave(toTitleAfter) {
+        if (!VS) { vsLeaveRoom(toTitleAfter); return; }
+        vsLeavePending = { toTitle: !!toTitleAfter };
+        vsEl.vsLeaveSub.textContent = vsIsHost()
+          ? "ホストが退出すると部屋が閉じて、全員退出になります。"
+          : "対戦相手との部屋から退出します。";
+        vsEl.vsLeaveConfirm.classList.add("open");
+        vsEl.vsLeaveCancelBtn.focus();
+      }
+      function closeVsLeaveConfirm() {
+        vsLeavePending = null;
+        vsEl.vsLeaveConfirm.classList.remove("open");
       }
       /* Keep the local selection (and its audio load) matched to
          the room while in the lobby, so GO! never waits on a
@@ -20586,7 +20818,13 @@
         fields.hostId = randomDocId();
         fields.hostName = vsMyName();
         fields.hostChar = selectedCharacter();
-        fields.song = VS_SONGS.indexOf(songId) >= 0 ? songId : "alpha";
+        /* The hidden song only opens a room for a host who has
+           it unlocked, and never in a legacy room (the old
+           rules refuse it). */
+        fields.song = VS_SONGS.indexOf(songId) >= 0 &&
+          (songId !== "toryanse" ||
+            (!legacy && toryanseUnlocked()))
+          ? songId : "alpha";
         fields.diff = VS_DIFFS.indexOf(difficulty) >= 0
           ? difficulty : "NORMAL";
         fields.hostBestRank = vsMyBestRank(fields.song, fields.diff);
@@ -20713,10 +20951,17 @@
         });
       }
       function vsEndSession(message, isError) {
+        closeVsLeaveConfirm();
         if (!VS) { vsShowEntry(); return; }
         clearTimeout(VS.pollTimer);
         clearTimeout(VS.startTimer);
         VS = null;
+        /* A host-picked hidden song does not follow a player who
+           has not unlocked it back into solo select. */
+        if (songId === "toryanse" && !toryanseUnlocked()) {
+          songId = "alpha";
+          applySelection();
+        }
         vsEl.versusHud.hidden = true;
         vsEl.vsResultPanel.hidden = true;
         document.getElementById("pauseBtn").style.display = "";
@@ -20790,6 +21035,15 @@
       }
       function vsHostPick(song, diff) {
         if (!VS || !vsIsHost() || VS.phase !== "lobby") return;
+        if (song === "toryanse" && !toryanseUnlocked()) return;
+        if (song === "toryanse" && VS.legacy) {
+          vsStatus("この部屋では『とおりゃんせ』を選べません（サーバー設定の更新待ち）", true);
+          return;
+        }
+        var prev = { song: VS.room.song, diff: VS.room.diff };
+        VS_PREFIXES.forEach(function (p) {
+          prev[p + "Ready"] = !!VS.room[p + "Ready"];
+        });
         var fields = {
           song: song || VS.room.song,
           diff: diff || VS.room.diff,
@@ -20801,13 +21055,28 @@
         Object.assign(VS.room, fields);
         vsRenderLobby();
         vsSyncSelection();
-        vsPatch(fields).catch(function () {});
+        var session = VS;
+        vsPatch(fields).then(function (res) {
+          /* The rules do not know this pick yet (e.g. the hidden
+             song before the updated rules are pasted): put the
+             lobby back instead of desyncing from the room. */
+          if (!res || res.ok || VS !== session ||
+              VS.room.song !== fields.song ||
+              VS.room.diff !== fields.diff) return;
+          Object.assign(VS.room, prev);
+          vsRenderLobby();
+          vsSyncSelection();
+          vsStatus(fields.song === "toryanse"
+            ? "『とおりゃんせ』はまだ選べません（サーバー設定の更新待ち）"
+            : "曲の変更がサーバーに拒否されました", true);
+        }).catch(function () {});
       }
       function vsScheduleStart() {
         var r = VS.room;
         if (VS.startedRound === r.round) return;
         VS.startedRound = r.round;
         VS.phase = "starting";
+        closeVsLeaveConfirm();
         vsStatus("まもなく開始…");
         vsRenderLobby();
         var song = SONGS[r.song] || currentSong();
@@ -20864,7 +21133,8 @@
               : (r[p + "Rank"] ||
                  rankForScore(Number(r[p + "Score"]) || 0,
                    r.song, r.diff).rank),
-            bestRank: r[p + "BestRank"] || ""
+            bestRank: r[p + "BestRank"] || "",
+            char: CHARACTERS[r[p + "Char"]] ? r[p + "Char"] : "killme"
           };
         });
         entries.sort(function (a, b) {
@@ -20895,6 +21165,11 @@
           var place = document.createElement("span");
           place.className = "vs-hud-rank";
           place.textContent = e.place + "位";
+          var face = document.createElement("img");
+          face.className = "vs-hud-face";
+          face.src = CHARACTERS[e.char].face;
+          face.alt = CHARACTERS[e.char].name;
+          face.draggable = false;
           var name = document.createElement("span");
           name.className = "vs-name";
           name.textContent = e.name;
@@ -20912,6 +21187,7 @@
             cb.textContent = e.combo + " COMBO";
           }
           row.appendChild(place);
+          row.appendChild(face);
           row.appendChild(name);
           row.appendChild(sc);
           row.appendChild(cb);
@@ -20956,6 +21232,11 @@
           var place = document.createElement("span");
           place.className = "vs-result-rank";
           place.textContent = e.place + "位";
+          var face = document.createElement("img");
+          face.className = "vs-result-face";
+          face.src = CHARACTERS[e.char].face;
+          face.alt = CHARACTERS[e.char].name;
+          face.draggable = false;
           var name = document.createElement("span");
           name.className = "vs-name";
           name.textContent = e.name;
@@ -20967,6 +21248,7 @@
           sc.className = "vs-result-score";
           sc.textContent = vsFmt(e.score);
           row.appendChild(place);
+          row.appendChild(face);
           row.appendChild(name);
           row.appendChild(meta);
           row.appendChild(sc);
@@ -21276,14 +21558,30 @@
       });
       vsEl.vsReadyBtn.addEventListener("click", vsToggleReady);
       vsEl.vsLeaveBtn.addEventListener("click", function () {
-        vsLeaveRoom(false);
+        playSelectClick("vs-leave");
+        vsAskLeave(false);
+      });
+      vsEl.vsLeaveCancelBtn.addEventListener("click", function () {
+        playSelectClick("vs-leave-cancel");
+        closeVsLeaveConfirm();
+      });
+      vsEl.vsLeaveBackdrop.addEventListener("click", function () {
+        closeVsLeaveConfirm();
+      });
+      vsEl.vsLeaveYesBtn.addEventListener("click", function () {
+        if (!vsLeavePending) return;
+        var toTitleAfter = vsLeavePending.toTitle;
+        closeVsLeaveConfirm();
+        playSelectClick("vs-leave-yes");
+        vsLeaveRoom(toTitleAfter);
       });
       vsEl.vsBackBtn.addEventListener("click", function () {
         showScreen("title");
       });
       vsEl.vsRematchBtn.addEventListener("click", vsRematch);
       vsEl.vsExitBtn.addEventListener("click", function () {
-        vsLeaveRoom(true);
+        playSelectClick("vs-exit");
+        vsAskLeave(true);
       });
       document.querySelectorAll("[data-vs-song]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -21317,6 +21615,10 @@
           },
           ready: vsToggleReady,
           leave: function () { vsLeaveRoom(false); },
+          askLeave: vsAskLeave,
+          leaveConfirmOpen: vsLeaveConfirmOpen,
+          pickCharacter: vsPickCharacter,
+          hostPick: vsHostPick,
           recordResult: recordVersusResult,
           roomDefaults: vsRoomDefaults
         };
@@ -21431,6 +21733,20 @@
           "準備OK！": "READY!",
           "準備OKを取り消す": "CANCEL READY",
           "部屋を出る": "LEAVE ROOM",
+          "本当に部屋を出ますか？": "Leave this room?",
+          "キャンセル": "CANCEL",
+          "ホストが退出すると部屋が閉じて、全員退出になります。":
+            "If the host leaves, the room closes and everyone is removed.",
+          "対戦相手との部屋から退出します。":
+            "You will leave the room with your rivals.",
+          "部屋を出る確認を閉じる": "Close the leave-room confirmation",
+          "対戦で使うキャラクター": "Character for versus",
+          "この部屋では『とおりゃんせ』を選べません（サーバー設定の更新待ち）":
+            "Toryanse cannot be picked in this room yet (server setup update pending)",
+          "『とおりゃんせ』はまだ選べません（サーバー設定の更新待ち）":
+            "Toryanse cannot be picked yet (server setup update pending)",
+          "曲の変更がサーバーに拒否されました":
+            "The server refused that song change",
           "相手": "RIVAL",
           "勝ってる": "WINNING",
           "負けてる": "LOSING",

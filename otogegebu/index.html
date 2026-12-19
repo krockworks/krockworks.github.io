@@ -2080,10 +2080,85 @@
       .vs-result-face { width: 26px; height: 26px; }
       .vs-hud-row { grid-template-columns: 36px 22px 1fr auto auto; }
       .vs-result-row { grid-template-columns: 40px 26px 1fr auto auto; }
-      /* The fourth song joins the versus picker once the host
-         has unlocked it: two by two instead of three across. */
-      #versusScreen .pick-row.vs-songs.four {
-        grid-template-columns: 1fr 1fr;
+      /* Versus song / character pickers: sideways strips, not
+         grids, so the roster can keep growing -- a new song or
+         character just extends its row and the next card peeks
+         in at the edge. The strip bleeds to the sheet edges
+         (title-body padding), fades at both ends, and carries
+         the song carousel's arrows and dots; the selected card
+         is scrolled into view whenever the pick changes, but
+         browsing the strip never fights the lobby poll. */
+      .vs-strip-wrap { position: relative; margin: 0 -18px; }
+      @media (min-width: 561px) {
+        .vs-strip-wrap { margin: 0 -22px; }
+      }
+      .vs-strip {
+        overflow-x: auto; overflow-y: hidden;
+        scroll-snap-type: x proximity;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x;
+        scrollbar-width: none;
+        cursor: grab;
+        -webkit-overflow-scrolling: touch;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-mask-image: linear-gradient(90deg,
+          transparent, #000 20px, #000 calc(100% - 20px), transparent);
+        mask-image: linear-gradient(90deg,
+          transparent, #000 20px, #000 calc(100% - 20px), transparent);
+      }
+      .vs-strip::-webkit-scrollbar { display: none; }
+      .vs-strip.dragging { cursor: grabbing; scroll-snap-type: none; }
+      #versusScreen .vs-strip-track {
+        display: flex; gap: 10px; align-items: stretch;
+        width: max-content; min-width: 100%;
+        box-sizing: border-box;
+        padding: 8px 22px 10px;
+      }
+      #versusScreen .vs-strip-track > button {
+        scroll-snap-align: center;
+        touch-action: pan-x;
+      }
+      #versusScreen .vs-strip-track > button:focus-visible,
+      .vs-strip-arrow:focus-visible {
+        outline: 2px solid rgba(255, 92, 216, 0.95);
+        outline-offset: 2px;
+      }
+      .vs-strip-arrow {
+        width: 34px; height: 34px; font-size: 22px;
+      }
+      .vs-strip-arrow.prev { left: 4px; }
+      .vs-strip-arrow.next { right: 4px; }
+      .vs-strip-dots { flex-wrap: wrap; margin-top: 0; }
+      /* Song cards: jacket thumb + title / BPM, wide enough
+         that two show on a phone and the third peeks in. */
+      #versusScreen .vs-songs .pick-btn {
+        flex: 0 0 178px; width: 178px;
+        display: flex; align-items: center; gap: 10px;
+        padding: 8px 12px 8px 8px; min-height: 66px;
+      }
+      #versusScreen .vs-songs .pick-btn[hidden] { display: none; }
+      .vs-song-art {
+        flex: none; width: 42px; height: 52px;
+        object-fit: cover; display: block; pointer-events: none;
+        border: 1px solid rgba(255, 214, 234, 0.35);
+        filter: saturate(1.08);
+      }
+      .vs-songs .pick-btn:not(.selected) .vs-song-art {
+        filter: brightness(0.8) saturate(0.95);
+      }
+      .vs-song-text { flex: 1; min-width: 0; }
+      #versusScreen .vs-songs .pick-name {
+        font-size: 15px; letter-spacing: 0.03em;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      #versusScreen .vs-songs .pick-sub { font-size: 11px; }
+      /* The host's pick stays lit for guests too, even though
+         their song buttons are disabled. */
+      #versusScreen .pick-btn.selected:disabled { opacity: 1; }
+      /* Character pills keep their face + name, at a fixed
+         width the row can outgrow. */
+      #versusScreen .select-char-row.vs-strip-track .select-char-btn {
+        flex: 0 0 142px; width: 142px;
       }
       /* Leave-room confirmation: a centred card over the lobby
          or the result panel, so a stray tap on 部屋を出る /
@@ -5057,13 +5132,18 @@
               <div id="vsCodeBig">------</div>
               <div class="vs-players" id="vsPlayers"></div>
               <div class="picker">
-                <span class="picker-label">曲</span>
-                <div class="pick-row songs vs-songs" id="vsSongRow">
-                  <button class="pick-btn" type="button" data-vs-song="alpha" aria-pressed="false"><span class="pick-name">alpha</span><span class="pick-sub">BPM 135</span></button>
-                  <button class="pick-btn" type="button" data-vs-song="killme" aria-pressed="false"><span class="pick-name">KILL Me BaBY</span><span class="pick-sub">BPM 140</span></button>
-                  <button class="pick-btn" type="button" data-vs-song="zeta" aria-pressed="false"><span class="pick-name">ZETA</span><span class="pick-sub">BPM 200</span></button>
-                  <button class="pick-btn" type="button" data-vs-song="toryanse" aria-pressed="false" hidden><span class="pick-name">⛩ とおりゃんせ</span><span class="pick-sub">BPM 137</span></button>
+                <div class="picker-label-row">
+                  <span class="picker-label">曲</span>
+                  <span class="picker-hint">◀ 横スクロール ▶</span>
                 </div>
+                <div class="vs-strip-wrap">
+                  <button class="carousel-arrow vs-strip-arrow prev" id="vsSongPrevBtn" type="button" aria-label="前の曲">‹</button>
+                  <div class="vs-strip" id="vsSongStrip" aria-label="対戦の曲（横スクロールで選曲）">
+                    <div class="pick-row songs vs-songs vs-strip-track" id="vsSongRow"></div>
+                  </div>
+                  <button class="carousel-arrow vs-strip-arrow next" id="vsSongNextBtn" type="button" aria-label="次の曲">›</button>
+                </div>
+                <div class="carousel-dots vs-strip-dots" id="vsSongDots" role="group" aria-label="曲の位置"></div>
               </div>
               <div class="picker">
                 <span class="picker-label">難易度</span>
@@ -5074,8 +5154,18 @@
                 </div>
               </div>
               <div class="picker">
-                <span class="picker-label">キャラクター</span>
-                <div class="select-char-row" id="vsCharRow" role="group" aria-label="対戦で使うキャラクター"></div>
+                <div class="picker-label-row">
+                  <span class="picker-label">キャラクター</span>
+                  <span class="picker-hint">◀ 横スクロール ▶</span>
+                </div>
+                <div class="vs-strip-wrap">
+                  <button class="carousel-arrow vs-strip-arrow prev" id="vsCharPrevBtn" type="button" aria-label="前のキャラクター">‹</button>
+                  <div class="vs-strip" id="vsCharStrip" aria-label="対戦で使うキャラクター">
+                    <div class="select-char-row vs-strip-track" id="vsCharRow" role="group"></div>
+                  </div>
+                  <button class="carousel-arrow vs-strip-arrow next" id="vsCharNextBtn" type="button" aria-label="次のキャラクター">›</button>
+                </div>
+                <div class="carousel-dots vs-strip-dots" id="vsCharDots" role="group" aria-label="キャラクターの位置"></div>
                 <p class="select-char-note" id="vsCharNote" hidden></p>
               </div>
               <p class="vs-note" id="vsPickNote">曲と難易度を選んでね</p>
@@ -20423,6 +20513,9 @@
          or not. Each player also picks their character in
          the lobby (the room's *Char fields), and every
          player's face shows in the lobby, HUD and results.
+         Both pickers are sideways strips built from VS_SONGS /
+         CHAR_IDS, so more songs and characters just lengthen
+         their row instead of squeezing a grid.
          Leaving from the lobby or the result panel asks
          first (本当に部屋を出ますか？), so a stray tap never
          drops the room.
@@ -20444,11 +20537,226 @@
        "vsPlayers", "vsPickNote", "vsReadyBtn", "vsLeaveBtn", "vsStatus",
        "vsBackBtn", "vsResultPanel", "vsVerdict", "vsResultRows",
        "vsResultNote", "vsRematchBtn", "vsExitBtn", "vsSongRow",
+       "vsSongStrip", "vsSongPrevBtn", "vsSongNextBtn", "vsSongDots",
+       "vsCharStrip", "vsCharPrevBtn", "vsCharNextBtn", "vsCharDots",
        "vsCharRow", "vsCharNote", "vsLeaveConfirm", "vsLeaveSub",
        "vsLeaveBackdrop", "vsLeaveCancelBtn",
        "vsLeaveYesBtn"].forEach(function (id) {
         vsEl[id] = document.getElementById(id);
       });
+
+      /* Sideways picker strips (songs, characters): swipe,
+         mouse-drag, wheel, arrows and dots move the row, and
+         the selected card is centred whenever the pick itself
+         changes -- never on a plain lobby poll, so browsing
+         the row is not fought by the refresh. Cards are built
+         from VS_SONGS / CHAR_IDS, so a new song or character
+         joins its strip by joining those lists. */
+      var vsStripSuppressClick = false;
+      function vsStripCards(strip) {
+        return Array.prototype.slice.call(
+          strip.querySelectorAll("button:not([hidden])"));
+      }
+      function vsStripCenterLeft(strip, card) {
+        var sRect = strip.getBoundingClientRect();
+        var rect = card.getBoundingClientRect();
+        return strip.scrollLeft + (rect.left - sRect.left) +
+          rect.width / 2 - strip.clientWidth / 2;
+      }
+      function vsStripScrollToCard(strip, card, smooth) {
+        if (!strip || !card || !strip.clientWidth) return;
+        var left = vsStripCenterLeft(strip, card);
+        var calm = window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (smooth && !calm && strip.scrollTo) {
+          strip.scrollTo({ left: left, behavior: "smooth" });
+        } else {
+          strip.scrollLeft = left;
+        }
+      }
+      function vsStripNearest(strip) {
+        var cards = vsStripCards(strip);
+        var sRect = strip.getBoundingClientRect();
+        var mid = sRect.left + sRect.width / 2;
+        var best = 0, bestDist = Infinity;
+        cards.forEach(function (card, i) {
+          var rect = card.getBoundingClientRect();
+          var dist = Math.abs(rect.left + rect.width / 2 - mid);
+          if (dist < bestDist) { bestDist = dist; best = i; }
+        });
+        return best;
+      }
+      function vsStripSync(strip, prevBtn, nextBtn, dotsEl) {
+        if (!strip) return;
+        var cards = vsStripCards(strip);
+        var max = strip.scrollWidth - strip.clientWidth;
+        prevBtn.disabled = strip.scrollLeft <= 2;
+        nextBtn.disabled = strip.scrollLeft >= max - 2;
+        if (dotsEl.getAttribute("data-count") !== String(cards.length)) {
+          dotsEl.setAttribute("data-count", String(cards.length));
+          dotsEl.innerHTML = "";
+          cards.forEach(function (card, i) {
+            var dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "carousel-dot";
+            dot.setAttribute("aria-label",
+              card.getAttribute("aria-label") ||
+              (card.textContent || "").trim());
+            dot.innerHTML = "<i></i>";
+            dot.addEventListener("click", function () {
+              vsStripScrollToCard(strip, vsStripCards(strip)[i], true);
+            });
+            dotsEl.appendChild(dot);
+          });
+        }
+        var nearest = cards.length ? vsStripNearest(strip) : -1;
+        Array.prototype.forEach.call(dotsEl.children, function (dot, i) {
+          dot.classList.toggle("selected", i === nearest);
+          dot.setAttribute("aria-pressed",
+            i === nearest ? "true" : "false");
+        });
+      }
+      function vsSyncStrips() {
+        vsStripSync(vsEl.vsSongStrip, vsEl.vsSongPrevBtn,
+          vsEl.vsSongNextBtn, vsEl.vsSongDots);
+        vsStripSync(vsEl.vsCharStrip, vsEl.vsCharPrevBtn,
+          vsEl.vsCharNextBtn, vsEl.vsCharDots);
+      }
+      function vsInitStrip(strip, prevBtn, nextBtn, dotsEl) {
+        function sync() { vsStripSync(strip, prevBtn, nextBtn, dotsEl); }
+        function step(dir) {
+          var cards = vsStripCards(strip);
+          var i = Math.max(0, Math.min(cards.length - 1,
+            vsStripNearest(strip) + dir));
+          vsStripScrollToCard(strip, cards[i], true);
+        }
+        prevBtn.addEventListener("click", function () { step(-1); });
+        nextBtn.addEventListener("click", function () { step(1); });
+        var queued = false;
+        strip.addEventListener("scroll", function () {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(function () {
+            queued = false;
+            sync();
+          });
+        }, { passive: true });
+        /* Tap vs swipe (touch / pen): a swipe's trailing click
+           must not pick the card it lands on. */
+        var tap = null;
+        strip.addEventListener("pointerdown", function (e) {
+          tap = { id: e.pointerId, x: e.clientX, y: e.clientY,
+            left: strip.scrollLeft, moved: 0 };
+        });
+        strip.addEventListener("pointermove", function (e) {
+          if (!tap || e.pointerId !== tap.id) return;
+          var dx = e.clientX - tap.x, dy = e.clientY - tap.y;
+          tap.moved = Math.max(tap.moved, Math.sqrt(dx * dx + dy * dy));
+        });
+        function endTap(e) {
+          if (!tap || e.pointerId !== tap.id) return;
+          var swiped = tap.moved > 12 ||
+            Math.abs(strip.scrollLeft - tap.left) > 12;
+          tap = null;
+          if (swiped) {
+            vsStripSuppressClick = true;
+            setTimeout(function () { vsStripSuppressClick = false; }, 160);
+          }
+        }
+        strip.addEventListener("pointerup", endTap);
+        strip.addEventListener("pointercancel", endTap);
+        /* Mouse drag; touch uses the native sideways scroll. */
+        var drag = null;
+        strip.addEventListener("pointerdown", function (e) {
+          if (e.pointerType !== "mouse") return;
+          drag = { x: e.clientX, left: strip.scrollLeft, moved: 0 };
+          strip.classList.add("dragging");
+        });
+        strip.addEventListener("pointermove", function (e) {
+          if (!drag) return;
+          var dx = e.clientX - drag.x;
+          drag.moved = Math.max(drag.moved, Math.abs(dx));
+          strip.scrollLeft = drag.left - dx;
+        });
+        function endDrag() {
+          if (!drag) return;
+          if (drag.moved > 6) {
+            vsStripSuppressClick = true;
+            setTimeout(function () { vsStripSuppressClick = false; }, 80);
+          }
+          drag = null;
+          strip.classList.remove("dragging");
+        }
+        strip.addEventListener("pointerup", endDrag);
+        strip.addEventListener("pointercancel", endDrag);
+        strip.addEventListener("pointerleave", endDrag);
+        /* Wheel rolls the strip sideways while it can still
+           move that way; at either end the lobby keeps its
+           normal vertical scroll. */
+        strip.addEventListener("wheel", function (e) {
+          var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY)
+            ? e.deltaX : e.deltaY;
+          if (!delta) return;
+          var max = strip.scrollWidth - strip.clientWidth;
+          if ((delta > 0 && strip.scrollLeft < max - 1) ||
+              (delta < 0 && strip.scrollLeft > 1)) {
+            e.preventDefault();
+            strip.scrollLeft += delta;
+          }
+        }, { passive: false });
+        sync();
+      }
+      /* Song cards from VS_SONGS + SONGS metadata (jacket,
+         title, BPM): adding a versus song is adding it to
+         VS_SONGS, the strip grows sideways on its own. */
+      function vsBuildSongRow() {
+        var row = vsEl.vsSongRow;
+        row.innerHTML = "";
+        VS_SONGS.forEach(function (id) {
+          var song = SONGS[id];
+          if (!song) return;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pick-btn";
+          btn.setAttribute("data-vs-song", id);
+          btn.setAttribute("aria-pressed", "false");
+          btn.setAttribute("aria-label", song.title);
+          if (id === "toryanse") btn.hidden = true;
+          if (song.artwork) {
+            var img = document.createElement("img");
+            img.className = "vs-song-art";
+            img.src = song.artwork;
+            img.alt = "";
+            img.draggable = false;
+            if (song.artworkPosition) {
+              img.style.objectPosition = song.artworkPosition;
+            }
+            btn.appendChild(img);
+          }
+          var text = document.createElement("span");
+          text.className = "vs-song-text";
+          var name = document.createElement("span");
+          name.className = "pick-name";
+          name.textContent = (id === "toryanse" ? "⛩ " : "") + song.title;
+          var sub = document.createElement("span");
+          sub.className = "pick-sub";
+          sub.textContent = "BPM " + song.bpm;
+          text.appendChild(name);
+          text.appendChild(sub);
+          btn.appendChild(text);
+          btn.addEventListener("click", function () {
+            if (vsStripSuppressClick) return;
+            vsHostPick(id, null);
+          });
+          row.appendChild(btn);
+        });
+      }
+      vsBuildSongRow();
+      vsInitStrip(vsEl.vsSongStrip, vsEl.vsSongPrevBtn,
+        vsEl.vsSongNextBtn, vsEl.vsSongDots);
+      vsInitStrip(vsEl.vsCharStrip, vsEl.vsCharPrevBtn,
+        vsEl.vsCharNextBtn, vsEl.vsCharDots);
+      window.addEventListener("resize", vsSyncStrips);
 
       function vsStatus(text, isError) {
         vsEl.vsStatus.textContent = text || "";
@@ -20600,7 +20908,8 @@
           startedRound: 0, startSentRound: 0,
           resultSent: false, resultAt: 0, verdictDone: false,
           titlesRecorded: false, wasBehind: false,
-          lobbySig: "", charSig: "", errors: 0
+          lobbySig: "", charSig: "", errors: 0,
+          songShown: null, charShown: null
         };
         return VS;
       }
@@ -20615,6 +20924,8 @@
           .forEach(function (btn) { btn.disabled = !vsIsHost(); });
         VS.lobbySig = "";
         VS.charSig = "";
+        VS.songShown = null;
+        VS.charShown = null;
         vsRenderLobby();
       }
       function vsShowEntry() {
@@ -20684,7 +20995,6 @@
            and for everyone once the host has picked it. */
         var showToryanse = r.song === "toryanse" ||
           (vsIsHost() && toryanseUnlocked());
-        vsEl.vsSongRow.classList.toggle("four", showToryanse);
         document.querySelectorAll("[data-vs-song]").forEach(function (btn) {
           if (btn.getAttribute("data-vs-song") === "toryanse") {
             btn.hidden = !showToryanse;
@@ -20693,6 +21003,19 @@
           btn.classList.toggle("selected", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
+        /* Centre the host's pick when it changes (instantly on
+           entering the lobby, smoothly after); a poll that
+           changes nothing leaves the strip where it was left. */
+        if (VS.songShown !== r.song) {
+          var firstSong = VS.songShown === null;
+          VS.songShown = r.song;
+          var songCard = vsEl.vsSongRow.querySelector(
+            "[data-vs-song=\"" + r.song + "\"]");
+          requestAnimationFrame(function () {
+            vsStripScrollToCard(vsEl.vsSongStrip, songCard, !firstSong);
+            vsSyncStrips();
+          });
+        }
         document.querySelectorAll("[data-vs-diff]").forEach(function (btn) {
           var on = btn.getAttribute("data-vs-diff") === r.diff;
           btn.classList.toggle("selected", on);
@@ -20721,6 +21044,8 @@
         if (sig === VS.charSig) return;
         VS.charSig = sig;
         var row = vsEl.vsCharRow;
+        /* Rebuilding the pills must not reset the strip. */
+        var stripLeft = vsEl.vsCharStrip.scrollLeft;
         row.innerHTML = "";
         var lockedNotes = [];
         CHAR_IDS.forEach(function (id) {
@@ -20757,12 +21082,28 @@
             btn.appendChild(check);
           }
           btn.addEventListener("click", function () {
+            if (vsStripSuppressClick) return;
             vsPickCharacter(id);
           });
           row.appendChild(btn);
         });
         vsEl.vsCharNote.textContent = lockedNotes.join("\n");
         vsEl.vsCharNote.hidden = !lockedNotes.length;
+        vsEl.vsCharStrip.scrollLeft = stripLeft;
+        /* Centre my character when the pick changes (instantly
+           on entering the lobby, smoothly after). */
+        if (VS.charShown !== mine) {
+          var firstChar = VS.charShown === null;
+          VS.charShown = mine;
+          var charCard = row.querySelector(
+            "[data-vs-character=\"" + mine + "\"]");
+          requestAnimationFrame(function () {
+            vsStripScrollToCard(vsEl.vsCharStrip, charCard, !firstChar);
+            vsSyncStrips();
+          });
+        } else {
+          vsSyncStrips();
+        }
       }
       function vsPickCharacter(id) {
         if (!VS || VS.phase !== "lobby") return;
@@ -21583,11 +21924,6 @@
         playSelectClick("vs-exit");
         vsAskLeave(true);
       });
-      document.querySelectorAll("[data-vs-song]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          vsHostPick(btn.getAttribute("data-vs-song"), null);
-        });
-      });
       document.querySelectorAll("[data-vs-diff]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           vsHostPick(null, btn.getAttribute("data-vs-diff"));
@@ -21741,6 +22077,12 @@
             "You will leave the room with your rivals.",
           "部屋を出る確認を閉じる": "Close the leave-room confirmation",
           "対戦で使うキャラクター": "Character for versus",
+          "◀ 横スクロール ▶": "◀ Scroll sideways ▶",
+          "対戦の曲（横スクロールで選曲）":
+            "Versus songs (scroll sideways to pick)",
+          "キャラクターの位置": "Character position",
+          "前のキャラクター": "Previous character",
+          "次のキャラクター": "Next character",
           "この部屋では『とおりゃんせ』を選べません（サーバー設定の更新待ち）":
             "Toryanse cannot be picked in this room yet (server setup update pending)",
           "『とおりゃんせ』はまだ選べません（サーバー設定の更新待ち）":

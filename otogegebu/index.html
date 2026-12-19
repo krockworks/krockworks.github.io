@@ -4972,7 +4972,7 @@
           <p class="hell-kicker">NEW DIFFICULTY</p>
           <p class="hell-title">HELLモード解放！</p>
           <div class="hell-lanes" aria-hidden="true"><span style="background:#ff2748;color:#ff2748"></span><span style="background:#22c8f5;color:#22c8f5"></span><span style="background:#ffc93d;color:#ffc93d"></span><span style="background:#a678ff;color:#a678ff"></span><span style="background:#ff8a2a;color:#ff8a2a"></span></div>
-          <p class="hell-sub">HARDフルコンボ達成！<br />2レーン開始、75コンボで最大5レーン。16分刻みの地獄譜面です。<br />楽曲選択でこの曲のHELLを選べるようになりました</p>
+          <p class="hell-sub">HARDフルコンボ達成！<br />2レーン開始、75コンボで最大5レーン。16分刻みと左右連打の地獄譜面です。<br />楽曲選択でこの曲のHELLを選べるようになりました</p>
           <p class="hell-tap">タップで閉じる</p>
         </div>
       </div>
@@ -5294,7 +5294,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">HELL</div></div>
-                <div>HELLモード<small>曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです</small></div>
+                <div>HELLモード<small>曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです</small></div>
               </div>
               <div class="howto-row howto-keys">
                 <div class="demo keys-demo"><div class="keys"><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></div></div>
@@ -6316,15 +6316,17 @@
            Lanes grow 2 -> 3 -> 4 -> 5 at 25 / 50 / 75 combo and
            a miss folds back to 2; the difficulty is density
            (+40% notes: 16th bursts, offbeats, simultaneous
-           partners), a much shorter approach than HARD, and tap
-           windows tighter than HARD's. The slide slack and the
-           trace rule (hold to the end, release at the end ring;
+           partners), cross bursts jumping between far lanes
+           (see hellCrossBursts), a much shorter approach than
+           HARD, and tap windows tighter than HARD's. The slide
+           slack and the trace rule (hold to the end, release at
+           the end ring;
            lifting midway or holding past it misses) stay as they
            are on every difficulty. */
         HELL: {
           approach: 1.05, win: { PERFECT: 0.04, GREAT: 0.085, GOOD: 0.13 }, traceWin: 0.27, slideWin: 0.26,
           lanesLabel: "2→5レーン",
-          howto: "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）"
+          howto: "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）"
         }
       };
       /* ---------- HELL unlock (per song) ----------
@@ -6598,6 +6600,180 @@
         });
         return out;
       }
+      /* HELL cross bursts: four-hit runs that jump between far
+         lanes -- type 0 alternates the two outermost lanes
+         (左右4連打: 0-4-0-4 at five lanes), type 1 hops wide
+         (離れたレーンの連打: 0-3-1-4), each thumb taking every
+         other hit. Two sources, both deterministic:
+         (1) the chart's existing 16th runs (four or more single
+             taps a 16th apart) are re-laned onto these patterns
+             -- their times never move, only the lanes widen;
+         (2) fresh four-hit bursts are dropped into the widest
+             gaps as lead-ins to the next accent, at 16th spacing
+             (ZETA's 16ths are 0.075s, so its bursts roll as
+             eighth triplets, 0.1s apart).
+         The standing rules still hold: nothing inside a trace
+         tube, on a slide / checkpoint's moment, in the two
+         beats before a rainbow trace, in ZETA's mash section or
+         on a cymbal, or inside とおりゃんせ's same-lane burst
+         sections; a burst keeps two spacings of room from a
+         simultaneous pair, slide or hold head, one from a plain
+         tap, and its orientation is chosen so neither thumb has
+         to repeat inside a spacing and a half. Re-laned base
+         notes are clones carrying extraLanes, so the shared
+         base chart and every other difficulty stay untouched. */
+      var HELL_CROSS_PATTERNS = [
+        { 2: [0, 1, 0, 1], 3: [0, 2, 0, 2], 4: [0, 3, 0, 3], 5: [0, 4, 0, 4] },
+        { 2: [0, 1, 0, 1], 3: [0, 2, 0, 2], 4: [0, 3, 1, 2], 5: [0, 3, 1, 4] }
+      ];
+      function hellCrossLanes(type, flip, pos) {
+        var lanes = [];
+        for (var stage = 2; stage <= 5; stage++) {
+          var lane = HELL_CROSS_PATTERNS[type][stage][pos % 4];
+          lanes.push(flip ? (stage - 1) - lane : lane);
+        }
+        return lanes;
+      }
+      function hellCrossSide(lane, stage) {
+        var centre = (stage - 1) / 2;
+        return lane < centre ? -1 : lane > centre ? 1 : 0;
+      }
+      /* merged is the HELL base+extra chart in time order; runs
+         are re-laned in place (entries swapped for clones) and
+         the inserted burst notes come back for the caller to
+         merge in. */
+      function hellCrossBursts(id, merged) {
+        var song = SONGS[id], beat = 60 / song.bpm, step = beat / 4;
+        var spacing = step < 0.09 ? beat / 3 : step;
+        var tubes = song.chart.filter(function (n) { return n.k === "hold"; });
+        var rainbowStarts = tubes.filter(function (n) { return n.rainbow; })
+          .map(function (n) { return n.t; });
+        function lane5(n) {
+          return n.extraLanes ? n.extraLanes[3]
+            : Number(song.lanes5[n.srcIdx]);
+        }
+        function inTube(t) {
+          return tubes.some(function (h) { return t > h.t && t < h.traceEnd; });
+        }
+        /* Events: notes sharing a moment, with merged indices so
+           a re-laned run can swap its entries for clones. */
+        var events = [];
+        merged.forEach(function (n, idx) {
+          var last = events[events.length - 1];
+          if (last && Math.abs(last.t - n.t) < 0.001) {
+            last.items.push({ n: n, idx: idx });
+          } else {
+            events.push({ t: n.t, items: [{ n: n, idx: idx }] });
+          }
+        });
+        function singleTapSide(ev) {
+          if (!ev || ev.items.length !== 1 || ev.items[0].n.k !== "tap") return 0;
+          /* Read through merged so a neighbour already re-laned
+             as part of a run reports its new lane. */
+          return hellCrossSide(lane5(merged[ev.items[0].idx]), 5);
+        }
+        /* Orientation: prefer the flip that keeps both thumbs
+           from repeating at burst speed against the neighbouring
+           single taps; preferFlip breaks ties for variety. */
+        function chooseFlip(type, prevSide, prevDist, nextSide, nextDist,
+                            ref, preferFlip) {
+          var best = null;
+          [false, true].forEach(function (flip) {
+            var first = hellCrossLanes(type, flip, 0)[3];
+            var lastLane = hellCrossLanes(type, flip, 3)[3];
+            var score = flip === preferFlip ? 0 : 0.5;
+            if (prevSide && prevDist < 1.5 * ref &&
+                hellCrossSide(first, 5) === prevSide) score += 2;
+            if (nextSide && nextDist < 1.5 * ref &&
+                hellCrossSide(lastLane, 5) === nextSide) score += 2;
+            if (!best || score < best.score) best = { flip: flip, score: score };
+          });
+          return best.flip;
+        }
+        /* (1) Re-lane the existing 16th runs. */
+        var run = [], runs = [];
+        function flushRun() { if (run.length >= 4) runs.push(run); run = []; }
+        events.forEach(function (ev, evIdx) {
+          var n = ev.items.length === 1 ? ev.items[0].n : null;
+          var single = n && n.k === "tap" && !n.burst && !inTube(ev.t);
+          if (single &&
+              (run.length === 0 || ev.t - run[run.length - 1].ev.t <= 1.35 * step)) {
+            run.push({ ev: ev, evIdx: evIdx });
+          } else {
+            flushRun();
+            if (single) run = [{ ev: ev, evIdx: evIdx }];
+          }
+        });
+        flushRun();
+        runs.forEach(function (r, runIdx) {
+          var type = runIdx % 2;
+          var prevEv = events[r[0].evIdx - 1], nextEv = events[r[r.length - 1].evIdx + 1];
+          var flip = chooseFlip(type,
+            singleTapSide(prevEv), prevEv ? r[0].ev.t - prevEv.t : 99,
+            singleTapSide(nextEv), nextEv ? nextEv.t - r[r.length - 1].ev.t : 99,
+            step, runIdx % 2 === 1);
+          r.forEach(function (entry, pos) {
+            var item = entry.ev.items[0];
+            var lanes = hellCrossLanes(type, flip, pos);
+            var clone = Object.assign({}, item.n);
+            clone.l = lanes[0];
+            clone.extraLanes = lanes;
+            merged[item.idx] = clone;
+          });
+        });
+        /* (2) Insert fresh bursts into the widest gaps, as
+           lead-ins ending a spacing (two, beside a pair / slide /
+           hold head) before the next event. Widest first, at
+           least 3.5s apart, six at most. */
+        var cands = [];
+        for (var i = 0; i + 1 < events.length; i++) {
+          var a = events[i], b = events[i + 1];
+          var prevRoom = (a.items.length > 1 || a.items[0].n.k !== "tap") ? 2 : 1;
+          var nextRoom = (b.items.length > 1 || b.items[0].n.k !== "tap") ? 2 : 1;
+          var end = b.t - nextRoom * spacing, start = end - 3 * spacing;
+          if (start - a.t < prevRoom * spacing - 0.001) continue;
+          if (start < 3.2 || end > 74.3) continue;
+          if (a.items.some(function (it) { return it.n.burst; }) ||
+              b.items.some(function (it) { return it.n.burst; })) continue;
+          if (tubes.some(function (h) {
+            return end > h.t + 0.001 && start < h.traceEnd - 0.001;
+          })) continue;
+          if (rainbowStarts.some(function (t) {
+            return end > t - 2 * beat && start < t;
+          })) continue;
+          if (song.mash && end > song.mash.from - 0.3 &&
+              start < song.mash.to + 0.3) continue;
+          if (song.cymbals && song.cymbals.some(function (c) {
+            return Math.abs(c.t - start) < 1.2 || Math.abs(c.t - end) < 1.2;
+          })) continue;
+          cands.push({ start: start, end: end, a: a, b: b, gap: b.t - a.t });
+        }
+        cands.sort(function (x, y) { return y.gap - x.gap || x.start - y.start; });
+        var picked = [];
+        cands.forEach(function (c) {
+          if (picked.length >= 6) return;
+          if (picked.some(function (p) { return Math.abs(p.start - c.start) < 3.5; })) return;
+          picked.push(c);
+        });
+        picked.sort(function (x, y) { return x.start - y.start; });
+        var out = [];
+        picked.forEach(function (c, burstIdx) {
+          var type = burstIdx % 2;
+          var flip = chooseFlip(type,
+            singleTapSide(c.a), c.start - c.a.t,
+            singleTapSide(c.b), c.b.t - c.end,
+            spacing, false);
+          for (var pos = 0; pos < 4; pos++) {
+            var lanes = hellCrossLanes(type, flip, pos);
+            out.push({
+              t: Math.round((c.start + pos * spacing) * 1000) / 1000,
+              l: lanes[0], k: "tap", role: "drum", s: 1,
+              extraLanes: lanes, srcIdx: -1, hellCross: true
+            });
+          }
+        });
+        return out;
+      }
       var denseChartCache = {};
       function denseChart(id, diff) {
         var key = id + ":" + diff;
@@ -6607,13 +6783,16 @@
               return { t: e[0], l: e[1], k: "tap", role: "drum", s: 1,
                        extraLanes: [e[1], e[2], e[3], e[4]], srcIdx: -1 };
             });
-          if (diff === "HELL") {
-            var taken = SONGS[id].chart.map(function (n) { return n.t; })
-              .concat(extra.map(function (n) { return n.t; }));
-            extra = extra.concat(hellRainbowTaps(id, taken));
-          }
-          denseChartCache[key] = SONGS[id].chart.concat(extra)
+          var merged = SONGS[id].chart.concat(extra)
             .sort(function (a, b) { return a.t - b.t; });
+          if (diff === "HELL") {
+            var cross = hellCrossBursts(id, merged);
+            var taken = merged.map(function (n) { return n.t; })
+              .concat(cross.map(function (n) { return n.t; }));
+            merged = merged.concat(cross, hellRainbowTaps(id, taken))
+              .sort(function (a, b) { return a.t - b.t; });
+          }
+          denseChartCache[key] = merged;
         }
         return denseChartCache[key];
       }
@@ -22147,8 +22326,8 @@
           "HELLモードを解放しました": "HELL mode unlocked",
           "HELLモード解放！": "HELL UNLOCKED!",
           "HARDフルコンボ達成！": "HARD full combo!",
-          "2レーン開始、75コンボで最大5レーン。16分刻みの地獄譜面です。":
-            "Starts at 2 lanes, up to 5 at 75 combo. A hellish chart of 16th notes.",
+          "2レーン開始、75コンボで最大5レーン。16分刻みと左右連打の地獄譜面です。":
+            "Starts at 2 lanes, up to 5 at 75 combo. A hellish chart of 16th notes and left-right bursts.",
           "楽曲選択でこの曲のHELLを選べるようになりました":
             "You can now pick this song's HELL on the song select screen",
           "新キャラクター、ギターが参戦しました": "A new character, Guitar, has joined",
@@ -22334,8 +22513,8 @@
             "Starts with kick on the left and snare on the right. Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes.",
           "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります":
             "Starts at 2 lanes: 3 lanes at 25 combo, 4 at 75. More notes than NORMAL (offbeats and simultaneous notes), faster, and stricter judgments. A miss folds you back to 2 lanes.",
-          "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）":
-            "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), taps on another lane during rainbow ribbons, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
+          "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）":
+            "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, taps on another lane during rainbow ribbons, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
           "節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります":
             "The dancers on stage multiply at every milestone, too. A miss sends everyone but one home.",
           "3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます":
@@ -22343,8 +22522,8 @@
           "10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります":
             "Every 10 combo doubles your score multiplier (×2 at 10 combo, ×4 at 20, ×8 at 30…). A miss breaks the combo and drops it back to ×1.",
           "HELLモード": "HELL mode",
-          "曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです":
-            "Unlocked per song: clear that song's HARD with a full combo (0 misses) to open its HELL. Starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75 — and a miss folds you back to 2. Far more notes (16ths, offbeats, simultaneous notes), taps on another lane during rainbow ribbons, faster and stricter than HARD.",
+          "曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです":
+            "Unlocked per song: clear that song's HARD with a full combo (0 misses) to open its HELL. Starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75 — and a miss folds you back to 2. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, taps on another lane during rainbow ribbons, faster and stricter than HARD.",
           "PCは D / F / J / K": "On PC: D / F / J / K",
           "2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞり、終端でキーを離します（途中で離す・押しっぱなしのままはミス）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ":
             "2 lanes = F/J, 3 lanes = D/F/J, 4 lanes = D/F/J/K, HELL's 5 lanes = S/D/F/J/K. Trace ribbons with ← → ↑ while holding the lane key, and release the key at the end (releasing midway or holding past the end is a miss). Space / Enter to start (ZETA's cymbal is Space too), Esc to pause.",

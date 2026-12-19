@@ -675,7 +675,7 @@
          whole crowd jump once, on top of each fan's own bob; a
          combo-milestone cheer jumps higher the bigger the
          milestone (--crowd-jump, set by crowdJump()). */
-      #crowd.burst-jump { animation: crowdJump 0.56s cubic-bezier(0.2, 1.4, 0.4, 1); }
+      #crowd.burst-jump { animation: crowdJump 0.56s cubic-bezier(0.2, 1.4, 0.4, 1); will-change: transform; }
       @keyframes crowdJump {
         0% { transform: translateY(0); }
         28% { transform: translateY(calc(var(--crowd-jump, 10px) * -1)); }
@@ -742,6 +742,10 @@
       #dancerTroupe[data-count="7"] { --dh: calc(var(--troupe-h) * 0.70); --step: min(calc(var(--troupe-h) * 0.47), 12.6vw); }
       .dancer-slot {
         position: relative; flex: 0 0 auto; min-width: 0;
+        /* The join glide animates width/height; layout
+           containment keeps that reflow inside the slot
+           instead of re-laying-out the stage around it. */
+        contain: layout;
         width: 0; height: var(--dh, 120px);
         opacity: 0;
         transform: translateY(calc(var(--arc, 0px) + 18px)) scale(0.5);
@@ -800,6 +804,9 @@
         from { transform: translateY(0) rotate(-1.1deg); }
         to { transform: translateY(-5px) rotate(1.1deg); }
       }
+      /* Dancers who have not joined yet spend no animation
+         frames bobbing behind visibility:hidden. */
+      .dancer-slot:not(.on) .dancer-bob { animation-play-state: paused; }
       .dancer-img {
         display: block; flex: none;
         height: calc(var(--dh, 120px) * var(--dscale, 1));
@@ -1463,13 +1470,31 @@
       }
 
       /* ---------- Combo milestone burst ---------- */
+      /* Edge vignette as four linear gradients, not an inset
+         box-shadow: a 120-150px blur over the whole screen was
+         the single most expensive raster in the milestone
+         frame (the hitch felt at every 50 combo, where the
+         burst tier steps up). Gradients paint for a fraction
+         of that and read the same. */
       #edgeFlash {
         position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
       }
-      #edgeFlash.show { animation: edgeFlashLife 0.62s ease-out forwards; }
-      #edgeFlash.tier-1 { box-shadow: inset 0 0 90px 18px rgba(255, 39, 72, 0.55); }
-      #edgeFlash.tier-2 { box-shadow: inset 0 0 120px 26px rgba(255, 170, 40, 0.6); }
-      #edgeFlash.tier-3 { box-shadow: inset 0 0 150px 34px rgba(255, 217, 77, 0.72), inset 0 0 60px 10px rgba(34, 200, 245, 0.45); }
+      #edgeFlash.show { animation: edgeFlashLife 0.62s ease-out forwards; will-change: opacity; }
+      #edgeFlash.tier-1 {
+        background:
+          linear-gradient(90deg, rgba(255, 39, 72, 0.5), transparent 17%, transparent 83%, rgba(255, 39, 72, 0.5)),
+          linear-gradient(180deg, rgba(255, 39, 72, 0.5), transparent 15%, transparent 85%, rgba(255, 39, 72, 0.5));
+      }
+      #edgeFlash.tier-2 {
+        background:
+          linear-gradient(90deg, rgba(255, 170, 40, 0.55), transparent 21%, transparent 79%, rgba(255, 170, 40, 0.55)),
+          linear-gradient(180deg, rgba(255, 170, 40, 0.55), transparent 19%, transparent 81%, rgba(255, 170, 40, 0.55));
+      }
+      #edgeFlash.tier-3 {
+        background:
+          linear-gradient(90deg, rgba(255, 217, 77, 0.62), rgba(34, 200, 245, 0.3) 9%, transparent 25%, transparent 75%, rgba(34, 200, 245, 0.3) 91%, rgba(255, 217, 77, 0.62)),
+          linear-gradient(180deg, rgba(255, 217, 77, 0.62), rgba(34, 200, 245, 0.3) 8%, transparent 23%, transparent 77%, rgba(34, 200, 245, 0.3) 92%, rgba(255, 217, 77, 0.62));
+      }
       @keyframes edgeFlashLife {
         0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; }
       }
@@ -1507,7 +1532,12 @@
         background: repeating-conic-gradient(from 0deg,
           rgba(255, 217, 77, 0.5) 0deg 6deg, rgba(34, 200, 245, 0.32) 6deg 9deg, transparent 9deg 15deg);
       }
-      #comboBurst.show .burst-rays { animation: burstRays 0.88s ease-out forwards; }
+      /* Promoted while shown, so the conic rays + mask and the
+         big blurred text-shadows raster once and the zoom /
+         spin runs on the compositor instead of repainting
+         through the milestone frames. */
+      #comboBurst.show .burst-rays { animation: burstRays 0.88s ease-out forwards; will-change: transform, opacity; }
+      #comboBurst.show .burst-text, #comboBurst.show .burst-sub { will-change: transform, opacity; }
       @keyframes burstRays {
         0% { transform: rotate(-24deg) scale(0.35); opacity: 0; }
         22% { opacity: 1; }
@@ -1585,7 +1615,7 @@
         100% { transform: translateY(-8px) scale(1.06); opacity: 0; }
       }
       /* Brief stage pulse behind the burst (never moves the play surface). */
-      #stage.combo-pulse #liveHouse { animation: bgPulse 0.46s ease-out; }
+      #stage.combo-pulse #liveHouse { animation: bgPulse 0.46s ease-out; will-change: transform; }
       @keyframes bgPulse {
         0% { transform: scale(1); } 30% { transform: scale(1.045); } 100% { transform: scale(1); }
       }
@@ -15055,6 +15085,14 @@
       var sparkPool = [];
       function spawnDancerSparkles(slot) {
         if (lightestQuality()) return; // no DOM sparkles at q3
+        /* A breath after the dancer pops in, not inside the
+           milestone hit task: ten styled DOM appends landing in
+           the same flush as the burst / troupe / hype changes
+           were part of the every-50-combo hitch. The sparkles
+           still burst off the new dancer as she lands. */
+        setTimeout(function () { spawnDancerSparklesNow(slot); }, 30);
+      }
+      function spawnDancerSparklesNow(slot) {
         for (var i = 0; i < 10; i++) {
           var s = sparkPool.pop() || document.createElement("span");
           s.className = "dancer-spark";
@@ -15135,16 +15173,30 @@
         el.burstWord.textContent = full ? "COMBO!" : "COMBO";
         el.burstSub.textContent = full ? "ミスなし完走！" : burstSub(value);
         el.burstSub.className = "burst-sub" + (laneUp ? " lanes" : "");
-        /* One forced layout for all three animation restarts:
-           reading offsetWidth after each class change made the
-           milestone frame pay three full style/layout passes. */
+        /* The crowd cheers the milestone (25..150, a step bigger
+           each time) and jumps as one, higher the bigger it is;
+           syncHype() has already lifted the bounce, glow sticks
+           and lighting a level in this same frame. FULL COMBO
+           saves its roar for the finale beat. */
+        var cheerSpec = !full ? COMBO_CHEERS[value] : null;
+        /* One forced layout for every animation restart in the
+           milestone frame -- burst, edge flash, stage pulse and
+           the crowd jump together. The crowd jump used to force
+           a second full style/layout pass of its own right after
+           the burst classes landed, on top of the troupe / hype
+           / lane changes already pending from this hit: that
+           stacked flush is the hitch felt at every 50 combo,
+           where the burst tier, dancer count and cheer all step
+           up at once. */
         el.comboBurst.className = "";
         el.edgeFlash.className = "";
         stage.classList.remove("combo-pulse");
+        if (cheerSpec) prepareCrowdJump(cheerSpec.jump);
         void el.comboBurst.offsetWidth;
         el.comboBurst.className = "tier-" + tier + (full ? " full" : "") + (laneUp ? " lane-up" : "") + " show";
         el.edgeFlash.className = "tier-" + tier + " show";
         stage.classList.add("combo-pulse");
+        if (cheerSpec) applyCrowdJump();
         comboFlashAt = performance.now();
         comboFlashTier = tier;
         lastBurst = { combo: value, tier: tier, full: !!full, lanes: laneStage, at: comboFlashAt };
@@ -15166,16 +15218,26 @@
             palette[i % palette.length], 1.8 + Math.random() * 3.2);
         }
         trimFx();
-        playComboAccent(tier, full);
-        /* The crowd cheers the milestone (25..150, a step bigger
-           each time) and jumps as one, higher the bigger it is;
-           syncHype() has already lifted the bounce, glow sticks
-           and lighting a level in this same frame. FULL COMBO
-           saves its roar for the finale beat. */
-        if (!full && COMBO_CHEERS[value]) {
-          crowdJump(COMBO_CHEERS[value].jump);
-          playComboCheer(value);
-        }
+        /* The accent arpeggio and the crowd cheer build their
+           whole WebAudio graph (dozens of nodes) a few frames
+           after the burst has painted, not inside the hit task
+           that also bursts, jumps, splits the lanes and adds a
+           dancer. The cheer swells over ~0.3s, so starting it
+           ~45ms late is inaudible; a miss, pause or retry inside
+           that window simply skips it (combo / state guard). */
+        (function (burstValue, burstTier, burstFull) {
+          setTimeout(function () {
+            if (burstFull) {
+              if (state === "playing" || state === "finale") {
+                playComboAccent(burstTier, true);
+              }
+              return;
+            }
+            if (state !== "playing" || combo < burstValue) return;
+            playComboAccent(burstTier, false);
+            if (COMBO_CHEERS[burstValue]) playComboCheer(burstValue);
+          }, 45);
+        })(value, tier, full);
         if (tier >= 2 && navigator.vibrate) {
           try { navigator.vibrate(tier >= 3 ? [16, 30, 22] : 14); } catch (e) {}
         }
@@ -15692,15 +15754,25 @@
         }
         return bits;
       }
-      function crowdJump(jumpPx) {
+      /* Split in two so the combo burst can fold the crowd
+         jump's restart into its own single forced layout
+         instead of paying a second one (see showComboBurst);
+         standalone callers keep the one-call form below. */
+      function prepareCrowdJump(jumpPx) {
         el.crowd.style.setProperty("--crowd-jump", (jumpPx || 10) + "px");
-        /* Both restarts share one forced layout (see the burst). */
         el.crowd.classList.remove("burst-jump");
         /* The whole rig flashes with it: truss, side columns, stage. */
         stage.classList.remove("light-flash");
-        void el.crowd.offsetWidth;
+      }
+      function applyCrowdJump() {
         el.crowd.classList.add("burst-jump");
         stage.classList.add("light-flash");
+      }
+      function crowdJump(jumpPx) {
+        prepareCrowdJump(jumpPx);
+        /* Both restarts share one forced layout (see the burst). */
+        void el.crowd.offsetWidth;
+        applyCrowdJump();
       }
       /* The release bursts: rings blow out of the judgment ring,
          stars, notes and sparks fly, the lights flare and the

@@ -8,13 +8,6 @@
       "thumbnail": "https://i1.ytimg.com/vi/T5T8luj-UHA/hqdefault.jpg"
     },
     {
-      "id": "CA9xgBRw4Q4",
-      "title": "【24/7】Krockworks Non-stop Radio",
-      "url": "https://www.youtube.com/watch?v=CA9xgBRw4Q4",
-      "published": "2026-12-18T22:20:01+00:00",
-      "thumbnail": "https://i4.ytimg.com/vi/CA9xgBRw4Q4/hqdefault.jpg"
-    },
-    {
       "id": "Lb_L17xPiHw",
       "title": "Hippy Hippy Shake / GARI cover Re-mix",
       "url": "https://www.youtube.com/watch?v=Lb_L17xPiHw",
@@ -62,6 +55,13 @@
       "url": "https://www.youtube.com/watch?v=C-xES1XYAQM",
       "published": "2026-12-13T09:00:07+00:00",
       "thumbnail": "https://i4.ytimg.com/vi/C-xES1XYAQM/hqdefault.jpg"
+    },
+    {
+      "id": "ISdpb36n0uQ",
+      "title": "雷神 風神 - レゾナンス (パソコン音楽クラブ Remix) / BUCK∞TICK cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=ISdpb36n0uQ",
+      "published": "2026-12-12T09:00:19+00:00",
+      "thumbnail": "https://i2.ytimg.com/vi/ISdpb36n0uQ/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Fri, 04 Dec 2026 11:33:42 +0900"
     }
   ],
-  "updated_at": "2026-12-19T11:58:27.802095+00:00"
+  "updated_at": "2026-12-19T21:14:00.788973+00:00"
 }

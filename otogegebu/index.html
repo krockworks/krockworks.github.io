@@ -4158,33 +4158,6 @@
       .room-char-btn.bass {
         left: 30%; top: 61.7%; width: 40%; aspect-ratio: 452 / 520;
       }
-      /* Backstage (楽屋) poses: Kill Me hugging a cushion on
-         the round rug, Guitar standing by the sofa adjusting
-         his mask, Bass sitting with a skull plush. */
-      .room-scene.gakuya .room-char-btn {
-        left: 30%; top: 58%; width: 40%; aspect-ratio: 487 / 560;
-      }
-      .room-scene.gakuya .room-char-btn.guitar {
-        left: 35%; top: 55%; width: 30%; aspect-ratio: 322 / 560;
-      }
-      .room-scene.gakuya .room-char-btn.bass {
-        left: 29%; top: 56%; width: 42%; aspect-ratio: 475 / 560;
-      }
-      .room-switch { display: flex; gap: 8px; }
-      .room-switch[hidden] { display: none; }
-      .room-switch-btn {
-        appearance: none; cursor: pointer; flex: 1; min-height: 38px;
-        border: 1px solid rgba(255, 179, 212, 0.45); border-radius: 999px;
-        background: rgba(38, 16, 64, 0.72);
-        color: var(--muted); font-family: inherit;
-        font-size: 13px; font-weight: 900; letter-spacing: 0.12em;
-        touch-action: manipulation;
-      }
-      .room-switch-btn.selected {
-        background: linear-gradient(100deg, #ff8fc0, #c94f86);
-        color: #fff; border-color: rgba(255, 224, 240, 0.9);
-        box-shadow: 0 0 14px rgba(255, 143, 192, 0.5);
-      }
       .room-char-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .room-char-grid .variant-preview { height: 110px; }
       .room-char-grid .variant-preview img {
@@ -4913,7 +4886,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=b8572881"></script><script src="assets7.js?v=0e9cd1a1"></script><script src="assets8.js?v=6f612f88"></script></head>
+  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=0bfc57ec"></script><script src="assets7.js?v=3888110d"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5336,7 +5309,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★ GET</div></div>
-                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が、2つ目の部屋『楽屋』に小物が増えていき（部屋はコレクションで切り替え、キャラも楽屋ではくつろぎポーズ）、機材や小物や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
+                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
               </div>
             </div>
             <button id="manualBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
@@ -5361,10 +5334,6 @@
               <button class="collection-tab selected" type="button" data-collection-tab="room" aria-pressed="true">部屋</button>
               <button class="collection-tab" type="button" data-collection-tab="titles" aria-pressed="false" id="titlesTabBtn">称号</button>
             </div>
-            <div class="room-switch" id="roomSwitch" role="group" aria-label="部屋の切替">
-              <button class="room-switch-btn selected" type="button" data-room-switch="main" aria-pressed="true">いつもの部屋</button>
-              <button class="room-switch-btn" type="button" data-room-switch="gakuya" aria-pressed="false">楽屋</button>
-            </div>
             <div class="room-layout" id="roomLayout">
               <div class="room-scene" id="roomScene">
                 <img class="room-bg" id="roomBg" alt="紫グレーの壁の部屋で、床に座る黒フードのちびキルミー" draggable="false" />
@@ -5383,7 +5352,7 @@
               <p class="titles-equipped" id="titlesEquipped"></p>
               <ul class="title-list" id="titleList"></ul>
             </div>
-            <p class="collection-note">NORMAL以上でフルコンボすると、その曲のアートワークが壁に飾られます。<br />機材や額縁をタッチすると、種類（色・模様）を選べます。額縁からは壁紙ダウンロードもできます。<br />遊ぶほど、部屋にバンド機材が、楽屋に小物が増えていきます。</p>
+            <p class="collection-note">NORMAL以上でフルコンボすると、その曲のアートワークが壁に飾られます。<br />機材や額縁をタッチすると、種類（色・模様）を選べます。額縁からは壁紙ダウンロードもできます。<br />遊ぶほど、部屋にバンド機材が増えていきます。</p>
             <button id="collectionBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
           </div>
         </div>
@@ -7341,11 +7310,6 @@
          used, so gear already earned stays earned. */
       var ROOM_KEY = "otogegebu.room.v1";
       var ROOM_BG = window.__A["4ef71045ce"];
-      /* The second room, the backstage dressing room (楽屋):
-         warm damask wallpaper, wood floor and a fluffy round
-         rug, vanity mirror and sofa on the left, costume rack
-         on the right. The artwork frames hang here too. */
-      var ROOM_BG_GAKUYA = window.__A["8a91f2205d"];
       /* Kill Me herself, cut out whole (hood and all) from the
          old room picture and seated on the rug over the empty
          room: the rug ellipse stays whole under her, with no
@@ -7428,13 +7392,7 @@
         rug_dark: window.__A["b420caefb3"],
         rug_magic: window.__A["83d52208fa"],
         rug_persian: window.__A["bdcb60f808"],
-        speaker_black: window.__A["16cf0c0037"],
-        gakuya_makeup: window.__A["a083b03ed6"],
-        gakuya_costume: window.__A["f480f59a10"],
-        gakuya_bouquet: window.__A["40094aac97"],
-        gakuya_teaset: window.__A["78cf95307e"],
-        gakuya_plush: window.__A["8627558bef"],
-        gakuya_lamp: window.__A["6e9fc802cd"]
+        speaker_black: window.__A["16cf0c0037"]
       };
       function gearImg(name, filter, style) {
         var f = (filter ? filter + " " : "") +
@@ -7494,30 +7452,9 @@
         { id: "ampstack", name: "アンプタワー", stat: "sRanks", need: 5,
           cond: "Sランク5回", pos: [75.5, 48.5, 23.5, 22.5], z: 3 }
       ];
-      /* Backstage pieces, on the same milestones: makeup on
-         the vanity, a stage costume on the back wall, a
-         bouquet by the stool, a tea set on the rug, a skull
-         plush on the sofa and a floor lamp beside it. */
-      var GAKUYA_ITEMS = [
-        { id: "makeup", name: "メイクボックス", stat: "plays", need: 6,
-          cond: "プレイ6回", pos: [1, 47, 21, 12.5], z: 6 },
-        { id: "teaset", name: "ティーセット", stat: "clears", need: 3,
-          cond: "Cランク以上でクリア3回", pos: [66, 68, 24, 10.8], z: 6 },
-        { id: "bouquet", name: "花束", stat: "plays", need: 15,
-          cond: "プレイ15回", pos: [6, 62, 16, 12.1], z: 6 },
-        { id: "plush", name: "ドクロぬいぐるみ", stat: "fullCombos", need: 3,
-          cond: "フルコンボ3回", pos: [40, 51, 13, 10], z: 4 },
-        { id: "costume", name: "ステージ衣装", stat: "clears", need: 10,
-          cond: "Cランク以上でクリア10回", pos: [58, 24, 24, 14.5], z: 1 },
-        { id: "lamp", name: "フロアランプ", stat: "sRanks", need: 7,
-          cond: "Sランク7回", pos: [52, 42, 13, 16.8], z: 3 }
-      ];
-      var ALL_ROOM_ITEMS = ROOM_ITEMS.concat(GAKUYA_ITEMS);
-      /* Which room is showing; kept beside the variant choices
-         so the room reopens where it was left. */
-      var currentRoom = "main";
+      var ALL_ROOM_ITEMS = ROOM_ITEMS;
       function roomItemsNow() {
-        return currentRoom === "gakuya" ? GAKUYA_ITEMS : ROOM_ITEMS;
+        return ROOM_ITEMS;
       }
       /* ---------- kinds (種類) for every collection piece ----------
          Touching any gear, the rug or an artwork frame opens a
@@ -7622,56 +7559,6 @@
             art: ampTowerArt("amp_stack",
               "sepia(0.8) hue-rotate(-50deg) saturate(2.4) brightness(0.92)") },
           { id: "tweed", name: "ツイード", art: ampTowerArt("amp_tweed", "") }
-        ],
-        makeup: [
-          { id: "pink", name: "ピンク", art: gearImg("gakuya_makeup") },
-          { id: "black", name: "黒",
-            art: gearImg("gakuya_makeup",
-              "brightness(0.5) saturate(0.55) contrast(1.1)") },
-          { id: "white", name: "白",
-            art: gearImg("gakuya_makeup",
-              "brightness(1.5) saturate(0.3) contrast(0.95)") }
-        ],
-        teaset: [
-          { id: "pink", name: "ピンク", art: gearImg("gakuya_teaset") },
-          { id: "blue", name: "青",
-            art: gearImg("gakuya_teaset", "hue-rotate(215deg) saturate(0.8)") },
-          { id: "white", name: "白",
-            art: gearImg("gakuya_teaset",
-              "brightness(1.45) saturate(0.25) contrast(0.95)") }
-        ],
-        bouquet: [
-          { id: "pink", name: "ピンク", art: gearImg("gakuya_bouquet") },
-          { id: "red", name: "赤",
-            art: gearImg("gakuya_bouquet", "hue-rotate(-32deg) saturate(1.25)") },
-          { id: "purple", name: "紫",
-            art: gearImg("gakuya_bouquet", "hue-rotate(55deg) saturate(0.95)") }
-        ],
-        plush: [
-          { id: "pink", name: "ピンク", art: gearImg("gakuya_plush") },
-          { id: "black", name: "黒",
-            art: gearImg("gakuya_plush",
-              "brightness(0.42) saturate(0.4) contrast(1.12)") },
-          { id: "blue", name: "青",
-            art: gearImg("gakuya_plush", "hue-rotate(215deg) saturate(0.85)") }
-        ],
-        costume: [
-          { id: "pink", name: "ピンク", art: gearImg("gakuya_costume") },
-          { id: "red", name: "赤",
-            art: gearImg("gakuya_costume", "hue-rotate(-35deg) saturate(1.3)") },
-          { id: "purple", name: "紫",
-            art: gearImg("gakuya_costume", "hue-rotate(58deg) saturate(0.95)") },
-          { id: "black", name: "黒",
-            art: gearImg("gakuya_costume",
-              "brightness(0.45) saturate(0.5) contrast(1.1)") }
-        ],
-        lamp: [
-          { id: "gold", name: "ゴールド", art: gearImg("gakuya_lamp") },
-          { id: "pink", name: "ピンク",
-            art: gearImg("gakuya_lamp", "hue-rotate(-28deg) saturate(1.5)") },
-          { id: "white", name: "白",
-            art: gearImg("gakuya_lamp",
-              "brightness(1.35) saturate(0.3) contrast(0.95)") }
         ]
       };
       var FRAME_VARIANTS = [
@@ -7698,9 +7585,6 @@
             window.localStorage.setItem(VARIANT_KEY, JSON.stringify(data));
           }
         } catch (e) {}
-      }
-      function loadRoomChoice() {
-        return loadVariants()["__room"] === "gakuya" ? "gakuya" : "main";
       }
       function variantOf(key, variants) {
         var saved = loadVariants()[key];
@@ -8608,8 +8492,6 @@
           });
         document.getElementById("roomLayout").hidden =
           collectionTab !== "room";
-        document.getElementById("roomSwitch").hidden =
-          collectionTab !== "room";
         document.getElementById("titlesPanel").hidden =
           collectionTab !== "titles";
       }
@@ -8620,23 +8502,6 @@
             syncCollectionTabs();
           });
         });
-      document.querySelectorAll("[data-room-switch]")
-        .forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            currentRoom = btn.getAttribute("data-room-switch");
-            saveVariant("__room", currentRoom);
-            renderCollection();
-          });
-        });
-      function syncRoomSwitch() {
-        document.querySelectorAll("[data-room-switch]")
-          .forEach(function (btn) {
-            var on = btn.getAttribute("data-room-switch") === currentRoom;
-            btn.classList.toggle("selected", on);
-            btn.setAttribute("aria-pressed", on ? "true" : "false");
-          });
-      }
-
       /* The room itself, rebuilt on every entry: the picture
          loads the first time the room opens, won jackets hang
          framed on the wall (locked ones dark, with their
@@ -8644,19 +8509,12 @@
          the panel underneath lists every piece with its
          condition and progress. */
       function renderCollection() {
-        currentRoom = loadRoomChoice();
-        var gakuya = currentRoom === "gakuya";
         var bg = document.getElementById("roomBg");
-        var bgSrc = gakuya ? ROOM_BG_GAKUYA : ROOM_BG;
-        if (bg && bg.getAttribute("src") !== bgSrc) bg.src = bgSrc;
-        if (bg) bg.alt = gakuya
-          ? "暖色の壁紙と木目の床の楽屋。鏡台とソファ、衣装ラックがある"
-          : "紫グレーの壁の部屋で、床に座る黒フードのちびキルミー";
-        document.getElementById("roomScene").classList
-          .toggle("gakuya", gakuya);
+        if (bg && bg.getAttribute("src") !== ROOM_BG) bg.src = ROOM_BG;
+        if (bg) bg.alt =
+          "紫グレーの壁の部屋で、床に座る黒フードのちびキルミー";
         document.getElementById("roomPanelHead").textContent =
-          gakuya ? "楽屋の小物" : "部屋の機材";
-        syncRoomSwitch();
+          "部屋の機材";
         applyRoomCharacter();
         var wall = document.getElementById("collectionWall");
         var owned = loadCollection();
@@ -9619,7 +9477,6 @@
           dance: window.__A["4cbe38a5b1"],
           still: window.__A["e7940f0a65"],
           room: window.__A["74663342ca"],
-          gakuya: window.__A["212f513feb"],
           face: window.__A["423ad195d4"]
         },
         guitar: {
@@ -9627,7 +9484,6 @@
           dance: window.__A["9919f9a02f"],
           still: window.__A["f6f601d222"],
           room: window.__A["f6f601d222"],
-          gakuya: window.__A["440a5545cc"],
           face: window.__A["f4d271f7fd"]
         },
         bass: {
@@ -9635,7 +9491,6 @@
           dance: window.__A["bfa796034b"],
           still: window.__A["f3273b2e1e"],
           room: window.__A["f3273b2e1e"],
-          gakuya: window.__A["49ce32e808"],
           face: window.__A["1a85cc67a6"]
         }
       };
@@ -9817,8 +9672,7 @@
         var img = document.getElementById("roomKillme");
         if (btn) btn.classList.toggle("guitar", id === "guitar");
         if (btn) btn.classList.toggle("bass", id === "bass");
-        var roomSrc = currentRoom === "gakuya"
-          ? CHARACTERS[id].gakuya : CHARACTERS[id].room;
+        var roomSrc = CHARACTERS[id].room;
         if (img && img.getAttribute("src") !== roomSrc) {
           img.src = roomSrc;
         }
@@ -9998,7 +9852,7 @@
           var preview = document.createElement("span");
           preview.className = "variant-preview";
           var img = document.createElement("img");
-          img.src = currentRoom === "gakuya" ? ch.gakuya : ch.room;
+          img.src = ch.room;
           img.alt = "";
           img.draggable = false;
           preview.appendChild(img);
@@ -20954,7 +20808,6 @@
           var stats = loadRoomStats();
           return {
             stats: stats,
-            currentRoom: currentRoom,
             items: ALL_ROOM_ITEMS.map(function (item) {
               return { id: item.id, name: item.name, cond: item.cond,
                 unlocked: roomItemUnlocked(item, stats),
@@ -22851,16 +22704,11 @@
           "判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。70%以上でS、25%以上でA、2%以上でB、0.03%以上でC。フルコンボすれば最低でもAランクで、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
             "Four judgments: PERFECT / GREAT / GOOD / MISS. Rank is score-based: your score as a share of the theoretical maximum (an all-PERFECT full combo). 70%+ is S, 25%+ A, 2%+ B, 0.03%+ C. A full combo always earns at least an A; below that is D. The combo multiplier is huge, so breaking your combo mid-song drops the share sharply. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (Bass's 100 total plays count D runs too, and you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",
           "アートワーク・コレクション": "Artwork & collection",
-          "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が、2つ目の部屋『楽屋』に小物が増えていき（部屋はコレクションで切り替え、キャラも楽屋ではくつろぎポーズ）、機材や小物や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
-            "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room and the more items fill the second room, the BACKSTAGE dressing room (switch rooms in the collection; characters relax there in different poses) — touch gear, items or frames to choose colors and patterns. Your play style also earns titles; equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",
+          "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
+            "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room — touch gear or frames to choose colors and patterns. Your play style also earns titles; equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",
           /* Collection / characters / pause */
           "部屋と称号の切替": "Switch between room and titles",
           "部屋": "ROOM", "称号": "TITLE",
-          "部屋の切替": "Switch rooms",
-          "いつもの部屋": "USUAL ROOM", "楽屋": "BACKSTAGE",
-          "楽屋の小物": "Backstage items",
-          "暖色の壁紙と木目の床の楽屋。鏡台とソファ、衣装ラックがある":
-            "A backstage dressing room with warm wallpaper and a wood floor, a vanity, a sofa and a costume rack",
           "紫グレーの壁の部屋で、床に座る黒フードのちびキルミー":
             "Chibi Kill Me in a black hood, sitting on the floor of a purple-grey room",
           "部屋のキャラクターを選ぶ": "Choose the room character",
@@ -22871,8 +22719,8 @@
             "Full-combo a song on NORMAL or above and its artwork hangs on the wall.",
           "機材や額縁をタッチすると、種類（色・模様）を選べます。額縁からは壁紙ダウンロードもできます。":
             "Touch gear or frames to choose their style (color / pattern). Frames also offer a wallpaper download.",
-          "遊ぶほど、部屋にバンド機材が、楽屋に小物が増えていきます。":
-            "The more you play, the more band gear fills the room and the more items fill the backstage room.",
+          "遊ぶほど、部屋にバンド機材が増えていきます。":
+            "The more you play, the more band gear fills the room.",
           "ステージで踊るキャラを選べます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。":
             "Choose who dances on stage. Clearing a song stamps that character's face on its song card.",
           "再開する": "RESUME", "最初から": "RESTART",
@@ -22980,9 +22828,6 @@
           "壁掛けギター": "Wall guitars", "ベース": "Bass",
           "スピーカー": "Speakers", "エフェクター": "Effects pedals",
           "アンプタワー": "Amp tower",
-          "メイクボックス": "Makeup box", "ティーセット": "Tea set",
-          "花束": "Bouquet", "ドクロぬいぐるみ": "Skull plush",
-          "ステージ衣装": "Stage costume", "フロアランプ": "Floor lamp",
           "紫": "Purple",
           "プレイ1回": "Play 1 time", "プレイ2回": "Play 2 times",
           "プレイ3回": "Play 3 times", "プレイ5回": "Play 5 times",

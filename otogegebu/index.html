@@ -5099,7 +5099,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-rank">S</div></div>
-                <div>判定とランク<small>判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。85%以上でS、40%以上でA、5%以上でB、0.03%以上でC、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます</small></div>
+                <div>判定とランク<small>判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。70%以上でS、25%以上でA、2%以上でB、0.03%以上でC。フルコンボすれば最低でもAランクで、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★ GET</div></div>
@@ -13412,13 +13412,18 @@
          60-hit mash (the top tier) on ZETA. The combo multiplier
          doubles every 10 combo, so the maximum is dominated by
          the final stretch: a full combo's share tracks its
-         judgment quality (S from 85%, so high-accuracy full
+         judgment quality (S from 70%, so high-accuracy full
          combos earn it), while one mid-song miss caps the share
          in the low single digits however accurate the rest was.
          That is the point -- rank now moves with the score the
          ranking sorts by, instead of contradicting it.
-         Thresholds keep the old accuracy ranks' feel where it
-         counts: A/B sit where the old A/B scores were posting,
+         Thresholds are calibrated by simulation so a full combo
+         always lands at A or better: even an all-GOOD full combo
+         that misses the finish cymbal posts roughly 31% of the
+         maximum, above the 25% A line, and a typical high-
+         accuracy full combo (around 75% weighted judgment
+         quality) clears the 70% S line. B sits at 2%, where a
+         run that breaks combo late or only occasionally lands,
          and C -- the clear line for THANK YOU！ vs どんまい,
          unlocks and titles alike -- stays reachable for casual
          EASY play and for a near-perfect run with a single miss
@@ -13469,9 +13474,9 @@
       function rankForScore(value, id, diff) {
         var max = theoreticalMaxScore(id, diff);
         var rate = max > 0 ? value / max : 0;
-        if (rate >= 0.85) return { rank: "S", msg: "最高のライブだった。" };
-        if (rate >= 0.40) return { rank: "A", msg: "いいライブ！ その調子。" };
-        if (rate >= 0.05) return { rank: "B", msg: "まだまだいける。" };
+        if (rate >= 0.70) return { rank: "S", msg: "最高のライブだった。" };
+        if (rate >= 0.25) return { rank: "A", msg: "いいライブ！ その調子。" };
+        if (rate >= 0.02) return { rank: "B", msg: "まだまだいける。" };
         if (rate >= 0.0003) return { rank: "C", msg: "次はもっと熱く。" };
         return { rank: "D", msg: "リベンジしよう。" };
       }
@@ -21535,8 +21540,8 @@
           "2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞります（途中で離れてもミスにはなりません）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ":
             "2 lanes = F/J, 3 lanes = D/F/J, 4 lanes = D/F/J/K, HELL's 5 lanes = S/D/F/J/K. Trace ribbons with ← → ↑ while holding the lane key (letting go midway is never a miss). Space / Enter to start (ZETA's cymbal is Space too), Esc to pause.",
           "判定とランク": "Judgments and ranks",
-          "判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。85%以上でS、40%以上でA、5%以上でB、0.03%以上でC、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
-            "Four judgments: PERFECT / GREAT / GOOD / MISS. Rank is score-based: your score as a share of the theoretical maximum (an all-PERFECT full combo). 85%+ is S, 40%+ A, 5%+ B, 0.03%+ C, below that D. The combo multiplier is huge, so breaking your combo mid-song drops the share sharply. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (Bass's 100 total plays count D runs too, and you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",
+          "判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。70%以上でS、25%以上でA、2%以上でB、0.03%以上でC。フルコンボすれば最低でもAランクで、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
+            "Four judgments: PERFECT / GREAT / GOOD / MISS. Rank is score-based: your score as a share of the theoretical maximum (an all-PERFECT full combo). 70%+ is S, 25%+ A, 2%+ B, 0.03%+ C. A full combo always earns at least an A; below that is D. The combo multiplier is huge, so breaking your combo mid-song drops the share sharply. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (Bass's 100 total plays count D runs too, and you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",
           "アートワーク・コレクション": "Artwork & collection",
           "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材も増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
             "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room — touch gear or frames to choose colors and patterns. Your play style also earns titles; equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",

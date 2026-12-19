@@ -15667,7 +15667,7 @@
       }
 
       /* ---------- set-piece effects ----------
-         A trace bursting open at its end and an up-arrow pillar.
+         A trace bursting open at its end and a flick pillar.
          All are hollow rings, rays and
          flying glyphs over the lanes, gone inside a second, so the
          next notes stay readable underneath. */
@@ -15725,21 +15725,23 @@
         });
         spawnHit(endLane, true, note.chainId ? c : null, endStage);
       }
-      /* Up slide: stars, notes and light scatter from the judgment
-         ring in a wide fan -- diagonal and sideways included, every
-         bit its own angle, speed and size -- while diagonal beams
-         streak out around a slimmer pillar that still reaches the
-         truss and pops a small firework there. Same show for a
-         plain up-flick and a trace's up checkpoint. */
-      function fanBits(count, palette) {
+      /* Flick slides: stars, notes and light scatter from the
+         judgment ring in a wide fan -- diagonal and sideways
+         included, every bit its own angle, speed and size -- while
+         diagonal beams streak out around a slimmer pillar that
+         still reaches the truss (up flick) or the far wall (side
+         flick) and pops a small firework there. Same show for a
+         plain flick and a trace checkpoint, rotated to fly in the
+         flick's own direction. */
+      function fanBits(count, palette, baseAngle) {
         if (lightestQuality()) count = Math.min(count, 6);
         var bits = [];
         for (var i = 0; i < count; i++) {
-          /* Stratified across +-106 degrees from straight up, so the
-             fan always covers diagonal and horizontal, never just
-             a vertical fountain. */
+          /* Stratified across +-106 degrees from the flick
+             direction, so the fan always covers diagonal and
+             crosswise, never just a straight fountain. */
           var spread = count > 1 ? (i / (count - 1)) * 2 - 1 : 0;
-          var a = -Math.PI / 2 + spread * 1.85 + (Math.random() - 0.5) * 0.22;
+          var a = baseAngle + spread * 1.85 + (Math.random() - 0.5) * 0.22;
           var v = 150 + Math.random() * 380;
           bits.push({
             vx: Math.cos(a) * v,
@@ -15753,12 +15755,12 @@
         }
         return bits;
       }
-      function fanBeams(palette) {
+      function fanBeams(palette, baseAngle) {
         var beams = [];
         var tilts = [0, -0.32, 0.32, -0.66, 0.66, -1.05, 1.05];
         tilts.forEach(function (tilt, i) {
           beams.push({
-            angle: -Math.PI / 2 + tilt + (Math.random() - 0.5) * 0.1,
+            angle: baseAngle + tilt + (Math.random() - 0.5) * 0.1,
             len: (tilt === 0 ? 340 : 210) + Math.random() * 190,
             width: tilt === 0 ? 5 : 3.4,
             color: palette[i % palette.length],
@@ -15780,26 +15782,42 @@
           x: laneCenter(note.lane, note.stage || 2), y: judgeY,
           w: noteWidthFor(note.stage || 2), color: c,
           quality: strong ? 1 : 0.8,
-          bits: fanBits(reducedMotion ? 16 : 38, palette),
-          beams: reducedMotion || lightestQuality() ? fanBeams(palette).slice(0, 3) : fanBeams(palette),
+          bits: fanBits(reducedMotion ? 16 : 38, palette, -Math.PI / 2),
+          beams: reducedMotion || lightestQuality()
+            ? fanBeams(palette, -Math.PI / 2).slice(0, 3)
+            : fanBeams(palette, -Math.PI / 2),
           topBits: burstBits(reducedMotion ? 6 : 12, palette, 190, 10)
         });
         spawnHit(note.lane, true, c, note.stage);
       }
-      function spawnChainParticles(note) {
+      /* Side slide: the up show rotated sideways. The fan, beams
+         and pillar all fly in the flick's direction from the
+         arrow's own lane, across the destination ring to the far
+         wall, where the firework pops. Side slides land far more
+         often than up flicks, so the crowd jump and rig flash stay
+         with the up flick alone; the destination wall blink and
+         hit ring carry on as before. */
+      function spawnSideFx(note, strong) {
         var now = performance.now();
-        var x = laneCenter(note.toLane, note.stage || 2);
-        var palette = RAINBOW_PALETTE;
-        for (var i = 0; i < (lightestQuality() ? 3 : reducedMotion ? 8 : 20); i++) {
-          var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
-          var v = 200 + Math.random() * 340;
-          allocParticle(x, judgeY, Math.cos(a) * v, Math.sin(a) * v,
-            now, 420 + Math.random() * 300,
-            palette[i % palette.length], 2 + Math.random() * 3);
-        }
-        trimFx();
+        var c = noteColor(note); // rainbow on a trace, plain cyan outside
+        var palette = note.trace ? RAINBOW_PALETTE
+          : [c.main, c.light, "#ffffff", c.main, c.light];
+        var sign = note.dir === "right" ? 1 : -1;
+        var baseAngle = sign > 0 ? 0 : Math.PI;
+        lastHitAt = now;
+        specialFx.push({
+          type: "side", sign: sign, born: now, life: 920,
+          x: laneCenter(note.lane, note.stage || 2), y: judgeY,
+          w: noteWidthFor(note.stage || 2), color: c,
+          quality: strong ? 1 : 0.8,
+          bits: fanBits(reducedMotion ? 16 : 38, palette, baseAngle),
+          beams: reducedMotion || lightestQuality()
+            ? fanBeams(palette, baseAngle).slice(0, 3)
+            : fanBeams(palette, baseAngle),
+          topBits: burstBits(reducedMotion ? 6 : 12, palette, 190, 10)
+        });
+        spawnHit(note.toLane, true, c, note.stage);
       }
-
       /* The whole tube traced: a bigger rainbow burst at its end,
          both walls flash, and the crowd jumps. */
       function spawnChainComplete(note) {
@@ -15949,10 +15967,7 @@
         if (cp.dir === "up") blinkBoth(1.12, "checkpoint-up");
         else blinkLane(cp.toLane, cp.stage, 1.12, "checkpoint");
         if (cp.dir === "up") spawnUpFx(cp, j === "PERFECT");
-        else {
-          spawnHit(cp.toLane, j === "PERFECT", RAINBOW_COLOR, cp.stage);
-          spawnChainParticles(cp);
-        }
+        else spawnSideFx(cp, j === "PERFECT");
         var sess = root ? sessionForRoot(root) : null;
         if (sess) {
           sess.keyLane = cp.toLane;
@@ -16185,7 +16200,7 @@
         if (best.dir === "up") blinkBoth(1.12, "slide-up");
         else blinkLane(best.toLane, best.stage, 1.12, "slide");
         if (best.dir === "up") spawnUpFx(best, j === "PERFECT");
-        else spawnHit(best.toLane, j === "PERFECT", noteColor(best), best.stage);
+        else spawnSideFx(best, j === "PERFECT");
         vibrateHit(j);
         return true;
       }
@@ -18379,8 +18394,8 @@
         drawSpecialFx(now);
       }
 
-      /* Set pieces, drawn unclipped so the up pillar can reach the
-         truss over the dancers. Everything is additive light, hollow
+      /* Set pieces, drawn unclipped so a flick pillar can reach the
+         truss over the dancers or the far wall. Everything is additive light, hollow
          rings and glyphs: bright, but never a solid cover. */
       function drawBurstBits(bits, x, y, age, life, gravity) {
         for (var bi = 0; bi < bits.length; bi++) {
@@ -18487,19 +18502,32 @@
             }
             ctx.globalAlpha = 1;
             drawBurstBits(fx.bits, fx.x, fx.y, age, fx.life, 190);
-          } else if (fx.type === "up") {
-            var topY = 58;
+          } else if (fx.type === "up" || fx.type === "side") {
+            /* One show, two directions: the pillar is drawn in a
+               local frame whose -y is the flight direction (up to
+               the truss, or sideways to the far wall), while the
+               beams and fan bits already carry world angles, so
+               their glyphs stay upright and gravity stays down. */
+            var isSide = fx.type === "side";
+            var dirX = isSide ? fx.sign : 0;
+            var dirY = isSide ? 0 : -1;
+            var endDist = Math.max(40, isSide
+              ? (fx.sign > 0 ? (W - 18) - fx.x : fx.x - 18)
+              : fx.y - 58);
             var climb = Math.min(1, age / 0.2);
-            var headY = fx.y + (topY - fx.y) * (1 - Math.pow(1 - climb, 2));
+            var headDist = endDist * (1 - Math.pow(1 - climb, 2));
             var fade = p < 0.62 ? 1 : Math.max(0, 1 - (p - 0.62) / 0.38);
             /* Pillar of light in the note's colour (rainbow on a
-               trace), wide at the ring, narrow at the truss. */
+               trace), wide at the ring, narrow where it lands. */
             var pw = fx.w * (0.25 + fx.quality * 0.1) * (0.65 + fade * 0.35);
+            ctx.save();
+            ctx.translate(fx.x, fx.y);
+            if (isSide) ctx.rotate(fx.sign * Math.PI / 2);
             ctx.beginPath();
-            ctx.moveTo(fx.x - pw * 0.3, headY);
-            ctx.lineTo(fx.x + pw * 0.3, headY);
-            ctx.lineTo(fx.x + pw, fx.y + 8);
-            ctx.lineTo(fx.x - pw, fx.y + 8);
+            ctx.moveTo(-pw * 0.3, -headDist);
+            ctx.lineTo(pw * 0.3, -headDist);
+            ctx.lineTo(pw, 8);
+            ctx.lineTo(-pw, 8);
             ctx.closePath();
             if (lightestQuality()) {
               ctx.fillStyle = fx.color.glow + (0.2 * fade) + ")";
@@ -18508,37 +18536,37 @@
               ctx.save();
               ctx.clip();
               ctx.globalAlpha = fade;
-              ctx.translate(fx.x - pw, 0);
+              ctx.translate(-pw, 0);
               ctx.scale(pw * 2, 1);
               ctx.fillStyle = unitGradient("pillar|" + fx.color.main, true,
                 [[0, fx.color.glow + "0)"],
                  [0.5, fx.color.glow + "0.42)"],
                  [1, fx.color.glow + "0)"]]);
-              ctx.fillRect(0, headY, 1, fx.y + 8 - headY);
+              ctx.fillRect(0, -headDist, 1, headDist + 8);
               ctx.restore();
             }
             ctx.fillStyle = "rgba(255,255,255," + (0.5 * fade) + ")";
             ctx.beginPath();
-            ctx.moveTo(fx.x - 3, headY);
-            ctx.lineTo(fx.x + 3, headY);
-            ctx.lineTo(fx.x + 7, fx.y + 8);
-            ctx.lineTo(fx.x - 7, fx.y + 8);
+            ctx.moveTo(-3, -headDist);
+            ctx.lineTo(3, -headDist);
+            ctx.lineTo(7, 8);
+            ctx.lineTo(-7, 8);
             ctx.closePath();
             ctx.fill();
-            /* Rising sparks inside the pillar. */
+            /* Sparks streaming along inside the pillar. */
             if (!reducedMotion && !lightestQuality()) {
               for (var sp2 = 0; sp2 < 9; sp2++) {
                 var sf = ((age * 2.6) + sp2 / 9) % 1;
-                var sy2 = fx.y + (headY - fx.y) * sf;
                 ctx.globalAlpha = fade * (1 - sf * 0.5);
                 ctx.fillStyle = sp2 % 3 ? fx.color.light : "#ffffff";
                 ctx.beginPath();
-                ctx.arc(fx.x + Math.sin(sp2 * 12.9) * pw * 0.55 * (1 - sf * 0.6), sy2,
-                  2.6 - sf * 1.1, 0, Math.PI * 2);
+                ctx.arc(Math.sin(sp2 * 12.9) * pw * 0.55 * (1 - sf * 0.6),
+                  -headDist * sf, 2.6 - sf * 1.1, 0, Math.PI * 2);
                 ctx.fill();
               }
               ctx.globalAlpha = 1;
             }
+            ctx.restore();
             /* Diagonal beams streaking out of the ring around the
                pillar, each at its own tilt and reach. */
             ctx.lineCap = "round";
@@ -18567,24 +18595,27 @@
                every which way from the judgment ring, arcing down
                under a little gravity. */
             drawBurstBits(fx.bits, fx.x, fx.y, age, 860, 240);
-            /* Small firework where the pillar lands. */
+            /* Small firework where the pillar lands: at the truss
+               for an up flick, at the far wall for a side flick. */
             if (age > 0.18) {
               var fp = Math.min(1, (age - 0.18) / 0.72);
               var fe = 1 - Math.pow(1 - fp, 3);
+              var fireX = fx.x + dirX * (endDist - 16);
+              var fireY = fx.y + dirY * (endDist - 16);
               ctx.globalAlpha = (1 - fp) * 0.38;
               ctx.strokeStyle = fx.color.glow + "0.9)";
               ctx.lineWidth = 10 * (1 - fp) + 2;
               ctx.beginPath();
-              ctx.arc(fx.x, topY + 16, 10 + fe * (58 + fx.quality * 36), 0, Math.PI * 2);
+              ctx.arc(fireX, fireY, 10 + fe * (58 + fx.quality * 36), 0, Math.PI * 2);
               ctx.stroke();
               ctx.globalAlpha = (1 - fp) * 0.8;
               ctx.strokeStyle = fx.color.light;
               ctx.lineWidth = 3 * (1 - fp) + 0.7;
               ctx.beginPath();
-              ctx.arc(fx.x, topY + 16, 10 + fe * (58 + fx.quality * 36), 0, Math.PI * 2);
+              ctx.arc(fireX, fireY, 10 + fe * (58 + fx.quality * 36), 0, Math.PI * 2);
               ctx.stroke();
               ctx.globalAlpha = 1;
-              drawBurstBits(fx.topBits || [], fx.x, topY + 16, age - 0.18, 720, 150);
+              drawBurstBits(fx.topBits || [], fireX, fireY, age - 0.18, 720, 150);
             }
           }
           ctx.restore();
@@ -20177,7 +20208,7 @@
         },
         fx: function () {
           return {
-            special: specialFx.map(function (f) { return { type: f.type, quality: f.quality, x: f.x, y: f.y, bits: f.bits.length }; }),
+            special: specialFx.map(function (f) { return { type: f.type, sign: f.sign || 0, quality: f.quality, x: f.x, y: f.y, bits: f.bits.length, beams: (f.beams || []).length }; }),
             particles: particles.length,
             holdFlashAge: (performance.now() - holdFlashAt) / 1000,
             upFlashAge: (performance.now() - upFlashAt) / 1000,

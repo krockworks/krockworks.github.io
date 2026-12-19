@@ -13637,7 +13637,14 @@
       var FIRESTORE_KEY = "AIzaSyDGn-BUBmE-qmoYqUtViMF6z_IbSCmkqRY";
       var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta", toryanse: "toryanse" };
       var ONLINE_DIFF = { EASY: "easy", NORMAL: "normal", HARD: "hard", HELL: "hell" };
-      var ONLINE_SCORE_CAP = 100000000; // ceiling in the published rules
+      /* No client-side score ceiling: the combo multiplier
+         carries a strong run far past the old 100M rules cap
+         (alpha HARD full combo posts 8.5 billion), and clamping
+         the retry to that cap registered a different score --
+         and, re-graded from it, a different rank -- than the
+         run earned. The score goes out exactly as played; the
+         Firestore rules allow up to 999,999,999,999,999, well
+         past every chart's theoretical maximum. */
       var rankingMode = "online";       // online | local
       var onlineCache = {};             // song|diff -> {at, entries, all}
       var lastOnlineError = null;
@@ -14001,13 +14008,21 @@
            never lost to the new field, and this device remembers
            the character for its own row either way. */
         var charId = CHARACTERS[rec.char] ? rec.char : selectedCharacter();
-        function attempt(scoreValue, includeChar) {
+        /* The run's actual score and max combo, unclamped: an
+           earlier ceiling here (score retried at 100M, combo
+           capped at alpha NORMAL's 166 notes) made the ranking
+           show 100,000,000 / 166 COMBO for an 8.5-billion /
+           199-combo alpha HARD full combo. The rules' ceilings
+           (score 999,999,999,999,999, maxCombo 999) sit past
+           anything a chart can produce. */
+        var scoreValue = Math.max(0, Math.floor(rec.score));
+        function attempt(includeChar) {
           var fields = {
             name: { stringValue: name },
             song: { stringValue: ONLINE_SONG[rec.song] },
             difficulty: { stringValue: ONLINE_DIFF[rec.diff] },
             score: { integerValue: String(scoreValue) },
-            maxCombo: { integerValue: String(Math.min(166, Math.max(0, Math.floor(rec.maxCombo)))) },
+            maxCombo: { integerValue: String(Math.min(999, Math.max(0, Math.floor(rec.maxCombo)))) },
             rank: { stringValue: rec.rank }
           };
           if (titleName) fields.title = { stringValue: titleName };
@@ -14028,19 +14043,17 @@
               return { id: docId, score: scoreValue, char: charId };
             }
             var status = r.json && r.json.error && r.json.error.status;
-            /* The rules cap score at 100M and a strong run can
-               pass that under the combo multiplier; retry
-               clamped rather than lose the registration. If the
-               cap is raised later, the full score goes through
-               on the first attempt. */
-            if (status === "PERMISSION_DENIED" && scoreValue > ONLINE_SCORE_CAP) {
-              return attempt(ONLINE_SCORE_CAP, includeChar);
-            }
-            if (includeChar) return attempt(scoreValue, false);
+            /* A refusal is never answered by shrinking the
+               score to fit an old rules cap -- that registers a
+               record the player did not earn. The only retry is
+               the pre-char record shape above; anything else
+               fails honestly, the local record stands, and the
+               result screen offers もう一度登録. */
+            if (includeChar) return attempt(false);
             throw new Error("online submit failed: " + r.status + " " + (status || ""));
           });
         }
-        return attempt(Math.max(0, Math.floor(rec.score)), true);
+        return attempt(true);
       }
       /* ---------- SNS post (result screen) ----------
          X opens its compose screen in a new tab with the run

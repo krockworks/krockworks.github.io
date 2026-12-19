@@ -2486,7 +2486,7 @@
         box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.55);
       }
       .demo-pad.kick { background: linear-gradient(180deg, #ff7d97, var(--red) 55%, var(--red-deep)); box-shadow: 0 0 14px rgba(255,39,72,0.55), inset 0 0 0 1.5px rgba(255,255,255,0.55); }
-      .demo-pad.snare { background: linear-gradient(180deg, #ffc2da, var(--pink) 55%, #e55c97); box-shadow: 0 0 14px rgba(255,143,192,0.55), inset 0 0 0 1.5px rgba(255,255,255,0.6); }
+      .demo-pad.snare { background: linear-gradient(180deg, #a8ecff, #22c8f5 55%, #0e7fb8); box-shadow: 0 0 14px rgba(34,200,245,0.55), inset 0 0 0 1.5px rgba(255,255,255,0.6); }
       .demo-hold { position: relative; width: 54px; height: 38px; }
       .demo-hold .bar {
         position: absolute; left: 7px; bottom: 12px; width: 17px; height: 24px;
@@ -2518,8 +2518,8 @@
         width: 50px; height: 17px; border-radius: 999px;
         display: grid; place-items: center;
         color: #fff; font-size: 10px; letter-spacing: 0.18em; text-indent: 0.18em;
-        background: linear-gradient(180deg, #a8ecff, #22c8f5 55%, #0e7fb8);
-        box-shadow: 0 0 14px rgba(34,200,245,0.65), inset 0 0 0 1.5px rgba(255,255,255,0.65);
+        background: linear-gradient(180deg, #ffc2da, #ff7ab8 55%, #e04d8e);
+        box-shadow: 0 0 14px rgba(255,122,184,0.65), inset 0 0 0 1.5px rgba(255,255,255,0.65);
       }
       .demo-slides { display: flex; flex-direction: column; gap: 3px; }
       .demo-slides .demo-slide { height: 15px; font-size: 9px; }
@@ -4971,7 +4971,7 @@
         <div class="hell-core">
           <p class="hell-kicker">NEW DIFFICULTY</p>
           <p class="hell-title">HELLモード解放！</p>
-          <div class="hell-lanes" aria-hidden="true"><span style="background:#ff2748;color:#ff2748"></span><span style="background:#ff7ab8;color:#ff7ab8"></span><span style="background:#ffc93d;color:#ffc93d"></span><span style="background:#a678ff;color:#a678ff"></span><span style="background:#ff8a2a;color:#ff8a2a"></span></div>
+          <div class="hell-lanes" aria-hidden="true"><span style="background:#ff2748;color:#ff2748"></span><span style="background:#22c8f5;color:#22c8f5"></span><span style="background:#ffc93d;color:#ffc93d"></span><span style="background:#a678ff;color:#a678ff"></span><span style="background:#ff8a2a;color:#ff8a2a"></span></div>
           <p class="hell-sub">HARDフルコンボ達成！<br />2レーン開始、75コンボで最大5レーン。16分刻みの地獄譜面です。<br />楽曲選択でこの曲のHELLを選べるようになりました</p>
           <p class="hell-tap">タップで閉じる</p>
         </div>
@@ -5274,7 +5274,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-slides"><div class="demo-slide">▶▶</div><div class="demo-up">▲</div></div></div>
-                <div>スライド（左右・上）<small>青い矢印ノーツは矢印の方向へフリック。左右は内側へ、上矢印は上へ。画面のどこからでもOKです（PCは ← → ↑）</small></div>
+                <div>スライド（左右・上）<small>ピンクの左右矢印ノーツは内側へ、金色の上矢印は上へフリック。画面のどこからでもOKです（PCは ← → ↑）</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-hold"><div class="bar"></div><div class="bend"></div><div class="head"></div></div></div>
@@ -8820,11 +8820,11 @@
       var POINTS = { PERFECT: 1000, GREAT: 700, GOOD: 400, MISS: 0 };
       var WEIGHT = { PERFECT: 1, GREAT: 0.7, GOOD: 0.4, MISS: 0 };
       /* Drum roles by lane index, shared by every stage: kick (red),
-         snare (pink), hi-hat (gold), crash (violet), and HELL's
+         snare (blue), hi-hat (gold), crash (violet), and HELL's
          fifth lane, tom (flame orange). */
       var LANE_COLORS = [
         { main: "#ff2748", light: "#ff8299", deep: "#c40f30", glow: "rgba(255,39,72," },
-        { main: "#ff7ab8", light: "#ffc2da", deep: "#e04d8e", glow: "rgba(255,122,184," },
+        { main: "#22c8f5", light: "#a8ecff", deep: "#0e7fb8", glow: "rgba(34,200,245," },
         { main: "#ffc93d", light: "#ffe9a3", deep: "#e09a00", glow: "rgba(255,201,61," },
         { main: "#a678ff", light: "#d3bfff", deep: "#7c4dff", glow: "rgba(166,120,255," },
         { main: "#ff8a2a", light: "#ffc38a", deep: "#d95d00", glow: "rgba(255,138,42," }
@@ -8841,7 +8841,8 @@
         { main: "#ff7a1a", light: "#ffd0a3", glow: "rgba(255,122,26," }
       ];
       var LANE_SOUNDS = ["kick", "snare", "hihat", "crash", "tom"];
-      var SLIDE_COLOR = { main: "#22c8f5", light: "#a8ecff", deep: "#0e7fb8", glow: "rgba(34,200,245," };
+      /* Sideways (left/right) swipe notes are pink; snare took their old blue. */
+      var SLIDE_COLOR = { main: "#ff7ab8", light: "#ffc2da", deep: "#e04d8e", glow: "rgba(255,122,184," };
       /* Up slides are gold, so they never read as a sideways slide. */
       var UP_COLOR = { main: "#ffd94d", light: "#fff3b0", deep: "#e09a00", glow: "rgba(255,217,77," };
       /* Trace holds are the one special colour: a flowing rainbow
@@ -15872,7 +15873,7 @@
          hit ring carry on as before. */
       function spawnSideFx(note, strong) {
         var now = performance.now();
-        var c = noteColor(note); // rainbow on a trace, plain cyan outside
+        var c = noteColor(note); // rainbow on a trace, plain pink outside
         var palette = note.trace ? RAINBOW_PALETTE
           : [c.main, c.light, "#ffffff", c.main, c.light];
         var sign = note.dir === "right" ? 1 : -1;
@@ -22313,8 +22314,8 @@
           "左右同時にノーツが来たら、両手（両指）で同時にタップ。片方だけでは両方ミスになります":
             "When notes arrive on both sides at once, tap with both fingers together. Tapping only one side misses both.",
           "スライド（左右・上）": "Slides (left / right / up)",
-          "青い矢印ノーツは矢印の方向へフリック。左右は内側へ、上矢印は上へ。画面のどこからでもOKです（PCは ← → ↑）":
-            "Flick blue arrow notes in the direction of the arrow — left and right arrows point inward, up arrows go up. Anywhere on the screen works (on PC: ← → ↑).",
+          "ピンクの左右矢印ノーツは内側へ、金色の上矢印は上へフリック。画面のどこからでもOKです（PCは ← → ↑）":
+            "Flick pink left/right arrow notes inward, and gold up arrows up. Anywhere on the screen works (on PC: ← → ↑).",
           "長押しスライド（虹色・マゼンタの帯）": "Trace holds (rainbow / magenta ribbons)",
           "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。途中で指を離すとミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます":
             "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Lifting your finger midway is a miss. Always finish by lifting your finger at the ring at the end — keeping it held down past the end is a miss too. There are no heads in the middle and no taps during a ribbon (except in HELL, where rainbow ribbons add taps on another lane — hit them with your free finger). Lift at the end and it bursts with a pop.",

@@ -1933,16 +1933,15 @@
 
       /* ---------- Overlays ---------- */
 
-      /* ---------- 2P versus (trial) ---------- */
+      /* ---------- versus: up to 4 players ---------- */
       #versusHud[hidden], #vsEntry[hidden], #vsLobby[hidden],
       #vsResultPanel[hidden], #vsBackBtn[hidden] { display: none !important; }
       #versusHud {
         position: absolute; z-index: 6; pointer-events: none;
-        top: calc(max(env(safe-area-inset-top, 0px), 0px) + 66px);
+        top: calc(max(env(safe-area-inset-top, 0px), 0px) + 62px);
         left: 50%; transform: translateX(-50%);
-        display: flex; align-items: center; gap: 8px;
-        max-width: 96vw; white-space: nowrap; overflow: hidden;
-        padding: 5px 14px; border-radius: 999px;
+        width: min(264px, 94vw); box-sizing: border-box;
+        padding: 6px 10px; border-radius: 16px;
         background: rgba(10, 5, 24, 0.78);
         border: 1px solid rgba(255, 92, 216, 0.65);
         box-shadow: 0 0 16px rgba(255, 79, 216, 0.4);
@@ -1950,13 +1949,29 @@
         font-size: 13px; font-weight: 700; color: #fff;
         font-variant-numeric: tabular-nums;
       }
-      #versusHud .vs-hud-label { color: var(--cyan); letter-spacing: 0.18em; font-size: 11px; }
-      #versusHud .vs-name { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
-      #vsHudScore { color: #ffe3f4; text-shadow: 0 0 10px rgba(255, 79, 216, 0.8); }
-      #vsHudCombo { color: var(--pink-soft); font-size: 11.5px; }
-      #vsHudLead.win { color: #37e08b; text-shadow: 0 0 10px rgba(55, 224, 139, 0.8); }
-      #vsHudLead.lose { color: #ff5c7a; text-shadow: 0 0 10px rgba(255, 47, 90, 0.8); }
-      #vsHudLead.even { color: #cfc4e8; }
+      .vs-hud-row {
+        display: grid; grid-template-columns: 36px 1fr auto auto;
+        align-items: center; gap: 7px;
+        padding: 2px 6px; border-radius: 8px; white-space: nowrap;
+      }
+      .vs-hud-row.me {
+        background: linear-gradient(90deg, rgba(255, 47, 150, 0.34),
+          rgba(124, 58, 237, 0.22));
+        box-shadow: inset 0 0 0 1px rgba(255, 92, 216, 0.55);
+      }
+      .vs-hud-row.gone { opacity: 0.45; }
+      .vs-hud-rank { color: var(--cyan); font-size: 12px; letter-spacing: 0.04em; }
+      .vs-hud-row.me .vs-hud-rank { color: #ffe93c;
+        text-shadow: 0 0 10px rgba(255, 201, 61, 0.85); }
+      #versusHud .vs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .vs-hud-score { color: #ffe3f4;
+        text-shadow: 0 0 10px rgba(255, 79, 216, 0.8); }
+      .vs-hud-combo { color: var(--pink-soft); font-size: 11px; min-width: 64px;
+        text-align: right; }
+      .vs-gone-tag { color: #ff8fa8; font-size: 10.5px; letter-spacing: 0.1em; }
+      #vsHudNote { text-align: center; font-size: 11.5px; color: #ffb3c8;
+        padding: 2px 0 1px; }
+      #vsHudNote:empty { display: none; }
       .vs-note { text-align: center; margin: 0; font-size: 13px; font-weight: 700;
         line-height: 1.7; color: var(--pink-soft); }
       .vs-field-label { font-size: 11px; font-weight: 900; letter-spacing: 0.3em; color: var(--pink); }
@@ -1987,6 +2002,11 @@
         border: 1px solid rgba(167, 120, 255, 0.4);
         font-weight: 700; color: #fff;
       }
+      .vs-player.me { border-color: rgba(255, 92, 216, 0.85);
+        background: linear-gradient(140deg, rgba(88, 24, 96, 0.92),
+          rgba(30, 10, 48, 0.92));
+        box-shadow: 0 0 16px rgba(255, 79, 216, 0.35); }
+      .vs-player.empty { opacity: 0.55; border-style: dashed; }
       .vs-player .vs-role { font-size: 10.5px; font-weight: 900;
         letter-spacing: 0.24em; color: var(--cyan); flex: none; }
       .vs-player .vs-name { flex: 1; min-width: 0; overflow: hidden;
@@ -2022,10 +2042,23 @@
         text-shadow: 0 0 30px rgba(56, 140, 255, 0.8); }
       #vsVerdict.draw { color: #7df0ff;
         text-shadow: 0 0 30px rgba(56, 200, 245, 0.85); }
-      .vs-result-row { display: flex; justify-content: space-between; gap: 12px;
-        padding: 4px 2px; font-weight: 700; color: #fff;
-        font-variant-numeric: tabular-nums; }
-      .vs-result-row .vs-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .vs-result-row { display: grid;
+        grid-template-columns: 40px 1fr auto auto; align-items: center;
+        gap: 8px; padding: 5px 8px; border-radius: 10px;
+        font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+      .vs-result-row.me {
+        background: linear-gradient(90deg, rgba(255, 47, 150, 0.34),
+          rgba(124, 58, 237, 0.22));
+        box-shadow: inset 0 0 0 1px rgba(255, 92, 216, 0.55); }
+      .vs-result-row.gone { opacity: 0.55; }
+      .vs-result-rank { color: var(--cyan); font-family: Oswald, sans-serif; }
+      .vs-result-row.me .vs-result-rank { color: #ffe93c;
+        text-shadow: 0 0 10px rgba(255, 201, 61, 0.85); }
+      .vs-result-row .vs-name { min-width: 0; overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap; }
+      .vs-result-meta { color: var(--pink-soft); font-size: 11.5px;
+        white-space: nowrap; }
+      .vs-result-score { white-space: nowrap; }
       #vsResultNote { text-align: center; margin: 6px 0 10px;
         font-size: 12.5px; font-weight: 700; color: var(--pink-soft); }
       .overlay {
@@ -4631,6 +4664,22 @@
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
+      #langToggle button {
+        display: flex; align-items: center; justify-content: center;
+        gap: 7px; min-width: 70px; padding: 4px 12px 4px 9px;
+      }
+      #langToggle .flag {
+        width: 26px; height: 17px; flex: none; display: block;
+        border-radius: 3px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45),
+          0 2px 6px rgba(0, 0, 0, 0.5);
+        opacity: 0.5; filter: saturate(0.65);
+        transition: opacity 0.15s ease, filter 0.15s ease;
+      }
+      #langToggle button.selected .flag {
+        opacity: 1; filter: none;
+        box-shadow: 0 0 0 1.5px #fff, 0 0 10px rgba(255, 255, 255, 0.55);
+      }
       #langToggle button.selected, #displayToggle button.selected {
         color: #fff;
         background: linear-gradient(120deg, rgba(255, 47, 150, 0.9), rgba(124, 58, 237, 0.9));
@@ -4708,9 +4757,8 @@
         </div>
       </div>
       <div id="versusHud" hidden>
-        <span class="vs-hud-label">相手</span><span class="vs-name" id="vsHudName"></span>
-        <span id="vsHudScore">0</span><span id="vsHudCombo">0 COMBO</span>
-        <span id="vsHudLead" class="even"><span id="vsHudLeadWord">同点</span> <span id="vsHudLeadDiff"></span></span>
+        <div id="vsHudRows"></div>
+        <div id="vsHudNote"></div>
       </div>
       <div id="comboWrap"><div id="comboNum">0</div><div id="comboMult" aria-label="スコア倍率">×1</div><div class="label">COMBO</div></div>
       <div id="judgment" aria-live="off"></div>
@@ -4797,8 +4845,8 @@
       <!-- Title -->
       <section id="titleScreen" class="overlay open">
         <div id="langToggle" role="group" aria-label="Language / 言語">
-          <button type="button" data-lang="jp" aria-pressed="true">JP</button>
-          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="jp" aria-pressed="true" aria-label="日本語 / Japanese"><svg class="flag" viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="10" fill="#bc002d"/></svg><span>JP</span></button>
+          <button type="button" data-lang="en" aria-pressed="false" aria-label="English / 英語"><svg class="flag" viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect y="0.0" width="60" height="3.13" fill="#b22234"/><rect y="3.08" width="60" height="3.13" fill="#fff"/><rect y="6.15" width="60" height="3.13" fill="#b22234"/><rect y="9.23" width="60" height="3.13" fill="#fff"/><rect y="12.31" width="60" height="3.13" fill="#b22234"/><rect y="15.38" width="60" height="3.13" fill="#fff"/><rect y="18.46" width="60" height="3.13" fill="#b22234"/><rect y="21.54" width="60" height="3.13" fill="#fff"/><rect y="24.62" width="60" height="3.13" fill="#b22234"/><rect y="27.69" width="60" height="3.13" fill="#fff"/><rect y="30.77" width="60" height="3.13" fill="#b22234"/><rect y="33.85" width="60" height="3.13" fill="#fff"/><rect y="36.92" width="60" height="3.13" fill="#b22234"/><rect width="25" height="21.54" fill="#3c3b6e"/><circle cx="3.2" cy="3.0" r="1.35" fill="#fff"/><circle cx="7.8" cy="3.0" r="1.35" fill="#fff"/><circle cx="12.4" cy="3.0" r="1.35" fill="#fff"/><circle cx="17.0" cy="3.0" r="1.35" fill="#fff"/><circle cx="21.6" cy="3.0" r="1.35" fill="#fff"/><circle cx="3.2" cy="7.6" r="1.35" fill="#fff"/><circle cx="7.8" cy="7.6" r="1.35" fill="#fff"/><circle cx="12.4" cy="7.6" r="1.35" fill="#fff"/><circle cx="17.0" cy="7.6" r="1.35" fill="#fff"/><circle cx="21.6" cy="7.6" r="1.35" fill="#fff"/><circle cx="3.2" cy="12.2" r="1.35" fill="#fff"/><circle cx="7.8" cy="12.2" r="1.35" fill="#fff"/><circle cx="12.4" cy="12.2" r="1.35" fill="#fff"/><circle cx="17.0" cy="12.2" r="1.35" fill="#fff"/><circle cx="21.6" cy="12.2" r="1.35" fill="#fff"/><circle cx="3.2" cy="16.8" r="1.35" fill="#fff"/><circle cx="7.8" cy="16.8" r="1.35" fill="#fff"/><circle cx="12.4" cy="16.8" r="1.35" fill="#fff"/><circle cx="17.0" cy="16.8" r="1.35" fill="#fff"/><circle cx="21.6" cy="16.8" r="1.35" fill="#fff"/></svg><span>EN</span></button>
         </div>
         <div id="displayWrap">
           <div id="displayToggle" role="group" aria-label="表示モード">
@@ -4816,7 +4864,7 @@
           </div>
           <nav class="title-menu" aria-label="メインメニュー">
             <button id="menuStartBtn" class="menu-btn primary" type="button"><span class="menu-main">GAME START</span><span class="menu-sub">楽曲選択へ</span></button>
-            <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対戦</span><span class="menu-sub">オンライン2人対戦</span></button>
+            <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対戦</span><span class="menu-sub">オンライン最大4人対戦</span></button>
             <button id="menuCollectionBtn" class="menu-btn" type="button"><span class="menu-main">コレクション</span><span class="menu-sub" id="menuCollectionSub">COLLECTION ROOM</span></button>
             <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター</span><span class="menu-sub" id="menuCharacterSub">CHARACTER ・ キルミー</span></button>
             <button id="menuScoresBtn" class="menu-btn" type="button"><span class="menu-main">ハイスコア</span><span class="menu-sub">ONLINE TOP 10</span></button>
@@ -4904,15 +4952,15 @@
         </div>
       </section>
 
-      <!-- 2P versus (trial): room code over Firestore -->
+      <!-- Versus (up to 4P): room code over Firestore -->
       <section id="versusScreen" class="overlay">
         <div class="sheet">
           <div class="screen-head">
-            <p class="kicker">2P VERSUS</p>
+            <p class="kicker">VERSUS · MAX 4P</p>
             <h2 class="screen-title">対戦</h2>
           </div>
           <div class="title-body">
-            <p class="vs-note">離れた相手と同時にスタートして、スコアで対戦！<br />部屋を作って6桁コードを伝えるか、コードを入れて入室してね。</p>
+            <p class="vs-note">離れた相手と同時にスタートして、スコアで対戦！<br />部屋を作って6桁コードを伝えるか、コードを入れて入室してね。最大4人まで！</p>
             <div id="vsEntry">
               <div class="picker">
                 <span class="vs-field-label">名前</span>
@@ -4930,10 +4978,7 @@
             <div id="vsLobby" hidden>
               <p class="vs-code-label">部屋コード</p>
               <div id="vsCodeBig">------</div>
-              <div class="vs-players">
-                <div class="vs-player"><span class="vs-role">ホスト</span><span class="vs-name" id="vsHostName"></span><span class="vs-badge" id="vsHostBadge">準備中</span></div>
-                <div class="vs-player"><span class="vs-role">ゲスト</span><span class="vs-name" id="vsGuestName"></span><span class="vs-badge" id="vsGuestBadge">待機中…</span></div>
-              </div>
+              <div class="vs-players" id="vsPlayers"></div>
               <div class="picker">
                 <span class="picker-label">曲</span>
                 <div class="pick-row songs">
@@ -5205,8 +5250,7 @@
           <p id="roomItemNote" hidden></p>
           <div id="vsResultPanel" hidden>
             <p id="vsVerdict">勝敗判定中…</p>
-            <div class="vs-result-row"><span class="vs-name" id="vsMyName"></span><span id="vsMyScore">0</span></div>
-            <div class="vs-result-row"><span class="vs-name" id="vsOppName"></span><span id="vsOppScore">0</span></div>
+            <div id="vsResultRows"></div>
             <p id="vsResultNote"></p>
             <div class="btn-row">
               <button id="vsRematchBtn" class="start-btn" type="button">再戦</button>
@@ -7402,8 +7446,58 @@
         { id: "tereyasan", name: "照れ屋さん",
           hint: "ベースの隣に百回立てば、照れもほどける",
           cond: "ベースを100回使用",
-          test: function (c) { return c.stats.charPlays.bass >= 100; } }
+          test: function (c) { return c.stats.charPlays.bass >= 100; } },
+        /* The versus line: online battles, up to four players,
+           counted in stats.vs when a verdict lands (never for a
+           dev-assisted run). A win is a sole first place; a
+           shared first is a draw. 格上 is read off each player's
+           best rank on that song/difficulty, sent to the room
+           when they ready up -- the run's own rank follows its
+           score, so it can never sit below a beaten rival's. */
+        { id: "vs-first", name: "初陣",
+          hint: "対戦の舞台で、初めての勝利を掴む",
+          cond: "通信対戦で初勝利",
+          test: function (c) { return vsStatsOf(c).wins >= 1; } },
+        { id: "vs-10wins", name: "対戦の申し子",
+          hint: "勝ち続ける者は、対戦に愛されている",
+          cond: "通信対戦で10勝",
+          test: function (c) { return vsStatsOf(c).wins >= 10; } },
+        { id: "vs-50wins", name: "無敗の支配者",
+          hint: "五十の勝利を積んだ先に、支配者の名がある",
+          cond: "通信対戦で50勝",
+          test: function (c) { return vsStatsOf(c).wins >= 50; } },
+        { id: "vs-streak10", name: "連勝街道",
+          hint: "連勝の街道を、十まで駆け抜けろ",
+          cond: "通信対戦で10連勝",
+          test: function (c) { return vsStatsOf(c).bestWinStreak >= 10; } },
+        { id: "vs-giant", name: "ジャイアントキリング",
+          hint: "格上の記録を持つ相手を、打ち破ってみせろ",
+          cond: "自分より高ランクの記録を持つ相手に勝つ",
+          test: function (c) { return vsStatsOf(c).giantKillings >= 1; } },
+        { id: "vs-close", name: "紙一重",
+          hint: "紙一重の差で掴む勝利は、格別だ",
+          cond: "1%以内の僅差で勝つ",
+          test: function (c) { return vsStatsOf(c).closeWins >= 1; } },
+        { id: "vs-comeback", name: "大逆転",
+          hint: "負けていたところから、最後にひっくり返す",
+          cond: "途中負けていて最終的に勝つ",
+          test: function (c) { return vsStatsOf(c).comebacks >= 1; } },
+        { id: "vs-100plays", name: "百戦錬磨",
+          hint: "百の対戦を重ねた者は、錬磨されている",
+          cond: "通信対戦100戦",
+          test: function (c) { return vsStatsOf(c).plays >= 100; } },
+        { id: "vs-unyielding", name: "不屈の挑戦者",
+          hint: "負け続けても挑み続ける者に、不屈の名を",
+          cond: "通信対戦で10連敗",
+          test: function (c) { return vsStatsOf(c).bestLoseStreak >= 10; } },
+        { id: "vs-draw", name: "互角",
+          hint: "互角の相手と、譲らぬ一戦を",
+          cond: "通信対戦で引き分ける",
+          test: function (c) { return vsStatsOf(c).draws >= 1; } }
       ];
+      function vsStatsOf(c) {
+        return (c && c.stats && c.stats.vs) || {};
+      }
       function titleById(id) {
         for (var i = 0; i < TITLES.length; i++) {
           if (TITLES[i].id === id) return TITLES[i];
@@ -7419,7 +7513,11 @@
             hellFcSongs: {}, hellClearedSongs: {},
             zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0,
             totalGreat: 0, totalPerfect: 0, totalDonmai: 0,
-            charPlays: { killme: 0, guitar: 0, bass: 0 } },
+            charPlays: { killme: 0, guitar: 0, bass: 0 },
+            vs: { plays: 0, wins: 0, losses: 0, draws: 0,
+              winStreak: 0, bestWinStreak: 0,
+              loseStreak: 0, bestLoseStreak: 0,
+              giantKillings: 0, closeWins: 0, comebacks: 0 } },
           onlineTitles: {}
         };
         try {
@@ -7446,6 +7544,17 @@
                 .forEach(function (k) {
                   if (saved.stats[k]) data.stats[k] = saved.stats[k];
                 });
+              if (saved.stats.vs) {
+                ["plays", "wins", "losses", "draws", "winStreak",
+                 "bestWinStreak", "loseStreak", "bestLoseStreak",
+                 "giantKillings", "closeWins", "comebacks"]
+                  .forEach(function (k) {
+                    if (typeof saved.stats.vs[k] === "number") {
+                      data.stats.vs[k] =
+                        Math.floor(saved.stats.vs[k]);
+                    }
+                  });
+              }
               if (saved.stats.charPlays) {
                 ["killme", "guitar", "bass"].forEach(function (k) {
                   if (typeof saved.stats.charPlays[k] === "number") {
@@ -7715,6 +7824,47 @@
               data.pending.push(title.id);
             }
             fresh.push(title);
+          }
+        });
+        saveTitleData(data);
+        return fresh;
+      }
+      /* One finished versus battle, judged for the versus
+         titles. The verdict lands on the result screen, after
+         the run's own titles were announced, so fresh versus
+         titles unlock on the spot (no pending queue) and the
+         caller announces them right there. Returns the newly
+         earned title names. */
+      function recordVersusResult(result) {
+        var data = loadTitleData();
+        var vs = data.stats.vs;
+        vs.plays++;
+        if (result.outcome === "win") {
+          vs.wins++;
+          vs.winStreak++;
+          vs.bestWinStreak = Math.max(vs.bestWinStreak, vs.winStreak);
+          vs.loseStreak = 0;
+          if (result.closeWin) vs.closeWins++;
+          if (result.giantKilling) vs.giantKillings++;
+          if (result.comeback) vs.comebacks++;
+        } else if (result.outcome === "draw") {
+          vs.draws++;
+          vs.winStreak = 0;
+          vs.loseStreak = 0;
+        } else {
+          vs.losses++;
+          vs.loseStreak++;
+          vs.bestLoseStreak = Math.max(vs.bestLoseStreak, vs.loseStreak);
+          vs.winStreak = 0;
+        }
+        var fresh = [];
+        TITLES.forEach(function (title) {
+          if (data.unlocked[title.id]) return;
+          var ok = false;
+          try { ok = !!title.test({ stats: data.stats }); } catch (e) {}
+          if (ok) {
+            data.unlocked[title.id] = new Date().toISOString();
+            fresh.push(title.name);
           }
         });
         saveTitleData(data);
@@ -20124,31 +20274,46 @@
         devResetProgress: devResetProgress
       };
 
-      /* ---------- 2P versus (trial) ----------
-         Two players, one Firestore room document (rooms/{6-digit
-         code}) over the same REST path as the online ranking.
-         The host picks song/difficulty; when both are ready the
-         host stamps a shared startAt a few seconds ahead and each
-         client begins its own 3-2-1 countdown so GO! lands on
-         startAt. During play each side PATCHes its score/combo a
-         couple of times a second (fire-and-forget, one in flight)
-         and polls the room for the rival's -- a few tiny requests,
-         nothing in the render loop. Any failure leaves the run
-         itself untouched: the HUD notes the lost contact and the
-         song plays out as a normal solo run, still registrable
-         on the ranking. Versus offers the three base songs on
-         EASY/NORMAL/HARD only, so both players can always play
-         the host's pick (no locked HELL / hidden song). */
+      /* ---------- versus: up to 4 players ----------
+         Two to four players, one Firestore room document
+         (rooms/{6-digit code}) over the same REST path as the
+         online ranking. The room carries four flat slots --
+         host, guest, guest2, guest3 -- so a 2-player room is
+         just the first two slots filled. The host picks
+         song/difficulty; once everyone present is ready (and
+         at least two are in) the host stamps a shared startAt
+         a few seconds ahead and each client begins its own
+         3-2-1 countdown so GO! lands on startAt. During play
+         each side PATCHes its score/combo a couple of times a
+         second (fire-and-forget, one in flight) and polls the
+         room for the others -- a few tiny requests, nothing in
+         the render loop; the HUD is the live standings. The
+         result panel ranks everyone: a sole first place is
+         WIN, a shared first DRAW, anything else LOSS, and the
+         verdict feeds the versus titles. Any failure leaves
+         the run itself untouched: the HUD notes the lost
+         contact and the song plays out as a normal solo run,
+         still registrable on the ranking. Versus offers the
+         three base songs on EASY/NORMAL/HARD only, so everyone
+         can always play the host's pick (no locked HELL /
+         hidden song).
+
+         Rooms made before the 4-player rules are pasted into
+         Firestore (or by an older client) carry only the host
+         and guest fields; those stay playable as 2-player
+         rooms -- writes are filtered down to the old field set
+         (VS.legacy) so the old rules accept them. */
       var VS_SONGS = ["alpha", "killme", "zeta"];
       var VS_DIFFS = ["EASY", "NORMAL", "HARD"];
+      var VS_PREFIXES = ["host", "guest", "guest2", "guest3"];
+      var VS_ROLE_LABELS = { host: "ホスト", guest: "2P",
+        guest2: "3P", guest3: "4P" };
       var VS = null; // live session, null when not in a room
       var vsEl = {};
-      ["versusHud", "vsHudName", "vsHudScore", "vsHudCombo", "vsHudLead",
-       "vsHudLeadWord", "vsHudLeadDiff", "vsEntry", "vsLobby", "vsName",
-       "vsCodeInput", "vsCreateBtn", "vsJoinBtn", "vsCodeBig", "vsHostName",
-       "vsGuestName", "vsHostBadge", "vsGuestBadge", "vsPickNote",
-       "vsReadyBtn", "vsLeaveBtn", "vsStatus", "vsBackBtn", "vsResultPanel",
-       "vsVerdict", "vsMyName", "vsMyScore", "vsOppName", "vsOppScore",
+      ["versusHud", "vsHudRows", "vsHudNote", "vsEntry", "vsLobby",
+       "vsName", "vsCodeInput", "vsCreateBtn", "vsJoinBtn", "vsCodeBig",
+       "vsPlayers", "vsPickNote", "vsReadyBtn", "vsLeaveBtn", "vsStatus",
+       "vsBackBtn", "vsResultPanel", "vsVerdict", "vsResultRows",
        "vsResultNote", "vsRematchBtn", "vsExitBtn"].forEach(function (id) {
         vsEl[id] = document.getElementById(id);
       });
@@ -20165,6 +20330,36 @@
         var name = String(vsEl.vsName.value || "").trim();
         name = Array.from(name).slice(0, 12).join("");
         return name || "PLAYER";
+      }
+      function vsIsHost() { return VS && VS.role === "host"; }
+      function vsPrefix() { return VS.role; }
+      function vsPresent(room) {
+        return VS_PREFIXES.filter(function (p) { return !!room[p + "Id"]; });
+      }
+      function vsAllReady(room) {
+        var present = vsPresent(room);
+        return present.length >= 2 && present.every(function (p) {
+          return !!room[p + "Ready"];
+        });
+      }
+      function vsRankValue(rank) {
+        return { S: 5, A: 4, B: 3, C: 2, D: 1 }[rank] || 0;
+      }
+      /* This device's best rank on a chart, re-graded from the
+         stored scores like the ranking display does. Sent to
+         the room on ready so a win over a higher-record rival
+         can earn ジャイアントキリング. */
+      function vsMyBestRank(song, diff) {
+        var best = "";
+        try {
+          var list = (loadScores()[song] || {})[diff] || [];
+          list.forEach(function (en) {
+            if (!en || typeof en.score !== "number") return;
+            var rank = rankForScore(en.score, song, diff).rank;
+            if (vsRankValue(rank) > vsRankValue(best)) best = rank;
+          });
+        } catch (e) {}
+        return best;
       }
       /* Firestore field codecs for the flat room document. */
       function vsEncode(obj) {
@@ -20212,8 +20407,20 @@
           throw err;
         });
       }
+      /* In a legacy (pre-4P) room only the old host/guest field
+         set may be written, or the old rules refuse the patch. */
+      function vsLegacyFilter(fields) {
+        var out = {};
+        Object.keys(fields).forEach(function (k) {
+          if (/^(guest2|guest3)/.test(k)) return;
+          if (/(Rank|BestRank)$/.test(k)) return;
+          out[k] = fields[k];
+        });
+        return out;
+      }
       function vsPatch(fields, updateTime) {
         if (!VS) return Promise.resolve(null);
+        if (VS.legacy) fields = vsLegacyFilter(fields);
         var mask = Object.keys(fields).map(function (k) {
           return "updateMask.fieldPaths=" + encodeURIComponent(k);
         }).join("&");
@@ -20229,31 +20436,39 @@
           ? "対戦のサーバー設定がまだ有効になっていません"
           : "通信エラー。電波のいいところで試してね";
       }
-      function vsPrefix() { return VS.role === "host" ? "host" : "guest"; }
-      function vsOtherPrefix() { return VS.role === "host" ? "guest" : "host"; }
       function vsRoomDefaults() {
-        return {
-          hostId: "", guestId: "", hostName: "", guestName: "",
-          hostChar: "killme", guestChar: "killme",
+        var room = {
           song: "alpha", diff: "NORMAL", phase: "lobby",
-          hostReady: false, guestReady: false,
-          hostScore: 0, guestScore: 0, hostCombo: 0, guestCombo: 0,
-          hostMaxCombo: 0, guestMaxCombo: 0,
-          hostDone: false, guestDone: false,
-          startAt: 0, round: 1, hostSeen: 0, guestSeen: 0
+          startAt: 0, round: 1
         };
+        VS_PREFIXES.forEach(function (p) {
+          room[p + "Id"] = "";
+          room[p + "Name"] = "";
+          room[p + "Char"] = "killme";
+          room[p + "Ready"] = false;
+          room[p + "Score"] = 0;
+          room[p + "Combo"] = 0;
+          room[p + "MaxCombo"] = 0;
+          room[p + "Done"] = false;
+          room[p + "Seen"] = 0;
+          room[p + "Rank"] = "";
+          room[p + "BestRank"] = "";
+        });
+        return room;
       }
-      function vsNewSession(code, role, room) {
+      function vsNewSession(code, role, room, legacy) {
         VS = {
-          code: code, role: role,
+          code: code, role: role, legacy: !!legacy,
           myId: randomDocId(),
           room: Object.assign(vsRoomDefaults(), room || {}),
           phase: "lobby", // lobby | starting | playing | result
+          players: [], // slot prefixes in the current battle
           pollTimer: 0, startTimer: 0, writeBusy: false,
           lastWriteAt: 0, lastSentScore: -1, lastSentCombo: -1,
           startedRound: 0, startSentRound: 0,
           resultSent: false, resultAt: 0, verdictDone: false,
-          errors: 0, oppGone: false
+          titlesRecorded: false, wasBehind: false,
+          lobbySig: "", errors: 0
         };
         return VS;
       }
@@ -20262,10 +20477,11 @@
         vsEl.vsLobby.hidden = false;
         vsEl.vsBackBtn.hidden = true;
         vsEl.vsCodeBig.textContent = VS.code;
-        vsEl.vsPickNote.textContent = VS.role === "host"
+        vsEl.vsPickNote.textContent = vsIsHost()
           ? "曲と難易度を選んでね" : "曲と難易度はホストが選びます";
         document.querySelectorAll("[data-vs-song],[data-vs-diff]")
-          .forEach(function (btn) { btn.disabled = VS.role !== "host"; });
+          .forEach(function (btn) { btn.disabled = !vsIsHost(); });
+        VS.lobbySig = "";
         vsRenderLobby();
       }
       function vsShowEntry() {
@@ -20275,18 +20491,47 @@
         vsEl.vsCreateBtn.disabled = false;
         vsEl.vsJoinBtn.disabled = false;
       }
-      function vsBadge(elBadge, present, ready) {
-        elBadge.textContent = !present ? "待機中…"
-          : ready ? "準備OK" : "準備中";
-        elBadge.classList.toggle("ready", !!(present && ready));
+      function vsLobbyStatusText() {
+        var n = vsPresent(VS.room).length;
+        if (n < 2) {
+          return vsIsHost()
+            ? "相手を待っています。コードを伝えてね"
+            : "ホストの再戦待ち…";
+        }
+        return "現在" + n + "人。全員そろったら「準備OK！」で開始（2人からOK）";
       }
       function vsRenderLobby() {
         if (!VS) return;
         var r = VS.room;
-        vsEl.vsHostName.textContent = r.hostName || "";
-        vsEl.vsGuestName.textContent = r.guestName || "";
-        vsBadge(vsEl.vsHostBadge, !!r.hostId, r.hostReady);
-        vsBadge(vsEl.vsGuestBadge, !!r.guestId, r.guestReady);
+        var sig = VS_PREFIXES.map(function (p) {
+          return [r[p + "Id"], r[p + "Name"], r[p + "Ready"] ? 1 : 0]
+            .join(":");
+        }).join("|") + "#" + VS.role;
+        if (sig !== VS.lobbySig) {
+          VS.lobbySig = sig;
+          vsEl.vsPlayers.innerHTML = "";
+          VS_PREFIXES.forEach(function (p) {
+            var present = !!r[p + "Id"];
+            var row = document.createElement("div");
+            row.className = "vs-player" +
+              (p === VS.role ? " me" : "") + (present ? "" : " empty");
+            var role = document.createElement("span");
+            role.className = "vs-role";
+            role.textContent = VS_ROLE_LABELS[p];
+            var name = document.createElement("span");
+            name.className = "vs-name";
+            name.textContent = present ? (r[p + "Name"] || "") : "空き";
+            var badge = document.createElement("span");
+            badge.className = "vs-badge" +
+              (present && r[p + "Ready"] ? " ready" : "");
+            badge.textContent = !present ? "待機中…"
+              : r[p + "Ready"] ? "準備OK" : "準備中";
+            row.appendChild(role);
+            row.appendChild(name);
+            row.appendChild(badge);
+            vsEl.vsPlayers.appendChild(row);
+          });
+        }
         document.querySelectorAll("[data-vs-song]").forEach(function (btn) {
           var on = btn.getAttribute("data-vs-song") === r.song;
           btn.classList.toggle("selected", on);
@@ -20316,7 +20561,7 @@
           applySelection();
         }
       }
-      function vsCreateRoom(attempt) {
+      function vsCreateRoom(attempt, legacy) {
         attempt = attempt || 0;
         var code = String(Math.floor(100000 + Math.random() * 900000));
         var fields = vsRoomDefaults();
@@ -20326,7 +20571,9 @@
         fields.song = VS_SONGS.indexOf(songId) >= 0 ? songId : "alpha";
         fields.diff = VS_DIFFS.indexOf(difficulty) >= 0
           ? difficulty : "NORMAL";
+        fields.hostBestRank = vsMyBestRank(fields.song, fields.diff);
         fields.hostSeen = Date.now();
+        if (legacy) fields = vsLegacyFilter(fields);
         var body = { writes: [{
           update: {
             name: "projects/otogegebu-198df/databases/(default)" +
@@ -20339,11 +20586,11 @@
         }] };
         return firestorePost(":commit", body).then(function (r) {
           if (r.ok) {
-            vsNewSession(code, "host", fields);
+            vsNewSession(code, "host", fields, legacy);
             VS.myId = fields.hostId;
             vsShowLobby();
             vsSyncSelection();
-            vsStatus("相手を待っています。コードを伝えてね");
+            vsStatus(vsLobbyStatusText());
             vsPollLoop();
             return;
           }
@@ -20356,53 +20603,87 @@
               var created = Date.parse(room.createdAt || "");
               if (created && Date.now() - created > 2 * 3600 * 1000) {
                 return vsRequest("DELETE", "/rooms/" + code)
-                  .then(function () { return vsCreateRoom(attempt + 1); });
+                  .then(function () {
+                    return vsCreateRoom(attempt + 1, legacy);
+                  });
               }
-              return vsCreateRoom(attempt + 1);
-            }).catch(function () { return vsCreateRoom(attempt + 1); });
+              return vsCreateRoom(attempt + 1, legacy);
+            }).catch(function () {
+              return vsCreateRoom(attempt + 1, legacy);
+            });
+          }
+          if (r.status === 403 && !legacy) {
+            /* The 4-player rules are not pasted yet: fall back
+               to a legacy 2-player room so versus still works. */
+            return vsCreateRoom(attempt, true);
           }
           var err = new Error("room create " + r.status);
           err.status = r.status;
           throw err;
         });
       }
-      function vsJoinRoom(code) {
-        return vsGetRoom(code).then(function (room) {
-          room = Object.assign(vsRoomDefaults(), room);
+      function vsJoinRoom(code, attempt) {
+        attempt = attempt || 0;
+        return vsGetRoom(code).then(function (raw) {
+          var legacy = !("guest2Id" in raw);
+          var room = Object.assign(vsRoomDefaults(), raw);
           if (room.phase === "closed" || !room.hostId) {
             vsStatus("ホストが退出しました", true);
+            vsShowEntry();
             return;
           }
           if (room.phase !== "lobby") {
             vsStatus("その部屋は対戦中です", true);
+            vsShowEntry();
             return;
           }
-          if (room.guestId) {
-            vsStatus("その部屋は満員です（2人まで）", true);
+          var slot = null;
+          ["guest", "guest2", "guest3"].forEach(function (p) {
+            if (!slot && !room[p + "Id"] && !(legacy && p !== "guest")) {
+              slot = p;
+            }
+          });
+          if (!slot) {
+            vsStatus(legacy
+              ? "その部屋は満員です（2人まで）"
+              : "その部屋は満員です（4人まで）", true);
+            vsShowEntry();
             return;
           }
-          vsNewSession(code, "guest", room);
+          vsNewSession(code, slot, room, legacy);
           var fields = {};
-          fields.guestId = VS.myId;
-          fields.guestName = vsMyName();
-          fields.guestChar = selectedCharacter();
-          fields.guestReady = false;
-          fields.guestScore = 0; fields.guestCombo = 0;
-          fields.guestMaxCombo = 0; fields.guestDone = false;
-          fields.guestSeen = Date.now();
-          return vsPatch(fields, room._updateTime).then(function (r) {
+          fields[slot + "Id"] = VS.myId;
+          fields[slot + "Name"] = vsMyName();
+          fields[slot + "Char"] = selectedCharacter();
+          fields[slot + "Ready"] = false;
+          fields[slot + "Score"] = 0;
+          fields[slot + "Combo"] = 0;
+          fields[slot + "MaxCombo"] = 0;
+          fields[slot + "Done"] = false;
+          fields[slot + "Rank"] = "";
+          fields[slot + "BestRank"] = vsMyBestRank(room.song, room.diff);
+          fields[slot + "Seen"] = Date.now();
+          /* The updateTime precondition makes slot-taking atomic:
+             if someone grabbed a slot first, re-read and take
+             the next free one. */
+          return vsPatch(fields, raw._updateTime).then(function (r) {
             if (!r || !r.ok) {
               VS = null;
-              vsStatus(r && r.status === 403
-                ? vsErrorText({ status: 403 })
-                : "その部屋は満員です（2人まで）", true);
-              vsShowEntry();
+              if (r && r.status === 403) {
+                vsStatus(vsErrorText({ status: 403 }), true);
+                vsShowEntry();
+              } else if (attempt < 3) {
+                return vsJoinRoom(code, attempt + 1);
+              } else {
+                vsStatus("その部屋は満員です", true);
+                vsShowEntry();
+              }
               return;
             }
             Object.assign(VS.room, fields);
             vsShowLobby();
             vsSyncSelection();
-            vsStatus("相手が入室しました。両方「準備OK！」で開始");
+            vsStatus(vsLobbyStatusText());
             vsPollLoop();
           });
         }).catch(function (err) {
@@ -20434,12 +20715,21 @@
           return;
         }
         var fields = {};
-        if (VS.role === "host") {
+        if (vsIsHost()) {
           fields.phase = "closed";
           fields.hostReady = false;
         } else {
-          fields.guestId = ""; fields.guestName = "";
-          fields.guestReady = false; fields.guestDone = false;
+          /* Mid-battle the name and score stay in the room so
+             the others' standings keep their row; only the
+             presence goes. In the lobby the slot empties. */
+          fields[VS.role + "Id"] = "";
+          fields[VS.role + "Ready"] = false;
+          fields[VS.role + "Done"] = false;
+          if (VS.phase === "lobby" || VS.phase === "starting") {
+            fields[VS.role + "Name"] = "";
+            fields[VS.role + "Rank"] = "";
+            fields[VS.role + "BestRank"] = "";
+          }
         }
         var patch = vsPatch(fields).catch(function () {});
         vsEndSession("部屋を出ました");
@@ -20473,19 +20763,23 @@
         fields[prefix + "Ready"] = !VS.room[prefix + "Ready"];
         fields[prefix + "Name"] = vsMyName();
         fields[prefix + "Char"] = selectedCharacter();
+        fields[prefix + "BestRank"] =
+          vsMyBestRank(VS.room.song, VS.room.diff);
         fields[prefix + "Seen"] = Date.now();
         Object.assign(VS.room, fields);
         vsRenderLobby();
         vsPatch(fields).catch(function () {});
       }
       function vsHostPick(song, diff) {
-        if (!VS || VS.role !== "host" || VS.phase !== "lobby") return;
+        if (!VS || !vsIsHost() || VS.phase !== "lobby") return;
         var fields = {
           song: song || VS.room.song,
           diff: diff || VS.room.diff,
-          hostReady: false, guestReady: false,
           hostSeen: Date.now()
         };
+        /* A new pick un-readies everyone, so nobody is dragged
+           into a song they did not agree to. */
+        VS_PREFIXES.forEach(function (p) { fields[p + "Ready"] = false; });
         Object.assign(VS.room, fields);
         vsRenderLobby();
         vsSyncSelection();
@@ -20507,35 +20801,104 @@
       function vsBeginPlay() {
         if (!VS || VS.phase !== "starting") return;
         VS.phase = "playing";
+        VS.players = vsPresent(VS.room);
+        if (VS.players.indexOf(VS.role) < 0) VS.players.push(VS.role);
         VS.resultSent = false;
         VS.verdictDone = false;
-        VS.oppGone = false;
+        VS.titlesRecorded = false;
+        VS.wasBehind = false;
         VS.lastSentScore = -1;
         vsSyncSelection();
-        vsEl.vsHudName.textContent =
-          VS.room[vsOtherPrefix() + "Name"] || "";
+        vsEl.vsHudNote.textContent = "";
         vsUpdateHud();
         vsEl.versusHud.hidden = false;
         document.getElementById("pauseBtn").style.display = "none";
         document.getElementById("restartBtn").hidden = true;
         startGame();
       }
+      /* A rival counts as gone when their slot emptied, the
+         host closed the room, or their heartbeat went stale
+         without a finish. */
+      function vsPlayerGone(prefix) {
+        var r = VS.room;
+        if (r[prefix + "Done"]) return false;
+        if (prefix === "host" && r.phase === "closed") return true;
+        if (!r[prefix + "Id"]) return true;
+        var seen = Number(r[prefix + "Seen"]) || 0;
+        return seen > 0 && Date.now() - seen > 10000;
+      }
+      /* Standings for the HUD and the result panel: everyone in
+         this battle, my live score folded in, ties sharing a
+         place. */
+      function vsStandings() {
+        var r = VS.room;
+        var entries = VS.players.map(function (p) {
+          var me = p === VS.role;
+          return {
+            prefix: p, me: me,
+            name: r[p + "Name"] || (me ? vsMyName() : ""),
+            score: me ? score : (Number(r[p + "Score"]) || 0),
+            combo: me ? combo : (Number(r[p + "Combo"]) || 0),
+            maxCombo: me ? maxCombo : (Number(r[p + "MaxCombo"]) || 0),
+            done: me ? VS.resultSent : !!r[p + "Done"],
+            gone: !me && vsPlayerGone(p),
+            rank: me ? rankForScore(score, r.song, r.diff).rank
+              : (r[p + "Rank"] ||
+                 rankForScore(Number(r[p + "Score"]) || 0,
+                   r.song, r.diff).rank),
+            bestRank: r[p + "BestRank"] || ""
+          };
+        });
+        entries.sort(function (a, b) {
+          return b.score - a.score ||
+            VS_PREFIXES.indexOf(a.prefix) - VS_PREFIXES.indexOf(b.prefix);
+        });
+        entries.forEach(function (e, i) {
+          e.place = i > 0 && entries[i - 1].score === e.score
+            ? entries[i - 1].place : i + 1;
+        });
+        return entries;
+      }
       function vsUpdateHud() {
-        if (!VS) return;
-        var opp = vsOtherPrefix();
-        var oppScore = Number(VS.room[opp + "Score"]) || 0;
-        vsEl.vsHudName.textContent = VS.room[opp + "Name"] || "";
-        vsEl.vsHudScore.textContent = vsFmt(oppScore);
-        vsEl.vsHudCombo.textContent =
-          (Number(VS.room[opp + "Combo"]) || 0) + " COMBO";
-        var diff = score - oppScore;
-        vsEl.vsHudLead.className = diff > 0 ? "win"
-          : diff < 0 ? "lose" : "even";
-        vsEl.vsHudLeadWord.textContent = VS.oppGone
-          ? "相手が切断しました"
-          : diff > 0 ? "勝ってる" : diff < 0 ? "負けてる" : "同点";
-        vsEl.vsHudLeadDiff.textContent = diff === 0 || VS.oppGone
-          ? "" : (diff > 0 ? "+" : "-") + vsFmt(Math.abs(diff));
+        if (!VS || !VS.players.length) return;
+        var entries = vsStandings();
+        /* 大逆転 tracking: behind the leader well into the song
+           (past the opening scramble) and still win it. */
+        if (VS.phase === "playing" && VS.room.startAt &&
+            Date.now() - VS.room.startAt > 30000 &&
+            entries.some(function (e) { return !e.me && e.score > score; })) {
+          VS.wasBehind = true;
+        }
+        vsEl.vsHudRows.innerHTML = "";
+        entries.forEach(function (e) {
+          var row = document.createElement("div");
+          row.className = "vs-hud-row" + (e.me ? " me" : "") +
+            (e.gone ? " gone" : "");
+          var place = document.createElement("span");
+          place.className = "vs-hud-rank";
+          place.textContent = e.place + "位";
+          var name = document.createElement("span");
+          name.className = "vs-name";
+          name.textContent = e.name;
+          var sc = document.createElement("span");
+          sc.className = "vs-hud-score";
+          sc.textContent = vsFmt(e.score);
+          var cb = document.createElement("span");
+          cb.className = "vs-hud-combo";
+          if (e.gone) {
+            var tag = document.createElement("span");
+            tag.className = "vs-gone-tag";
+            tag.textContent = "切断";
+            cb.appendChild(tag);
+          } else {
+            cb.textContent = e.combo + " COMBO";
+          }
+          row.appendChild(place);
+          row.appendChild(name);
+          row.appendChild(sc);
+          row.appendChild(cb);
+          vsEl.vsHudRows.appendChild(row);
+        });
       }
       function vsWriteMine(force) {
         if (!VS || VS.writeBusy) return;
@@ -20550,7 +20913,11 @@
         fields[prefix + "Combo"] = combo;
         fields[prefix + "MaxCombo"] = maxCombo;
         fields[prefix + "Seen"] = now;
-        if (VS.resultSent) fields[prefix + "Done"] = true;
+        if (VS.resultSent) {
+          fields[prefix + "Done"] = true;
+          fields[prefix + "Rank"] =
+            rankForScore(score, VS.room.song, VS.room.diff).rank;
+        }
         VS.writeBusy = true;
         VS.lastWriteAt = now;
         VS.lastSentScore = score;
@@ -20561,52 +20928,116 @@
           if (VS) VS.writeBusy = false;
         });
       }
+      function vsRenderResultRows() {
+        var entries = vsStandings();
+        vsEl.vsResultRows.innerHTML = "";
+        entries.forEach(function (e) {
+          var row = document.createElement("div");
+          row.className = "vs-result-row" + (e.me ? " me" : "") +
+            (e.gone ? " gone" : "");
+          var place = document.createElement("span");
+          place.className = "vs-result-rank";
+          place.textContent = e.place + "位";
+          var name = document.createElement("span");
+          name.className = "vs-name";
+          name.textContent = e.name;
+          var meta = document.createElement("span");
+          meta.className = "vs-result-meta";
+          meta.textContent = e.gone ? "切断"
+            : (e.done ? e.rank + " · " : "") + e.maxCombo + " COMBO";
+          var sc = document.createElement("span");
+          sc.className = "vs-result-score";
+          sc.textContent = vsFmt(e.score);
+          row.appendChild(place);
+          row.appendChild(name);
+          row.appendChild(meta);
+          row.appendChild(sc);
+          vsEl.vsResultRows.appendChild(row);
+        });
+        return entries;
+      }
       function vsShowResultPanel() {
-        var opp = vsOtherPrefix();
         vsEl.vsResultPanel.hidden = false;
         vsEl.vsVerdict.textContent = "勝敗判定中…";
         vsEl.vsVerdict.className = "";
-        vsEl.vsMyName.textContent = VS.room[vsPrefix() + "Name"] || "";
-        vsEl.vsOppName.textContent = VS.room[opp + "Name"] || "";
-        vsEl.vsMyScore.textContent = vsFmt(score);
-        vsEl.vsOppScore.textContent = vsFmt(VS.room[opp + "Score"]);
-        vsEl.vsResultNote.textContent = "相手の終了を待っています…";
+        vsRenderResultRows();
+        vsEl.vsResultNote.textContent = "全員の終了を待っています…";
         document.getElementById("retryBtn").hidden = true;
         document.getElementById("toSelectBtn").hidden = true;
       }
+      /* Fresh versus titles announce themselves in the result
+         screen's 称号 GET note, merged with any the run itself
+         just earned, and flag NEW in the title picker. */
+      function vsAnnounceTitles(names) {
+        if (!names.length) return;
+        names.forEach(function (name) {
+          if (resultNewTitleNames.indexOf(name) < 0) {
+            resultNewTitleNames.push(name);
+          }
+        });
+        var note = document.getElementById("titleGetNote");
+        document.getElementById("titleGetList").textContent =
+          resultNewTitleNames.map(function (name) {
+            return "『" + name + "』";
+          }).join(" ");
+        note.hidden = false;
+        note.style.animation = "none";
+        void note.offsetWidth;
+        note.style.animation = "";
+      }
       function vsVerdict() {
         if (!VS || VS.verdictDone) return;
-        var opp = vsOtherPrefix();
-        var oppDone = !!VS.room[opp + "Done"];
-        var oppSeen = Number(VS.room[opp + "Seen"]) || 0;
-        var oppStale = oppSeen > 0 && Date.now() - oppSeen > 10000;
+        var entries = vsRenderResultRows();
+        var rivals = entries.filter(function (e) { return !e.me; });
+        var settled = rivals.every(function (e) {
+          return e.done || e.gone;
+        });
         var waited = Date.now() - VS.resultAt;
-        vsEl.vsOppScore.textContent = vsFmt(VS.room[opp + "Score"]);
-        if (!oppDone && !oppStale && waited < 90000) return;
+        if (!settled && waited < 90000) return;
         VS.verdictDone = true;
-        var oppScore = Number(VS.room[opp + "Score"]) || 0;
-        var word, cls;
-        if (!oppDone && oppStale) { word = "WIN"; cls = "win"; }
-        else if (score > oppScore) { word = "WIN"; cls = "win"; }
-        else if (score < oppScore) { word = "LOSS"; cls = "lose"; }
-        else { word = "DRAW"; cls = "draw"; }
-        vsEl.vsVerdict.textContent = word;
-        vsEl.vsVerdict.className = cls;
-        vsEl.vsResultNote.textContent = !oppDone && oppStale
-          ? "相手が切断しました" : "";
+        var topRival = rivals.reduce(function (m, e) {
+          return Math.max(m, e.score);
+        }, 0);
+        var outcome = score > topRival ? "win"
+          : score === topRival ? "draw" : "loss";
+        var me = entries.filter(function (e) { return e.me; })[0];
+        vsEl.vsVerdict.textContent =
+          outcome === "win" ? "WIN"
+          : outcome === "draw" ? "DRAW" : "LOSS";
+        vsEl.vsVerdict.className =
+          outcome === "win" ? "win"
+          : outcome === "draw" ? "draw" : "lose";
+        var anyGone = rivals.some(function (e) {
+          return e.gone && !e.done;
+        });
+        vsEl.vsResultNote.textContent =
+          entries.length + "人中" + (me ? me.place : entries.length) +
+          "位" + (anyGone ? "（相手が切断しました）" : "");
+        if (!VS.titlesRecorded && !devAssistedRun) {
+          VS.titlesRecorded = true;
+          var myBest = vsRankValue(me ? me.bestRank : "");
+          vsAnnounceTitles(recordVersusResult({
+            outcome: outcome,
+            closeWin: outcome === "win" && topRival > 0 &&
+              score - topRival <= score * 0.01,
+            giantKilling: outcome === "win" && rivals.some(function (e) {
+              return vsRankValue(e.bestRank) > myBest;
+            }),
+            comeback: outcome === "win" && VS.wasBehind
+          }));
+        }
       }
       function vsOnRoom(room) {
         if (!VS) return;
         VS.errors = 0;
         VS.room = Object.assign(vsRoomDefaults(), room);
         var r = VS.room;
-        var opp = vsOtherPrefix();
         /* Host closed the room under us. */
-        if (VS.role === "guest" && (r.phase === "closed" || !r.hostId)) {
-          if (VS.phase === "playing" || VS.phase === "result") {
-            VS.oppGone = true;
-            if (VS.phase === "playing") vsUpdateHud();
-            else vsVerdict();
+        if (!vsIsHost() && (r.phase === "closed" || !r.hostId)) {
+          if (VS.phase === "playing") {
+            vsUpdateHud();
+          } else if (VS.phase === "result") {
+            vsVerdict();
           } else {
             vsEndSession("ホストが退出しました", true);
           }
@@ -20616,36 +21047,43 @@
           vsRenderLobby();
           vsSyncSelection();
           if (r.phase === "countdown" && r.startAt > 0 &&
-              r.hostReady && r.guestReady &&
-              r.startAt > Date.now() - 15000) {
+              vsAllReady(r) && r.startAt > Date.now() - 15000) {
             vsScheduleStart();
-          } else if (VS.phase === "starting" && r.phase === "lobby") {
+          } else if (VS.phase === "starting" &&
+              (r.phase === "lobby" || vsPresent(r).length < 2)) {
+            /* Start called off (a rival left, or the host
+               reopened the lobby): back to readying up. */
             clearTimeout(VS.startTimer);
             VS.phase = "lobby";
             VS.startedRound = 0;
+            VS.startSentRound = 0;
+            if (vsIsHost() && r.phase === "countdown") {
+              var reopen = { phase: "lobby", startAt: 0,
+                hostReady: false, hostSeen: Date.now() };
+              Object.assign(VS.room, reopen);
+              vsPatch(reopen).catch(function () {});
+            }
+            vsRenderLobby();
           }
           if (VS.phase === "lobby") {
-            if (!r[opp + "Id"]) {
-              vsStatus(VS.role === "host"
-                ? "相手を待っています。コードを伝えてね"
-                : "ホストの再戦待ち…");
-            } else if (r.phase === "lobby") {
-              vsStatus("相手が入室しました。両方「準備OK！」で開始");
-            }
-            /* Host stamps the shared start once both are ready. */
-            if (VS.role === "host" && r.phase === "lobby" &&
-                r.hostReady && r.guestReady && r.guestId &&
+            if (r.phase === "lobby") vsStatus(vsLobbyStatusText());
+            /* Host stamps the shared start once everyone
+               present is ready. */
+            if (vsIsHost() && r.phase === "lobby" && vsAllReady(r) &&
                 VS.startSentRound !== r.round) {
               VS.startSentRound = r.round;
               var fields = {
                 phase: "countdown",
                 startAt: Date.now() + 7000,
-                hostScore: 0, guestScore: 0,
-                hostCombo: 0, guestCombo: 0,
-                hostMaxCombo: 0, guestMaxCombo: 0,
-                hostDone: false, guestDone: false,
                 hostSeen: Date.now()
               };
+              VS_PREFIXES.forEach(function (p) {
+                fields[p + "Score"] = 0;
+                fields[p + "Combo"] = 0;
+                fields[p + "MaxCombo"] = 0;
+                fields[p + "Done"] = false;
+                fields[p + "Rank"] = "";
+              });
               Object.assign(VS.room, fields);
               vsPatch(fields).then(function (res) {
                 if (VS && (!res || !res.ok)) VS.startSentRound = 0;
@@ -20662,13 +21100,11 @@
             seen[vsPrefix() + "Seen"] = Date.now();
             vsPatch(seen).catch(function () {});
           }
-        } else if (VS.phase === "playing" || VS.phase === "result") {
-          var oppSeen = Number(r[opp + "Seen"]) || 0;
-          VS.oppGone = !r[opp + "Id"] ||
-            (oppSeen > 0 && Date.now() - oppSeen > 10000 &&
-             !r[opp + "Done"]);
-          if (VS.phase === "playing") vsUpdateHud();
-          if (VS.phase === "result") vsVerdict();
+        } else if (VS.phase === "playing") {
+          vsEl.vsHudNote.textContent = "";
+          vsUpdateHud();
+        } else if (VS.phase === "result") {
+          vsVerdict();
         }
       }
       function vsPollLoop() {
@@ -20731,9 +21167,8 @@
             if (VS.phase === "lobby" || VS.phase === "starting") {
               vsStatus(vsErrorText(err), true);
             } else if (VS.phase === "playing" && VS.errors >= 3) {
-              vsEl.vsHudLeadWord.textContent =
+              vsEl.vsHudNote.textContent =
                 "相手と通信できていません（そのまま続行）";
-              vsEl.vsHudLeadDiff.textContent = "";
             }
           }).then(function () {
             if (VS !== session) return;
@@ -20753,29 +21188,37 @@
         fields[prefix + "Score"] = 0;
         fields[prefix + "Combo"] = 0;
         fields[prefix + "MaxCombo"] = 0;
+        fields[prefix + "Rank"] = "";
         fields[prefix + "Seen"] = Date.now();
-        if (VS.role === "host") {
+        if (vsIsHost()) {
+          /* Reopen the lobby for everyone: stale ready/done
+             flags from the last battle must not start the next
+             one. Scores stay until each player rematches, so
+             result panels still being read keep their rows. */
           fields.phase = "lobby";
           fields.startAt = 0;
           fields.round = (Number(VS.room.round) || 1) + 1;
-          fields.guestReady = false;
-          fields.guestDone = false;
+          VS_PREFIXES.forEach(function (p) {
+            fields[p + "Ready"] = false;
+            fields[p + "Done"] = false;
+          });
         }
         Object.assign(VS.room, fields);
         VS.phase = "lobby";
+        VS.players = [];
         VS.resultSent = false;
         VS.verdictDone = false;
+        VS.titlesRecorded = false;
+        VS.wasBehind = false;
         VS.startedRound = 0;
-        VS.oppGone = false;
+        VS.startSentRound = 0;
         vsEl.vsResultPanel.hidden = true;
         document.getElementById("retryBtn").hidden = false;
         document.getElementById("toSelectBtn").hidden = false;
         state = "title";
         showScreen("versus");
         vsShowLobby();
-        vsStatus(VS.role === "host"
-          ? "相手が入室しました。両方「準備OK！」で開始"
-          : "ホストの再戦待ち…");
+        vsStatus(vsLobbyStatusText());
         vsPatch(fields).catch(function () {});
       }
 
@@ -20791,7 +21234,7 @@
         vsEl.vsCreateBtn.disabled = true;
         vsEl.vsJoinBtn.disabled = true;
         vsStatus("部屋を作っています…");
-        vsCreateRoom(0).catch(function (err) {
+        vsCreateRoom(0, false).catch(function (err) {
           vsStatus(vsErrorText(err), true);
           vsShowEntry();
         });
@@ -20807,7 +21250,7 @@
         vsEl.vsCreateBtn.disabled = true;
         vsEl.vsJoinBtn.disabled = true;
         vsStatus("入室しています…");
-        vsJoinRoom(code);
+        vsJoinRoom(code, 0);
       }
       vsEl.vsJoinBtn.addEventListener("click", vsJoinFromInput);
       vsEl.vsCodeInput.addEventListener("keydown", function (e) {
@@ -20840,9 +21283,13 @@
           session: function () {
             return VS ? {
               code: VS.code, role: VS.role, phase: VS.phase,
+              legacy: VS.legacy, players: VS.players.slice(),
+              wasBehind: VS.wasBehind,
               room: Object.assign({}, VS.room),
               verdict: vsEl.vsVerdict.textContent,
-              hudHidden: vsEl.versusHud.hidden
+              hudHidden: vsEl.versusHud.hidden,
+              hudRows: vsEl.vsHudRows.children.length,
+              resultRows: vsEl.vsResultRows.children.length
             } : null;
           },
           create: function () { vsEl.vsCreateBtn.click(); },
@@ -20851,7 +21298,9 @@
             vsJoinFromInput();
           },
           ready: vsToggleReady,
-          leave: function () { vsLeaveRoom(false); }
+          leave: function () { vsLeaveRoom(false); },
+          recordResult: recordVersusResult,
+          roomDefaults: vsRoomDefaults
         };
       }
     </script>
@@ -20943,9 +21392,9 @@
           "メインメニュー": "Main menu",
           "楽曲選択へ": "SONG SELECT",
           "対戦": "VERSUS",
-          "オンライン2人対戦": "ONLINE 2P BATTLE",
+          "オンライン最大4人対戦": "ONLINE BATTLE · UP TO 4P",
           "離れた相手と同時にスタートして、スコアで対戦！": "Start at the same time as a faraway rival and battle on score!",
-          "部屋を作って6桁コードを伝えるか、コードを入れて入室してね。": "Create a room and share the 6-digit code, or enter a code to join.",
+          "部屋を作って6桁コードを伝えるか、コードを入れて入室してね。最大4人まで！": "Create a room and share the 6-digit code, or enter a code to join. Up to 4 players!",
           "名前": "NAME",
           "対戦で表示する名前（12文字まで）": "Name shown in versus (up to 12 characters)",
           "部屋を作る": "CREATE ROOM",
@@ -20974,7 +21423,9 @@
           "勝ち！": "YOU WIN!",
           "負け…": "YOU LOSE…",
           "引き分け": "DRAW",
-          "相手の終了を待っています…": "Waiting for your rival to finish…",
+          "全員の終了を待っています…": "Waiting for everyone to finish…",
+          "空き": "OPEN",
+          "切断": "LEFT",
           "相手が切断しました": "Your rival disconnected",
           "相手を待っています。コードを伝えてね": "Waiting for your rival — share the code!",
           "相手が入室しました。両方「準備OK！」で開始": "Your rival joined! Both press READY! to start",
@@ -20988,6 +21439,8 @@
           "そのコードの部屋が見つかりません": "No room with that code",
           "その部屋は対戦中です": "That room is already battling",
           "その部屋は満員です（2人まで）": "That room is full (2 players max)",
+          "その部屋は満員です（4人まで）": "That room is full (4 players max)",
+          "その部屋は満員です": "That room is full",
           "通信エラー。電波のいいところで試してね": "Connection error — try again with a better signal",
           "対戦のサーバー設定がまだ有効になっていません": "Versus server setup is not enabled yet",
           "相手と通信できていません（そのまま続行）": "Lost contact with your rival (keep playing)",
@@ -21274,6 +21727,18 @@
           "キルミーを100回使用": "Use Kill Me 100 times",
           "ギターを100回使用": "Use Guitar 100 times",
           "ベースを100回使用": "Use Bass 100 times",
+          "通信対戦で初勝利": "Win your first online battle",
+          "通信対戦で10勝": "Win 10 online battles",
+          "通信対戦で50勝": "Win 50 online battles",
+          "通信対戦で10連勝": "Win 10 online battles in a row",
+          "自分より高ランクの記録を持つ相手に勝つ":
+            "Beat a rival whose best rank on the chart beats yours",
+          "1%以内の僅差で勝つ": "Win by a margin of 1% or less",
+          "途中負けていて最終的に勝つ":
+            "Fall behind mid-song, then win it",
+          "通信対戦100戦": "Play 100 online battles",
+          "通信対戦で10連敗": "Lose 10 online battles in a row",
+          "通信対戦で引き分ける": "Draw an online battle",
           /* Title hints */
           "まずは一曲、最後まで": "First, one song, all the way to the end",
           "当たらないタップにも、愛がある": "Even taps that hit nothing carry love",
@@ -21342,7 +21807,27 @@
           "ギターのノリに、百回乗ってみせろ":
             "Ride Guitar's groove a hundred times",
           "ベースの隣に百回立てば、照れもほどける":
-            "Stand beside Bass a hundred times, and even shyness melts away"
+            "Stand beside Bass a hundred times, and even shyness melts away",
+          "対戦の舞台で、初めての勝利を掴む":
+            "Seize your first victory on the versus stage",
+          "勝ち続ける者は、対戦に愛されている":
+            "Those who keep winning are loved by the battle",
+          "五十の勝利を積んだ先に、支配者の名がある":
+            "Fifty victories stacked up earn the ruler's name",
+          "連勝の街道を、十まで駆け抜けろ":
+            "Race the winning road all the way to ten",
+          "格上の記録を持つ相手を、打ち破ってみせろ":
+            "Bring down a rival with a higher record than yours",
+          "紙一重の差で掴む勝利は、格別だ":
+            "A victory seized by a hair is something special",
+          "負けていたところから、最後にひっくり返す":
+            "Turn it around at the end, from behind",
+          "百の対戦を重ねた者は、錬磨されている":
+            "A hundred battles temper the one who fought them",
+          "負け続けても挑み続ける者に、不屈の名を":
+            "For the one who keeps challenging through the losses",
+          "互角の相手と、譲らぬ一戦を":
+            "One unyielding battle against an equal"
         };
         function T(s) {
           return Object.prototype.hasOwnProperty.call(EXACT, s) ? EXACT[s] : s;
@@ -21458,7 +21943,20 @@
           [/^(\d+)回！$/, function (m, n) { return n + " HITS!"; }],
           [/^ボーナス \+(.+)$/, function (m, a) { return "BONUS +" + a; }],
           [/^CHARACTER ・ (.+)$/,
-            function (m, a) { return "CHARACTER · " + T(a); }]
+            function (m, a) { return "CHARACTER · " + T(a); }],
+          [/^現在(\d+)人。全員そろったら「準備OK！」で開始（2人からOK）$/,
+            function (m, n) {
+              return n + " in the room. When everyone's here, " +
+                "press READY! to start (2+ players)";
+            }],
+          [/^(\d+)人中(\d+)位（相手が切断しました）$/,
+            function (m, n, place) {
+              return "#" + place + " of " + n +
+                " (a rival disconnected)";
+            }],
+          [/^(\d+)人中(\d+)位$/,
+            function (m, n, place) { return "#" + place + " of " + n; }],
+          [/^(\d+)位$/, function (m, n) { return "#" + n; }]
         ];
         function translateString(s) {
           var core = s.trim();

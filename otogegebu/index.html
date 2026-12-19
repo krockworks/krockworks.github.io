@@ -7385,7 +7385,24 @@
           test: function (c) {
             return c.total > 0 && c.maxCombo === 0 &&
               c.counts.MISS >= c.total;
-          } }
+          } },
+        /* The regulars: a hundred finished runs danced by
+           the same character. Per-character plays are counted
+           run by run from when these titles arrived (earlier
+           runs never recorded who danced them, so everyone
+           starts at 0). */
+        { id: "chuunibyou", name: "厨二病",
+          hint: "キルミーと百の夜を越えた者に、闇の力が宿る",
+          cond: "キルミーを100回使用",
+          test: function (c) { return c.stats.charPlays.killme >= 100; } },
+        { id: "ochoushimono", name: "お調子者",
+          hint: "ギターのノリに、百回乗ってみせろ",
+          cond: "ギターを100回使用",
+          test: function (c) { return c.stats.charPlays.guitar >= 100; } },
+        { id: "tereyasan", name: "照れ屋さん",
+          hint: "ベースの隣に百回立てば、照れもほどける",
+          cond: "ベースを100回使用",
+          test: function (c) { return c.stats.charPlays.bass >= 100; } }
       ];
       function titleById(id) {
         for (var i = 0; i < TITLES.length; i++) {
@@ -7401,7 +7418,8 @@
             hardFcSongs: {}, hardClearedSongs: {}, sSongs: {},
             hellFcSongs: {}, hellClearedSongs: {},
             zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0,
-            totalGreat: 0, totalPerfect: 0, totalDonmai: 0 },
+            totalGreat: 0, totalPerfect: 0, totalDonmai: 0,
+            charPlays: { killme: 0, guitar: 0, bass: 0 } },
           onlineTitles: {}
         };
         try {
@@ -7428,6 +7446,14 @@
                 .forEach(function (k) {
                   if (saved.stats[k]) data.stats[k] = saved.stats[k];
                 });
+              if (saved.stats.charPlays) {
+                ["killme", "guitar", "bass"].forEach(function (k) {
+                  if (typeof saved.stats.charPlays[k] === "number") {
+                    data.stats.charPlays[k] =
+                      Math.floor(saved.stats.charPlays[k]);
+                  }
+                });
+              }
             }
           }
         } catch (e) {}
@@ -7673,6 +7699,9 @@
         }
         if (ctx.cymbalTotal >= 4 && ctx.cymbalHit >= ctx.cymbalTotal) {
           stats.cymbalPerfects++;
+        }
+        if (ctx.char && stats.charPlays[ctx.char] !== undefined) {
+          stats.charPlays[ctx.char]++;
         }
         ctx.stats = stats;
         var fresh = [];
@@ -13374,6 +13403,7 @@
         var ownedNow = loadCollection();
         if (!devAssistedRun) evaluateTitles({
           song: songId, diff: difficulty, rank: rank, acc: acc,
+          char: selectedCharacter(),
           full: counts.MISS === 0, maxCombo: maxCombo,
           counts: counts, total: total, emptyTaps: runEmptyTaps,
           mash: mashCount, accents: accents,
@@ -21241,6 +21271,9 @@
             "500 so-close finishes (rank D) in total",
           "全てミスで最大コンボ0のまま1曲完走":
             "Finish a song missing everything, max combo 0",
+          "キルミーを100回使用": "Use Kill Me 100 times",
+          "ギターを100回使用": "Use Guitar 100 times",
+          "ベースを100回使用": "Use Bass 100 times",
           /* Title hints */
           "まずは一曲、最後まで": "First, one song, all the way to the end",
           "当たらないタップにも、愛がある": "Even taps that hit nothing carry love",
@@ -21303,7 +21336,13 @@
           "500回負けても、ステージを降りない。それが負け犬の矜持":
             "Lose 500 times and still never leave the stage. That is the loser's pride",
           "何も取らず、何も掴まず。零の境地を知る者だけが、その名を名乗れる":
-            "Take nothing, grasp nothing. Only one who knows the realm of zero may bear that name"
+            "Take nothing, grasp nothing. Only one who knows the realm of zero may bear that name",
+          "キルミーと百の夜を越えた者に、闇の力が宿る":
+            "Cross a hundred nights with Kill Me, and the power of darkness is yours",
+          "ギターのノリに、百回乗ってみせろ":
+            "Ride Guitar's groove a hundred times",
+          "ベースの隣に百回立てば、照れもほどける":
+            "Stand beside Bass a hundred times, and even shyness melts away"
         };
         function T(s) {
           return Object.prototype.hasOwnProperty.call(EXACT, s) ? EXACT[s] : s;

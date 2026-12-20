@@ -2043,6 +2043,11 @@
       }
       .vs-item-note[hidden] { display: none; }
       .pick-row.vs-items { grid-template-columns: 1fr 1fr; }
+      .pick-row.vs-modes { grid-template-columns: 1fr 1fr; }
+      .pick-row.vs-modes .pick-name { font-size: 13px; }
+      #vsCodeMode[hidden], #vsMatchMode[hidden] { display: none; }
+      #vsCodeBig.matching { font-family: inherit; font-size: 27px;
+        letter-spacing: 0.1em; text-indent: 0.1em; }
       .vs-note { text-align: center; margin: 0; font-size: 13px; font-weight: 700;
         line-height: 1.7; color: var(--pink-soft); }
       .vs-field-label { font-size: 11px; font-weight: 900; letter-spacing: 0.3em; color: var(--pink); }
@@ -5209,7 +5214,7 @@
             <h2 class="screen-title">対戦</h2>
           </div>
           <div class="title-body">
-            <p class="vs-note">離れた相手と同時にスタートして、スコアで対戦！<br />部屋を作って6桁コードを伝えるか、コードを入れて入室してね。最大4人まで！</p>
+            <p class="vs-note">離れた相手と同時にスタートして、スコアで対戦！<br />「コードで対戦」か「オンライン対戦（マッチング）」を選んでね。最大4人まで！</p>
             <div id="vsEntry">
               <div class="picker">
                 <span class="vs-field-label">名前</span>
@@ -5217,15 +5222,27 @@
                        autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="対戦で表示する名前（12文字まで）" />
               </div>
               <div class="spacer"></div>
-              <button id="vsCreateBtn" class="start-btn" type="button">部屋を作る</button>
-              <p class="vs-or">または</p>
-              <input id="vsCodeInput" class="vs-input" type="text" inputmode="numeric" pattern="[0-9]*"
-                     placeholder="6桁コード" autocomplete="off" enterkeyhint="go" aria-label="部屋コード（6桁）" />
+              <div class="pick-row vs-modes" role="group" aria-label="対戦方式">
+                <button class="pick-btn selected" type="button" data-vs-mode="code" aria-pressed="true"><span class="pick-name">コードで対戦</span></button>
+                <button class="pick-btn" type="button" data-vs-mode="match" aria-pressed="false"><span class="pick-name">オンライン対戦（マッチング）</span></button>
+              </div>
               <div class="spacer"></div>
-              <button id="vsJoinBtn" class="ghost-btn" type="button">コードで入る</button>
+              <div id="vsCodeMode">
+                <button id="vsCreateBtn" class="start-btn" type="button">部屋を作る</button>
+                <p class="vs-or">または</p>
+                <input id="vsCodeInput" class="vs-input" type="text" inputmode="numeric" pattern="[0-9]*"
+                       placeholder="6桁コード" autocomplete="off" enterkeyhint="go" aria-label="部屋コード（6桁）" />
+                <div class="spacer"></div>
+                <button id="vsJoinBtn" class="ghost-btn" type="button">コードで入る</button>
+              </div>
+              <div id="vsMatchMode" hidden>
+                <p class="vs-note">待っている人がいたらその部屋へ、誰もいなければ待機部屋を作って相手を待つよ。曲・難易度・アイテム妨害はホストが決めるよ。</p>
+                <div class="spacer"></div>
+                <button id="vsMatchBtn" class="start-btn" type="button">マッチング開始</button>
+              </div>
             </div>
             <div id="vsLobby" hidden>
-              <p class="vs-code-label">部屋コード</p>
+              <p class="vs-code-label" id="vsCodeLabel">部屋コード</p>
               <div id="vsCodeBig">------</div>
               <div class="vs-players" id="vsPlayers"></div>
               <div class="picker">
@@ -5259,7 +5276,7 @@
                   <button class="pick-btn selected" type="button" data-vs-items="0" aria-pressed="true"><span class="pick-name">OFF</span></button>
                   <button class="pick-btn" type="button" data-vs-items="1" aria-pressed="false"><span class="pick-name">ON</span></button>
                 </div>
-                <p class="vs-item-note" id="vsItemNote" hidden>コンボ25でアイテムが自動発動して相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化。負けてるほど早く・強く出て、最後30秒はさらに倍率アップ＋負けてる方は必要コンボ半分。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
+                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
               </div>
               <div class="picker">
                 <div class="picker-label-row">
@@ -9659,19 +9676,28 @@
       var vsFx = { type: "", start: 0, until: 0, tier: 0,
         power: 1, late: false };
       var vsFxApproachMul = 1, vsFxRingMul = 1, vsFxDark = 0;
-      var vsFxShakeAmp = 0, vsFxMirror = false;
+      var vsFxShakeAmp = 0, vsFxMirror = false, vsFxNoteMul = 1;
       var vsSkulls = []; // {time, frac, done} fake notes to dodge
+      /* Treasure-chest notes on my own screen (item battle):
+         tap one to gain an item and fire it at every rival.
+         Kept apart from vsFxClear -- receiving a hindrance
+         must not take my chest away. */
+      var vsChests = []; // {time, frac, done, doneAt}
+      var vsBursts = []; // {time, frac, done} extra rapid taps
       /* Item-battle runs never register a high score (local or
          online): the hindrances make the score incomparable.
          Set at every startGame from the live versus session, so
          solo and item-OFF versus runs register as before. */
       var vsItemRunNoRecord = false;
+      /* Appended, never reordered: the index rides in the
+         room id tail as one digit (vsMakeId / vsIdParts). */
       var VS_ITEM_TYPES = ["speed", "shake", "ring", "dark",
-        "mirror", "skull", "swipe"];
+        "mirror", "skull", "swipe", "shrink", "burst"];
       var VS_ITEM_NAMES = { speed: "スピードアップ",
         shake: "画面ゆれ", ring: "リング縮小", dark: "レーン暗転",
         mirror: "ノーツ入れ替え", skull: "ドクロノーツ",
-        swipe: "スワイプ化" };
+        swipe: "スワイプ化", shrink: "ノーツ小型化",
+        burst: "連打ノーツ追加" };
       function vsFxFlipInputs() {
         /* Mirror toggled mid-hold: every live finger's logical
            position flips with the picture, so a held tube stays
@@ -9723,8 +9749,9 @@
       function vsFxClear() {
         vsFx.type = ""; vsFx.until = 0;
         vsFxApproachMul = 1; vsFxRingMul = 1; vsFxDark = 0;
-        vsFxShakeAmp = 0;
+        vsFxShakeAmp = 0; vsFxNoteMul = 1;
         vsSkulls = [];
+        vsBursts = [];
         vsFxSetMirror(false);
         if (typeof canvas !== "undefined" && canvas &&
             canvas.style.transform) canvas.style.transform = "";
@@ -9771,16 +9798,98 @@
         return placed.length
           ? placed[placed.length - 1].time - t0 + 0.6 : 0;
       }
+      function vsSpawnBursts(tier, late) {
+        /* 連打ノーツ追加: a short run of extra tap notes on one
+           side, mixed into the receiver's chart. Tap each for
+           GOOD points and +1 combo; let one pass and the combo
+           breaks. Placement keeps clear of real notes (either
+           side), hold tubes, the mash section and my chest, so
+           every burst note is honestly tappable. */
+        var count = 4 + tier + (late ? 1 : 0);
+        var gap = Math.max(0.25, 0.34 - tier * 0.03 - (late ? 0.03 : 0));
+        var t0 = songTime();
+        for (var tryN = 0; tryN < 24; tryN++) {
+          var start = t0 + 1.2 + tryN * 0.29 + Math.random() * 0.2;
+          var end = start + gap * (count - 1);
+          if (end > SONG_LENGTH - 2) break;
+          if (mashDef && end > mashDef.from - 0.4 &&
+              start < mashDef.to + 0.4) continue;
+          var lane = Math.floor(Math.random() * laneStage);
+          var frac = (lane + 0.5) / laneStage;
+          var clash = false;
+          for (var i = 0; i < count && !clash; i++) {
+            var cand = start + i * gap;
+            for (var j = 0; j < notes.length; j++) {
+              if (notes[j].time - cand > 0.2 &&
+                  !(notes[j].kind === "hold" && notes[j].end > cand)) {
+                if (notes[j].time - cand > 0.2) break;
+              }
+              if (Math.abs(notes[j].time - cand) < 0.2) { clash = true; break; }
+              if (notes[j].kind === "hold" &&
+                  notes[j].time - 0.1 < cand &&
+                  cand < notes[j].end + 0.1) { clash = true; break; }
+            }
+            if (!clash && vsChests.some(function (c) {
+              return !c.done && Math.abs(c.time - cand) < 0.32 &&
+                (c.frac < 0.5) === (frac < 0.5);
+            })) clash = true;
+          }
+          if (clash) continue;
+          vsBursts = [];
+          for (var k = 0; k < count; k++) {
+            vsBursts.push({ time: start + k * gap, frac: frac,
+              done: false });
+          }
+          return end - t0 + 0.6;
+        }
+        return 0;
+      }
+      /* A burst note let past breaks the combo (once per run:
+         the rest of the run is forgiven, so one slip cannot
+         chain-break a combo that is already gone). */
+      function vsBurstTick(t) {
+        if (!vsBursts.length || state !== "playing") return;
+        for (var i = vsBursts.length - 1; i >= 0; i--) {
+          var b = vsBursts[i];
+          if (b.done) {
+            if (t - b.time > 0.55) vsBursts.splice(i, 1);
+            continue;
+          }
+          if (t - b.time <= 0.24) continue;
+          vsBursts.forEach(function (x) { x.done = true; });
+          combo = 0;
+          lastMissAt = performance.now();
+          stopCrowdCheer(0.28, "miss");
+          showJudgment("MISS");
+          updateHud();
+          syncTroupe(false);
+          syncLanes();
+          syncHype();
+          if (typeof vsItemBannerText === "function") {
+            vsItemBannerText("連打ノーツを逃した！コンボ切れ",
+              vsFx.tier >= 2);
+          }
+          if (typeof vsItemSound === "function") {
+            vsItemSound("skull", vsFx.tier);
+          }
+          return;
+        }
+      }
       /* Apply a received item; returns its seconds on screen. */
       function vsFxApply(type, tier, late) {
         tier = Math.max(0, Math.min(2, tier | 0));
         var power = [1, 1.3, 1.6][tier] * (late ? 1.35 : 1);
         var base = { speed: 4, shake: 3.5, ring: 4, dark: 4,
-          mirror: 5, skull: 0, swipe: 5 }[type] || 4;
+          mirror: 5, skull: 0, swipe: 5, shrink: 4.5,
+          burst: 0 }[type] || 4;
         var dur = Math.min(8.5, base * power);
         vsFxClear();
         if (type === "skull") {
           dur = vsSpawnSkulls(tier, late);
+          if (!dur) return 0;
+        }
+        if (type === "burst") {
+          dur = vsSpawnBursts(tier, late);
           if (!dur) return 0;
         }
         var now = performance.now();
@@ -9807,6 +9916,10 @@
           ? Math.min(0.93, 0.72 * power * env) : 0;
         vsFxShakeAmp = vsFx.type === "shake"
           ? Math.min(10, (reducedMotion ? 2 : 5) * power * env) : 0;
+        /* ノーツ小型化: every note drawn smaller (taps, slides,
+           hold tubes, skulls); rings and judgment stay put. */
+        vsFxNoteMul = vsFx.type === "shrink"
+          ? Math.max(0.38, 1 - 0.42 * power * env) : 1;
       }
       function vsFxActive() {
         return !!vsFx.type && performance.now() < vsFx.until;
@@ -13278,6 +13391,7 @@
         devMashNextAt = 0;
         score = 0; combo = 0; maxCombo = 0; finished = false;
         vsFxClear();
+        vsChests = [];
         counts = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
         effects = []; particles = []; specialFx = [];
         slideIntent = null; slideLanding = null;
@@ -16862,7 +16976,6 @@
         syncLanes();
         syncHype();
         if (j !== "MISS" && !devSettling) {
-          vsItemOnCombo(combo);
           if (combo >= CHART.length) { fullFlashAt = performance.now(); showComboBurst(combo, true); }
           else if (COMBO_MILESTONES.indexOf(combo) >= 0 || isLaneUpCombo(combo)) showComboBurst(combo, false);
           /* Every 15 combo Kill Me cheers the next line in
@@ -17142,6 +17255,46 @@
           if (n.time - t > WIN.GOOD + 0.5) break;
         }
         if (!best) {
+          /* Treasure chest: tapping it gains an item and fires
+             it at the rivals (vsChestTap). Checked before the
+             skulls, so a chest overlapping a skull still pays
+             out instead of punishing the tap. A real note in
+             the same press wins above, and chest placement
+             keeps clear of same-side real notes. */
+          if (vsChests.length) {
+            var chestFrac = frac !== undefined ? frac
+              : (interp[laneStage] + 0.5) / laneStage;
+            for (var chi = 0; chi < vsChests.length; chi++) {
+              var chest = vsChests[chi];
+              if (chest.done || Math.abs(chest.time - t) > 0.28) continue;
+              if (Math.abs(chest.frac - chestFrac) > 0.5 / laneStage) continue;
+              if (typeof vsChestTap === "function" &&
+                  vsChestTap(chest)) return chest;
+            }
+          }
+          /* Burst note: an extra tap the rival added. Landing
+             it pays GOOD points and +1 combo; letting it pass
+             breaks the combo (vsBurstTick). */
+          if (vsBursts.length) {
+            var burstFrac = frac !== undefined ? frac
+              : (interp[laneStage] + 0.5) / laneStage;
+            for (var bui = 0; bui < vsBursts.length; bui++) {
+              var bu = vsBursts[bui];
+              if (bu.done || Math.abs(bu.time - t) > 0.24) continue;
+              if (Math.abs(bu.frac - burstFrac) > 0.5 / laneStage) continue;
+              bu.done = true;
+              combo++;
+              if (combo > maxCombo) maxCombo = combo;
+              score += POINTS.GOOD * multiplierFor(combo);
+              showJudgment("GOOD");
+              updateHud();
+              syncTroupe(true);
+              syncLanes();
+              syncHype();
+              vibrateHit("GOOD");
+              return bu;
+            }
+          }
           /* Skull note: pressing it is the miss -- combo breaks
              and score drops. Letting it pass costs nothing. A
              real note in the same press always wins (above), so
@@ -18844,6 +18997,8 @@
       function draw(t, now) {
         canvasCleared = false;
         vsFxParams(now);
+        if (typeof vsChestTick === "function") vsChestTick();
+        vsBurstTick(t);
         if (vsFxShakeAmp > 0.1) {
           canvas.style.transform = "translate(" +
             (Math.sin(now / 31) * vsFxShakeAmp).toFixed(1) + "px," +
@@ -19351,7 +19506,7 @@
           pt.x = centerX + frac * playW * scale;
           pt.y = Math.max(horizonY - 6, Math.min(H - 30, pr.y));
           pt.scale = scale;
-          pt.width = noteWidthFor(stage) * scale;
+          pt.width = noteWidthFor(stage) * scale * vsFxNoteMul;
           pt.time = nodeTime; pt.frac = frac; pt.stage = stage;
           return pt;
         }
@@ -19518,8 +19673,8 @@
              start. It leaves with the tube once held. */
           if (root.state === "pending" || t - root.time < 0.34) {
             var hp = tracePointAt(root.time, laneFrac(root.lane, root.stage || 2), root.stage || 2);
-            var hrx = Math.max(17, hp.width * (isLong ? 0.42 : 0.38));
-            var hry = Math.max(13, (noteH + 8) * (0.5 + 0.5 * hp.scale));
+            var hrx = Math.max(17 * vsFxNoteMul, hp.width * (isLong ? 0.42 : 0.38));
+            var hry = Math.max(13 * vsFxNoteMul, (noteH + 8) * (0.5 + 0.5 * hp.scale) * vsFxNoteMul);
             ctx.save();
             ctx.globalAlpha = tubeAlpha;
             ctx.fillStyle = broken ? CHAIN_GRAY.glow + "0.32)"
@@ -19575,8 +19730,8 @@
           var endDt = root.end - t;
           if (endDt <= APPROACH + 0.28 && endDt >= -0.4) {
             var ep = tracePointAt(root.end, endNode.frac, endNode.stage);
-            var erx = Math.max(16, ep.width * (isLong ? 0.4 : 0.36));
-            var ery = Math.max(12, (noteH + 4) * (0.5 + 0.5 * ep.scale));
+            var erx = Math.max(16 * vsFxNoteMul, ep.width * (isLong ? 0.4 : 0.36));
+            var ery = Math.max(12 * vsFxNoteMul, (noteH + 4) * (0.5 + 0.5 * ep.scale) * vsFxNoteMul);
             ctx.save();
             ctx.globalAlpha = tubeAlpha * spawnAlpha(endDt);
             ctx.strokeStyle = broken ? CHAIN_GRAY.glow + "0.4)"
@@ -19649,8 +19804,8 @@
           var sy = sp.y;
           var scx = laneXAt(n.lane, n.stage || 2, sp.scale);
           var stx = laneXAt(n.toLane, n.stage || 2, sp.scale);
-          var sNoteW = noteWidthFor(n.stage || 2) * sp.scale;
-          var sNoteH = (noteH + 8) * (0.5 + 0.5 * sp.scale);
+          var sNoteW = noteWidthFor(n.stage || 2) * sp.scale * vsFxNoteMul;
+          var sNoteH = (noteH + 8) * (0.5 + 0.5 * sp.scale) * vsFxNoteMul;
           var sign = (n.dir === "right" ? 1 : -1) * (vsFxMirror ? -1 : 1);
           var nearLine = Math.abs(sdt) <= WIN.GOOD;
           var sCol = noteColor(n);
@@ -19816,8 +19971,8 @@
           if (alpha > 0.02) drawnNoteCount++;
           var tp = projectInto(dt, noteScratch);
           var tapX = laneXAt(n.lane, n.stage || 2, tp.scale);
-          var tapW = noteWidthFor(n.stage || 2) * tp.scale;
-          var tapH = noteH * (0.5 + 0.5 * tp.scale);
+          var tapW = noteWidthFor(n.stage || 2) * tp.scale * vsFxNoteMul;
+          var tapH = noteH * (0.5 + 0.5 * tp.scale) * vsFxNoteMul;
           var converted = !isMiss && vsNoteConverted(n);
           drawCapsule(tapX, tp.y, tapW, tapH,
             converted ? SLIDE_COLOR : LANE_COLORS[n.lane], alpha, isMiss);
@@ -19913,8 +20068,8 @@
             var skp = projectInto(skdt, skullScratch);
             var skFrac = vsFxMirror ? 1 - skn.frac : skn.frac;
             var skx = centerX + (skFrac - 0.5) * playW * skp.scale;
-            var skW = noteWidthFor(laneStage) * skp.scale;
-            var skH = (noteH + 6) * (0.5 + 0.5 * skp.scale);
+            var skW = noteWidthFor(laneStage) * skp.scale * vsFxNoteMul;
+            var skH = (noteH + 6) * (0.5 + 0.5 * skp.scale) * vsFxNoteMul;
             var skAlpha = skn.done
               ? Math.max(0, 0.7 + skdt * 2.2)
               : spawnAlpha(skdt) * (skdt < 0 ? Math.max(0, 1 + skdt * 1.8) : 1);
@@ -19940,6 +20095,46 @@
             drawnNoteCount++;
           }
         }
+        /* Burst notes: orange capsules with 連打, extra taps a
+           rival added. Tap them or the combo breaks. */
+        if (vsBursts.length && !waitingForGo) {
+          var burstScratch = draw._burstPr || (draw._burstPr = {});
+          for (var bui2 = vsBursts.length - 1; bui2 >= 0; bui2--) {
+            var bun = vsBursts[bui2];
+            var budt = bun.time - t;
+            if (budt < -0.55) { vsBursts.splice(bui2, 1); continue; }
+            if (budt > APPROACH + 0.3) continue;
+            var bup = projectInto(budt, burstScratch);
+            var buFrac = vsFxMirror ? 1 - bun.frac : bun.frac;
+            var bux = centerX + (buFrac - 0.5) * playW * bup.scale;
+            var buW = noteWidthFor(laneStage) * bup.scale * vsFxNoteMul;
+            var buH = (noteH + 6) * (0.5 + 0.5 * bup.scale) * vsFxNoteMul;
+            var buAlpha = bun.done
+              ? Math.max(0, 0.7 + budt * 2.2)
+              : spawnAlpha(budt) *
+                (budt < 0 ? Math.max(0, 1 + budt * 1.8) : 1);
+            if (buAlpha <= 0.02) continue;
+            ctx.save();
+            ctx.globalAlpha = buAlpha;
+            ctx.shadowColor = "rgba(255, 122, 26, 0.95)";
+            ctx.shadowBlur = lightestQuality() ? 0 : 16 * bup.scale;
+            ctx.fillStyle = bun.done ? "#7a3a10" : "#ff7a1a";
+            ctx.strokeStyle = "#ffd0a3";
+            ctx.lineWidth = Math.max(1.6, 3 * bup.scale);
+            roundRect(bux - buW / 2, bup.y - buH / 2, buW, buH, buH / 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 " + Math.max(10, buH * 0.62) +
+              "px 'Zen Kaku Gothic New', sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("連打", bux, bup.y + 1);
+            ctx.restore();
+            drawnNoteCount++;
+          }
+        }
         /* レーン暗転: the lane room dims, notes included. */
         if (vsFxDark > 0.01) {
           if (!gradCache.vsDark) {
@@ -19954,6 +20149,76 @@
           ctx.fillStyle = gradCache.vsDark;
           ctx.fillRect(0, laneTop, W, H - laneTop);
           ctx.restore();
+        }
+        /* Treasure-chest notes: tap to gain an item and fire it
+           at the rivals. Drawn over the dark overlay and never
+           shrunk -- the chest is the comeback chance, it stays
+           easy to see and tap. */
+        if (vsChests.length && !waitingForGo) {
+          var chestScratch = draw._chestPr || (draw._chestPr = {});
+          for (var chi2 = vsChests.length - 1; chi2 >= 0; chi2--) {
+            var chn = vsChests[chi2];
+            var chdt = chn.time - t;
+            if (chdt < -0.6) { vsChests.splice(chi2, 1); continue; }
+            if (chdt > APPROACH + 0.3) continue;
+            var chp = projectInto(chdt, chestScratch);
+            var chFrac = vsFxMirror ? 1 - chn.frac : chn.frac;
+            var chx = centerX + (chFrac - 0.5) * playW * chp.scale;
+            var pop = 1;
+            var chAlpha = spawnAlpha(chdt) *
+              (chdt < 0 ? Math.max(0, 1 + chdt * 1.7) : 1);
+            if (chn.done) {
+              var doneAge = (now - (chn.doneAt || now)) / 1000;
+              pop = 1 + Math.min(0.55, doneAge * 1.6);
+              chAlpha = Math.max(0, 1 - doneAge * 2.6);
+            } else if (!reducedMotion) {
+              pop = 1 + Math.sin(now / 150) * 0.05;
+            }
+            if (chAlpha <= 0.02) continue;
+            var chW = noteWidthFor(laneStage) * chp.scale * 0.94 * pop;
+            var chH = (noteH + 18) * (0.5 + 0.5 * chp.scale) * pop;
+            var lidH = chH * 0.42;
+            ctx.save();
+            ctx.globalAlpha = chAlpha;
+            ctx.shadowColor = "rgba(255, 201, 61, 0.95)";
+            ctx.shadowBlur = lightestQuality() ? 0 : 20 * chp.scale;
+            /* body */
+            ctx.fillStyle = "#8a4b16";
+            ctx.strokeStyle = "#ffd76a";
+            ctx.lineWidth = Math.max(1.6, 3 * chp.scale);
+            roundRect(chx - chW / 2, chp.y - chH / 2 + lidH * 0.72,
+              chW, chH - lidH * 0.72, Math.min(10, chH * 0.22));
+            ctx.fill();
+            ctx.stroke();
+            /* lid */
+            ctx.fillStyle = "#b06a1e";
+            ctx.beginPath();
+            ctx.ellipse(chx, chp.y - chH / 2 + lidH * 0.78,
+              chW / 2, lidH * 0.78, 0, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            /* gold band + lock */
+            ctx.fillStyle = "#ffd76a";
+            ctx.fillRect(chx - chW * 0.07, chp.y - chH / 2,
+              chW * 0.14, chH);
+            ctx.beginPath();
+            ctx.arc(chx, chp.y + chH * 0.08,
+              Math.max(4, chH * 0.17), 0, Math.PI * 2);
+            ctx.fillStyle = "#fff3c4";
+            ctx.fill();
+            ctx.strokeStyle = "#b8860b";
+            ctx.lineWidth = Math.max(1.2, 2 * chp.scale);
+            ctx.stroke();
+            ctx.fillStyle = "#8a4b16";
+            ctx.beginPath();
+            ctx.arc(chx, chp.y + chH * 0.08,
+              Math.max(1.6, chH * 0.06), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            drawnNoteCount++;
+          }
         }
         ctx.restore();
         drawSpecialFx(now);
@@ -22163,6 +22428,7 @@
       var vsEl = {};
       ["versusHud", "vsHudRows", "vsHudNote", "vsEntry", "vsLobby",
        "vsName", "vsCodeInput", "vsCreateBtn", "vsJoinBtn", "vsCodeBig",
+       "vsCodeMode", "vsMatchMode", "vsMatchBtn", "vsCodeLabel",
        "vsPlayers", "vsPickNote", "vsReadyBtn", "vsLeaveBtn", "vsStatus",
        "vsBackBtn", "vsResultPanel", "vsVerdict", "vsResultRows",
        "vsResultNote", "vsRematchBtn", "vsExitBtn", "vsSongRow",
@@ -22458,6 +22724,7 @@
         if (!actx || actx.state !== "running") return;
         var t = actx.currentTime;
         var notesHz = kind === "fire" ? [880, 1318.5]
+          : kind === "chest" ? [1046.5, 1318.5, 1568]
           : kind === "skull" ? [196, 146.8] : [659.3, 440];
         if (tier >= 2) notesHz.push(kind === "fire" ? 1760 : 329.6);
         notesHz.forEach(function (hz, i) {
@@ -22611,7 +22878,8 @@
           songShown: null, charShown: null,
           myIdBase: "", itemsOnRound: false,
           itemSeq: 0, itemSent: 0, itemLastAt: 0, itemLastType: "",
-          itemSeen: {}, itemPending: null, itemImmuneUntil: 0
+          itemSeen: {}, itemPending: null, itemImmuneUntil: 0,
+          chestNextAt: 0, matching: false
         };
         VS.myIdBase = vsIdBase(VS.myId);
         return VS;
@@ -22620,7 +22888,12 @@
         vsEl.vsEntry.hidden = true;
         vsEl.vsLobby.hidden = false;
         vsEl.vsBackBtn.hidden = true;
-        vsEl.vsCodeBig.textContent = VS.code;
+        vsEl.vsCodeLabel.textContent = VS.matching
+          ? "オンライン対戦（マッチング）" : "部屋コード";
+        vsEl.vsCodeBig.classList.toggle("matching", !!VS.matching);
+        vsEl.vsCodeBig.textContent = VS.matching
+          ? (vsIsHost() ? "相手を待っています…" : "マッチング中…")
+          : VS.code;
         vsEl.vsPickNote.textContent = vsIsHost()
           ? "曲と難易度を選んでね" : "曲と難易度はホストが選びます";
         document.querySelectorAll(
@@ -22638,10 +22911,18 @@
         vsEl.vsBackBtn.hidden = false;
         vsEl.vsCreateBtn.disabled = false;
         vsEl.vsJoinBtn.disabled = false;
+        vsMatchSearching = 0;
+        vsEl.vsMatchBtn.disabled = false;
+        vsEl.vsMatchBtn.textContent = "マッチング開始";
+        document.querySelectorAll("[data-vs-mode]").forEach(
+          function (btn) { btn.disabled = false; });
       }
       function vsLobbyStatusText() {
         var n = vsPresent(VS.room).length;
         if (n < 2) {
+          if (VS.matching && vsIsHost()) {
+            return "相手を待っています…このまま待ってね（キャンセルは下のボタンから）";
+          }
           return vsIsHost()
             ? "相手を待っています。コードを伝えてね"
             : "ホストの再戦待ち…";
@@ -22735,6 +23016,14 @@
         });
         vsEl.vsItemNote.hidden = !itemsOn;
         vsRenderCharRow();
+        if (VS.matching) {
+          var presentN = vsPresent(r).length;
+          vsEl.vsCodeBig.textContent = presentN >= 2
+            ? "マッチング成立！"
+            : (vsIsHost() ? "相手を待っています…" : "マッチング中…");
+          vsEl.vsLeaveBtn.textContent = presentN < 2 && vsIsHost()
+            ? "マッチングをキャンセル" : "部屋を出る";
+        }
         var myReady = !!r[vsPrefix() + "Ready"];
         vsEl.vsReadyBtn.textContent = myReady
           ? "準備OKを取り消す" : "準備OK！";
@@ -22842,7 +23131,10 @@
       function vsAskLeave(toTitleAfter) {
         if (!VS) { vsLeaveRoom(toTitleAfter); return; }
         vsLeavePending = { toTitle: !!toTitleAfter };
-        vsEl.vsLeaveSub.textContent = vsIsHost()
+        vsEl.vsLeaveSub.textContent = VS.matching && vsIsHost() &&
+            vsPresent(VS.room).length < 2
+          ? "マッチングをやめて、待機部屋を閉じます。"
+          : vsIsHost()
           ? "ホストが退出すると部屋が閉じて、全員退出になります。"
           : "対戦相手との部屋から退出します。";
         vsEl.vsLeaveConfirm.classList.add("open");
@@ -22865,9 +23157,10 @@
           applySelection();
         }
       }
-      function vsCreateRoom(attempt, legacy) {
+      function vsCreateRoom(attempt, legacy, fixedCode, matching) {
         attempt = attempt || 0;
-        var code = String(Math.floor(100000 + Math.random() * 900000));
+        var code = fixedCode ||
+          String(Math.floor(100000 + Math.random() * 900000));
         var fields = vsRoomDefaults();
         fields.hostId = vsMakeId(randomDocId(), false, null);
         fields.hostName = vsMyName();
@@ -22897,56 +23190,76 @@
         return firestorePost(":commit", body).then(function (r) {
           if (r.ok) {
             vsNewSession(code, "host", fields, legacy);
+            VS.matching = !!matching;
             VS.myId = fields.hostId;
             VS.myIdBase = vsIdBase(fields.hostId);
             vsShowLobby();
             vsSyncSelection();
             vsStatus(vsLobbyStatusText());
             vsPollLoop();
-            return;
+            return true;
           }
           var status = r.json && r.json.error && r.json.error.status;
           if ((r.status === 409 || status === "ALREADY_EXISTS") &&
               attempt < 6) {
             /* Code taken: an abandoned room (2h+) may be cleared
-               and reused, otherwise just draw another code. */
+               and reused, otherwise just draw another code. A
+               fixed matching slot is also reusable when closed,
+               or when its waiting host has vanished (heartbeat
+               stale, still alone in the lobby); a live slot
+               simply reports false so matching tries the next. */
             return vsGetRoom(code).then(function (room) {
               var created = Date.parse(room.createdAt || "");
-              if (created && Date.now() - created > 2 * 3600 * 1000) {
+              var reusable = created &&
+                Date.now() - created > 2 * 3600 * 1000;
+              if (fixedCode && !reusable) {
+                var seen = Number(room.hostSeen) || 0;
+                reusable = room.phase === "closed" ||
+                  (room.phase === "lobby" &&
+                   vsPresent(room).length <= 1 &&
+                   seen > 0 && Date.now() - seen > 60000);
+              }
+              if (reusable) {
                 return vsRequest("DELETE", "/rooms/" + code)
-                  .then(function () {
-                    return vsCreateRoom(attempt + 1, legacy);
+                  .then(function (del) {
+                    if (fixedCode && (!del || !del.ok)) return false;
+                    return vsCreateRoom(attempt + 1, legacy,
+                      fixedCode, matching);
                   });
               }
+              if (fixedCode) return false;
               return vsCreateRoom(attempt + 1, legacy);
             }).catch(function () {
+              if (fixedCode) return false;
               return vsCreateRoom(attempt + 1, legacy);
             });
           }
           if (r.status === 403 && !legacy) {
             /* The 4-player rules are not pasted yet: fall back
                to a legacy 2-player room so versus still works. */
-            return vsCreateRoom(attempt, true);
+            return vsCreateRoom(attempt, true, fixedCode, matching);
           }
           var err = new Error("room create " + r.status);
           err.status = r.status;
           throw err;
         });
       }
-      function vsJoinRoom(code, attempt) {
+      function vsJoinRoom(code, attempt, matching) {
         attempt = attempt || 0;
         return vsGetRoom(code).then(function (raw) {
           var legacy = !("guest2Id" in raw);
           var room = Object.assign(vsRoomDefaults(), raw);
           if (room.phase === "closed" || !room.hostId) {
+            if (matching) return false;
             vsStatus("ホストが退出しました", true);
             vsShowEntry();
-            return;
+            return false;
           }
           if (room.phase !== "lobby") {
+            if (matching) return false;
             vsStatus("その部屋は対戦中です", true);
             vsShowEntry();
-            return;
+            return false;
           }
           var slot = null;
           ["guest", "guest2", "guest3"].forEach(function (p) {
@@ -22955,13 +23268,15 @@
             }
           });
           if (!slot) {
+            if (matching) return false;
             vsStatus(legacy
               ? "その部屋は満員です（2人まで）"
               : "その部屋は満員です（4人まで）", true);
             vsShowEntry();
-            return;
+            return false;
           }
           vsNewSession(code, slot, room, legacy);
+          VS.matching = !!matching;
           var fields = {};
           fields[slot + "Id"] = vsMakeId(VS.myId, false, null);
           VS.myId = fields[slot + "Id"];
@@ -22981,6 +23296,7 @@
           return vsPatch(fields, raw._updateTime).then(function (r) {
             if (!r || !r.ok) {
               VS = null;
+              if (matching) return false;
               if (r && r.status === 403) {
                 vsStatus(vsErrorText({ status: 403 }), true);
                 vsShowEntry();
@@ -22990,21 +23306,131 @@
                 vsStatus("その部屋は満員です", true);
                 vsShowEntry();
               }
-              return;
+              return false;
             }
             Object.assign(VS.room, fields);
             vsShowLobby();
             vsSyncSelection();
             vsStatus(vsLobbyStatusText());
             vsPollLoop();
+            return true;
           });
         }).catch(function (err) {
           VS = null;
+          if (matching) return false;
           vsStatus(err && err.status === 404
             ? "そのコードの部屋が見つかりません"
             : vsErrorText(err), true);
           vsShowEntry();
+          return false;
         });
+      }
+      /* Online random matching, inside the existing rooms
+         collection and its current rules: a small set of
+         reserved slot codes is scanned for a waiting lobby
+         (fresh host heartbeat, free guest slot, longest
+         waiting first) and joined; if nobody is waiting, a
+         waiting room is created on a free slot and the normal
+         lobby waits there (cancel = leave, which closes it).
+         No new fields, no list query, no rule change. */
+      var VS_MATCH_CODES = ["700001", "700002", "700003", "700004",
+        "700005", "700006", "700007", "700008", "700009", "700010",
+        "700011", "700012"];
+      var vsMatchSearching = 0; // token; 0 = not searching
+      function vsMatchJoinable(room) {
+        if (!room || room.phase !== "lobby" || !room.hostId) return false;
+        var seen = Number(room.hostSeen) || 0;
+        if (!seen || Date.now() - seen > 20000) return false;
+        var legacy = !("guest2Id" in room);
+        return ["guest", "guest2", "guest3"].some(function (pfx) {
+          return !room[pfx + "Id"] && !(legacy && pfx !== "guest");
+        });
+      }
+      function vsMatchSlotFree(entry) {
+        if (!entry.room) return true; // no doc yet (or unreadable)
+        var room = entry.room;
+        if (room.phase === "closed") return true;
+        var seen = Number(room.hostSeen) || 0;
+        return room.phase === "lobby" &&
+          vsPresent(room).length <= 1 &&
+          seen > 0 && Date.now() - seen > 60000;
+      }
+      function vsMatchResetUi() {
+        vsMatchSearching = 0;
+        vsEl.vsMatchBtn.disabled = false;
+        vsEl.vsMatchBtn.textContent = "マッチング開始";
+        vsEl.vsCreateBtn.disabled = false;
+        vsEl.vsJoinBtn.disabled = false;
+        document.querySelectorAll("[data-vs-mode]").forEach(
+          function (btn) { btn.disabled = false; });
+      }
+      function vsMatchScan(token, attempt) {
+        var cancelled = function () { return vsMatchSearching !== token; };
+        return Promise.all(VS_MATCH_CODES.map(function (code) {
+          return vsGetRoom(code).then(function (room) {
+            return { code: code, room: room };
+          }).catch(function () { return { code: code, room: null }; });
+        })).then(function (entries) {
+          if (cancelled()) return false;
+          var waiting = entries.filter(function (e) {
+            return vsMatchJoinable(e.room);
+          }).sort(function (a, b) {
+            return (Date.parse(a.room.createdAt || "") || 0) -
+              (Date.parse(b.room.createdAt || "") || 0);
+          });
+          var chain = Promise.resolve(false);
+          waiting.forEach(function (e) {
+            chain = chain.then(function (joined) {
+              if (joined || cancelled()) return joined;
+              return vsJoinRoom(e.code, 0, true);
+            });
+          });
+          return chain.then(function (joined) {
+            if (joined || cancelled()) return joined;
+            var slots = entries.filter(vsMatchSlotFree);
+            var createChain = Promise.resolve(false);
+            slots.forEach(function (e) {
+              createChain = createChain.then(function (created) {
+                if (created || cancelled()) return created;
+                return vsCreateRoom(0, false, e.code, true)
+                  .catch(function () { return false; });
+              });
+            });
+            return createChain;
+          });
+        }).then(function (done) {
+          if (cancelled()) {
+            /* Cancelled after a room was made: close it again. */
+            if (done && VS) vsLeaveRoom(false);
+            return;
+          }
+          if (done) { vsMatchResetUi(); return; }
+          if (attempt < 1) return vsMatchScan(token, attempt + 1);
+          vsMatchResetUi();
+          vsStatus("マッチングできませんでした。少し待って試してね", true);
+        }).catch(function () {
+          if (cancelled()) return;
+          vsMatchResetUi();
+          vsStatus("マッチングできませんでした。少し待って試してね", true);
+        });
+      }
+      function vsMatchStart() {
+        if (VS) return;
+        if (vsMatchSearching) {
+          /* The button doubles as cancel while searching. */
+          vsMatchResetUi();
+          vsStatus("マッチングをキャンセルしました");
+          return;
+        }
+        var token = Date.now();
+        vsMatchSearching = token;
+        vsEl.vsMatchBtn.textContent = "キャンセル";
+        vsEl.vsCreateBtn.disabled = true;
+        vsEl.vsJoinBtn.disabled = true;
+        document.querySelectorAll("[data-vs-mode]").forEach(
+          function (btn) { btn.disabled = true; });
+        vsStatus("マッチング中…相手を探しています");
+        vsMatchScan(token, 0);
       }
       function vsEndSession(message, isError) {
         closeVsLeaveConfirm();
@@ -23019,6 +23445,7 @@
           applySelection();
         }
         vsFxClear();
+        vsChests = [];
         vsEl.vsItemBanner.className = "";
         vsEl.vsItemBanner.textContent = "";
         vsEl.versusHud.hidden = true;
@@ -23162,18 +23589,15 @@
           vsStatus("アイテム設定がサーバーに拒否されました", true);
         }).catch(function () {});
       }
-      /* Combo milestone -> item auto-fire. Behind the leader the
-         threshold drops (25 -> 20 -> 15 combo) and the tier
-         rises; the last 30 seconds shave 5 more combo off and
-         multiply the effect, and a player who is behind in that
-         final stretch needs only half the combo again, so a
-         losing player gets the comeback chances. Fires at
-         every rival at once. */
-      function vsItemOnCombo(comboValue) {
-        if (!VS || VS.phase !== "playing" || !VS.itemsOnRound ||
-            state !== "playing" || devAssistedRun) return;
+      /* Treasure-chest notes replace combo auto-fire: a chest
+         falls on my screen now and then, and tapping it gains
+         an item that fires at every rival at once. Chests come
+         more often the further behind I am and in the last 30
+         seconds, and the item itself is stronger then too
+         (tier / late at tap time) -- the comeback scale.
+         One chest at a time, at most 6 items a battle. */
+      function vsItemTierLate() {
         var t = songTime();
-        if (t < 2) return;
         var leader = 0;
         VS.players.forEach(function (pfx) {
           if (pfx === VS.role) return;
@@ -23185,21 +23609,72 @@
           var ratio = (leader - score) / Math.max(1, leader);
           tier = ratio >= 0.12 ? 2 : ratio >= 0.03 ? 1 : 0;
         }
-        var late = t >= SONG_LENGTH - 30;
-        var threshold = Math.max(10,
-          [25, 20, 15][tier] - (late ? 5 : 0));
-        /* Comeback: behind in the last 30 seconds, half the
-           combo fires the item (20 -> 10, 15 -> 8, 10 -> 5). */
-        if (late && leader > score) {
-          threshold = Math.max(5, Math.ceil(threshold / 2));
+        return { t: t, tier: tier, late: t >= SONG_LENGTH - 30 };
+      }
+      function vsChestInterval(tier, late) {
+        return [11, 8.5, 6.5][tier] * (late ? 0.7 : 1);
+      }
+      function vsChestTick() {
+        if (!VS || VS.phase !== "playing" || !VS.itemsOnRound ||
+            state !== "playing" || devAssistedRun) return;
+        var tl = vsItemTierLate();
+        var t = tl.t;
+        if (t < 1 || t > SONG_LENGTH - 5 || VS.itemSent >= 6) return;
+        if (vsChests.some(function (c) { return !c.done; })) return;
+        /* Falling behind (or the last 30s starting) pulls the
+           next chest sooner; it never pushes it away. */
+        var maxWait = vsChestInterval(tl.tier, tl.late) + APPROACH;
+        if (VS.chestNextAt - t > maxWait) VS.chestNextAt = t + maxWait;
+        if (t + APPROACH + 0.2 < VS.chestNextAt) return;
+        /* Place the chest: clear of same-side real notes (a tap
+           that judges a real note must not eat the chest),
+           hold tubes, burst notes and the mash section. */
+        for (var tryN = 0; tryN < 16; tryN++) {
+          var cand = Math.max(VS.chestNextAt, t + APPROACH * 0.82) +
+            tryN * 0.37;
+          if (cand > SONG_LENGTH - 3) { VS.chestNextAt = Infinity; return; }
+          if (mashDef && cand > mashDef.from - 0.4 &&
+              cand < mashDef.to + 0.4) continue;
+          var lane = Math.floor(Math.random() * laneStage);
+          var frac = (lane + 0.5) / laneStage;
+          var clash = false;
+          for (var j = 0; j < notes.length; j++) {
+            if (notes[j].time - cand > 0.26 &&
+                notes[j].kind !== "hold") break;
+            if (notes[j].kind === "hold" &&
+                notes[j].time - 0.1 < cand &&
+                cand < notes[j].end + 0.1) { clash = true; break; }
+            if (Math.abs(notes[j].time - cand) >= 0.26) continue;
+            var nStage = notes[j].stage || 2;
+            var nFrac = (notes[j].lane + 0.5) / nStage;
+            if ((nFrac < 0.5) === (frac < 0.5)) { clash = true; break; }
+          }
+          if (!clash && vsBursts.some(function (b) {
+            return !b.done && Math.abs(b.time - cand) < 0.32 &&
+              (b.frac < 0.5) === (frac < 0.5);
+          })) clash = true;
+          if (clash) continue;
+          vsChests.push({ time: cand, frac: frac, done: false,
+            doneAt: 0 });
+          VS.chestNextAt = cand +
+            vsChestInterval(tl.tier, tl.late) *
+            (0.9 + Math.random() * 0.25);
+          return;
         }
-        if (comboValue % threshold !== 0) return;
-        var now = Date.now();
-        if (VS.itemSent >= 6) return;
-        if (now - VS.itemLastAt < (late ? 7000 : 9000)) return;
+        VS.chestNextAt = t + 2; // no clean spot: retry soon
+      }
+      /* Chest tapped: gain an item and fire it at every rival. */
+      function vsChestTap(chest) {
+        if (!VS || VS.phase !== "playing" || !VS.itemsOnRound ||
+            state !== "playing" || devAssistedRun) return false;
+        if (VS.itemSent >= 6) return false;
+        chest.done = true;
+        chest.doneAt = performance.now();
+        var tl = vsItemTierLate();
         var pool = VS_ITEM_TYPES.slice();
-        if (tier >= 2) {
-          pool = pool.concat(["mirror", "skull", "speed", "swipe"]);
+        if (tl.tier >= 2) {
+          pool = pool.concat(["mirror", "skull", "speed", "swipe",
+            "shrink", "burst"]);
         }
         var type = pool[Math.floor(Math.random() * pool.length)];
         if (type === VS.itemLastType) {
@@ -23207,19 +23682,21 @@
         }
         VS.itemSeq++;
         VS.itemSent++;
-        VS.itemLastAt = now;
+        VS.itemLastAt = Date.now();
         VS.itemLastType = type;
         var fields = {};
         fields[vsPrefix() + "Id"] = vsMakeId(VS.myIdBase,
           vsIsHost() ? VS.itemsOnRound : false,
-          { seq: VS.itemSeq, type: type, tier: tier, late: late });
+          { seq: VS.itemSeq, type: type, tier: tl.tier,
+            late: tl.late });
         VS.myId = fields[vsPrefix() + "Id"];
         Object.assign(VS.room, fields);
         vsPatch(fields).catch(function () {});
         vsItemBannerText(
-          (tier >= 2 ? "逆転アイテム発動！" : "アイテム発動！") +
-          VS_ITEM_NAMES[type], tier >= 2 || late);
-        vsItemSound("fire", tier);
+          (tl.tier >= 2 ? "逆転アイテム発動！" : "アイテム発動！") +
+          VS_ITEM_NAMES[type], tl.tier >= 2 || tl.late);
+        vsItemSound("chest", tl.tier);
+        return true;
       }
       function vsApplyReceivedItem(attack) {
         var dur = vsFxApply(attack.type, attack.tier, attack.late);
@@ -23293,9 +23770,11 @@
         });
         VS.itemPending = null;
         VS.itemImmuneUntil = 0;
+        VS.chestNextAt = 8 + Math.random() * 2.5;
         vsFxClear();
+        vsChests = [];
         if (VS.itemsOnRound) {
-          vsItemBannerText("アイテム妨害ON！コンボで発動", false);
+          vsItemBannerText("アイテム妨害ON！宝箱ノーツをタップ！", false);
         }
         vsSyncSelection();
         vsEl.vsHudNote.textContent = "";
@@ -23652,6 +24131,7 @@
           if (VS.phase === "playing" && state === "result" &&
               !VS.resultSent) {
             vsFxClear();
+            vsChests = [];
             VS.itemPending = null;
             VS.phase = "result";
             VS.resultSent = true;
@@ -23734,7 +24214,9 @@
         VS.itemSeen = {};
         VS.itemPending = null;
         VS.itemImmuneUntil = 0;
+        VS.chestNextAt = 0;
         vsFxClear();
+        vsChests = [];
         vsEl.vsItemBanner.className = "";
         vsEl.vsResultPanel.hidden = true;
         document.getElementById("retryBtn").hidden = false;
@@ -23777,6 +24259,23 @@
         vsJoinRoom(code, 0);
       }
       vsEl.vsJoinBtn.addEventListener("click", vsJoinFromInput);
+      document.querySelectorAll("[data-vs-mode]").forEach(
+        function (btn) {
+          btn.addEventListener("click", function () {
+            if (VS || vsMatchSearching) return;
+            var match = btn.getAttribute("data-vs-mode") === "match";
+            document.querySelectorAll("[data-vs-mode]").forEach(
+              function (b) {
+                var on = b === btn;
+                b.classList.toggle("selected", on);
+                b.setAttribute("aria-pressed", on ? "true" : "false");
+              });
+            vsEl.vsCodeMode.hidden = match;
+            vsEl.vsMatchMode.hidden = !match;
+            vsStatus("");
+          });
+        });
+      vsEl.vsMatchBtn.addEventListener("click", vsMatchStart);
       vsEl.vsCodeInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") vsJoinFromInput();
       });
@@ -23827,9 +24326,13 @@
               wasBehind: VS.wasBehind,
               itemsOn: vsItemsOn(VS.room),
               itemsOnRound: VS.itemsOnRound,
+              matching: !!VS.matching,
               itemSeq: VS.itemSeq, itemSent: VS.itemSent,
               fxType: vsFx.type, fxMirror: vsFxMirror,
               skulls: vsSkulls.length,
+              bursts: vsBursts.length,
+              chests: vsChests.length,
+              chestNextAt: VS.chestNextAt,
               room: Object.assign({}, VS.room),
               verdict: vsEl.vsVerdict.textContent,
               hudHidden: vsEl.versusHud.hidden,
@@ -23843,6 +24346,8 @@
             vsJoinFromInput();
           },
           ready: vsToggleReady,
+          matchStart: vsMatchStart,
+          matchCodes: VS_MATCH_CODES.slice(),
           leave: function () { vsLeaveRoom(false); },
           askLeave: vsAskLeave,
           leaveConfirmOpen: vsLeaveConfirmOpen,
@@ -23856,7 +24361,17 @@
             return vsFxApply(type, tier || 0, !!late);
           },
           clearItem: vsFxClear,
-          itemOnCombo: vsItemOnCombo,
+          chestTick: vsChestTick,
+          tapChest: function () {
+            var c = null;
+            vsChests.forEach(function (x) { if (!x.done) c = x; });
+            return c ? vsChestTap(c) : false;
+          },
+          debugChest: function (dt) {
+            vsChests.push({ time: songTime() + (dt || 1.2),
+              frac: 0.25, done: false, doneAt: 0 });
+            return vsChests.length;
+          },
           recordResult: recordVersusResult,
           roomDefaults: vsRoomDefaults
         };
@@ -23956,7 +24471,25 @@
           "対戦": "VERSUS",
           "オンライン最大4人対戦": "ONLINE BATTLE · UP TO 4P",
           "離れた相手と同時にスタートして、スコアで対戦！": "Start at the same time as a faraway rival and battle on score!",
-          "部屋を作って6桁コードを伝えるか、コードを入れて入室してね。最大4人まで！": "Create a room and share the 6-digit code, or enter a code to join. Up to 4 players!",
+          "「コードで対戦」か「オンライン対戦（マッチング）」を選んでね。最大4人まで！": "Pick \"PLAY WITH CODE\" or \"ONLINE MATCH\". Up to 4 players!",
+          "コードで対戦": "PLAY WITH CODE",
+          "オンライン対戦（マッチング）": "ONLINE MATCH",
+          "対戦方式": "Versus mode",
+          "待っている人がいたらその部屋へ、誰もいなければ待機部屋を作って相手を待つよ。曲・難易度・アイテム妨害はホストが決めるよ。":
+            "If someone is waiting you join their room; if not, you open a waiting room. The host picks the song, difficulty and item battle.",
+          "マッチング開始": "START MATCHING",
+          "マッチング中…相手を探しています": "Matching… looking for a rival",
+          "マッチングをキャンセルしました": "Matching cancelled",
+          "マッチングできませんでした。少し待って試してね":
+            "Matching failed. Wait a moment and try again",
+          "相手を待っています…": "WAITING FOR A RIVAL…",
+          "マッチング中…": "MATCHING…",
+          "マッチング成立！": "MATCH FOUND!",
+          "マッチングをキャンセル": "CANCEL MATCHING",
+          "相手を待っています…このまま待ってね（キャンセルは下のボタンから）":
+            "Waiting for a rival… hang on (cancel below)",
+          "マッチングをやめて、待機部屋を閉じます。":
+            "Stop matching and close the waiting room.",
           "名前": "NAME",
           "対戦で表示する名前（12文字まで）": "Name shown in versus (up to 12 characters)",
           "部屋を作る": "CREATE ROOM",
@@ -24030,15 +24563,15 @@
           "開始できませんでした。もう一度準備OKしてね": "Could not start — press READY! again",
           "アイテム妨害": "ITEM BATTLE",
           "ホストが設定": "HOST SETTING",
-          "コンボ25でアイテムが自動発動して相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化。負けてるほど早く・強く出て、最後30秒はさらに倍率アップ＋負けてる方は必要コンボ半分。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
-            "At 25 combo an item auto-fires at your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes. The further behind you are, the sooner and stronger it fires — and in the last 30 seconds it multiplies further, with half the combo needed if you are behind. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
+          "宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
+            "Tap a treasure-chest note to gain an item and hinder your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes / tiny notes / extra rapid-tap notes. If you are behind, and in the last 30 seconds, chests appear more often and hit harder. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
           "アイテム妨害ON！全員もう一度準備OKしてね":
             "Item battle ON! Everyone press READY! again",
           "アイテム妨害OFF": "Item battle OFF",
           "アイテム設定がサーバーに拒否されました":
             "The server refused that item setting",
-          "アイテム妨害ON！コンボで発動":
-            "ITEM BATTLE ON! Combo fires items",
+          "アイテム妨害ON！宝箱ノーツをタップ！":
+            "ITEM BATTLE ON! Tap the treasure chests!",
           "アイテム発動！スピードアップ": "ITEM! SPEED UP",
           "アイテム発動！画面ゆれ": "ITEM! SCREEN SHAKE",
           "アイテム発動！リング縮小": "ITEM! RING SHRINK",
@@ -24046,6 +24579,8 @@
           "アイテム発動！ノーツ入れ替え": "ITEM! MIRRORED NOTES",
           "アイテム発動！ドクロノーツ": "ITEM! SKULL NOTES",
           "アイテム発動！スワイプ化": "ITEM! SWIPE NOTES",
+          "アイテム発動！ノーツ小型化": "ITEM! TINY NOTES",
+          "アイテム発動！連打ノーツ追加": "ITEM! EXTRA RAPID TAPS",
           "逆転アイテム発動！スピードアップ": "COMEBACK ITEM! SPEED UP",
           "逆転アイテム発動！画面ゆれ": "COMEBACK ITEM! SCREEN SHAKE",
           "逆転アイテム発動！リング縮小": "COMEBACK ITEM! RING SHRINK",
@@ -24053,6 +24588,10 @@
           "逆転アイテム発動！ノーツ入れ替え": "COMEBACK ITEM! MIRRORED NOTES",
           "逆転アイテム発動！ドクロノーツ": "COMEBACK ITEM! SKULL NOTES",
           "逆転アイテム発動！スワイプ化": "COMEBACK ITEM! SWIPE NOTES",
+          "逆転アイテム発動！ノーツ小型化": "COMEBACK ITEM! TINY NOTES",
+          "逆転アイテム発動！連打ノーツ追加": "COMEBACK ITEM! EXTRA RAPID TAPS",
+          "連打ノーツを逃した！コンボ切れ":
+            "MISSED A RAPID TAP! COMBO BROKEN",
           "ドクロを押した！減点": "YOU TAPPED A SKULL! POINTS DOWN",
 
           "コレクション": "COLLECTION",
@@ -24644,14 +25183,16 @@
           [/^(\d+)人中(\d+)位$/,
             function (m, n, place) { return "#" + place + " of " + n; }],
           [/^(\d+)位$/, function (m, n) { return "#" + n; }],
-          [/^の妨害！(逆転・)?(スピードアップ|画面ゆれ|リング縮小|レーン暗転|ノーツ入れ替え|ドクロノーツ|スワイプ化)(（最後30秒倍率アップ）)?$/,
+          [/^の妨害！(逆転・)?(スピードアップ|画面ゆれ|リング縮小|レーン暗転|ノーツ入れ替え|ドクロノーツ|スワイプ化|ノーツ小型化|連打ノーツ追加)(（最後30秒倍率アップ）)?$/,
             function (m, comeback, name, late) {
               var en = { "スピードアップ": "SPEED UP",
                 "画面ゆれ": "SCREEN SHAKE", "リング縮小": "RING SHRINK",
                 "レーン暗転": "LANE DARKNESS",
                 "ノーツ入れ替え": "MIRRORED NOTES",
                 "ドクロノーツ": "SKULL NOTES",
-                "スワイプ化": "SWIPE NOTES" }[name];
+                "スワイプ化": "SWIPE NOTES",
+                "ノーツ小型化": "TINY NOTES",
+                "連打ノーツ追加": "EXTRA RAPID TAPS" }[name];
               return "'s item! " + (comeback ? "COMEBACK " : "") + en +
                 (late ? " (last-30s boost)" : "");
             }],

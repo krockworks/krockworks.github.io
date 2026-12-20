@@ -3481,8 +3481,36 @@
         color: var(--pink-soft);
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
       }
+      /* Shuffle: one pill under the dots -- picks a random
+         unlocked song (the visible carousel cards) with a
+         short roulette hop across the row before landing. */
+      .song-shuffle-row {
+        display: flex; justify-content: center; margin-top: 2px;
+      }
+      .song-shuffle-btn {
+        appearance: none; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 42px; padding: 8px 22px; border-radius: 999px;
+        border: 1.5px solid rgba(255, 92, 216, 0.85);
+        background: linear-gradient(120deg, rgba(74, 20, 110, 0.92), rgba(18, 7, 34, 0.95));
+        color: #fff; font-family: inherit; font-size: 14px; font-weight: 900;
+        letter-spacing: 0.22em; text-indent: 0.22em;
+        box-shadow: 0 0 16px rgba(255, 79, 216, 0.4), 0 8px 20px rgba(0, 0, 0, 0.5);
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .song-shuffle-btn:active { transform: scale(0.96); }
+      .song-shuffle-btn:disabled { opacity: 0.75; cursor: default; }
+      .song-shuffle-btn svg {
+        width: 19px; height: 19px; flex: none;
+        fill: none; stroke: var(--pink-soft); stroke-width: 2.2;
+        stroke-linecap: round; stroke-linejoin: round;
+      }
+      .song-shuffle-btn.shuffling svg { animation: shuffleSpin 0.45s linear infinite; }
+      @keyframes shuffleSpin { to { transform: rotate(360deg); } }
+      html[lang="en"] .song-shuffle-btn { letter-spacing: 0.14em; text-indent: 0.14em; }
       @media (prefers-reduced-motion: reduce) {
         .carousel-dot i { transition: none; }
+        .song-shuffle-btn.shuffling svg { animation: none; }
       }
       #selectScreen .back-to-title { margin-top: 4px; }
       /* Start confirmation cushion: tapping the centred,
@@ -5182,6 +5210,9 @@
                   <button class="carousel-arrow next" id="songNextBtn" type="button" aria-label="次の曲">›</button>
                 </div>
                 <div class="carousel-dots" id="songDots" role="group" aria-label="曲の位置"></div>
+                <div class="song-shuffle-row">
+                  <button id="songShuffleBtn" class="song-shuffle-btn" type="button" aria-label="シャッフル（解放済みの曲からランダム選曲）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4.5c4.5 0 5.5 12 10 12H21"/><path d="M18 15l3 3-3 3"/><path d="M3 18h4.5c1.7 0 2.9-1.7 4-4"/><path d="M13.5 9.5c1-2 2.2-3.5 4-3.5H21"/><path d="M18 3l3 3-3 3"/></svg><span>シャッフル</span></button>
+                </div>
                 <p class="song-info-line" id="songInfoLine"></p>
               </div>
               <div class="picker">
@@ -21762,12 +21793,82 @@
         updateCarouselVisuals();
       }
       function stepSongCarousel(dir) {
+        if (carouselShuffling) return;
         selectSongIndex(carouselNearest() + dir, true);
+      }
+      /* Shuffle: a random pick among the visible (unlocked)
+         cards only, never the song already selected. The row
+         roulette-hops across a few cards -- visual only, so
+         flicking past songs never starts loading them -- then
+         lands through selectSongIndex, which switches the
+         audio once. Reduced motion (or a single unlocked
+         song) skips straight to the landing. */
+      var carouselShuffling = false;
+      function shuffleSong() {
+        if (carouselShuffling || menuScreen !== "select") return;
+        var n = songCards.length;
+        if (n < 2) return;
+        var cur = carouselIndex(), pick = cur;
+        while (pick === cur) pick = Math.floor(Math.random() * n);
+        var btn = document.getElementById("songShuffleBtn");
+        var label = btn ? btn.querySelector("span") : null;
+        var reduced = window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced || !songCarousel.clientWidth) {
+          selectSongIndex(pick, true);
+          return;
+        }
+        var hops = [], prev = cur;
+        var total = 8 + Math.floor(Math.random() * 4);
+        for (var h = 0; h < total - 1; h++) {
+          var idx = prev;
+          while (idx === prev) idx = Math.floor(Math.random() * n);
+          hops.push(idx); prev = idx;
+        }
+        if (prev === pick) {
+          hops[hops.length - 1] = (pick + 1) % n;
+        }
+        hops.push(pick);
+        carouselShuffling = true;
+        clearTimeout(carouselSettleTimer);
+        if (btn) { btn.disabled = true; btn.classList.add("shuffling"); }
+        if (label) label.textContent = "シャッフル中…";
+        var step = 0;
+        (function hop() {
+          if (menuScreen !== "select") {
+            /* Left mid-shuffle: keep the old selection and
+               hand the row back centred on it. */
+            carouselShuffling = false;
+            if (btn) { btn.disabled = false; btn.classList.remove("shuffling"); }
+            if (label) label.textContent = "シャッフル";
+            centerSongCarousel(false);
+            return;
+          }
+          var i = hops[step];
+          if (step >= hops.length - 1) {
+            carouselShuffling = false;
+            if (btn) { btn.disabled = false; btn.classList.remove("shuffling"); }
+            if (label) label.textContent = "シャッフル";
+            selectSongIndex(i, true);
+            playSelectClick("shuffle-land");
+            return;
+          }
+          var left = carouselTargetLeft(i);
+          if (songCarousel.scrollTo) {
+            songCarousel.scrollTo({ left: left, behavior: "smooth" });
+          } else {
+            songCarousel.scrollLeft = left;
+          }
+          updateCarouselVisuals();
+          step++;
+          var t = step / (hops.length - 1);
+          setTimeout(hop, 70 + t * t * 190);
+        })();
       }
       function scheduleCarouselSettle() {
         clearTimeout(carouselSettleTimer);
         carouselSettleTimer = setTimeout(function () {
-          if (menuScreen !== "select") return;
+          if (menuScreen !== "select" || carouselShuffling) return;
           var i = carouselNearest();
           if (i !== carouselIndex()) selectSongIndex(i, true);
           else updateCarouselVisuals();
@@ -21806,7 +21907,7 @@
         document.querySelectorAll("#songTrack [data-song]")
           .forEach(function (card) {
           card.addEventListener("click", function () {
-            if (carouselSuppressClick) return;
+            if (carouselSuppressClick || carouselShuffling) return;
             var i = songCards.indexOf(card);
             if (i < 0) return;
             /* The centred, selected card asks first; any other
@@ -21824,6 +21925,8 @@
           .addEventListener("click", function () { stepSongCarousel(-1); });
         document.getElementById("songNextBtn")
           .addEventListener("click", function () { stepSongCarousel(1); });
+        document.getElementById("songShuffleBtn")
+          .addEventListener("click", shuffleSong);
         /* Tap vs swipe, for touch and pen (the mouse drag
            below already suppresses its own click): remember
            where the finger landed and how far it travelled,
@@ -25711,6 +25814,10 @@
           "曲のカルーセル（横スクロールで選曲）":
             "Song carousel (scroll sideways to pick)",
           "曲の位置": "Song position",
+          "シャッフル": "SHUFFLE",
+          "シャッフル中…": "SHUFFLING…",
+          "シャッフル（解放済みの曲からランダム選曲）":
+            "Shuffle (pick a random unlocked song)",
           "難易度": "DIFFICULTY",
           "この曲のHARDフルコンボで解放":
             "Unlock: this song's HARD full combo",

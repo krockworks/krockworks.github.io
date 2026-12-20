@@ -7499,11 +7499,18 @@
          piece was drawn on its own from a crop of the finished
          girl-side and boy-side illustrations and keyed out of a
          plain white ground (transparent sprites, full literal
-         paths like the gear), complete and whole, and sits
-         where the illustration puts it -- pos is [left, top,
-         width, height] in percent of the 672x1195 scene, per
-         side because the two drawings trim to slightly
-         different boxes. Playing as
+         paths like the gear), complete and whole -- pos is
+         [left, top, width, height] in percent of the 672x1195
+         scene, per side because the two drawings trim to
+         slightly different boxes. The empty room's back-wall
+         floor line sits at about 68.3% of the scene height,
+         lower than in the finished illustrations, so every
+         floor-standing piece is placed by its feet on that
+         floor (back row bottoms around 69-70%, sofa, rack,
+         mirror and dresser a step nearer the viewer, each
+         side sharing one bottom line so mixing never makes a
+         piece jump); placed by the illustration's tops, the
+         back furniture floated on the wall. Playing as
          Kill Me unlocks the girl-side pieces, playing as Guitar
          or Bass the boy-side ones (the per-character play counts
          the titles already keep); the kind picker then mixes
@@ -7525,15 +7532,15 @@
         { id: "gk-sofa", name: "ソファ", need: 2, z: 5, gk: true,
           shadow: true,
           girl: { src: window.__A["4ff4fa310f"],
-            pos: [16,52.5,37,16.46] },
+            pos: [16,55.14,37,16.46] },
           boy: { src: window.__A["a281724fec"],
-            pos: [16,52.5,37,18.2] } },
+            pos: [16,53.4,37,18.2] } },
         { id: "gk-dresser", name: "ドレッサー", need: 3, z: 6,
           gk: true, shadow: true,
           girl: { src: window.__A["6784a5cd5f"],
-            pos: [0,34.5,32,40.42] },
+            pos: [0,35.38,32,40.42] },
           boy: { src: window.__A["c2fc021762"],
-            pos: [0,34.5,32,42.13] } },
+            pos: [0,33.67,32,42.13] } },
         { id: "gk-lights", name: "電飾", need: 4, z: 1, gk: true,
           girl: { src: window.__A["b102198615"],
             pos: [0,3.5,100,16.34] },
@@ -7542,33 +7549,33 @@
         { id: "gk-flower", name: "祝い花", need: 6, z: 3, gk: true,
           shadow: true,
           girl: { src: window.__A["d274d3233d"],
-            pos: [22.5,32.5,23,27.76] },
+            pos: [22.5,41.54,23,27.76] },
           boy: { src: window.__A["18bb972038"],
-            pos: [22.5,32.5,23,27.66] } },
+            pos: [22.5,41.64,23,27.66] } },
         { id: "gk-console", name: "コンソールテーブル", need: 8,
           z: 4, gk: true, shadow: true,
           girl: { src: window.__A["5a9c31026d"],
-            pos: [39.5,41.5,26,24.05] },
+            pos: [39.5,45.75,26,24.05] },
           boy: { src: window.__A["4e64b58805"],
-            pos: [39.5,41.5,26,22.76] } },
+            pos: [39.5,47.04,26,22.76] } },
         { id: "gk-rack", name: "衣装ラック", need: 10, z: 6,
           gk: true, shadow: true,
           girl: { src: window.__A["736ebae9f2"],
-            pos: [65,38,27,34.32] },
+            pos: [65,39.28,27,34.32] },
           boy: { src: window.__A["0319e4689b"],
-            pos: [65,38,27,35.08] } },
+            pos: [65,38.52,27,35.08] } },
         { id: "gk-screen", name: "衝立", need: 12, z: 2, gk: true,
           shadow: true,
           girl: { src: window.__A["044f961c1f"],
-            pos: [57,37.5,27,25.03] },
+            pos: [54.5,39.5,32,29.7] },
           boy: { src: window.__A["630c9a3362"],
-            pos: [57,37.5,27,26.45] } },
+            pos: [55.3,39.5,30.3,29.7] } },
         { id: "gk-mirror", name: "姿見", need: 15, z: 5, gk: true,
           shadow: true,
           girl: { src: window.__A["f6d96781be"],
-            pos: [81.5,39.5,18.5,33.96] },
+            pos: [81.5,40.84,18.5,33.96] },
           boy: { src: window.__A["a8c3c8bcbb"],
-            pos: [81.5,39.5,18.5,36.11] } },
+            pos: [81.5,38.69,18.5,36.11] } },
         /* The side table sits behind the seated character
            (z 6, under their z 7) and a touch left of the
            illustration spot, so its top and the cup on it

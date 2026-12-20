@@ -6638,14 +6638,18 @@
          folds in between stay on the tube as unjudged guide peaks
          with a fainter arrow, so the band still zigzags and the
          finger still slides with it — EASY is always 2 lanes, so
-         a guide peak's lane needs no remapping. */
+         a guide peak's lane needs no remapping. A same-lane
+         hammer section (burst: true) thins to exactly its 1st
+         and 5th taps: left to the spacing rule alone, a kept
+         tap just before the section (ヒメゴト 38.812s) ate the
+         head of the run and left a single stray tap. */
       function easyChart(chart) {
         var holds = chart.filter(function (n) { return n.k === "hold"; });
         var taken = {};
         chart.forEach(function (n) {
           if (n.k !== "tap") taken[n.t.toFixed(3)] = true;
         });
-        var out = [], lastTap = -Infinity;
+        var out = [], lastTap = -Infinity, burstPos = 0;
         var zigSeen = {}, zigGuides = {};
         chart.forEach(function (n) {
           if (n.zigzag) {
@@ -6657,7 +6661,16 @@
               return;
             }
           }
-          if (n.k !== "tap") { out.push(n); return; }
+          if (n.k !== "tap") { burstPos = 0; out.push(n); return; }
+          if (n.burst) {
+            burstPos += 1;
+            if (burstPos !== 1 && burstPos !== 5) return;
+            taken[n.t.toFixed(3)] = true;
+            lastTap = n.t;
+            out.push(n);
+            return;
+          }
+          burstPos = 0;
           var key = n.t.toFixed(3);
           if (taken[key]) return;
           if (holds.some(function (hd) { return n.t > hd.t && n.t < hd.traceEnd; })) return;
@@ -6868,6 +6881,9 @@
             var clone = Object.assign({}, item.n);
             clone.l = lanes[0];
             clone.extraLanes = lanes;
+            /* Flagged like an inserted burst so assignStages
+               freezes the whole run under one lane stage. */
+            clone.hellCross = true;
             merged[item.idx] = clone;
           });
         });
@@ -6947,7 +6963,7 @@
         return denseChartCache[key];
       }
       /* NORMAL density: the base chart, except same-lane burst
-         sections (burst: true, とおりゃんせ only) are capped at
+         sections (burst: true, とおりゃんせ／ヒメゴト) are capped at
          four taps -- the first four of each run stay, the rest
          go, so NORMAL hammers ダカダカダカダカ and no more.
          HARD / HELL keep the full eight (denseChart builds on
@@ -12762,6 +12778,12 @@
             chainId: n.chainId || null,
             chainColorHex: n.chainColor || null,
             trace: !!n.trace,
+            /* Same-lane hammer sections and HELL cross bursts
+               freeze as one run in assignStages, so a lane-count
+               change mid-spawn never splits a 4連打 into two
+               columns of 2. */
+            burst: !!n.burst,
+            hellCross: !!n.hellCross,
             rainbow: !!n.rainbow,
             zigzag: !!n.zigzag,
             zigzagGuide: n.zigzagGuide || null,
@@ -15352,10 +15374,7 @@
            every already-staged note on every call. */
         while (assignIdx < notes.length &&
                notes[assignIdx].stage !== null) assignIdx++;
-        for (var i = assignIdx; i < notes.length; i++) {
-          var n = notes[i];
-          if (n.stage !== null) continue;
-          if (n.time - t > APPROACH) break;
+        function assignOne(n) {
           n.stage = laneStage;
           if (n.extraLanes) {
             n.lane = n.extraLanes[laneStage - 2];
@@ -15370,6 +15389,32 @@
             if (n.kind === "slide") n.toLane = Number(LANES_5_TO[n.srcIdx]);
           }
           if (n.kind !== "slide") n.toLane = n.lane;
+        }
+        for (var i = assignIdx; i < notes.length; i++) {
+          var n = notes[i];
+          if (n.stage !== null) continue;
+          if (n.time - t > APPROACH) break;
+          /* A burst run freezes as one: the first note to spawn
+             pulls the rest of its same-lane hammer section (or
+             HELL cross burst) in under the same lane stage.
+             Spawning them one by one let a combo threshold --
+             or a miss folding the lanes back to 2 -- land
+             between spawns and split the 4連打 into two columns
+             of 2, each column a different edge position. The
+             run spans at most 0.66s, well inside APPROACH, so
+             the tail notes only freeze a breath early. */
+          var flag = n.burst ? "burst" : n.hellCross ? "hellCross" : null;
+          if (flag) {
+            /* EASY keeps a hammer section's 1st and 5th taps,
+               up to 0.44s apart; they still freeze as one pair. */
+            var maxGap = flag === "burst" ? 0.5 : 0.25;
+            for (var j = i; j < notes.length && notes[j][flag] &&
+                 (j === i || notes[j].time - notes[j - 1].time < maxGap); j++) {
+              if (notes[j].stage === null) assignOne(notes[j]);
+            }
+          } else {
+            assignOne(n);
+          }
         }
       }
       function syncLanes() {

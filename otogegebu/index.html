@@ -482,6 +482,8 @@
       #stage.q3.in-game #countText,
       #stage.q3.in-game #cymbalBtn,
       #stage.q3.in-game #cymbalBtn .ring-fg,
+      #stage.q3.in-game #bombBtn,
+      #stage.q3.in-game #bombBtn .ring-fg,
       #stage.q3.in-game .fullcombo-text,
       #stage.q3.in-game .perfect-text { filter: none; }
       /* Finale sparks carry their glow inline (JS), hence !important. */
@@ -506,6 +508,7 @@
       #stage.q3.in-game .mash-burst-ring,
       #stage.q3.in-game .mash-burst-bit,
       #stage.q3.in-game .cymbal-disc,
+      #stage.q3.in-game .bomb-body,
       #stage.q3.in-game .thank-ring { box-shadow: none; }
       #stage.q3.in-game #scoreWrap .label,
       #stage.q3.in-game #scoreWrap .label::before,
@@ -1450,8 +1453,116 @@
         opacity: 0;
       }
       #cymbalBtn.hit #cymbalBonus { opacity: 1; }
+      /* ---------- Bomb item (versus hindrance) ----------
+         Same top-right spot as the cymbal, above it: a lit bomb
+         with a 5-second fuse. Tap it to defuse; let the ring
+         drain and it explodes into a MISS (combo broken). */
+      #bombBtn {
+        position: absolute; z-index: 8;
+        right: 12px; top: calc(max(env(safe-area-inset-top, 0px), 0px) + 66px);
+        width: 88px; height: 88px; padding: 0;
+        border: 0; background: transparent; cursor: pointer;
+        display: none; pointer-events: none;
+        touch-action: manipulation;
+      }
+      #bombBtn.show {
+        display: block; pointer-events: auto;
+        animation: cymbalIn 0.16s ease-out;
+      }
+      #bombBtn.defused, #bombBtn.exploded { pointer-events: none; }
+      #bombBtn .bomb-ring {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        transform: rotate(-90deg); pointer-events: none;
+      }
+      #bombBtn .bomb-ring circle {
+        fill: none; stroke-width: 5; stroke-linecap: round;
+      }
+      #bombBtn .ring-bg { stroke: rgba(255, 60, 60, 0.28); }
+      #bombBtn .ring-fg {
+        stroke: #ff3b30; stroke-dasharray: 289; stroke-dashoffset: 0;
+        filter: drop-shadow(0 0 6px rgba(255, 59, 48, 0.95));
+      }
+      .bomb-body {
+        position: absolute; inset: 11% 11% 7%;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 34% 28%, #7d8590 0 11%, #2b2f36 40%, #0c0e12 78%, #000 100%);
+        box-shadow: 0 0 24px rgba(255, 59, 48, 0.65),
+          0 10px 22px rgba(0,0,0,0.65),
+          inset 0 -8px 16px rgba(0,0,0,0.8),
+          inset 0 6px 12px rgba(255,255,255,0.28);
+        display: grid; place-items: center;
+        animation: bombPulse 0.5s ease-in-out infinite alternate;
+      }
+      @keyframes bombPulse {
+        from { transform: scale(1) rotate(-2deg); }
+        to { transform: scale(1.06) rotate(2deg); }
+      }
+      #bombBtn.urgent .bomb-body {
+        animation-duration: 0.16s;
+        box-shadow: 0 0 36px rgba(255, 59, 48, 0.95),
+          0 10px 22px rgba(0,0,0,0.65),
+          inset 0 -8px 16px rgba(0,0,0,0.8),
+          inset 0 6px 12px rgba(255,255,255,0.28);
+      }
+      .bomb-fuse {
+        position: absolute; top: -9px; left: 50%;
+        width: 16px; height: 10px;
+        transform: translateX(-50%) rotate(-18deg);
+        background: linear-gradient(#9aa3ad, #4b5563);
+        border-radius: 3px 3px 1px 1px;
+      }
+      .bomb-fuse::after {
+        content: ""; position: absolute; right: -8px; top: -8px;
+        width: 10px; height: 10px; border-radius: 50%;
+        background: radial-gradient(circle, #fff7cc 0 25%,
+          #ffb020 55%, rgba(255,120,0,0) 75%);
+        animation: bombSpark 0.22s steps(2) infinite alternate;
+      }
+      @keyframes bombSpark {
+        from { transform: scale(0.75); opacity: 0.75; }
+        to { transform: scale(1.35); opacity: 1; }
+      }
+      #bombCount {
+        font-family: Oswald, sans-serif; font-size: 34px;
+        font-weight: 700; line-height: 1; color: #ffffff;
+        text-shadow: 0 0 12px rgba(255, 59, 48, 0.95),
+          0 3px 8px rgba(0,0,0,0.9);
+      }
+      #bombBtn.urgent #bombCount { color: #ff5147; }
+      .bomb-label {
+        position: absolute; left: 50%; top: 100%;
+        transform: translateX(-50%); white-space: nowrap;
+        font-size: 12px; font-weight: 900; letter-spacing: 0.08em;
+        color: #ff6b61;
+        text-shadow: 0 0 10px rgba(255, 59, 48, 0.8),
+          0 2px 8px rgba(0,0,0,0.95);
+      }
+      #bombBtn.defused .bomb-body {
+        animation: none;
+        background: radial-gradient(circle at 34% 28%,
+          #bbf7d0 0 12%, #22c55e 44%, #14532d 100%);
+        box-shadow: 0 0 26px rgba(34, 197, 94, 0.8),
+          0 10px 22px rgba(0,0,0,0.6);
+      }
+      #bombBtn.defused #bombCount { font-size: 19px; }
+      #bombBtn.defused .bomb-label { color: #4ade80; }
+      #bombBtn.exploded .bomb-body {
+        animation: bombBoom 0.55s ease-out forwards;
+        background: radial-gradient(circle at 50% 50%,
+          #fff7cc 0 18%, #ffb020 42%, #ff3b30 72%,
+          rgba(120,10,0,0) 100%);
+      }
+      @keyframes bombBoom {
+        0% { transform: scale(1); opacity: 1; }
+        35% { transform: scale(1.55); opacity: 1; }
+        100% { transform: scale(2.1); opacity: 0; }
+      }
+      #bombBtn.exploded .bomb-ring,
+      #bombBtn.exploded .bomb-fuse { opacity: 0; }
       @media (prefers-reduced-motion: reduce) {
-        .cymbal-disc, #mashWrap.show #mashTitle { animation: none; }
+        .cymbal-disc, .bomb-body, .bomb-fuse::after,
+        #mashWrap.show #mashTitle { animation: none; }
         .mash-doka { animation: dokaFade 1.4s ease-out forwards; }
         /* The finish burst spawns only its ring and flash under
            reduced motion (see spawnMashBurst); both just fade. */
@@ -5002,7 +5113,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=459c4b11"></script><script src="assets7.js?v=3d83044b"></script><script src="assets8.js?v=86c83cca"></script><script src="assets9.js?v=aef92a3f"></script></head>
+  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=22541eed"></script><script src="assets8.js?v=d1b64ee1"></script><script src="assets9.js?v=aef92a3f"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5138,6 +5249,11 @@
         <svg class="cymbal-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="46"></circle><circle class="ring-fg" id="cymbalRingFg" cx="50" cy="50" r="46"></circle></svg>
         <span class="cymbal-disc"><span class="cymbal-label">シンバル</span></span>
         <span id="cymbalBonus"></span>
+      </button>
+      <button id="bombBtn" type="button" aria-label="爆弾（5秒以内にタップで解除）">
+        <svg class="bomb-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="46"></circle><circle class="ring-fg" id="bombRingFg" cx="50" cy="50" r="46"></circle></svg>
+        <span class="bomb-body"><span class="bomb-fuse"></span><span id="bombCount">5</span></span>
+        <span class="bomb-label" id="bombLabel">タップで解除！</span>
       </button>
       <div id="chainGuide" aria-hidden="true"><span class="dot"></span><span class="step" data-step="0">押す</span><span class="arr">→</span><span class="step" data-step="1">押しっぱなしでなぞる</span><span class="arr">→</span><span class="step" data-step="2">終端で離す</span></div>
 
@@ -5328,7 +5444,7 @@
                   <button class="pick-btn selected" type="button" data-vs-items="0" aria-pressed="true"><span class="pick-name">OFF</span></button>
                   <button class="pick-btn" type="button" data-vs-items="1" aria-pressed="false"><span class="pick-name">ON</span></button>
                 </div>
-                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
+                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
               </div>
               <div class="picker">
                 <div class="picker-label-row">
@@ -5838,8 +5954,8 @@
          the original data URI, and ordinary asset paths (the
          multi-file build) pass through untouched. */
       var TITLE_BGM_SRC = window.__A["155cbd1bae"];
-      var CLEAR_BGM_SRC = window.__A["56d0092a4d"];
-      var TITLE_VIDEO_SRC = window.__A["366100819e"];
+      var CLEAR_BGM_SRC = window.__A["63a3ebefbb"];
+      var TITLE_VIDEO_SRC = window.__A["9d67acef05"];
       var mediaUrlCache = new Map(); // canonical src -> {url, blob}
       function isDataUri(src) {
         return typeof src === "string" &&
@@ -6528,7 +6644,7 @@
          crowd, dancers and touch sounds are shared as they are. */
       var SONGS = {
         alpha: {
-          id: "alpha", title: "alpha", bpm: 135, audio: window.__A["5bec141da7"],
+          id: "alpha", title: "alpha", bpm: 135, audio: window.__A["38c1848971"],
           /* Jacket art (title-less portrait): large on the select
              card, sharp on the back-wall screen behind play (plus
              a blurred room wash), small beside the result rank.
@@ -6555,7 +6671,7 @@
           guide: { from: 6.25, head: 7.111, next: 9.333, until: 9.75, color: "#ff4fd8" }
         },
         killme: {
-          id: "killme", title: "KILL Me BaBY", bpm: 140, audio: window.__A["00849aa31d"],
+          id: "killme", title: "KILL Me BaBY", bpm: 140, audio: window.__A["dcb5f181ae"],
           /* Jacket art (title-less portrait, hooded chibi Kill Me
              standing in a dark alley): same three uses as alpha.
              The 3:4 source loses only a sliver top and bottom in
@@ -6582,7 +6698,7 @@
           guide: { from: 5.1, head: 6.0, next: 8.143, until: 8.55, color: "#ff4fd8" }
         },
         zeta: {
-          id: "zeta", title: "ZETA", bpm: 200, audio: window.__A["6c9bddce44"],
+          id: "zeta", title: "ZETA", bpm: 200, audio: window.__A["4c2e890cf9"],
           /* Jacket art (title-less portrait, pink/blue hair close-up):
              same three uses as alpha. The crop focus sits just below
              centre so the eyes and mouth stay in the 4:5 card frame. */
@@ -6622,7 +6738,7 @@
           guide: { from: 11.734, head: 12.534, next: 13.734, until: 14.134, color: "#ff4fd8" }
         },
         toryanse: {
-          id: "toryanse", title: "とおりゃんせ", bpm: 137, audio: window.__A["cab830d642"],
+          id: "toryanse", title: "とおりゃんせ", bpm: 137, audio: window.__A["6697c3f6fe"],
           /* Jacket art (fox mask and shrine-maiden outfit): the
              mask sits in the upper centre, so the card crop
              keeps it and the red bow in frame. Hidden from song
@@ -6643,7 +6759,7 @@
           guide: { from: 8.195, head: 9.054, next: 10.806, until: 11.245, color: "#ff5c3c" }
         },
         himegoto: {
-          id: "himegoto", title: "ヒメゴト", bpm: 160, audio: window.__A["f9b3fdd86e"],
+          id: "himegoto", title: "ヒメゴト", bpm: 160, audio: window.__A["32af34c01f"],
           /* Jacket art (floral kimono-style outfit with orange
              gerberas): the flowers sit top-right and bottom-
              right, so the card crop stays centred. Hidden from
@@ -6665,7 +6781,7 @@
           guide: { from: 6.6, head: 7.5, next: 9.0, until: 9.45, color: "#ff8a3c" }
         },
         gozu: {
-          id: "gozu", title: "go.zu.メ.zu", bpm: 164, audio: window.__A["61bff1a4c2"],
+          id: "gozu", title: "go.zu.メ.zu", bpm: 164, audio: window.__A["d343be2079"],
           /* Jacket art (the bull's horn and the black horse
              flanking Kill Me from behind, maze below): the crop
              keeps her figure and both beasts' eyes in frame.
@@ -10257,6 +10373,20 @@
          must not take my chest away. */
       var vsChests = []; // {time, frac, done, doneAt}
       var vsBursts = []; // {time, frac, done} extra rapid taps
+      /* 爆弾: a lit bomb in the cymbal's top-right spot with a
+         5-second fuse and a big count. Tap it (or Space) to
+         defuse; let it run out and it explodes into a MISS.
+         The fuse freezes while paused, like the cymbal. */
+      var vsBomb = { active: false, expiresAt: 0,
+        pauseRemaining: 0, hideTimer: 0, lastCount: -1,
+        ringStep: -1 };
+      /* Chest / skull note illustrations (transparent WebP);
+         the vector capsules remain as the not-yet-loaded
+         fallback in the draw code. */
+      var vsChestImg = new Image();
+      vsChestImg.src = window.__A["6eb2ec82f5"];
+      var vsSkullImg = new Image();
+      vsSkullImg.src = window.__A["c5a37d5495"];
       /* Item-battle runs never register a high score (local or
          online): the hindrances make the score incomparable.
          Set at every startGame from the live versus session, so
@@ -10269,13 +10399,14 @@
          attack instead of misreading it. */
       var VS_ITEM_TYPES = ["speed", "shake", "ring", "dark",
         "mirror", "skull", "swipe", "shrink", "burst",
-        "half", "song", "doka"];
+        "half", "song", "doka", "bomb"];
       var VS_ITEM_NAMES = { speed: "スピードアップ",
         shake: "画面ゆれ", ring: "リング縮小", dark: "レーン暗転",
         mirror: "ノーツ入れ替え", skull: "ドクロノーツ",
         swipe: "スワイプ化", shrink: "ノーツ小型化",
         burst: "連打ノーツ追加", half: "半分見えない",
-        song: "違う曲が流れる", doka: "ドカッ連打" };
+        song: "違う曲が流れる", doka: "ドカッ連打",
+        bomb: "爆弾" };
       function vsFxFlipInputs() {
         /* Mirror toggled mid-hold: every live finger's logical
            position flips with the picture, so a held tube stays
@@ -10477,6 +10608,13 @@
         vsFxShakeAmp = 0; vsFxNoteMul = 1; vsFxHalf = 0;
         vsSkulls = [];
         vsBursts = [];
+        if (vsBomb.active) {
+          vsBomb.active = false;
+          vsBomb.pauseRemaining = 0;
+          if (typeof el !== "undefined" && el && el.bombBtn) {
+            el.bombBtn.className = "";
+          }
+        }
         vsStopFakeSong();
         if (vsDoka.active) {
           vsDoka.active = false;
@@ -10610,14 +10748,139 @@
           return;
         }
       }
+      function vsBombStart(now) {
+        if (typeof el === "undefined" || !el || !el.bombBtn) return;
+        if (vsBomb.hideTimer) {
+          clearTimeout(vsBomb.hideTimer);
+          vsBomb.hideTimer = 0;
+        }
+        vsBomb.active = true;
+        vsBomb.expiresAt = now + 5000;
+        vsBomb.pauseRemaining = 0;
+        vsBomb.lastCount = 5;
+        vsBomb.ringStep = -1;
+        el.bombCount.textContent = "5";
+        el.bombLabel.textContent = "タップで解除！";
+        el.bombRingFg.style.strokeDashoffset = "0";
+        el.bombBtn.className = "show";
+      }
+      function vsBombHideLater(ms) {
+        if (vsBomb.hideTimer) clearTimeout(vsBomb.hideTimer);
+        vsBomb.hideTimer = setTimeout(function () {
+          vsBomb.hideTimer = 0;
+          if (!vsBomb.active && typeof el !== "undefined" &&
+              el && el.bombBtn) el.bombBtn.className = "";
+        }, ms);
+      }
+      /* Tap (or Space) on the bomb: defused, no penalty. A press
+         that lands after the fuse ran out is consumed by the
+         explosion instead. Returns whether the press was used. */
+      function vsBombDefuse() {
+        if (!vsBomb.active || state !== "playing") return false;
+        if (performance.now() > vsBomb.expiresAt) {
+          vsBombExplode();
+          return true;
+        }
+        vsBomb.active = false;
+        el.bombBtn.className = "show defused";
+        el.bombCount.textContent = "解除";
+        el.bombLabel.textContent = "解除成功！";
+        vsBombHideLater(650);
+        var tier = vsFx.tier;
+        vsFxClear();
+        if (typeof vsItemBannerText === "function") {
+          vsItemBannerText("爆弾解除！", false);
+        }
+        if (typeof vsItemSound === "function") {
+          vsItemSound("chest", tier);
+        }
+        return true;
+      }
+      /* Fuse ran out: explosion, MISS judgment, combo broken
+         (the burst-note penalty shape). */
+      function vsBombExplode() {
+        if (!vsBomb.active) return;
+        vsBomb.active = false;
+        if (typeof el !== "undefined" && el && el.bombBtn) {
+          el.bombBtn.className = "show exploded";
+          el.bombCount.textContent = "";
+          el.bombLabel.textContent = "爆発！";
+          var r = el.bombBtn.getBoundingClientRect();
+          var sr = stage.getBoundingClientRect();
+          var cx = r.left - sr.left + r.width / 2;
+          var cy = r.top - sr.top + r.height / 2;
+          var now = performance.now();
+          var n = lightestQuality() ? 10 : 46;
+          for (var i = 0; i < n; i++) {
+            var a = Math.random() * Math.PI * 2;
+            var v = 140 + Math.random() * 380;
+            allocParticle(cx, cy, Math.cos(a) * v,
+              Math.sin(a) * v - 70, now,
+              480 + Math.random() * 520,
+              ["#fff7cc", "#ffb020", "#ff5147", "#ff8a2a"][i % 4],
+              2 + Math.random() * 3.4);
+          }
+          trimFx();
+        }
+        vsBombHideLater(700);
+        var tier = vsFx.tier;
+        vsFxClear();
+        if (state === "playing") {
+          if (!devInvincible) {
+            combo = 0;
+            stopCrowdCheer(0.28, "miss");
+          }
+          lastMissAt = performance.now();
+          showJudgment("MISS");
+          updateHud();
+          syncTroupe(false);
+          syncLanes();
+          syncHype();
+        }
+        if (typeof vsItemBannerText === "function") {
+          vsItemBannerText("爆弾爆発！コンボ切れ", tier >= 2);
+        }
+        if (typeof playTouchSound === "function") {
+          playTouchSound("crash", 3, "bomb", 1.35);
+        }
+        if (typeof vsItemSound === "function") {
+          vsItemSound("skull", tier);
+        }
+      }
+      /* Per-frame fuse readout: big count 5..1, draining ring,
+         a tick each second (higher once urgent). */
+      function vsBombTick(now) {
+        if (!vsBomb.active || typeof el === "undefined" ||
+            !el || !el.bombBtn) return;
+        var remain = (vsBomb.expiresAt - now) / 1000;
+        var count = Math.max(1, Math.min(5, Math.ceil(remain)));
+        if (count !== vsBomb.lastCount) {
+          vsBomb.lastCount = count;
+          el.bombCount.textContent = String(count);
+          el.bombBtn.classList.toggle("urgent", count <= 2);
+          if (typeof vsItemSound === "function") {
+            vsItemSound(count <= 2 ? "tickhi" : "tick", 0);
+          }
+        }
+        var ringStep = Math.round(289 * (1 -
+          Math.max(0, Math.min(1, remain / 5))) * 2) / 2;
+        if (ringStep !== vsBomb.ringStep) {
+          vsBomb.ringStep = ringStep;
+          el.bombRingFg.style.strokeDashoffset = String(ringStep);
+        }
+      }
       /* Apply a received item; returns its seconds on screen. */
       function vsFxApply(type, tier, late) {
         tier = Math.max(0, Math.min(2, tier | 0));
         var power = [1, 1.3, 1.6][tier] * (late ? 1.35 : 1);
         var base = { speed: 4, shake: 3.5, ring: 4, dark: 4,
           mirror: 5, skull: 0, swipe: 5, shrink: 4.5,
-          burst: 0, half: 4.5, song: 5, doka: 5 }[type] || 4;
+          burst: 0, half: 4.5, song: 5, doka: 5,
+          bomb: 5 }[type] || 4;
         var dur = Math.min(8.5, base * power);
+        /* The bomb's fuse is always 5 seconds: tier and the
+           last-30s boost never shorten the defuse window. */
+        if (type === "bomb") dur = 5;
         /* ドカッ連打 never stacks on ZETA's own mash section:
            the two readouts share one UI, and the section's
            presses already mean mash only. Fizzle instead. */
@@ -10645,13 +10908,20 @@
         }
         if (type === "song") vsStartFakeSong();
         if (type === "doka") vsDokaStart(tier, late);
+        if (type === "bomb") vsBombStart(now);
         return dur;
       }
       function vsFxParams(now) {
         if (!vsFx.type) return;
+        /* The bomb's fuse freezes with the pause (resumeGame
+           shifts the deadlines), so it cannot explode behind
+           the pause screen. */
+        if (vsFx.type === "bomb" && state === "paused") return;
         var remain = (vsFx.until - now) / 1000;
         if (remain <= 0) {
-          if (vsFx.type === "doka" && vsDoka.active &&
+          if (vsFx.type === "bomb" && vsBomb.active &&
+              state === "playing") vsBombExplode();
+          else if (vsFx.type === "doka" && vsDoka.active &&
               state === "playing") vsDokaFinish();
           else vsFxClear();
           return;
@@ -10684,6 +10954,8 @@
           }
           if (vsFakeAudio) vsFakeAudio.volume = 0.95 * env;
         }
+        /* 爆弾: count + ring readout. */
+        if (vsFx.type === "bomb") vsBombTick(now);
         /* ドカッ連打: the mash readout's time bar drains. */
         if (vsFx.type === "doka" && vsDoka.active &&
             vsFx.dur > 0) {
@@ -10897,6 +11169,10 @@
         cymbalBtn: document.getElementById("cymbalBtn"),
         cymbalRingFg: document.getElementById("cymbalRingFg"),
         cymbalBonus: document.getElementById("cymbalBonus"),
+        bombBtn: document.getElementById("bombBtn"),
+        bombRingFg: document.getElementById("bombRingFg"),
+        bombCount: document.getElementById("bombCount"),
+        bombLabel: document.getElementById("bombLabel"),
         truss: document.querySelector(".lh-truss"),
         sideLeft: document.querySelector(".lh-side.left"),
         sideRight: document.querySelector(".lh-side.right"),
@@ -15187,6 +15463,10 @@
         if (activeCymbal) {
           cymbalPauseRemaining = Math.max(0, activeCymbal.expiresAt - performance.now());
         }
+        if (vsBomb.active) {
+          vsBomb.pauseRemaining = Math.max(0,
+            vsBomb.expiresAt - performance.now());
+        }
         audio.pause();
         if (vsFx.type === "song" && vsFakeAudio) {
           try { vsFakeAudio.pause(); } catch (e) {}
@@ -15204,6 +15484,16 @@
         if (activeCymbal && cymbalPauseRemaining > 0) {
           activeCymbal.expiresAt = performance.now() + cymbalPauseRemaining;
           cymbalPauseRemaining = 0;
+        }
+        if (vsBomb.active && vsBomb.pauseRemaining > 0) {
+          var bombShift = performance.now() +
+            vsBomb.pauseRemaining - vsBomb.expiresAt;
+          vsBomb.expiresAt += bombShift;
+          if (vsFx.type === "bomb") {
+            vsFx.until += bombShift;
+            vsFx.start += bombShift;
+          }
+          vsBomb.pauseRemaining = 0;
         }
         /* A finger lifted during the pause never judged its tube
            (releaseLane only runs in play): park that session so
@@ -19359,9 +19649,9 @@
             playSelectClick("key-escape"); showScreen("title");
           }
         } else if (e.code === "Space" || e.code === "Enter") {
-          if (state === "playing" && activeCymbal) {
+          if (state === "playing" && (vsBomb.active || activeCymbal)) {
             e.preventDefault();
-            if (!e.repeat) hitCymbal();
+            if (!e.repeat && !vsBombDefuse()) hitCymbal();
           } else if (state === "title" && menuScreen === "title") {
             e.preventDefault(); playSelectClick("key-enter"); showScreen("select");
           } else if (state === "title" && menuScreen === "select" &&
@@ -20975,9 +21265,10 @@
         ctx.fillStyle = gradCache.fog;
         ctx.fillRect(0, laneTop, W, horizonY + 78 - laneTop);
         }
-        /* Skull notes: black capsules with a skull, mixed into
-           the chart by a rival's item. Dodge them -- pressing
-           one breaks the combo and drops the score (pressLane). */
+        /* Skull notes: the skull illustration (black capsule
+           fallback until it loads), mixed into the chart by a
+           rival's item. Dodge them -- pressing one breaks the
+           combo and drops the score (pressLane). */
         if (vsSkulls.length && !waitingForGo) {
           var skullScratch = draw._skullPr || (draw._skullPr = {});
           for (var ski2 = vsSkulls.length - 1; ski2 >= 0; ski2--) {
@@ -20998,19 +21289,26 @@
             ctx.globalAlpha = skAlpha;
             ctx.shadowColor = "rgba(168, 85, 247, 0.95)";
             ctx.shadowBlur = lightestQuality() ? 0 : 18 * skp.scale;
-            ctx.fillStyle = "#160a24";
-            ctx.strokeStyle = "#c084fc";
-            ctx.lineWidth = Math.max(1.6, 3 * skp.scale);
-            roundRect(skx - skW / 2, skp.y - skH / 2, skW, skH, skH / 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = skn.done ? "#ff5c7a" : "#f3e8ff";
-            ctx.font = "900 " + Math.max(11, skH * 0.92) +
-              "px 'Zen Kaku Gothic New', sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText("☠", skx, skp.y + 1);
+            if (vsSkullImg.complete && vsSkullImg.naturalWidth) {
+              var skImgH = skW * vsSkullImg.naturalHeight /
+                vsSkullImg.naturalWidth;
+              ctx.drawImage(vsSkullImg, skx - skW / 2,
+                skp.y - skImgH / 2, skW, skImgH);
+            } else {
+              ctx.fillStyle = "#160a24";
+              ctx.strokeStyle = "#c084fc";
+              ctx.lineWidth = Math.max(1.6, 3 * skp.scale);
+              roundRect(skx - skW / 2, skp.y - skH / 2, skW, skH, skH / 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+              ctx.fillStyle = skn.done ? "#ff5c7a" : "#f3e8ff";
+              ctx.font = "900 " + Math.max(11, skH * 0.92) +
+                "px 'Zen Kaku Gothic New', sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("☠", skx, skp.y + 1);
+            }
             ctx.restore();
             drawnNoteCount++;
           }
@@ -21148,7 +21446,17 @@
             ctx.globalAlpha = chAlpha;
             ctx.shadowColor = "rgba(255, 201, 61, 0.95)";
             ctx.shadowBlur = lightestQuality() ? 0 : 20 * chp.scale;
-            /* body */
+            if (vsChestImg.complete && vsChestImg.naturalWidth) {
+              /* The golden chest illustration, aspect kept. */
+              var chImgH = chW * vsChestImg.naturalHeight /
+                vsChestImg.naturalWidth;
+              ctx.drawImage(vsChestImg, chx - chW / 2,
+                chp.y - chImgH / 2, chW, chImgH);
+              ctx.restore();
+              drawnNoteCount++;
+              continue;
+            }
+            /* body (fallback until the illustration loads) */
             ctx.fillStyle = "#8a4b16";
             ctx.strokeStyle = "#ffd76a";
             ctx.lineWidth = Math.max(1.6, 3 * chp.scale);
@@ -22248,6 +22556,11 @@
         e.stopPropagation();
         hitCymbal();
       });
+      el.bombBtn.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        vsBombDefuse();
+      });
       document.getElementById("pauseBtn").addEventListener("click", function (e) {
         e.stopPropagation();
         pauseGame();
@@ -22692,6 +23005,10 @@
             activeCymbal.expiresAt - performance.now() <
               activeCymbal.dur * 720) {
           hitCymbal();
+        }
+        if (vsBomb.active &&
+            vsBomb.expiresAt - performance.now() < 1400) {
+          vsBombDefuse();
         }
         for (var i = 0; i < notes.length; i++) {
           var n = notes[i];
@@ -23791,13 +24108,16 @@
         var t = actx.currentTime;
         var notesHz = kind === "fire" ? [880, 1318.5]
           : kind === "chest" ? [1046.5, 1318.5, 1568]
+          : kind === "tick" ? [1250]
+          : kind === "tickhi" ? [1760]
           : kind === "skull" ? [196, 146.8] : [659.3, 440];
         if (tier >= 2) notesHz.push(kind === "fire" ? 1760 : 329.6);
         notesHz.forEach(function (hz, i) {
           var osc = actx.createOscillator();
           osc.type = kind === "skull" ? "sawtooth" : "square";
           osc.frequency.value = hz;
-          osc.connect(envGain(kind === "skull" ? 0.05 : 0.045,
+          osc.connect(envGain(kind === "skull" ? 0.05
+            : kind === "tick" || kind === "tickhi" ? 0.022 : 0.045,
             t + i * 0.09, 0.005, 0.16));
           osc.start(t + i * 0.09);
           osc.stop(t + i * 0.09 + 0.2);
@@ -24841,7 +25161,7 @@
         var pool = VS_ITEM_TYPES.slice();
         if (tl.tier >= 2) {
           pool = pool.concat(["mirror", "skull", "speed", "swipe",
-            "shrink", "burst", "half", "doka"]);
+            "shrink", "burst", "half", "doka", "bomb"]);
         }
         var type = pool[Math.floor(Math.random() * pool.length)];
         if (type === VS.itemLastType) {
@@ -25545,6 +25865,11 @@
               half: vsFxHalf, halfSide: vsFxHalfSide,
               doka: { active: vsDoka.active,
                 count: vsDoka.count, target: vsDoka.target },
+              bomb: { active: vsBomb.active,
+                remainMs: vsBomb.active ? Math.round(
+                  vsBomb.expiresAt - performance.now()) : 0,
+                showing: el.bombBtn.classList.contains("show"),
+                count: el.bombCount.textContent },
               fakeSong: vsFakeSongId,
               fakePlaying: !!(vsFakeAudio && !vsFakeAudio.paused),
               fakeVolume: vsFakeAudio ? vsFakeAudio.volume : 0,
@@ -25555,6 +25880,7 @@
             };
           },
           clearItem: vsFxClear,
+          tapBomb: vsBombDefuse,
           chestTick: vsChestTick,
           tapChest: function () {
             var c = null;
@@ -25761,8 +26087,8 @@
           "開始できませんでした。もう一度準備OKしてね": "Could not start — press READY! again",
           "アイテム妨害": "ITEM BATTLE",
           "ホストが設定": "HOST SETTING",
-          "宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
-            "Tap a treasure-chest note to gain an item and hinder your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes / tiny notes / extra rapid-tap notes / half the notes hidden / a different song plays / doka mash section. If you are behind, and in the last 30 seconds, chests appear more often and hit harder. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
+          "宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
+            "Tap a treasure-chest note to gain an item and hinder your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes / tiny notes / extra rapid-tap notes / half the notes hidden / a different song plays / doka mash section / bomb. If you are behind, and in the last 30 seconds, chests appear more often and hit harder. When a bomb appears at the top right, tap it within 5 seconds to defuse it — if it explodes, that is a miss and your combo breaks. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
           "アイテム妨害ON！全員もう一度準備OKしてね":
             "Item battle ON! Everyone press READY! again",
           "アイテム妨害OFF": "Item battle OFF",
@@ -25782,6 +26108,7 @@
           "アイテム発動！半分見えない": "ITEM! HALF HIDDEN",
           "アイテム発動！違う曲が流れる": "ITEM! DIFFERENT SONG",
           "アイテム発動！ドカッ連打": "ITEM! DOKA MASH",
+          "アイテム発動！爆弾": "ITEM! BOMB",
           "逆転アイテム発動！スピードアップ": "COMEBACK ITEM! SPEED UP",
           "逆転アイテム発動！画面ゆれ": "COMEBACK ITEM! SCREEN SHAKE",
           "逆転アイテム発動！リング縮小": "COMEBACK ITEM! RING SHRINK",
@@ -25794,6 +26121,15 @@
           "逆転アイテム発動！半分見えない": "COMEBACK ITEM! HALF HIDDEN",
           "逆転アイテム発動！違う曲が流れる": "COMEBACK ITEM! DIFFERENT SONG",
           "逆転アイテム発動！ドカッ連打": "COMEBACK ITEM! DOKA MASH",
+          "逆転アイテム発動！爆弾": "COMEBACK ITEM! BOMB",
+          "爆弾解除！": "BOMB DEFUSED!",
+          "爆弾爆発！コンボ切れ": "BOMB EXPLODED! COMBO BROKEN",
+          "タップで解除！": "TAP TO DEFUSE!",
+          "解除成功！": "DEFUSED!",
+          "爆発！": "BOOM!",
+          "解除": "SAFE",
+          "爆弾（5秒以内にタップで解除）":
+            "Bomb (tap within 5 seconds to defuse)",
           "連打ノーツを逃した！コンボ切れ":
             "MISSED A RAPID TAP! COMBO BROKEN",
           "ドクロを押した！減点": "YOU TAPPED A SKULL! POINTS DOWN",
@@ -26415,7 +26751,7 @@
           [/^(\d+)人中(\d+)位$/,
             function (m, n, place) { return "#" + place + " of " + n; }],
           [/^(\d+)位$/, function (m, n) { return "#" + n; }],
-          [/^の妨害！(逆転・)?(スピードアップ|画面ゆれ|リング縮小|レーン暗転|ノーツ入れ替え|ドクロノーツ|スワイプ化|ノーツ小型化|連打ノーツ追加|半分見えない|違う曲が流れる|ドカッ連打)(（最後30秒倍率アップ）)?$/,
+          [/^の妨害！(逆転・)?(スピードアップ|画面ゆれ|リング縮小|レーン暗転|ノーツ入れ替え|ドクロノーツ|スワイプ化|ノーツ小型化|連打ノーツ追加|半分見えない|違う曲が流れる|ドカッ連打|爆弾)(（最後30秒倍率アップ）)?$/,
             function (m, comeback, name, late) {
               var en = { "スピードアップ": "SPEED UP",
                 "画面ゆれ": "SCREEN SHAKE", "リング縮小": "RING SHRINK",
@@ -26427,7 +26763,8 @@
                 "連打ノーツ追加": "EXTRA RAPID TAPS",
                 "半分見えない": "HALF HIDDEN",
                 "違う曲が流れる": "DIFFERENT SONG",
-                "ドカッ連打": "DOKA MASH" }[name];
+                "ドカッ連打": "DOKA MASH",
+                "爆弾": "BOMB" }[name];
               return "'s item! " + (comeback ? "COMEBACK " : "") + en +
                 (late ? " (last-30s boost)" : "");
             }],

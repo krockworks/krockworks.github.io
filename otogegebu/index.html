@@ -5107,8 +5107,8 @@
 123ノーツ</span></button>
                       <button class="pick-btn" type="button" data-song="toryanse" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="toryanse" aria-hidden="true"></span><span class="pick-name">とおりゃんせ</span><span class="pick-sub" id="songSubToryanse">BPM 137・1:15
 150ノーツ</span></button>
-                      <button class="pick-btn" type="button" data-song="himegoto" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="himegoto" aria-hidden="true"></span><span class="pick-name">ヒメゴト</span><span class="pick-sub" id="songSubHimegoto">BPM 160・1:15
-193ノーツ</span></button>
+                      <button class="pick-btn" type="button" data-song="himegoto" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="himegoto" aria-hidden="true"></span><span class="pick-name">ヒメゴト</span><span class="pick-sub" id="songSubHimegoto">BPM 80（半テンポ）
+121ノーツ・1:15</span></button>
                     </div>
                   </div>
                   <button class="carousel-arrow next" id="songNextBtn" type="button" aria-label="次の曲">›</button>
@@ -6102,8 +6102,12 @@
          segment (0-75s of the original, +3dB, fade-out). Same
          chart rules as the other songs, including the same-lane
          burst sections (burst: true, two runs of eight 16ths);
-         NORMAL keeps only the first four of each burst (193
-         notes, see normalChart), HARD / HELL keep all eight.
+         HARD / HELL play this chart as written (plus their
+         extra notes). EASY and NORMAL instead play a
+         half-tempo chart at BPM 80 derived from it (see
+         himegotoHalfChart): the song proved too hard at 160,
+         so the lower difficulties step to the half-tempo beat
+         while the audio stays as it is.
          Hidden until the three starting songs are all cleared,
          like とおりゃんせ (see isSecretSong). */
       var HIMEGOTO_CHART = [
@@ -6964,9 +6968,10 @@
         return denseChartCache[key];
       }
       /* NORMAL density: the base chart, except same-lane burst
-         sections (burst: true, とおりゃんせ／ヒメゴト) are capped at
+         sections (burst: true, とおりゃんせ) are capped at
          four taps -- the first four of each run stay, the rest
          go, so NORMAL hammers ダカダカダカダカ and no more.
+         (ヒメゴト NORMAL is the half-tempo chart below.)
          HARD / HELL keep the full eight (denseChart builds on
          the untouched base chart); EASY thins bursts further
          through its spacing rule. Notes keep their srcIdx, so
@@ -6984,7 +6989,97 @@
         }
         return normalChartCache[id];
       }
+      /* ヒメゴト at half tempo (EASY / NORMAL only): the base
+         chart re-stepped to BPM 80, the audio untouched.
+         NORMAL taps land only on the half-tempo eighth grid
+         (every 0.375s, a quarter note at 160), EASY taps only
+         on the half-tempo beat itself (every 0.75s), so no
+         two judged moments sit closer than that grid -- the
+         old 0.1875s eighth-note streams are gone. The trace
+         tubes and standalone slides keep their vocal timing
+         (EASY thins the rainbow zigzags to guide peaks, as
+         easyChart does), but a tap that would crowd a slide
+         or a trace head by less than 0.375s is dropped, and
+         EASY keeps one side of a simultaneous pair. The
+         same-lane bursts slow with everything else: NORMAL
+         keeps the 1st and 5th of each run (0.375s apart,
+         half-tempo eighths), EASY only the 1st, on the beat.
+         Notes keep their srcIdx, so the lane strings still
+         line up at every stage. Counts: NORMAL 121, EASY 72
+         (from 193 / the old thinned EASY). Machine-checked:
+         no tap inside a trace tube, none within 0.375s of a
+         slide or trace head, simultaneous presses at most
+         two (NORMAL) / one (EASY), minimum judged gap
+         0.375s (NORMAL) / 0.562s (EASY, slide to beat tap). */
+      var himegotoHalfCache = {};
+      function himegotoHalfChart(diff) {
+        if (himegotoHalfCache[diff]) return himegotoHalfCache[diff];
+        var chart = SONGS.himegoto.chart;
+        var grid = diff === "EASY" ? 0.75 : 0.375;
+        var slides = chart.filter(function (n) {
+          return n.k === "slide" && !n.trace;
+        });
+        var holds = chart.filter(function (n) { return n.k === "hold"; });
+        var out = [], taken = {}, burstPos = 0;
+        var zigSeen = {}, zigGuides = {};
+        chart.forEach(function (n) {
+          if (n.zigzag) {
+            var seen = zigSeen[n.chainId] || 0;
+            zigSeen[n.chainId] = seen + 1;
+            if (diff === "EASY" && seen % 2 === 1) {
+              (zigGuides[n.chainId] = zigGuides[n.chainId] || []).push(
+                { t: n.t, from: n.l, lane: n.to, dir: n.dir });
+              return;
+            }
+            out.push(n);
+            return;
+          }
+          if (n.k !== "tap") { burstPos = 0; out.push(n); return; }
+          if (n.burst) {
+            burstPos += 1;
+            if (burstPos === 1 || (diff !== "EASY" && burstPos === 5)) {
+              taken[n.t.toFixed(3)] = true;
+              out.push(n);
+            }
+            return;
+          }
+          burstPos = 0;
+          if (Math.abs(n.t / grid - Math.round(n.t / grid)) > 0.01) return;
+          if (diff === "EASY" && taken[n.t.toFixed(3)]) return;
+          if (slides.some(function (s) {
+            return Math.abs(n.t - s.t) < 0.374;
+          })) return;
+          if (holds.some(function (hd) {
+            return Math.abs(n.t - hd.t) < 0.374 ||
+              (n.t > hd.t && n.t < hd.traceEnd);
+          })) return;
+          taken[n.t.toFixed(3)] = true;
+          out.push(n);
+        });
+        himegotoHalfCache[diff] = out.map(function (n) {
+          if (n.k === "hold" && zigGuides[n.chainId]) {
+            var clone = Object.assign({}, n);
+            clone.zigzagGuide = zigGuides[n.chainId];
+            return clone;
+          }
+          return n;
+        });
+        return himegotoHalfCache[diff];
+      }
+      /* The tempo the chart (and count-in, dancers, lighting)
+         runs at: ヒメゴト's EASY / NORMAL are half-tempo 80,
+         everything else is the song's own BPM. The audio
+         itself never changes speed. */
+      function effectiveBpm(id, diff) {
+        return id === "himegoto" &&
+          (diff === "EASY" || diff === "NORMAL")
+          ? 80 : SONGS[id].bpm;
+      }
       function chartFor(id, diff) {
+        if (id === "himegoto" &&
+            (diff === "EASY" || diff === "NORMAL")) {
+          return himegotoHalfChart(diff);
+        }
         if (diff === "EASY") return easyChart(SONGS[id].chart);
         if (diff === "HARD" || diff === "HELL") return denseChart(id, diff);
         return normalChart(id);
@@ -7506,11 +7601,14 @@
          floor line sits at about 68.3% of the scene height,
          lower than in the finished illustrations, so every
          floor-standing piece is placed by its feet on that
-         floor (back row bottoms around 69-70%, sofa, rack,
-         mirror and dresser a step nearer the viewer, each
-         side sharing one bottom line so mixing never makes a
-         piece jump); placed by the illustration's tops, the
-         back furniture floated on the wall. Playing as
+         floor (back row bottoms around 69-70%, sofa, rack and
+         mirror a step nearer the viewer, each side sharing
+         one bottom line so mixing never makes a piece jump);
+         placed by the illustration's tops, the back furniture
+         floated on the wall. The dresser on the left wall sits
+         lower still (bottom 78.6% both sides): its front feet
+         have to clear the skirting board's diagonal and land
+         on the wood, or the whole piece hangs on the wall. Playing as
          Kill Me unlocks the girl-side pieces, playing as Guitar
          or Bass the boy-side ones (the per-character play counts
          the titles already keep); the kind picker then mixes
@@ -7538,9 +7636,9 @@
         { id: "gk-dresser", name: "ドレッサー", need: 3, z: 6,
           gk: true, shadow: true,
           girl: { src: window.__A["6784a5cd5f"],
-            pos: [0,35.38,32,40.42] },
+            pos: [0,38.18,32,40.42] },
           boy: { src: window.__A["c2fc021762"],
-            pos: [0,33.67,32,42.13] } },
+            pos: [0,36.47,32,42.13] } },
         { id: "gk-lights", name: "電飾", need: 4, z: 1, gk: true,
           girl: { src: window.__A["b102198615"],
             pos: [0,3.5,100,16.34] },
@@ -9415,7 +9513,8 @@
         LANES_5 = song.lanes5; LANES_5_TO = song.lanes5To;
         syncHellButtons();
         stage.classList.toggle("hell-mode", difficulty === "HELL");
-        BPM = song.bpm; APPROACH = d.approach; WIN = d.win; TRACE_WIN = d.traceWin; SLIDE_WIN = d.slideWin;
+        BPM = effectiveBpm(songId, difficulty);
+        APPROACH = d.approach; WIN = d.win; TRACE_WIN = d.traceWin; SLIDE_WIN = d.slideWin;
         if (state === "title") laneStage = stageForCombo(0);
         document.querySelectorAll("[data-song]").forEach(function (btn) {
           var on = btn.getAttribute("data-song") === songId;
@@ -9436,12 +9535,16 @@
         document.getElementById("songSubToryanse").textContent =
           "BPM " + SONGS.toryanse.bpm + "・1:15\n" + chartFor("toryanse", difficulty).length + "ノーツ";
         document.getElementById("songSubHimegoto").textContent =
-          "BPM " + SONGS.himegoto.bpm + "・1:15\n" + chartFor("himegoto", difficulty).length + "ノーツ";
-        document.getElementById("chipBpm").textContent = song.bpm;
+          (difficulty === "EASY" || difficulty === "NORMAL")
+            ? "BPM 80（半テンポ）\n" +
+              chartFor("himegoto", difficulty).length + "ノーツ・1:15"
+            : "BPM " + SONGS.himegoto.bpm + "・1:15\n" +
+              chartFor("himegoto", difficulty).length + "ノーツ";
+        document.getElementById("chipBpm").textContent = BPM;
         document.getElementById("chipNotes").textContent = CHART.length;
         document.getElementById("chipLanes").textContent = d.lanesLabel;
         document.getElementById("songInfoLine").textContent =
-          song.title + " — krockworks・BPM " + song.bpm + "・" +
+          song.title + " — krockworks・BPM " + BPM + "・" +
           CHART.length + "ノーツ・" + difficulty;
         document.getElementById("howtoLanes").textContent = d.howto;
         document.getElementById("resultSong").textContent = selectionLabel();
@@ -19730,7 +19833,8 @@
         }
         document.getElementById("confirmTitle").textContent = song.title;
         document.getElementById("confirmSub").textContent =
-          difficulty + "・BPM " + song.bpm + "・" +
+          difficulty + "・BPM " + BPM +
+          (BPM !== song.bpm ? "（半テンポ）" : "") + "・" +
           CHART.length + "ノーツ";
         syncSongStartConfirm();
         songStartConfirm.classList.add("open");
@@ -22332,7 +22436,8 @@
         vsStatus("まもなく開始…");
         vsRenderLobby();
         var song = SONGS[r.song] || currentSong();
-        var countinMs = 3 * (song.countinBeat || 60 / song.bpm) * 1000;
+        var countinMs = 3 * (song.countinBeat ||
+          60 / effectiveBpm(r.song, r.diff)) * 1000;
         var delay = Math.max(0, r.startAt - countinMs - Date.now());
         clearTimeout(VS.startTimer);
         VS.startTimer = setTimeout(vsBeginPlay, delay);
@@ -23624,7 +23729,15 @@
             }],
           [/^(\d+)人中(\d+)位$/,
             function (m, n, place) { return "#" + place + " of " + n; }],
-          [/^(\d+)位$/, function (m, n) { return "#" + n; }]
+          [/^(\d+)位$/, function (m, n) { return "#" + n; }],
+          [/^BPM 80（半テンポ）\n(\d+)ノーツ・1:15$/,
+            function (m, n) {
+              return "BPM 80 (half-tempo)\n" + n + " notes · 1:15";
+            }],
+          [/^(EASY|NORMAL)・BPM 80（半テンポ）・(\d+)ノーツ$/,
+            function (m, d, n) {
+              return d + " · BPM 80 (half-tempo) · " + n + " notes";
+            }]
         ];
         function translateString(s) {
           var core = s.trim();

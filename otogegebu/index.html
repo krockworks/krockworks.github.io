@@ -23603,10 +23603,10 @@
         return String(id || "").split("~")[0];
       }
       function vsIdParts(id) {
-        var m = /~i([01])(?:a(\d)([0-9a-z])([0-2])([01]))?/
+        var m = /~i([01])(?:a(\d)([0-9a-z])([0-2])([01]))?(?:s(\d))?/
           .exec(String(id || ""));
         if (!m) return { items: null, seq: 0, type: "", tier: 0,
-          late: false };
+          late: false, song: "" };
         var typeIdx = m[3] === undefined ? -1
           : m[3] >= "a" ? 9 + (m[3].charCodeAt(0) - 97)
           : Number(m[3]);
@@ -23616,10 +23616,12 @@
           type: typeIdx >= 0
             ? (VS_ITEM_TYPES[typeIdx] || "") : "",
           tier: m[4] ? Number(m[4]) : 0,
-          late: m[5] === "1"
+          late: m[5] === "1",
+          song: m[6] !== undefined
+            ? (VS_SONGS[Number(m[6])] || "") : ""
         };
       }
-      function vsMakeId(base, items, attack) {
+      function vsMakeId(base, items, attack, song) {
         var id = vsIdBase(base) + "~i" + (items ? "1" : "0");
         if (attack) {
           var typeIdx = VS_ITEM_TYPES.indexOf(attack.type);
@@ -23629,7 +23631,27 @@
               : String(typeIdx)) +
             attack.tier + (attack.late ? "1" : "0");
         }
+        /* A hidden-song pick also rides in the host id tail
+           ("s" + VS_SONGS index): Firestore rules that do not
+           know the newest song yet refuse it in the song field,
+           but accept the id, so the pick still reaches every
+           updated client. The song field is sent as usual and
+           takes over once the rules catch up. */
+        var songIdx = VS_SONGS.indexOf(song);
+        if (songIdx >= 0) id += "s" + songIdx;
         return id;
+      }
+      function vsSongOverride(room) {
+        return vsIdParts((room || {}).hostId).song;
+      }
+      /* Fold the host-id song override into room.song, so the
+         lobby, selection sync and battle start all read one
+         effective song however it arrived. */
+      function vsNormalizeRoomSong(room) {
+        if (!room) return room;
+        var over = vsSongOverride(room);
+        if (over && VS_SONGS.indexOf(over) >= 0) room.song = over;
+        return room;
       }
       function vsItemsOn(room) {
         return vsIdParts((room || VS.room).hostId).items === true;
@@ -23817,6 +23839,7 @@
           chestNextAt: 0, matching: false
         };
         VS.myIdBase = vsIdBase(VS.myId);
+        vsNormalizeRoomSong(VS.room);
         return VS;
       }
       function vsShowLobby() {
@@ -24092,24 +24115,33 @@
           applySelection();
         }
       }
-      function vsCreateRoom(attempt, legacy, fixedCode, matching) {
+      function vsCreateRoom(attempt, legacy, fixedCode, matching,
+          songFallback) {
         attempt = attempt || 0;
         var code = fixedCode ||
           String(Math.floor(100000 + Math.random() * 900000));
         var fields = vsRoomDefaults();
-        fields.hostId = vsMakeId(randomDocId(), false, null);
         fields.hostName = vsMyName();
         fields.hostChar = selectedCharacter();
         /* The hidden song only opens a room for a host who has
-           it unlocked, and never in a legacy room (the old
-           rules refuse it). */
-        fields.song = VS_SONGS.indexOf(songId) >= 0 &&
-          (!isSecretSong(songId) ||
-            (!legacy && toryanseUnlocked()))
+           it unlocked. It is sent in the song field first; if
+           the Firestore rules do not know it yet they refuse
+           the create, and the retry (songFallback) keeps an
+           allowed song in the field and carries the pick in
+           the host id tail instead -- the room stays 4-player
+           and the new song stays selectable. A legacy room
+           (pre-4P rules) uses the same tail. */
+        var wantSong = VS_SONGS.indexOf(songId) >= 0 &&
+          (!isSecretSong(songId) || toryanseUnlocked())
           ? songId : "alpha";
+        var tailSong = isSecretSong(wantSong) &&
+          (songFallback || legacy) ? wantSong : "";
+        fields.song = tailSong ? "alpha" : wantSong;
+        fields.hostId = vsMakeId(randomDocId(), false, null,
+          tailSong || (isSecretSong(wantSong) ? wantSong : ""));
         fields.diff = VS_DIFFS.indexOf(difficulty) >= 0
           ? difficulty : "NORMAL";
-        fields.hostBestRank = vsMyBestRank(fields.song, fields.diff);
+        fields.hostBestRank = vsMyBestRank(wantSong, fields.diff);
         fields.hostSeen = Date.now();
         if (legacy) fields = vsLegacyFilter(fields);
         var body = { writes: [{
@@ -24159,20 +24191,32 @@
                   .then(function (del) {
                     if (fixedCode && (!del || !del.ok)) return false;
                     return vsCreateRoom(attempt + 1, legacy,
-                      fixedCode, matching);
+                      fixedCode, matching, songFallback);
                   });
               }
               if (fixedCode) return false;
-              return vsCreateRoom(attempt + 1, legacy);
+              return vsCreateRoom(attempt + 1, legacy, null,
+                matching, songFallback);
             }).catch(function () {
               if (fixedCode) return false;
-              return vsCreateRoom(attempt + 1, legacy);
+              return vsCreateRoom(attempt + 1, legacy, null,
+                matching, songFallback);
             });
+          }
+          if (r.status === 403 && isSecretSong(wantSong) &&
+              !songFallback) {
+            /* The rules do not know this song yet: retry with
+               the pick in the host id tail (see above) instead
+               of dropping to a legacy room that cannot pick
+               any hidden song. */
+            return vsCreateRoom(attempt, legacy, fixedCode,
+              matching, true);
           }
           if (r.status === 403 && !legacy) {
             /* The 4-player rules are not pasted yet: fall back
                to a legacy 2-player room so versus still works. */
-            return vsCreateRoom(attempt, true, fixedCode, matching);
+            return vsCreateRoom(attempt, true, fixedCode, matching,
+              songFallback);
           }
           var err = new Error("room create " + r.status);
           err.status = r.status;
@@ -24183,7 +24227,8 @@
         attempt = attempt || 0;
         return vsGetRoom(code).then(function (raw) {
           var legacy = !("guest2Id" in raw);
-          var room = Object.assign(vsRoomDefaults(), raw);
+          var room = vsNormalizeRoomSong(
+            Object.assign(vsRoomDefaults(), raw));
           if (room.phase === "closed" || !room.hostId) {
             if (matching) return false;
             vsStatus("ホストが退出しました", true);
@@ -24457,11 +24502,8 @@
       function vsHostPick(song, diff) {
         if (!VS || !vsIsHost() || VS.phase !== "lobby") return;
         if (isSecretSong(song) && !toryanseUnlocked()) return;
-        if (isSecretSong(song) && VS.legacy) {
-          vsStatus("この部屋では『" + SONGS[song].title + "』を選べません（サーバー設定の更新待ち）", true);
-          return;
-        }
-        var prev = { song: VS.room.song, diff: VS.room.diff };
+        var prev = { song: VS.room.song, diff: VS.room.diff,
+          hostId: VS.room.hostId };
         VS_PREFIXES.forEach(function (p) {
           prev[p + "Ready"] = !!VS.room[p + "Ready"];
         });
@@ -24470,6 +24512,12 @@
           diff: diff || VS.room.diff,
           hostSeen: Date.now()
         };
+        /* Carry a hidden-song pick in the host id tail too, so
+           it survives Firestore rules that refuse the song
+           field (see vsMakeId); a plain song clears the tail. */
+        fields.hostId = vsMakeId(VS.myIdBase, vsItemsOn(VS.room),
+          null, isSecretSong(fields.song) ? fields.song : "");
+        VS.myId = fields.hostId;
         /* A new pick un-readies everyone, so nobody is dragged
            into a song they did not agree to. */
         VS_PREFIXES.forEach(function (p) { fields[p + "Ready"] = false; });
@@ -24478,18 +24526,32 @@
         vsSyncSelection();
         var session = VS;
         vsPatch(fields).then(function (res) {
-          /* The rules do not know this pick yet (e.g. the hidden
-             song before the updated rules are pasted): put the
-             lobby back instead of desyncing from the room. */
           if (!res || res.ok || VS !== session ||
               VS.room.song !== fields.song ||
               VS.room.diff !== fields.diff) return;
+          /* The rules refused the song field (newest hidden
+             song, rules not pasted yet): resend the same pick
+             without it -- the host id tail already carries the
+             song to every updated client. */
+          if (isSecretSong(fields.song)) {
+            var retry = Object.assign({}, fields);
+            delete retry.song;
+            return vsPatch(retry).then(function (res2) {
+              if (res2 && res2.ok) return;
+              if (VS !== session ||
+                  VS.room.song !== fields.song) return;
+              Object.assign(VS.room, prev);
+              VS.myId = prev.hostId;
+              vsRenderLobby();
+              vsSyncSelection();
+              vsStatus("曲の変更がサーバーに拒否されました", true);
+            });
+          }
           Object.assign(VS.room, prev);
+          VS.myId = prev.hostId;
           vsRenderLobby();
           vsSyncSelection();
-          vsStatus(isSecretSong(fields.song)
-            ? "『" + SONGS[fields.song].title + "』はまだ選べません（サーバー設定の更新待ち）"
-            : "曲の変更がサーバーに拒否されました", true);
+          vsStatus("曲の変更がサーバーに拒否されました", true);
         }).catch(function () {});
       }
       /* Host's item-battle toggle: rides in hostId's tail, and
@@ -24504,7 +24566,8 @@
           prev[pfx + "Ready"] = !!VS.room[pfx + "Ready"];
         });
         var fields = {
-          hostId: vsMakeId(VS.myIdBase, on, null),
+          hostId: vsMakeId(VS.myIdBase, on, null,
+            vsSongOverride(VS.room)),
           hostSeen: Date.now()
         };
         VS_PREFIXES.forEach(function (pfx) {
@@ -24623,7 +24686,8 @@
         fields[vsPrefix() + "Id"] = vsMakeId(VS.myIdBase,
           vsIsHost() ? VS.itemsOnRound : false,
           { seq: VS.itemSeq, type: type, tier: tl.tier,
-            late: tl.late });
+            late: tl.late },
+          vsIsHost() ? vsSongOverride(VS.room) : "");
         VS.myId = fields[vsPrefix() + "Id"];
         Object.assign(VS.room, fields);
         vsPatch(fields).catch(function () {});
@@ -24948,7 +25012,8 @@
       function vsOnRoom(room) {
         if (!VS) return;
         VS.errors = 0;
-        VS.room = Object.assign(vsRoomDefaults(), room);
+        VS.room = vsNormalizeRoomSong(
+          Object.assign(vsRoomDefaults(), room));
         var r = VS.room;
         /* Host closed the room under us. */
         if (!vsIsHost() && (r.phase === "closed" || !r.hostId)) {
@@ -25122,7 +25187,8 @@
         fields[prefix + "Rank"] = "";
         fields[prefix + "Seen"] = Date.now();
         fields[prefix + "Id"] = vsMakeId(VS.myIdBase,
-          vsIsHost() ? vsItemsOn(VS.room) : false, null);
+          vsIsHost() ? vsItemsOn(VS.room) : false, null,
+          vsIsHost() ? vsSongOverride(VS.room) : "");
         VS.myId = fields[prefix + "Id"];
         if (vsIsHost()) {
           /* Reopen the lobby for everyone: stale ready/done

@@ -10640,7 +10640,8 @@
            hold tubes, skulls); rings and judgment stay put. */
         vsFxNoteMul = vsFx.type === "shrink"
           ? Math.max(0.38, 1 - 0.42 * power * env) : 1;
-        /* 半分見えない: one half of the lanes is covered. */
+        /* 半分見えない: the upper half of one side of the
+           lanes is covered (see the draw site). */
         vsFxHalf = vsFx.type === "half" ? env : 0;
         /* 違う曲が流れる: crossfade the real song out and the
            decoy in (and back at the end via the envelope);
@@ -21038,28 +21039,31 @@
           ctx.fillRect(0, laneTop, W, H - laneTop);
           ctx.restore();
         }
-        /* 半分見えない: one half of the lane room is covered
-           outright -- notes, tubes and rings on that side are
-           gone from sight (judgment still works from memory).
-           The chest below is drawn over it, like the dark. */
+        /* 半分見えない: only the upper half of one side of
+           the lane room is covered outright -- notes on that
+           side stay hidden until they drop past the cover's
+           lower edge, while the lower half and the judgment
+           rings stay in sight. The chest below is drawn over
+           it, like the dark. */
         if (vsFxHalf > 0.01) {
           var halfX = vsFxHalfSide === 0 ? 0 : centerX;
           var halfW = vsFxHalfSide === 0 ? centerX : W - centerX;
+          var halfH = (H - laneTop) / 2;
           ctx.save();
           ctx.globalAlpha = Math.min(1, vsFxHalf * 1.15);
           ctx.fillStyle = "#0a0614";
-          ctx.fillRect(halfX, laneTop, halfW, H - laneTop);
+          ctx.fillRect(halfX, laneTop, halfW, halfH);
           /* Diagonal hazard stripes, clipped to the cover. */
           ctx.beginPath();
-          ctx.rect(halfX, laneTop, halfW, H - laneTop);
+          ctx.rect(halfX, laneTop, halfW, halfH);
           ctx.clip();
           ctx.strokeStyle = "rgba(255,47,150,0.16)";
           ctx.lineWidth = 14;
           ctx.beginPath();
-          for (var hx = halfX - (H - laneTop);
+          for (var hx = halfX - halfH;
                hx < halfX + halfW; hx += 56) {
-            ctx.moveTo(hx, H);
-            ctx.lineTo(hx + (H - laneTop), laneTop);
+            ctx.moveTo(hx, laneTop + halfH);
+            ctx.lineTo(hx + halfH, laneTop);
           }
           ctx.stroke();
           ctx.fillStyle = "rgba(255,255,255,0.85)";
@@ -21068,15 +21072,17 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("？", halfX + halfW / 2,
-            laneTop + (H - laneTop) * 0.42);
+            laneTop + halfH * 0.5);
           ctx.restore();
-          /* Glowing seam down the middle. */
+          /* Glowing seams along the cover's inner and lower
+             edges, so the hidden quadrant reads at a glance. */
           ctx.save();
           ctx.globalAlpha = vsFxHalf;
           ctx.fillStyle = "#ff2f96";
           ctx.shadowColor = "rgba(255,47,150,0.9)";
           ctx.shadowBlur = lightestQuality() ? 0 : 14;
-          ctx.fillRect(centerX - 2, laneTop, 4, H - laneTop);
+          ctx.fillRect(centerX - 2, laneTop, 4, halfH);
+          ctx.fillRect(halfX, laneTop + halfH - 2, halfW, 4);
           ctx.restore();
         }
         /* Treasure-chest notes: tap to gain an item and fire it

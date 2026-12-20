@@ -5259,7 +5259,7 @@
                   <button class="pick-btn selected" type="button" data-vs-items="0" aria-pressed="true"><span class="pick-name">OFF</span></button>
                   <button class="pick-btn" type="button" data-vs-items="1" aria-pressed="false"><span class="pick-name">ON</span></button>
                 </div>
-                <p class="vs-item-note" id="vsItemNote" hidden>コンボ25でアイテムが自動発動して相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化。負けてるほど早く・強く出て、最後30秒はさらに倍率アップ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
+                <p class="vs-item-note" id="vsItemNote" hidden>コンボ25でアイテムが自動発動して相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化。負けてるほど早く・強く出て、最後30秒はさらに倍率アップ＋負けてる方は必要コンボ半分。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
               </div>
               <div class="picker">
                 <div class="picker-label-row">
@@ -9804,7 +9804,7 @@
         vsFxRingMul = vsFx.type === "ring"
           ? Math.max(0.35, 1 - 0.45 * power * env) : 1;
         vsFxDark = vsFx.type === "dark"
-          ? Math.min(0.78, 0.5 * power * env) : 0;
+          ? Math.min(0.93, 0.72 * power * env) : 0;
         vsFxShakeAmp = vsFx.type === "shake"
           ? Math.min(10, (reducedMotion ? 2 : 5) * power * env) : 0;
       }
@@ -12509,6 +12509,10 @@
            opposite side that landed where the tube bent to, say)
            never counts as holding it, and its lift never breaks it. */
         if (note.trace) return false;
+        /* The grabbing finger counts as holding wherever it has
+           slid to, as long as it is still down. */
+        if (note.holdInputId !== undefined &&
+            heldInputs.has(note.holdInputId)) return true;
         heldInputs.forEach(function (interp) {
           if (interp[note.stage || 2] === note.lane) held = true;
         });
@@ -17087,6 +17091,9 @@
         if (note.state !== "pending" || note.finalized) return;
         note.state = "holding";
         note.headJudge = j;
+        /* The one input that grabbed the head: only its lift can
+           end the hold (releaseLane), never another finger's. */
+        note.holdInputId = inputId;
         /* Head pressed: the finger / lane key must stay down for
            the whole tube and lift at the end ring. Lifting before
            the ring -- or still holding past it -- breaks the tube
@@ -17154,12 +17161,15 @@
               lastMissAt = performance.now();
               stopCrowdCheer(0.28, "miss");
               showJudgment("MISS");
-              vsItemBannerText("ドクロを押した！減点", vsFx.tier >= 2);
-              vsItemSound("skull", vsFx.tier);
+              /* Settle combo / lanes / hype before the banner and
+                 sound, so the game state is fully consistent for
+                 the next note whatever the feedback does. */
               updateHud();
               syncTroupe(false);
               syncLanes();
               syncHype();
+              vsItemBannerText("ドクロを押した！減点", vsFx.tier >= 2);
+              vsItemSound("skull", vsFx.tier);
               return sk;
             }
           }
@@ -17658,9 +17668,20 @@
              against the end ring -- at the ring it finishes the
              tube, before it (midway) it breaks it. The session
              stays in place for completeHold / breakTrace to
-             clean up. */
+             clean up. A finger that only re-grabbed the tube
+             after a browser cancel / pause is the exception: its
+             midway lift parks the tube again for the next press
+             instead of breaking it, because that finger may just
+             have been tapping while the original holder never
+             actually let go. */
           var root = notes[sess.rootIdx];
-          if (root && root.state === "holding") resolveHoldRelease(root, t, false);
+          if (root && root.state === "holding") {
+            if (sess.adopted && t < root.end - TRACE_WIN) {
+              orphanTraceSession(inputId, t);
+            } else {
+              resolveHoldRelease(root, t, false);
+            }
+          }
           return;
         }
         /* Only the owning finger / key can end a trace tube (the
@@ -17673,7 +17694,12 @@
         for (var i = 0; i < notes.length; i++) {
           var n = notes[i];
           if (n.state === "holding" && !n.trace &&
-              interp[n.stage || 2] === n.lane && !inputHeldFor(n)) {
+              interp[n.stage || 2] === n.lane && !inputHeldFor(n) &&
+              /* Only the finger that grabbed the head ends a
+                 plain hold: another finger lifting from the same
+                 lane (the holder may have slid out of the lane
+                 while still pressing) must not release it. */
+              (n.holdInputId === undefined || n.holdInputId === inputId)) {
             resolveHoldRelease(n, t, false);
           }
         }
@@ -17728,6 +17754,11 @@
           heldInputs.delete(id);
           sess.inputId = inputId;
           sess.orphaned = false;
+          /* Re-grabbed after a cancel / pause, not the finger
+             that pressed the head: if this finger lifts midway
+             (it may only have been tapping), the tube parks
+             again instead of breaking (releaseLane). */
+          sess.adopted = true;
           sess.releasedAt = null;
           sess.releaseDeadline = null;
           if (frac !== undefined) { sess.frac = frac; sess.x = frac * W; }
@@ -17741,6 +17772,16 @@
         });
         return adopted;
         return adopted;
+      }
+      /* Any physical finger / key currently down (parked
+         sessions keep a synthetic held entry, which does not
+         count). */
+      function anyRealInputHeld() {
+        var held = false;
+        heldInputs.forEach(function (interp, id) {
+          if (String(id).indexOf("orphan") !== 0) held = true;
+        });
+        return held;
       }
       /* Parked sessions whose tube has finished are dropped so
          their synthetic id never lingers into the next tube. */
@@ -17823,11 +17864,15 @@
         }
         slideLanding = null;
       }
-      /* A finger already resting in a hold head's lane when the
-         beat arrives (pressed a touch early and kept down), one
-         that pressed the head a touch late, or the finger that
-         just landed a slide into the head, grabs the tube here
-         instead of the head missing under a touching finger.
+      /* A finger that pressed inside the head's judgment window
+         and kept down (pressed a touch early, or slid into the
+         lane), one that pressed the head a touch late, or the
+         finger that just landed a slide into the head, grabs
+         the tube here instead of the head missing under a
+         touching finger. A finger already resting in the lane
+         since before the window opened never grabs: the head
+         only counts a press that started inside its window, so
+         holding the lane down in advance cannot clear it.
          A press on a simultaneous tap in another lane never
          grabs: it does not match the head's lane and is not the
          slide's landing finger. */
@@ -17841,6 +17886,7 @@
           if (!info) return;
           var landing = slideLanding && slideLanding.inputId === id &&
             t <= slideLanding.until;
+          if (!landing && info.downT < root.time - WIN.GOOD) return;
           var laneMatch = interp[root.stage || 2] === root.lane ||
             laneForFrac(info.frac, root.stage || 2) === root.lane;
           if (!laneMatch && !landing) return;
@@ -17942,12 +17988,21 @@
               el.score.textContent = pad(score);
             }
             /* A trace never completes on its own: the last note
-               is the lift at the end ring. Still holding (or
-               parked, never re-grabbed) once the ring's window
-               runs out breaks the tube. Plain holds complete at
-               their end as before. */
+               is the lift at the end ring. Still holding once the
+               ring's window runs out breaks the tube. A parked
+               tube (browser cancel / pause took the owning
+               finger, which may still be physically down) is the
+               exception: if any real finger is down when the ring
+               arrives it completes there instead of breaking
+               under a finger that never lifted; with nobody down
+               it still breaks once the window runs out. Plain
+               holds complete at their end as before. */
             if (n.trace) {
-              if (t > n.end + TRACE_WIN) breakTrace(n);
+              var holdSess = sessionForRoot(n);
+              if (holdSess && holdSess.orphaned && t >= n.end &&
+                  anyRealInputHeld()) {
+                completeHold(n, n.end);
+              } else if (t > n.end + TRACE_WIN) breakTrace(n);
             } else if (t >= n.end) completeHold(n, t);
           }
           if (n.time - t > APPROACH + 1 && n.kind !== "hold") break;
@@ -17999,7 +18054,18 @@
           mashHit(frac !== undefined ? (frac < 0.5 ? 0 : 1) : (interp[2] === 0 ? 0 : 1));
           return null;
         }
-        if (heldInputs.has(id)) return null;
+        if (heldInputs.has(id)) {
+          /* A fresh press under an id that is still marked held
+             means the earlier lift was swallowed (host gesture,
+             pause, state flip) or the browser reused the id:
+             the stale entry must not eat this press and every
+             later one under the same id. Drop it and judge the
+             press as new -- unless that id owns a trace tube,
+             whose holder re-pressing must never judge twice. */
+          if (traceSessions.has(id)) return null;
+          heldInputs.delete(id);
+          inputInfo.delete(id);
+        }
         heldInputs.set(id, interp);
         inputInfo.set(id, {
           frac: frac === undefined ? (interp[laneStage] + 0.5) / laneStage : frac,
@@ -18083,6 +18149,12 @@
            The dancer's stage strip up top stays inert. */
         var interp = null;
         if (py >= laneTop) interp = interpForFrac(px / W);
+        /* Same id landing again with no lift in between: the
+           earlier touch's end was lost or the id was reused.
+           Close the stale press out as a cancel first (a trace
+           it owned parks for re-grab) so the new press starts
+           clean instead of inheriting dead state. */
+        if (pointers.has(id)) surfaceEnd(id, true);
         pointers.set(id, { interp: interp, anchorX: px, anchorY: py, x: px, y: py });
         if (interp !== null) inputDown(interp, id, px / W, py);
       }
@@ -18175,10 +18247,19 @@
       /* Touch fingers: identifier-keyed, each changed touch handled
          on its own, so holding right while tapping left (or the
          reverse, in any lane count) keeps both fingers live. */
-      function eachChangedTouch(e, fn) {
-        if (state !== "playing" && state !== "countin") return;
-        e.preventDefault();
-        e.stopPropagation();
+      function eachChangedTouch(e, fn, isEnd) {
+        var inGame = state === "playing" || state === "countin";
+        /* Lifts and cancels always clean their input state up,
+           even if the game paused / finished while the finger
+           was down: a swallowed touchend would otherwise leave
+           the id marked held and eat later presses. Presses and
+           moves stay gated to play, and the gesture is only
+           claimed (preventDefault) in-game. */
+        if (!inGame && !isEnd) return;
+        if (inGame) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
         var rect = canvas.getBoundingClientRect();
         for (var i = 0; i < e.changedTouches.length; i++) {
           var touch = e.changedTouches[i];
@@ -18193,20 +18274,23 @@
         eachChangedTouch(e, surfaceMove);
       }, { passive: false });
       canvas.addEventListener("touchend", function (e) {
-        eachChangedTouch(e, function (id) { surfaceEnd(id, false); });
+        eachChangedTouch(e, function (id) { surfaceEnd(id, false); }, true);
       }, { passive: false });
       canvas.addEventListener("touchcancel", function (e) {
-        eachChangedTouch(e, function (id) { surfaceEnd(id, true); });
+        eachChangedTouch(e, function (id) { surfaceEnd(id, true); }, true);
       }, { passive: false });
       /* Mouse / pen through Pointer Events. Touch pointers are
          left to the Touch Events above wherever those exist, so
          one finger is never judged twice under two ids. */
       var touchEventsExist = typeof window.TouchEvent === "function";
-      function pointerSurface(e, fn) {
-        if (state !== "playing" && state !== "countin") return;
+      function pointerSurface(e, fn, isEnd) {
+        var inGame = state === "playing" || state === "countin";
+        if (!inGame && !isEnd) return;
         if (e.pointerType === "touch" && touchEventsExist) return;
-        e.preventDefault();
-        e.stopPropagation();
+        if (inGame) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
         var rect = canvas.getBoundingClientRect();
         fn("p" + e.pointerId, e.clientX - rect.left, e.clientY - rect.top);
       }
@@ -18220,10 +18304,10 @@
         pointerSurface(e, surfaceMove);
       });
       canvas.addEventListener("pointerup", function (e) {
-        pointerSurface(e, function (id) { surfaceEnd(id, false); });
+        pointerSurface(e, function (id) { surfaceEnd(id, false); }, true);
       });
       canvas.addEventListener("pointercancel", function (e) {
-        pointerSurface(e, function (id) { surfaceEnd(id, true); });
+        pointerSurface(e, function (id) { surfaceEnd(id, true); }, true);
       });
       canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
@@ -19860,9 +19944,9 @@
         if (vsFxDark > 0.01) {
           if (!gradCache.vsDark) {
             var darkG = ctx.createLinearGradient(0, laneTop, 0, H);
-            darkG.addColorStop(0, "rgba(2,0,8,0.95)");
-            darkG.addColorStop(0.55, "rgba(2,0,8,0.72)");
-            darkG.addColorStop(1, "rgba(2,0,8,0.45)");
+            darkG.addColorStop(0, "rgba(2,0,8,0.98)");
+            darkG.addColorStop(0.55, "rgba(2,0,8,0.92)");
+            darkG.addColorStop(1, "rgba(2,0,8,0.8)");
             gradCache.vsDark = darkG;
           }
           ctx.save();
@@ -23081,8 +23165,10 @@
       /* Combo milestone -> item auto-fire. Behind the leader the
          threshold drops (25 -> 20 -> 15 combo) and the tier
          rises; the last 30 seconds shave 5 more combo off and
-         multiply the effect, so a losing player gets the
-         comeback chances. Fires at every rival at once. */
+         multiply the effect, and a player who is behind in that
+         final stretch needs only half the combo again, so a
+         losing player gets the comeback chances. Fires at
+         every rival at once. */
       function vsItemOnCombo(comboValue) {
         if (!VS || VS.phase !== "playing" || !VS.itemsOnRound ||
             state !== "playing" || devAssistedRun) return;
@@ -23102,6 +23188,11 @@
         var late = t >= SONG_LENGTH - 30;
         var threshold = Math.max(10,
           [25, 20, 15][tier] - (late ? 5 : 0));
+        /* Comeback: behind in the last 30 seconds, half the
+           combo fires the item (20 -> 10, 15 -> 8, 10 -> 5). */
+        if (late && leader > score) {
+          threshold = Math.max(5, Math.ceil(threshold / 2));
+        }
         if (comboValue % threshold !== 0) return;
         var now = Date.now();
         if (VS.itemSent >= 6) return;
@@ -23939,8 +24030,8 @@
           "開始できませんでした。もう一度準備OKしてね": "Could not start — press READY! again",
           "アイテム妨害": "ITEM BATTLE",
           "ホストが設定": "HOST SETTING",
-          "コンボ25でアイテムが自動発動して相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化。負けてるほど早く・強く出て、最後30秒はさらに倍率アップ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
-            "At 25 combo an item auto-fires at your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes. The further behind you are, the sooner and stronger it fires — and the last 30 seconds multiply it further. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
+          "コンボ25でアイテムが自動発動して相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化。負けてるほど早く・強く出て、最後30秒はさらに倍率アップ＋負けてる方は必要コンボ半分。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
+            "At 25 combo an item auto-fires at your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes. The further behind you are, the sooner and stronger it fires — and in the last 30 seconds it multiplies further, with half the combo needed if you are behind. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
           "アイテム妨害ON！全員もう一度準備OKしてね":
             "Item battle ON! Everyone press READY! again",
           "アイテム妨害OFF": "Item battle OFF",

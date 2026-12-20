@@ -4974,7 +4974,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=0bfc57ec"></script><script src="assets7.js?v=6a21e1a0"></script><script src="assets8.js?v=1c5042c0"></script></head>
+  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=459c4b11"></script><script src="assets7.js?v=3d83044b"></script><script src="assets8.js?v=6a21e1a0"></script><script src="assets9.js?v=1c5042c0"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5175,6 +5175,8 @@
 150ノーツ</span></button>
                       <button class="pick-btn" type="button" data-song="himegoto" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="himegoto" aria-hidden="true"></span><span class="pick-name">ヒメゴト</span><span class="pick-sub" id="songSubHimegoto">BPM 80（半テンポ）
 121ノーツ・1:15</span></button>
+                      <button class="pick-btn" type="button" data-song="gozu" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="gozu" aria-hidden="true"></span><span class="pick-name">go.zu.メ.zu</span><span class="pick-sub" id="songSubGozu">BPM 164・1:15
+173ノーツ</span></button>
                     </div>
                   </div>
                   <button class="carousel-arrow next" id="songNextBtn" type="button" aria-label="次の曲">›</button>
@@ -5341,6 +5343,7 @@
                   <button class="pick-btn" type="button" data-score-song="zeta" aria-pressed="false"><span class="pick-name">ZETA</span><span class="pick-sub">krockworks・BPM 200</span></button>
                   <button class="pick-btn" type="button" data-score-song="toryanse" aria-pressed="false" hidden><span class="pick-name">とおりゃんせ</span><span class="pick-sub">krockworks・BPM 137</span></button>
                   <button class="pick-btn" type="button" data-score-song="himegoto" aria-pressed="false" hidden><span class="pick-name">ヒメゴト</span><span class="pick-sub">krockworks・BPM 160</span></button>
+                  <button class="pick-btn" type="button" data-score-song="gozu" aria-pressed="false" hidden><span class="pick-name">go.zu.メ.zu</span><span class="pick-sub">krockworks・BPM 164</span></button>
                 </div>
               </div>
               <div class="picker">
@@ -5737,7 +5740,7 @@
             <button class="dev-toggle" type="button" data-dev="hell" aria-pressed="false"><span>HELL解放<small>即時反映。OFFでロック状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <button class="dev-toggle" type="button" data-dev="guitar" aria-pressed="false"><span>ギター解放<small>新キャラ『ギター』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <button class="dev-toggle" type="button" data-dev="bass" aria-pressed="false"><span>ベース解放<small>新キャラ『ベース』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
-            <button class="dev-toggle" type="button" data-dev="toryanse" aria-pressed="false"><span>新曲解放（とおりゃんせ／ヒメゴト）<small>初期3曲クリアで現れる新曲の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
+            <button class="dev-toggle" type="button" data-dev="toryanse" aria-pressed="false"><span>新曲解放（とおりゃんせ／ヒメゴト／go.zu.メ.zu）<small>初期3曲クリアで現れる新曲の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <div class="dev-btn-row">
               <button class="dev-btn" type="button" id="devUnlockTitlesBtn">全称号解放</button>
               <button class="dev-btn" type="button" id="devUnlockArtworkBtn">全アートワーク解放</button>
@@ -6262,6 +6265,73 @@
       var HIMEGOTO_LANES_4_TO = "--2------1---------1--1-----------1-----------212------------------------2---------1--1-------------------------212-------------------1---------------------------1------------------------------------1-";
       var HIMEGOTO_LANES_5 = "011101340310140130331041031401301434034341010113101403413400000000034101034101304133034344444444431403431430434113104134304134340341304343104134340134340134031403104130434103140314031014304130410341340";
       var HIMEGOTO_LANES_5_TO = "--2------2---------2--2-----------2-----------222------------------------3---------2--2-------------------------222-------------------2---------------------------1------------------------------------2-";
+      /* go.zu.メ.zu / krockworks — 75s chart (BPM 164 measured
+         by onset autocorrelation + grid fit, phase 0; 181 notes:
+         159 taps, 5 trace holds, 17 slides of which 2 point up;
+         roles drum 130 / vocal 51). The audio is gozu_75s.mp3,
+         the intro segment (0-75s of the original, +3dB). Same
+         chart rules as the other songs, including the same-lane
+         burst sections (burst: true, two runs of eight 16ths at
+         46.829s and 64.390s; NORMAL keeps the first four of
+         each, EASY thins further, HARD / HELL keep all eight).
+         Short holds and the triple-feel phrases weave in through
+         decorateChart like every other song. Hidden until the
+         three starting songs are all cleared, like とおりゃんせ
+         and ヒメゴト (see isSecretSong). */
+      var GOZU_CHART = [
+        {"t":1.098,"l":0,"k":"tap","role":"drum","s":0.583},{"t":2.012,"l":1,"k":"tap","role":"vocal","s":0.611},{"t":2.378,"l":1,"k":"tap","role":"vocal","s":0.689},{"t":3.659,"l":0,"k":"tap","role":"drum","s":1.229},
+        {"t":4.024,"l":0,"k":"tap","role":"drum","s":0.502},{"t":4.939,"l":0,"k":"tap","role":"drum","s":0.999},{"t":5.305,"l":0,"k":"tap","role":"drum","s":1.141},{"t":5.488,"l":0,"k":"tap","role":"drum","s":0.929},
+        {"t":5.854,"l":0,"k":"tap","role":"drum","s":1.035},{"t":6.585,"l":0,"k":"tap","role":"drum","s":1.202},{"t":7.134,"l":1,"k":"tap","role":"vocal","s":0.7},{"t":8.232,"l":1,"k":"tap","role":"vocal","s":0.656},
+        {"t":8.415,"l":1,"k":"tap","role":"vocal","s":0.404},{"t":8.78,"l":0,"k":"hold","d":2.927,"chainId":"trace-1","chainColor":"rainbow","trace":true,"traceEnd":11.707,"role":"vocal"},{"t":10.244,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-1","chainColor":"rainbow","trace":true,"role":"vocal"},{"t":11.707,"l":0,"k":"tap","role":"drum","s":1.054},
+        {"t":11.707,"l":1,"k":"tap","role":"drum","s":1.054},{"t":11.89,"l":0,"k":"tap","role":"drum","s":1.296},{"t":12.439,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.278},{"t":12.988,"l":1,"k":"tap","role":"vocal","s":0.731},
+        {"t":13.171,"l":1,"k":"tap","role":"vocal","s":1.181},{"t":14.268,"l":0,"k":"tap","role":"drum","s":0.949},{"t":14.451,"l":1,"k":"tap","role":"vocal","s":0.744},{"t":14.634,"l":1,"k":"tap","role":"vocal","s":1.16},
+        {"t":15.366,"l":0,"k":"tap","role":"drum","s":1.135},{"t":16.098,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.229},{"t":16.28,"l":1,"k":"tap","role":"drum","s":0.624},{"t":16.463,"l":1,"k":"tap","role":"drum","s":0.452},
+        {"t":17.012,"l":1,"k":"tap","role":"drum","s":1.216},{"t":17.195,"l":0,"k":"tap","role":"drum","s":0.847},{"t":17.561,"l":1,"k":"tap","role":"vocal","s":1.09},{"t":17.927,"l":0,"k":"tap","role":"drum","s":0.366},
+        {"t":18.293,"l":0,"k":"tap","role":"drum","s":1.206},{"t":19.024,"l":1,"k":"hold","d":2.927,"chainId":"trace-2","chainColor":"rainbow","trace":true,"traceEnd":21.951,"role":"vocal"},{"t":20.488,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-2","chainColor":"rainbow","trace":true,"role":"vocal"},{"t":21.951,"l":1,"k":"tap","role":"vocal","s":1.052},
+        {"t":23.232,"l":1,"k":"tap","role":"drum","s":0.597},{"t":23.415,"l":1,"k":"tap","role":"drum","s":0.463},{"t":23.78,"l":1,"k":"tap","role":"drum","s":0.707},{"t":24.146,"l":0,"k":"tap","role":"drum","s":1.11},
+        {"t":24.329,"l":0,"k":"tap","role":"drum","s":0.815},{"t":24.512,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.561},{"t":24.695,"l":0,"k":"tap","role":"drum","s":0.605},{"t":24.878,"l":0,"k":"tap","role":"drum","s":0.854},
+        {"t":24.878,"l":1,"k":"tap","role":"drum","s":0.854},{"t":25.244,"l":1,"k":"tap","role":"vocal","s":1.38},{"t":25.427,"l":0,"k":"tap","role":"drum","s":0.678},{"t":25.61,"l":0,"k":"tap","role":"drum","s":0.905},
+        {"t":25.976,"l":1,"k":"tap","role":"drum","s":1.405},{"t":26.159,"l":0,"k":"tap","role":"drum","s":0.802},{"t":26.341,"l":0,"k":"tap","role":"drum","s":0.884},{"t":26.524,"l":0,"k":"tap","role":"drum","s":0.652},
+        {"t":26.707,"l":0,"k":"tap","role":"drum","s":1.242},{"t":27.073,"l":0,"k":"tap","role":"drum","s":0.917},{"t":27.439,"l":1,"k":"tap","role":"drum","s":1.286},{"t":27.622,"l":0,"k":"tap","role":"drum","s":0.781},
+        {"t":27.805,"l":0,"k":"tap","role":"drum","s":0.899},{"t":27.988,"l":0,"k":"tap","role":"drum","s":0.685},{"t":28.171,"l":1,"k":"slide","to":1,"dir":"up","role":"vocal","s":1.356},{"t":28.537,"l":0,"k":"tap","role":"drum","s":0.818},
+        {"t":28.72,"l":0,"k":"tap","role":"drum","s":0.597},{"t":28.902,"l":1,"k":"tap","role":"drum","s":1.23},{"t":29.268,"l":0,"k":"tap","role":"drum","s":0.905},{"t":29.268,"l":1,"k":"tap","role":"drum","s":0.905},
+        {"t":29.451,"l":0,"k":"tap","role":"drum","s":0.627},{"t":29.634,"l":0,"k":"tap","role":"drum","s":1.272},{"t":29.817,"l":0,"k":"tap","role":"drum","s":0.667},{"t":30.732,"l":0,"k":"tap","role":"drum","s":0.936},
+        {"t":31.463,"l":0,"k":"tap","role":"drum","s":1.025},{"t":32.195,"l":0,"k":"hold","d":4.39,"chainId":"trace-3","chainColor":"rainbow","trace":true,"traceEnd":36.585,"rainbow":true,"role":"vocal"},{"t":33.293,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":34.39,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},
+        {"t":35.488,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":36.585,"l":1,"k":"tap","role":"drum","s":0.372},{"t":36.951,"l":1,"k":"tap","role":"vocal","s":0.407},{"t":37.317,"l":1,"k":"tap","role":"drum","s":0.602},
+        {"t":38.415,"l":1,"k":"tap","role":"drum","s":0.346},{"t":38.78,"l":0,"k":"tap","role":"vocal","s":0.676},{"t":39.146,"l":1,"k":"tap","role":"drum","s":0.325},{"t":39.878,"l":1,"k":"tap","role":"drum","s":0.356},
+        {"t":40.244,"l":1,"k":"tap","role":"drum","s":0.325},{"t":40.61,"l":1,"k":"tap","role":"drum","s":0.394},{"t":41.707,"l":0,"k":"tap","role":"drum","s":1.174},{"t":42.073,"l":0,"k":"tap","role":"drum","s":0.342},
+        {"t":42.439,"l":1,"k":"hold","d":2.927,"chainId":"trace-4","chainColor":"rainbow","trace":true,"traceEnd":45.366,"role":"vocal"},{"t":43.902,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-4","chainColor":"rainbow","trace":true,"role":"vocal"},{"t":45.366,"l":0,"k":"tap","role":"drum","s":0.526},{"t":45.549,"l":1,"k":"tap","role":"vocal","s":0.973},
+        {"t":46.098,"l":0,"k":"tap","role":"drum","s":0.595},{"t":46.829,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":46.921,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":47.012,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},
+        {"t":47.104,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":47.195,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":47.287,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":47.378,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},
+        {"t":47.47,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":47.561,"l":1,"k":"tap","role":"vocal","s":0.937},{"t":47.744,"l":0,"k":"tap","role":"drum","s":0.658},{"t":48.293,"l":1,"k":"tap","role":"vocal","s":1.616},
+        {"t":48.659,"l":1,"k":"tap","role":"drum","s":1.392},{"t":48.841,"l":0,"k":"tap","role":"drum","s":0.67},{"t":49.39,"l":0,"k":"tap","role":"drum","s":0.75},{"t":49.756,"l":1,"k":"tap","role":"vocal","s":1.497},
+        {"t":50.122,"l":1,"k":"tap","role":"drum","s":0.625},{"t":50.488,"l":1,"k":"tap","role":"vocal","s":1.363},{"t":50.671,"l":0,"k":"tap","role":"drum","s":0.621},{"t":51.037,"l":0,"k":"tap","role":"drum","s":0.798},
+        {"t":51.22,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.633},{"t":51.585,"l":1,"k":"tap","role":"drum","s":1.65},{"t":51.768,"l":0,"k":"tap","role":"drum","s":0.694},{"t":52.317,"l":0,"k":"tap","role":"drum","s":0.828},
+        {"t":52.683,"l":1,"k":"tap","role":"vocal","s":1.544},{"t":52.866,"l":1,"k":"tap","role":"vocal","s":0.699},{"t":53.415,"l":0,"k":"tap","role":"drum","s":0.919},{"t":53.598,"l":0,"k":"tap","role":"drum","s":0.883},
+        {"t":53.963,"l":1,"k":"tap","role":"vocal","s":0.88},{"t":54.146,"l":0,"k":"tap","role":"drum","s":1.561},{"t":54.146,"l":1,"k":"tap","role":"vocal","s":1.561},{"t":54.512,"l":1,"k":"tap","role":"drum","s":1.122},
+        {"t":54.695,"l":0,"k":"tap","role":"drum","s":0.603},{"t":55.61,"l":0,"k":"hold","d":4.39,"chainId":"trace-5","chainColor":"rainbow","trace":true,"traceEnd":60.0,"rainbow":true,"role":"vocal"},{"t":56.707,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-5","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":57.805,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-5","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},
+        {"t":58.902,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-5","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":60.0,"l":1,"k":"tap","role":"vocal","s":1.268},{"t":60.366,"l":1,"k":"tap","role":"drum","s":1.183},{"t":60.732,"l":0,"k":"tap","role":"drum","s":0.35},
+        {"t":61.098,"l":0,"k":"tap","role":"drum","s":0.918},{"t":61.463,"l":1,"k":"tap","role":"vocal","s":1.622},{"t":61.829,"l":1,"k":"tap","role":"drum","s":0.535},{"t":62.012,"l":1,"k":"tap","role":"drum","s":0.636},
+        {"t":62.195,"l":0,"k":"tap","role":"drum","s":1.275},{"t":62.744,"l":0,"k":"tap","role":"drum","s":0.94},{"t":62.927,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.623},{"t":63.293,"l":1,"k":"tap","role":"drum","s":1.387},
+        {"t":63.659,"l":0,"k":"tap","role":"drum","s":0.667},{"t":64.024,"l":0,"k":"tap","role":"drum","s":1.038},{"t":64.39,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":64.482,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},
+        {"t":64.573,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":64.665,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":64.756,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":64.848,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},
+        {"t":64.939,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":65.03,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":65.122,"l":0,"k":"tap","role":"drum","s":1.066},{"t":65.488,"l":0,"k":"tap","role":"drum","s":0.347},
+        {"t":65.671,"l":0,"k":"tap","role":"drum","s":0.842},{"t":65.854,"l":1,"k":"tap","role":"vocal","s":1.268},{"t":66.037,"l":0,"k":"tap","role":"drum","s":0.9},{"t":66.22,"l":1,"k":"tap","role":"drum","s":1.386},
+        {"t":66.585,"l":0,"k":"tap","role":"drum","s":0.444},{"t":66.951,"l":1,"k":"tap","role":"drum","s":1.146},{"t":67.317,"l":1,"k":"slide","to":1,"dir":"up","role":"vocal","s":1.476},{"t":67.5,"l":0,"k":"tap","role":"drum","s":0.589},
+        {"t":67.683,"l":1,"k":"tap","role":"drum","s":0.471},{"t":68.049,"l":0,"k":"tap","role":"drum","s":1.575},{"t":68.598,"l":1,"k":"tap","role":"vocal","s":1.324},{"t":68.78,"l":1,"k":"tap","role":"vocal","s":0.334},
+        {"t":69.146,"l":0,"k":"tap","role":"drum","s":1.084},{"t":69.329,"l":0,"k":"tap","role":"drum","s":1.112},{"t":69.512,"l":0,"k":"tap","role":"drum","s":0.567},{"t":70.244,"l":1,"k":"tap","role":"vocal","s":1.2},
+        {"t":70.427,"l":0,"k":"tap","role":"drum","s":1.31},{"t":70.427,"l":1,"k":"tap","role":"drum","s":1.31},{"t":70.61,"l":1,"k":"tap","role":"drum","s":1.197},{"t":70.793,"l":1,"k":"tap","role":"drum","s":1.43},
+        {"t":70.976,"l":0,"k":"tap","role":"drum","s":1.276},{"t":71.159,"l":0,"k":"tap","role":"drum","s":0.663},{"t":71.341,"l":1,"k":"tap","role":"drum","s":1.177},{"t":71.524,"l":1,"k":"tap","role":"drum","s":0.639},
+        {"t":71.707,"l":0,"k":"tap","role":"drum","s":0.992},{"t":72.073,"l":1,"k":"tap","role":"drum","s":1.33},{"t":72.439,"l":0,"k":"tap","role":"drum","s":1.044},{"t":72.622,"l":1,"k":"tap","role":"drum","s":0.9},
+        {"t":72.805,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.169},{"t":72.988,"l":0,"k":"tap","role":"drum","s":0.898},{"t":73.171,"l":0,"k":"tap","role":"drum","s":0.899},{"t":73.171,"l":1,"k":"tap","role":"drum","s":0.899},
+        {"t":73.354,"l":0,"k":"tap","role":"drum","s":0.831}
+      ];
+      var GOZU_LANES_3 = "0120000000121000202210210212102002212120020021002000001000200102000000020212102121002202000000000102100212002200120010210002012001210021002222222200020102102012000102120012010220020";
+      var GOZU_LANES_3_TO = "--------------1---1------1--------1------1----------------2-----------111------------1----------------------1-------------111---------1-------------------1---------------------1----";
+      var GOZU_LANES_4 = "0231010101232110312320321323203102223231021032103101012010310213010101121323203232102213000000000213201323012301230120321112123102321032103333333310130213203123010213230123021320130";
+      var GOZU_LANES_4_TO = "--------------2---1------1--------1------1----------------3-----------212------------1----------------------1-------------212---------1-------------------2---------------------1----";
+      var GOZU_LANES_5 = "0341010101343110413430431434304103334341031043104101013010410314010101131434304343103314000000000314301434013401340130431113134103431043104444444410140314304134010314340134031430140";
+      var GOZU_LANES_5_TO = "--------------2---2------2--------2------2----------------4-----------222------------2----------------------2-------------222---------2-------------------3---------------------2----";
       /* HARD / HELL density: extra taps layered over the base
          chart, [time, lane@2, lane@3, lane@4, lane@5] -- one lane
          per lane stage, since a note freezes its stage at spawn
@@ -6388,6 +6458,35 @@
           [66.375,1,2,3,4],[66.75,0,0,1,1],[67.406,1,2,1,3],[67.875,0,0,1,1],[68.25,0,0,0,0],[68.906,0,0,2,3],
           [69.656,1,2,2,3],[70.125,0,0,0,0],[70.594,0,0,2,1],[71.062,0,2,1,1],[71.531,0,0,2,1],[72.188,0,0,0,0],
           [72.938,0,0,2,1],[73.5,1,2,3,4]
+          ]
+        },
+        /* go.zu.メ.zu: simultaneous partners and offbeat fills
+           over the base chart, HELL adding more of both; nothing
+           inside a trace tube, on a slide's moment, in the two
+           beats before a rainbow trace, or inside either
+           same-lane burst section. */
+        gozu: {
+          hard: [
+          [1.28,1,2,2,3],[2.744,0,0,1,1],[3.75,1,2,2,3],[4.939,1,2,3,4],[5.671,1,2,2,3],[6.585,1,2,3,4],
+          [7.866,0,0,1,1],[14.268,1,2,3,4],[15.366,1,2,3,4],[16.646,0,0,1,1],[17.561,0,0,0,0],[18.293,1,2,3,4],
+          [22.5,0,0,1,1],[24.146,1,2,3,4],[25.976,0,0,0,0],[26.707,1,2,3,4],[29.634,1,2,3,4],[30.915,1,2,2,3],
+          [38.689,1,1,1,1],[40.061,0,0,1,1],[41.341,0,0,1,1],[42.348,0,1,1,2],[48.293,0,0,0,0],[49.756,0,0,0,0],
+          [50.488,0,0,0,0],[51.585,0,0,0,0],[53.049,0,0,1,1],[60.366,0,0,0,0],[62.195,1,2,3,4],[63.201,0,0,1,1],
+          [65.854,0,0,0,0],[66.951,0,0,0,0],[68.049,1,2,3,4],[68.872,0,0,1,1],[69.695,1,2,2,3],[70.793,0,0,0,0]
+          ],
+          hell: [
+          [1.28,1,2,2,3],[2.378,0,0,0,0],[2.744,0,0,1,1],[3.293,0,0,1,1],[3.75,1,2,2,3],[4.207,1,2,2,3],
+          [4.939,1,2,3,4],[5.671,1,2,2,3],[6.585,1,2,3,4],[7.317,0,0,1,1],[7.866,0,0,1,1],[11.89,1,2,3,4],
+          [12.988,0,0,0,0],[13.902,0,0,1,1],[14.268,1,2,3,4],[14.817,0,0,1,1],[15.366,1,2,3,4],[15.915,0,1,2,3],
+          [16.646,0,0,1,1],[17.561,0,0,0,0],[18.293,1,2,3,4],[18.841,0,1,1,2],[22.5,0,0,1,1],[23.598,0,0,1,1],
+          [24.146,1,2,3,4],[24.695,1,2,3,4],[25.427,1,2,3,4],[25.976,0,0,0,0],[26.707,1,2,3,4],[27.805,1,2,3,4],
+          [28.537,1,2,3,4],[29.634,1,2,3,4],[30.915,1,2,2,3],[37.317,0,0,0,0],[38.049,0,0,1,1],[38.689,1,1,1,1],
+          [39.512,0,0,1,1],[40.061,0,0,1,1],[40.793,0,0,1,1],[41.341,0,0,1,1],[41.799,1,2,2,3],[42.348,0,1,1,2],
+          [45.549,0,0,0,0],[46.006,1,1,1,1],[46.738,1,2,2,3],[48.293,0,0,0,0],[48.841,1,2,3,4],[49.756,0,0,0,0],
+          [50.488,0,0,0,0],[51.037,1,2,3,4],[51.585,0,0,0,0],[52.317,1,2,3,4],[53.049,0,0,1,1],[53.598,1,2,3,4],
+          [54.695,1,2,3,4],[60.366,0,0,0,0],[61.098,1,2,3,4],[61.646,0,0,1,1],[62.195,1,2,3,4],[62.744,1,2,3,4],
+          [63.201,0,0,1,1],[64.024,1,2,3,4],[65.305,1,2,2,3],[65.854,0,0,0,0],[66.951,0,0,0,0],[68.049,1,2,3,4],
+          [68.872,0,0,1,1],[69.695,1,2,2,3],[70.793,0,0,0,0],[71.524,0,0,0,0],[72.622,0,0,0,0],[73.354,1,2,3,4]
           ]
         }
       };
@@ -6533,6 +6632,28 @@
           lanes4: HIMEGOTO_LANES_4, lanes4To: HIMEGOTO_LANES_4_TO,
           lanes5: HIMEGOTO_LANES_5, lanes5To: HIMEGOTO_LANES_5_TO,
           guide: { from: 6.6, head: 7.5, next: 9.0, until: 9.45, color: "#ff8a3c" }
+        },
+        gozu: {
+          id: "gozu", title: "go.zu.メ.zu", bpm: 164, audio: window.__A["61bff1a4c2"],
+          /* Jacket art (the bull's horn and the black horse
+             flanking Kill Me from behind, maze below): the crop
+             keeps her figure and both beasts' eyes in frame.
+             Hidden from song select until the starting three
+             are all cleared, like とおりゃんせ and ヒメゴト. */
+          artwork: window.__A["8c83240c83"],
+          artworkBlur: window.__A["1cfea68aff"],
+          artworkScreen: window.__A["8c83240c83"],
+          wallpaper: window.__A["415450de57"],
+          wallpaperSize: "720 × 1279",
+          artworkAlt: "go.zu.メ.zuのアートワーク（牛の角と黒馬に挟まれ迷路に立つキルミーの後ろ姿）",
+          artworkPosition: "50% 42%",
+          artworkScreenPosition: "50% 38%",
+          artworkBrightness: 1.15,
+          mark: "🐂",
+          chart: GOZU_CHART, lanes3: GOZU_LANES_3, lanes3To: GOZU_LANES_3_TO,
+          lanes4: GOZU_LANES_4, lanes4To: GOZU_LANES_4_TO,
+          lanes5: GOZU_LANES_5, lanes5To: GOZU_LANES_5_TO,
+          guide: { from: 7.9, head: 8.78, next: 10.244, until: 10.7, color: "#ff3b30" }
         }
       };
       /* srcIdx keeps a note's place in its song's lane strings even
@@ -8330,7 +8451,8 @@
       }
       /* Tap target = the sprite's own pixels. A tap on the
          transparent corner of a front piece falls through to
-         the gear behind it (or to nothing), so overlapping
+         the gear behind it (or to the room character under it,
+         whose picker opens instead), so overlapping
          pieces each stay reachable where they are visible.
          Alpha is sampled from a cached offscreen copy of each
          sprite. On the rug, the patch Kill Me sits on counts as
@@ -9360,12 +9482,14 @@
             ? "キルミーを使うと女の子寄りの小物、ギター・ベースを" +
               "使うと男の子寄りの小物が解放されます。<br />" +
               "小物をタッチすると種類を選べて、女の子寄りと" +
-              "男の子寄りをミックスできます。"
+              "男の子寄りをミックスできます。<br />" +
+              "キャラをタッチすると、部屋のキャラを変更できます。"
             : "NORMAL以上でフルコンボすると、その曲のアートワークが" +
               "壁に飾られます。<br />機材や額縁をタッチすると、" +
               "種類（色・模様）を選べます。額縁からは壁紙" +
               "ダウンロードもできます。<br />遊ぶほど、部屋に" +
-              "バンド機材が増えていきます。";
+              "バンド機材が増えていきます。<br />" +
+              "キャラをタッチすると、部屋のキャラを変更できます。";
         }
         applyRoomCharacter();
         var wall = document.getElementById("collectionWall");
@@ -9414,7 +9538,21 @@
           node.addEventListener("click", function (e) {
             if (e.detail > 0) {
               var hit = roomItemAtPoint(e.clientX, e.clientY);
-              if (hit) openItemPicker(hit);
+              if (hit) { openItemPicker(hit); return; }
+              /* No gear pixel here: the tap fell on a transparent
+                 corner of a front piece. If the room character is
+                 underneath (the drums / keyboard / mic rects all
+                 overlap her), it is her tap -- open her picker
+                 instead of swallowing it, or a furnished room
+                 makes her unchangeable. */
+              var charBtn = document.getElementById("roomCharBtn");
+              if (charBtn) {
+                var r = charBtn.getBoundingClientRect();
+                if (e.clientX >= r.left && e.clientX <= r.right &&
+                    e.clientY >= r.top && e.clientY <= r.bottom) {
+                  openRoomCharPicker();
+                }
+              }
               return;
             }
             openItemPicker(item);
@@ -9969,6 +10107,8 @@
               chartFor("himegoto", difficulty).length + "ノーツ・1:15"
             : "BPM " + SONGS.himegoto.bpm + "・1:15\n" +
               chartFor("himegoto", difficulty).length + "ノーツ";
+        document.getElementById("songSubGozu").textContent =
+          "BPM " + SONGS.gozu.bpm + "・1:15\n" + chartFor("gozu", difficulty).length + "ノーツ";
         document.getElementById("chipBpm").textContent = BPM;
         document.getElementById("chipNotes").textContent = CHART.length;
         document.getElementById("chipLanes").textContent = d.lanesLabel;
@@ -10113,7 +10253,7 @@
          so it can cut in without a loading gap. */
       function vsFakeSongPick() {
         var order = ["alpha", "killme", "zeta", "toryanse",
-          "himegoto"];
+          "himegoto", "gozu"];
         var i = order.indexOf(songId);
         return order[(i + 1) % order.length] === songId
           ? "alpha" : order[(i + 1) % order.length];
@@ -11088,9 +11228,9 @@
       function characterClearDots(data, id) {
         var wrap = document.createElement("span");
         wrap.className = "character-clears";
-        var marks = { alpha: "α", killme: "♥", zeta: "ζ", toryanse: "⛩", himegoto: "🌸" };
+        var marks = { alpha: "α", killme: "♥", zeta: "ζ", toryanse: "⛩", himegoto: "🌸", gozu: "🐂" };
         var dotSongs = toryanseUnlocked()
-          ? GUITAR_SONGS.concat(["toryanse", "himegoto"]) : GUITAR_SONGS;
+          ? GUITAR_SONGS.concat(["toryanse", "himegoto", "gozu"]) : GUITAR_SONGS;
         dotSongs.forEach(function (song) {
           var dot = document.createElement("span");
           dot.className = "character-clear-dot" +
@@ -11475,7 +11615,7 @@
          (locked wins over the records) for checking. */
       var SONG_UNLOCK_KEY = "otogegebu.songUnlock.v1";
       function loadSongUnlock() {
-        var data = { unlocked: false, announced: false, announcedHimegoto: false, locked: false };
+        var data = { unlocked: false, announced: false, announcedHimegoto: false, announcedGozu: false, locked: false };
         try {
           var raw = window.localStorage &&
             window.localStorage.getItem(SONG_UNLOCK_KEY);
@@ -11484,6 +11624,7 @@
             data.unlocked = !!saved.unlocked;
             data.announced = !!saved.announced;
             data.announcedHimegoto = !!saved.announcedHimegoto;
+            data.announcedGozu = !!saved.announcedGozu;
             data.locked = !!saved.locked;
           }
         } catch (e) {}
@@ -11516,10 +11657,10 @@
           });
         });
       }
-      /* The hidden songs (とおりゃんせ / ヒメゴト) share one
-         unlock: clearing the three starting songs. */
+      /* The hidden songs (とおりゃんせ / ヒメゴト / go.zu.メ.zu)
+         share one unlock: clearing the three starting songs. */
       function isSecretSong(id) {
-        return id === "toryanse" || id === "himegoto";
+        return id === "toryanse" || id === "himegoto" || id === "gozu";
       }
       function toryanseUnlocked() {
         var data = loadSongUnlock();
@@ -11539,7 +11680,8 @@
         var unlocked = toryanseUnlocked();
         document.querySelectorAll(
           '[data-song="toryanse"], [data-score-song="toryanse"],' +
-          ' [data-song="himegoto"], [data-score-song="himegoto"]')
+          ' [data-song="himegoto"], [data-score-song="himegoto"],' +
+          ' [data-song="gozu"], [data-score-song="gozu"]')
           .forEach(function (btn) { btn.hidden = !unlocked; });
         if (!unlocked && isSecretSong(scoreSong)) {
           scoreSong = "alpha";
@@ -11623,9 +11765,11 @@
         var pending = [];
         if (!data.announced) pending.push("toryanse");
         if (!data.announcedHimegoto) pending.push("himegoto");
+        if (!data.announcedGozu) pending.push("gozu");
         if (!pending.length) return null;
         data.announced = true;
         data.announcedHimegoto = true;
+        data.announcedGozu = true;
         saveSongUnlock(data);
         newSongPending = pending;
         syncSongVisibility();
@@ -11655,14 +11799,15 @@
         data.locked = !on;
         data.announced = !!on;
         data.announcedHimegoto = !!on;
+        data.announcedGozu = !!on;
         saveSongUnlock(data);
         if (!on && isSecretSong(songId)) songId = "alpha";
         syncSongVisibility();
         if (state === "title" || state === "result") applySelection();
         syncDevUi();
         renderDevStatus();
-        devFlash(on ? "新曲（とおりゃんせ／ヒメゴト）を解放しました"
-          : "新曲（とおりゃんせ／ヒメゴト）をロックしました");
+        devFlash(on ? "新曲（とおりゃんせ／ヒメゴト／go.zu.メ.zu）を解放しました"
+          : "新曲（とおりゃんせ／ヒメゴト／go.zu.メ.zu）をロックしました");
       }
       function setDevGuitar(on) {
         var data = loadCharacterData();
@@ -15689,7 +15834,7 @@
       var ONLINE_CHAR_KEY = "otogegebu.onlineChars.v1";
       var FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/otogegebu-198df/databases/(default)/documents";
       var FIRESTORE_KEY = "AIzaSyDGn-BUBmE-qmoYqUtViMF6z_IbSCmkqRY";
-      var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta", toryanse: "toryanse", himegoto: "himegoto" };
+      var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta", toryanse: "toryanse", himegoto: "himegoto", gozu: "gozu" };
       var ONLINE_DIFF = { EASY: "easy", NORMAL: "normal", HARD: "hard", HELL: "hell" };
       /* No client-side score ceiling: the combo multiplier
          carries a strong run far past the old 100M rules cap
@@ -23158,7 +23303,7 @@
          and guest fields; those stay playable as 2-player
          rooms -- writes are filtered down to the old field set
          (VS.legacy) so the old rules accept them. */
-      var VS_SONGS = ["alpha", "killme", "zeta", "toryanse", "himegoto"];
+      var VS_SONGS = ["alpha", "killme", "zeta", "toryanse", "himegoto", "gozu"];
       var VS_DIFFS = ["EASY", "NORMAL", "HARD"];
       var VS_PREFIXES = ["host", "guest", "guest2", "guest3"];
       var VS_ROLE_LABELS = { host: "ホスト", guest: "2P",
@@ -25207,6 +25352,10 @@
           "新曲追加！『とおりゃんせ』": "NEW SONG! とおりゃんせ",
           "新曲『ヒメゴト』が追加されました": "A new song, ヒメゴト, has been added",
           "新曲追加！『ヒメゴト』": "NEW SONG! ヒメゴト",
+          "新曲『go.zu.メ.zu』が追加されました": "A new song, go.zu.メ.zu, has been added",
+          "新曲追加！『go.zu.メ.zu』": "NEW SONG! go.zu.メ.zu",
+          "go.zu.メ.zuのアートワーク（牛の角と黒馬に挟まれ迷路に立つキルミーの後ろ姿）":
+            "go.zu.メ.zu artwork (Kill Me from behind, standing in a maze between a bull's horn and a black horse)",
           "ヒメゴトのアートワーク（花柄の着物風衣装とオレンジのガーベラ）":
             "ヒメゴト artwork (floral kimono-style outfit with orange gerberas)",
           "3曲クリア達成！ 楽曲選択に追加されました":
@@ -25489,6 +25638,8 @@
             "Touch gear or frames to choose their style (color / pattern). Frames also offer a wallpaper download.",
           "遊ぶほど、部屋にバンド機材が増えていきます。":
             "The more you play, the more band gear fills the room.",
+          "キャラをタッチすると、部屋のキャラを変更できます。":
+            "Touch the character to change who lives in the room.",
           "ステージで踊るキャラを選べます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。":
             "Choose who dances on stage. Clearing a song stamps that character's face on its song card.",
           "再開する": "RESUME", "最初から": "RESTART",

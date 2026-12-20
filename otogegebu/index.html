@@ -8933,7 +8933,19 @@
           cond: "「退部届」を装備してクリア累計5回",
           test: function (c) {
             return (c.stats.taibuClears || 0) >= 5;
-          } }
+          } },
+        /* The Japanese-style pair: とおりゃんせ and ヒメゴト
+           cleared back to back, each on NORMAL or above, in
+           either order. evaluateTitles keeps the streak in
+           stats.wafuLast / stats.wafuPair -- any other finished
+           run (another song, an EASY run, or a D) breaks it,
+           and replaying the same song keeps it alive. The
+           surviving score rows cannot prove two clears were
+           consecutive, so this one counts from now on. */
+        { id: "wafu-kiwami", name: "和風の極み",
+          hint: "和風に身を任せてみると‥",
+          cond: "とおりゃんせとヒメゴトを、NORMAL以上で続けてクリア",
+          test: function (c) { return !!(c.stats && c.stats.wafuPair); } }
       ];
       var CLUB_TITLE_IDS = ["nyubu", "kitai", "ace", "buin", "buchou"];
       var CLUB_TITLE_NAMES = ["入部届", "期待の新人", "エース",
@@ -8957,7 +8969,7 @@
             zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0,
             totalGreat: 0, totalPerfect: 0, totalDonmai: 0,
             clubClears: 0, taibuClears: 0, lastClearAt: 0,
-            ghostClear: false,
+            ghostClear: false, wafuLast: "", wafuPair: false,
             charPlays: { killme: 0, guitar: 0, bass: 0 },
             vs: { plays: 0, wins: 0, losses: 0, draws: 0,
               winStreak: 0, bestWinStreak: 0,
@@ -8992,6 +9004,13 @@
                 });
               if (saved.stats.ghostClear === true) {
                 data.stats.ghostClear = true;
+              }
+              if (saved.stats.wafuLast === "toryanse" ||
+                  saved.stats.wafuLast === "himegoto") {
+                data.stats.wafuLast = saved.stats.wafuLast;
+              }
+              if (saved.stats.wafuPair === true) {
+                data.stats.wafuPair = true;
               }
               if (saved.stats.vs) {
                 ["plays", "wins", "losses", "draws", "winStreak",
@@ -9306,6 +9325,20 @@
             stats.ghostClear = true;
           }
           stats.lastClearAt = Math.max(stats.lastClearAt, now);
+        }
+        /* 和風の極み: the two Japanese-style songs cleared back
+           to back on NORMAL or above (either order). A
+           qualifying clear of the other song completes the
+           pair; the same song again keeps the streak; any
+           other finished run breaks it. */
+        if ((ctx.song === "toryanse" || ctx.song === "himegoto") &&
+            ctx.diff !== "EASY" && ctx.rank && ctx.rank !== "D") {
+          if (stats.wafuLast && stats.wafuLast !== ctx.song) {
+            stats.wafuPair = true;
+          }
+          stats.wafuLast = ctx.song;
+        } else {
+          stats.wafuLast = "";
         }
         ctx.stats = stats;
         var fresh = [];
@@ -25874,6 +25907,8 @@
             "10 so-close finishes (rank D) in total",
           "「退部届」を装備してクリア累計5回":
             "Clear 5 songs in total wearing 退部届 (the resignation letter)",
+          "とおりゃんせとヒメゴトを、NORMAL以上で続けてクリア":
+            "Clear とおりゃんせ and ヒメゴト back to back on NORMAL or above",
           /* Title hints */
           "装備してクリアすると、部活が始まる": "Equip it and clear songs, and club life begins",
           "当たらないタップにも、愛がある": "Even taps that hit nothing carry love",
@@ -25982,7 +26017,9 @@
           "どんまい十回。退部届は、まだ出さないで":
             "Ten so-close finishes. Please do not hand in that resignation yet",
           "退部届を握りしめて、五回クリア。まだ辞めない":
-            "Clutch that resignation letter and clear five songs. Not quitting yet"
+            "Clutch that resignation letter and clear five songs. Not quitting yet",
+          "和風に身を任せてみると‥":
+            "Give yourself over to the Japanese style…"
         };
         function T(s) {
           return Object.prototype.hasOwnProperty.call(EXACT, s) ? EXACT[s] : s;

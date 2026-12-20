@@ -4158,6 +4158,28 @@
       .room-char-btn.bass {
         left: 30%; top: 61.7%; width: 40%; aspect-ratio: 452 / 520;
       }
+      /* The dressing room (楽屋): each character in their own
+         relaxed pose, seated on the rug where the illustration
+         puts them, above the furniture and under the side table. */
+      .room-char-btn.gk-killme {
+        left: 41.07%; top: 63.93%; width: 30.21%;
+        aspect-ratio: 203 / 294; z-index: 7;
+      }
+      .room-char-btn.gk-guitar {
+        left: 41.07%; top: 64.94%; width: 35.27%;
+        aspect-ratio: 237 / 282; z-index: 7;
+      }
+      .room-char-btn.gk-bass {
+        left: 37.2%; top: 64.85%; width: 37.65%;
+        aspect-ratio: 718 / 709; z-index: 7;
+      }
+      /* Dressing-room conditions name both sides, so its list
+         runs one column wide instead of wrapping mid-phrase. */
+      .room-item-list.gk-list { grid-template-columns: 1fr; }
+      .gk-none-preview {
+        font-size: 30px; font-weight: 900; color: var(--muted);
+        line-height: 1;
+      }
       .room-char-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .room-char-grid .variant-preview { height: 110px; }
       .room-char-grid .variant-preview img {
@@ -4886,7 +4908,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=0bfc57ec"></script><script src="assets7.js?v=3888110d"></script></head>
+  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=0bfc57ec"></script><script src="assets7.js?v=ac8b9388"></script><script src="assets8.js?v=c8651f3b"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5309,7 +5331,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★ GET</div></div>
-                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
+                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。「楽屋」タブでは、キルミーを使うと女の子寄り、ギター・ベースを使うと男の子寄りの小物が解放され、ミックスして飾れます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
               </div>
             </div>
             <button id="manualBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
@@ -5330,8 +5352,9 @@
           </div>
           <div class="title-body">
             <p class="collection-count" id="collectionCount"></p>
-            <div class="collection-tabs" role="group" aria-label="部屋と称号の切替">
-              <button class="collection-tab selected" type="button" data-collection-tab="room" aria-pressed="true">部屋</button>
+            <div class="collection-tabs" role="group" aria-label="部屋と楽屋と称号の切替">
+              <button class="collection-tab selected" type="button" data-collection-tab="room" aria-pressed="true">いつもの部屋</button>
+              <button class="collection-tab" type="button" data-collection-tab="gakuya" aria-pressed="false">楽屋</button>
               <button class="collection-tab" type="button" data-collection-tab="titles" aria-pressed="false" id="titlesTabBtn">称号</button>
             </div>
             <div class="room-layout" id="roomLayout">
@@ -5352,7 +5375,7 @@
               <p class="titles-equipped" id="titlesEquipped"></p>
               <ul class="title-list" id="titleList"></ul>
             </div>
-            <p class="collection-note">NORMAL以上でフルコンボすると、その曲のアートワークが壁に飾られます。<br />機材や額縁をタッチすると、種類（色・模様）を選べます。額縁からは壁紙ダウンロードもできます。<br />遊ぶほど、部屋にバンド機材が増えていきます。</p>
+            <p class="collection-note" id="collectionNote">NORMAL以上でフルコンボすると、その曲のアートワークが壁に飾られます。<br />機材や額縁をタッチすると、種類（色・模様）を選べます。額縁からは壁紙ダウンロードもできます。<br />遊ぶほど、部屋にバンド機材が増えていきます。</p>
             <button id="collectionBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
           </div>
         </div>
@@ -7453,8 +7476,139 @@
           cond: "Sランク5回", pos: [75.5, 48.5, 23.5, 22.5], z: 3 }
       ];
       var ALL_ROOM_ITEMS = ROOM_ITEMS;
+      /* ---------- the dressing room (楽屋) ----------
+         A second collection room: the empty pink-wallpaper room
+         from the illustration, filled piece by piece. Every
+         piece was cut out of the finished girl-side and boy-side
+         illustrations (transparent sprites, full literal paths
+         like the gear), and sits exactly where the illustration
+         puts it -- pos is [left, top, width, height] in percent
+         of the 672x1195 scene, per side because the two
+         cut-outs trim to slightly different boxes. Playing as
+         Kill Me unlocks the girl-side pieces, playing as Guitar
+         or Bass the boy-side ones (the per-character play counts
+         the titles already keep); the kind picker then mixes
+         the two sides freely, or hides a piece with なし. */
+      var GAKUYA_BG = window.__A["46e49e9a6e"];
+      function gkImg(src, shadow) {
+        return '<img class="gear-img" src="' + src +
+          '" alt="" draggable="false"' +
+          (shadow
+            ? ' style="filter:drop-shadow(0 4px 4px rgba(60,30,20,0.35))"'
+            : "") + "/>";
+      }
+      var GK_ITEMS = [
+        { id: "gk-rug", name: "ラグ", need: 1, z: 1, gk: true,
+          girl: { src: window.__A["a7a3179e35"],
+            pos: [24.7, 76.9, 59.82, 20.08] },
+          boy: { src: window.__A["a15c2e20f7"],
+            pos: [24.55, 76.9, 59.97, 20.17] } },
+        { id: "gk-sofa", name: "ソファ", need: 2, z: 5, gk: true,
+          shadow: true,
+          girl: { src: window.__A["aa004a0da6"],
+            pos: [21.28, 54.9, 28.57, 16.74] },
+          boy: { src: window.__A["fa4cdb9eb7"],
+            pos: [21.28, 54.81, 28.57, 16.4] } },
+        { id: "gk-dresser", name: "ドレッサー", need: 3, z: 6,
+          gk: true, shadow: true,
+          girl: { src: window.__A["215e454cc3"],
+            pos: [0, 37.07, 28.72, 44.27] },
+          boy: { src: window.__A["370fdc5a1a"],
+            pos: [0, 37.07, 29.32, 44.27] } },
+        { id: "gk-lights", name: "電飾", need: 4, z: 1, gk: true,
+          girl: { src: window.__A["85bd43b347"],
+            pos: [0, 5.36, 100, 16.99] },
+          boy: { src: window.__A["e3242d2ed6"],
+            pos: [0, 5.36, 100, 17.07] } },
+        { id: "gk-flower", name: "祝い花", need: 6, z: 3, gk: true,
+          shadow: true,
+          girl: { src: window.__A["893414c74e"],
+            pos: [23.51, 36.49, 20.98, 18.41] },
+          boy: { src: window.__A["ae27c54f46"],
+            pos: [23.51, 36.49, 21.13, 18.41] } },
+        { id: "gk-console", name: "コンソールテーブル", need: 8,
+          z: 4, gk: true, shadow: true,
+          girl: { src: window.__A["cef61faf38"],
+            pos: [39.88, 44.94, 24.11, 20.25] },
+          boy: { src: window.__A["41127cef70"],
+            pos: [39.88, 44.94, 24.11, 20.25] } },
+        { id: "gk-rack", name: "衣装ラック", need: 10, z: 6,
+          gk: true, shadow: true,
+          girl: { src: window.__A["887144a156"],
+            pos: [67.41, 41.42, 24.11, 33.81] },
+          boy: { src: window.__A["b2ae7e18ef"],
+            pos: [67.11, 41.34, 24.4, 33.89] } },
+        { id: "gk-screen", name: "衝立", need: 12, z: 2, gk: true,
+          shadow: true,
+          girl: { src: window.__A["8e4f826c16"],
+            pos: [60.27, 40.84, 22.77, 25.61] },
+          boy: { src: window.__A["f630433313"],
+            pos: [60.12, 40.67, 23.07, 25.77] } },
+        { id: "gk-mirror", name: "姿見", need: 15, z: 5, gk: true,
+          shadow: true,
+          girl: { src: window.__A["e753ae5d16"],
+            pos: [83.48, 43.1, 16.52, 35.15] },
+          boy: { src: window.__A["4bcffbb2c7"],
+            pos: [83.63, 43.1, 16.37, 35.06] } },
+        { id: "gk-sidetable", name: "サイドテーブル", need: 18,
+          z: 8, gk: true, shadow: true,
+          girl: { src: window.__A["6cf8d0b100"],
+            pos: [31.4, 66.69, 17.71, 14.06] },
+          boy: { src: window.__A["e549add586"],
+            pos: [31.4, 66.61, 17.71, 14.14] } }
+      ];
+      function gakuyaMode() {
+        return typeof collectionTab !== "undefined" &&
+          collectionTab === "gakuya";
+      }
       function roomItemsNow() {
-        return ROOM_ITEMS;
+        return gakuyaMode() ? GK_ITEMS : ROOM_ITEMS;
+      }
+      /* Per-character finished plays, the counts the character
+         titles already keep. */
+      function charPlays() {
+        try {
+          return loadTitleData().stats.charPlays ||
+            { killme: 0, guitar: 0, bass: 0 };
+        } catch (e) {
+          return { killme: 0, guitar: 0, bass: 0 };
+        }
+      }
+      function gkUses(side) {
+        var plays = charPlays();
+        return side === "girl" ? plays.killme || 0
+          : (plays.guitar || 0) + (plays.bass || 0);
+      }
+      function gkVariantUnlocked(item, side) {
+        return side === "none" || gkUses(side) >= item.need;
+      }
+      function gkItemUnlocked(item) {
+        return gkVariantUnlocked(item, "girl") ||
+          gkVariantUnlocked(item, "boy");
+      }
+      function gkVariants(item) {
+        return [
+          { id: "girl", name: "女の子寄り", pos: item.girl.pos,
+            art: gkImg(item.girl.src, item.shadow) },
+          { id: "boy", name: "男の子寄り", pos: item.boy.pos,
+            art: gkImg(item.boy.src, item.shadow) },
+          { id: "none", name: "なし", pos: item.girl.pos,
+            art: '<span class="gk-none-preview" aria-hidden="true">✕</span>' }
+        ];
+      }
+      /* Every dressing-room piece/side earned so far, as
+         "id:side" keys, so a finished run can announce the
+         ones it just brought in. */
+      function gkUnlockedKeys() {
+        var keys = [];
+        GK_ITEMS.forEach(function (item) {
+          ["girl", "boy"].forEach(function (side) {
+            if (gkVariantUnlocked(item, side)) {
+              keys.push(item.id + ":" + side);
+            }
+          });
+        });
+        return keys;
       }
       /* ---------- kinds (種類) for every collection piece ----------
          Touching any gear, the rug or an artwork frame opens a
@@ -7594,11 +7748,25 @@
         return variants[0];
       }
       function itemVariants(item) {
+        if (item.gk) return gkVariants(item);
         return ROOM_VARIANTS[item.id] || [{ id: "default", name: "標準",
           art: "" }];
       }
       function itemVariant(item) {
-        return variantOf(item.id, itemVariants(item));
+        var variants = itemVariants(item);
+        if (!item.gk) return variantOf(item.id, variants);
+        /* A saved side stands while it is still earned (なし
+           always stands); otherwise the girl side leads, then
+           the boy side, so the room fills with whichever
+           character the player has been using. */
+        var saved = loadVariants()[item.id];
+        for (var i = 0; i < variants.length; i++) {
+          if (variants[i].id === saved &&
+              gkVariantUnlocked(item, saved)) return variants[i];
+        }
+        if (gkVariantUnlocked(item, "girl")) return variants[0];
+        if (gkVariantUnlocked(item, "boy")) return variants[1];
+        return variants[0];
       }
       function frameVariant(songId) {
         return variantOf("frame:" + songId, FRAME_VARIANTS);
@@ -7692,8 +7860,9 @@
           var imgs = nodes[i].querySelectorAll(".gear-img");
           for (var j = 0; j < imgs.length; j++) {
             if (gearAlphaAt(imgs[j], clientX, clientY)) {
-              for (var k = 0; k < ALL_ROOM_ITEMS.length; k++) {
-                if (ALL_ROOM_ITEMS[k].id === id) return ALL_ROOM_ITEMS[k];
+              var pool = roomItemsNow();
+              for (var k = 0; k < pool.length; k++) {
+                if (pool[k].id === id) return pool[k];
               }
             }
           }
@@ -7701,6 +7870,7 @@
         return null;
       }
       function roomItemUnlocked(item, stats) {
+        if (item.gk) return gkItemUnlocked(item);
         return stats[item.stat] >= item.need;
       }
       /* Count one finished run; returns the gear it just
@@ -8432,7 +8602,10 @@
       /* The titles list in the collection room: earned titles
          by name with their condition and an equip button,
          unearned ones as ？？？ with a hint. */
-      var collectionTab = "room";
+      var collectionTab = loadVariants()["collection:tab"];
+      if (["room", "gakuya", "titles"].indexOf(collectionTab) < 0) {
+        collectionTab = "room";
+      }
       function renderTitles() {
         var data = loadTitleData();
         var got = TITLES.filter(function (t) {
@@ -8491,7 +8664,7 @@
             btn.setAttribute("aria-pressed", on ? "true" : "false");
           });
         document.getElementById("roomLayout").hidden =
-          collectionTab !== "room";
+          collectionTab === "titles";
         document.getElementById("titlesPanel").hidden =
           collectionTab !== "titles";
       }
@@ -8499,7 +8672,8 @@
         .forEach(function (btn) {
           btn.addEventListener("click", function () {
             collectionTab = btn.getAttribute("data-collection-tab");
-            syncCollectionTabs();
+            saveVariant("collection:tab", collectionTab);
+            renderCollection();
           });
         });
       /* The room itself, rebuilt on every entry: the picture
@@ -8509,12 +8683,28 @@
          the panel underneath lists every piece with its
          condition and progress. */
       function renderCollection() {
+        var gk = gakuyaMode();
         var bg = document.getElementById("roomBg");
-        if (bg && bg.getAttribute("src") !== ROOM_BG) bg.src = ROOM_BG;
-        if (bg) bg.alt =
-          "紫グレーの壁の部屋で、床に座る黒フードのちびキルミー";
+        var bgSrc = gk ? GAKUYA_BG : ROOM_BG;
+        if (bg && bg.getAttribute("src") !== bgSrc) bg.src = bgSrc;
+        if (bg) bg.alt = gk
+          ? "ピンクの壁紙と木の床の楽屋で、ラグに座るキャラクター"
+          : "紫グレーの壁の部屋で、床に座る黒フードのちびキルミー";
         document.getElementById("roomPanelHead").textContent =
-          "部屋の機材";
+          gk ? "楽屋の小物" : "部屋の機材";
+        var note = document.getElementById("collectionNote");
+        if (note) {
+          note.innerHTML = gk
+            ? "キルミーを使うと女の子寄りの小物、ギター・ベースを" +
+              "使うと男の子寄りの小物が解放されます。<br />" +
+              "小物をタッチすると種類を選べて、女の子寄りと" +
+              "男の子寄りをミックスできます。"
+            : "NORMAL以上でフルコンボすると、その曲のアートワークが" +
+              "壁に飾られます。<br />機材や額縁をタッチすると、" +
+              "種類（色・模様）を選べます。額縁からは壁紙" +
+              "ダウンロードもできます。<br />遊ぶほど、部屋に" +
+              "バンド機材が増えていきます。";
+        }
         applyRoomCharacter();
         var wall = document.getElementById("collectionWall");
         var owned = loadCollection();
@@ -8524,9 +8714,17 @@
         var gearCount = ALL_ROOM_ITEMS.filter(function (item) {
           return roomItemUnlocked(item, stats);
         }).length;
-        document.getElementById("collectionCount").textContent =
-          "★ " + got + " / " + songs.length + " GET ・ 機材 " +
-          gearCount + "/" + ALL_ROOM_ITEMS.length;
+        if (gk) {
+          var gkGot = GK_ITEMS.filter(function (item) {
+            return gkItemUnlocked(item);
+          }).length;
+          document.getElementById("collectionCount").textContent =
+            "★ 楽屋の小物 " + gkGot + " / " + GK_ITEMS.length + " GET";
+        } else {
+          document.getElementById("collectionCount").textContent =
+            "★ " + got + " / " + songs.length + " GET ・ 機材 " +
+            gearCount + "/" + ALL_ROOM_ITEMS.length;
+        }
         syncCollectionMenu();
         renderTitles();
         syncCollectionTabs();
@@ -8535,6 +8733,7 @@
         itemsHost.innerHTML = "";
         roomItemsNow().forEach(function (item) {
           if (!roomItemUnlocked(item, stats)) return;
+          if (itemVariant(item).id === "none") return;
           var node = document.createElement("button");
           node.type = "button";
           node.className = "room-item" +
@@ -8543,10 +8742,11 @@
           node.setAttribute("data-variant", itemVariant(item).id);
           node.setAttribute("aria-label", item.name + "（" +
             itemVariant(item).name + "）の種類を選ぶ");
-          node.style.left = item.pos[0] + "%";
-          node.style.top = item.pos[1] + "%";
-          node.style.width = item.pos[2] + "%";
-          node.style.height = item.pos[3] + "%";
+          var pos = itemVariant(item).pos || item.pos;
+          node.style.left = pos[0] + "%";
+          node.style.top = pos[1] + "%";
+          node.style.width = pos[2] + "%";
+          node.style.height = pos[3] + "%";
           node.style.zIndex = item.z || 2;
           node.innerHTML = roomSceneSvg(item);
           node.addEventListener("click", function (e) {
@@ -8564,7 +8764,8 @@
            plaque underneath -- tapping a frame still opens its
            finishes and the wallpaper download. */
         wall.innerHTML = "";
-        songs.forEach(function (song, i) {
+        wall.style.display = gk ? "none" : "";
+        (gk ? [] : songs).forEach(function (song, i) {
           var win = owned[song.id];
           var item = document.createElement("div");
           item.className = "collection-item" + (win ? "" : " locked");
@@ -8614,11 +8815,20 @@
         /* The panel under the room: the record so far, and every
            piece of gear with its condition -- earned ones
            lit, the rest grey with how far there is to go. */
-        document.getElementById("roomStats").innerHTML =
-          "プレイ <b>" + stats.plays + "</b>回 ・ クリア <b>" +
-          stats.clears + "</b>回 ・ フルコンボ <b>" + stats.fullCombos +
-          "</b>回 ・ Sランク <b>" + stats.sRanks + "</b>回";
+        if (gk) {
+          var plays = charPlays();
+          document.getElementById("roomStats").innerHTML =
+            "キルミー使用 <b>" + (plays.killme || 0) +
+            "</b>回 ・ ギター <b>" + (plays.guitar || 0) +
+            "</b>回 ・ ベース <b>" + (plays.bass || 0) + "</b>回";
+        } else {
+          document.getElementById("roomStats").innerHTML =
+            "プレイ <b>" + stats.plays + "</b>回 ・ クリア <b>" +
+            stats.clears + "</b>回 ・ フルコンボ <b>" + stats.fullCombos +
+            "</b>回 ・ Sランク <b>" + stats.sRanks + "</b>回";
+        }
         var list = document.getElementById("roomItemList");
+        list.classList.toggle("gk-list", gk);
         list.innerHTML = "";
         roomItemsNow().forEach(function (item) {
           var has = roomItemUnlocked(item, stats);
@@ -8647,8 +8857,13 @@
           condLine.className = "room-item-cond";
           condLine.textContent = has
             ? "★ " + itemVariant(item).name + "・タッチで種類変更"
-            : item.cond + "（あと" +
-              Math.max(1, item.need - stats[item.stat]) + "回）";
+            : item.gk
+              ? "キルミー使用" + item.need + "回（あと" +
+                Math.max(1, item.need - gkUses("girl")) +
+                "回）／ギター・ベース使用" + item.need + "回（あと" +
+                Math.max(1, item.need - gkUses("boy")) + "回）"
+              : item.cond + "（あと" +
+                Math.max(1, item.need - stats[item.stat]) + "回）";
           text.appendChild(name);
           text.appendChild(condLine);
           var chev = document.createElement("span");
@@ -8701,11 +8916,17 @@
           current = itemVariant(item);
           saveKey = item.id;
           title.textContent = item.name;
-          sub.textContent = unlocked
-            ? "種類を選んでください（現在：" + current.name + "）"
-            : "解放条件：" + item.cond + "（あと" +
-              Math.max(1, item.need - stats[item.stat]) +
-              "回）\n解放されると種類を選べます";
+          sub.textContent = item.gk
+            ? "種類を選んでください（現在：" + current.name + "）" +
+              "\n女の子寄り：キルミー使用" + item.need + "回（現在" +
+              gkUses("girl") + "回）" +
+              "\n男の子寄り：ギター・ベース使用" + item.need +
+              "回（現在" + gkUses("boy") + "回）"
+            : unlocked
+              ? "種類を選んでください（現在：" + current.name + "）"
+              : "解放条件：" + item.cond + "（あと" +
+                Math.max(1, item.need - stats[item.stat]) +
+                "回）\n解放されると種類を選べます";
           wallpaperBtn.hidden = true;
         } else {
           var song = variantTarget.song;
@@ -8735,7 +8956,10 @@
           btn.setAttribute("data-variant-option", variant.id);
           btn.setAttribute("aria-pressed",
             variant.id === current.id ? "true" : "false");
-          btn.disabled = !unlocked;
+          btn.disabled = variantTarget.kind === "item" &&
+            variantTarget.item.gk
+            ? !gkVariantUnlocked(variantTarget.item, variant.id)
+            : !unlocked;
           var preview = document.createElement("span");
           preview.className = "variant-preview";
           preview.setAttribute("aria-hidden", "true");
@@ -9477,6 +9701,7 @@
           dance: window.__A["4cbe38a5b1"],
           still: window.__A["e7940f0a65"],
           room: window.__A["74663342ca"],
+          gakuya: window.__A["1b37da2cb7"],
           face: window.__A["423ad195d4"]
         },
         guitar: {
@@ -9484,6 +9709,7 @@
           dance: window.__A["9919f9a02f"],
           still: window.__A["f6f601d222"],
           room: window.__A["f6f601d222"],
+          gakuya: window.__A["969f43e884"],
           face: window.__A["f4d271f7fd"]
         },
         bass: {
@@ -9491,6 +9717,7 @@
           dance: window.__A["bfa796034b"],
           still: window.__A["f3273b2e1e"],
           room: window.__A["f3273b2e1e"],
+          gakuya: window.__A["ddd3bc828b"],
           face: window.__A["1a85cc67a6"]
         }
       };
@@ -9672,7 +9899,12 @@
         var img = document.getElementById("roomKillme");
         if (btn) btn.classList.toggle("guitar", id === "guitar");
         if (btn) btn.classList.toggle("bass", id === "bass");
-        var roomSrc = CHARACTERS[id].room;
+        ["killme", "guitar", "bass"].forEach(function (cid) {
+          if (btn) btn.classList.toggle("gk-" + cid,
+            gakuyaMode() && id === cid);
+        });
+        var roomSrc = gakuyaMode()
+          ? CHARACTERS[id].gakuya : CHARACTERS[id].room;
         if (img && img.getAttribute("src") !== roomSrc) {
           img.src = roomSrc;
         }
@@ -9852,7 +10084,7 @@
           var preview = document.createElement("span");
           preview.className = "variant-preview";
           var img = document.createElement("img");
-          img.src = ch.room;
+          img.src = gakuyaMode() ? ch.gakuya : ch.room;
           img.alt = "";
           img.draggable = false;
           preview.appendChild(img);
@@ -14120,6 +14352,7 @@
         var hellWasUnlocked = hellUnlocked();
         var newRoomItems = devAssistedRun ? []
           : recordRoomProgress(rank, counts.MISS === 0);
+        var gkBefore = gkUnlockedKeys();
         /* C rank or better is a clear; D is not, however the
            song ended. Only a clear counts for whoever danced
            it: face mark on the card, and the third cleared
@@ -14169,7 +14402,16 @@
           devAssisted: devAssistedRun,
           newRoomItems: newRoomItems.map(function (item) {
             return item.name;
-          })
+          }).concat(gkUnlockedKeys().filter(function (key) {
+            return gkBefore.indexOf(key) < 0;
+          }).map(function (key) {
+            var parts = key.split(":");
+            var piece = GK_ITEMS.filter(function (item) {
+              return item.id === parts[0];
+            })[0];
+            return "楽屋の" + piece.name + "（" +
+              (parts[1] === "girl" ? "女の子寄り" : "男の子寄り") + "）";
+          }))
         });
       }
       audio.addEventListener("ended", function () {
@@ -20094,10 +20336,16 @@
           stats[item.stat] = Math.max(stats[item.stat] || 0, item.need);
         });
         saveRoomStats(stats);
+        var titleData = loadTitleData();
+        ["killme", "guitar", "bass"].forEach(function (id) {
+          titleData.stats.charPlays[id] =
+            Math.max(titleData.stats.charPlays[id] || 0, 18);
+        });
+        saveTitleData(titleData);
         devUnlockArtwork();
         if (menuScreen === "collection") renderCollection();
         renderDevStatus();
-        devFlash("全コレクション（機材・ラグ・額縁）を解放しました");
+        devFlash("全コレクション（機材・ラグ・額縁・楽屋）を解放しました");
       }
       function devResetProgress() {
         try {
@@ -22704,11 +22952,30 @@
           "判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。70%以上でS、25%以上でA、2%以上でB、0.03%以上でC。フルコンボすれば最低でもAランクで、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
             "Four judgments: PERFECT / GREAT / GOOD / MISS. Rank is score-based: your score as a share of the theoretical maximum (an all-PERFECT full combo). 70%+ is S, 25%+ A, 2%+ B, 0.03%+ C. A full combo always earns at least an A; below that is D. The combo multiplier is huge, so breaking your combo mid-song drops the share sharply. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (Bass's 100 total plays count D runs too, and you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",
           "アートワーク・コレクション": "Artwork & collection",
-          "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
-            "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room — touch gear or frames to choose colors and patterns. Your play style also earns titles; equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",
+          "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。「楽屋」タブでは、キルミーを使うと女の子寄り、ギター・ベースを使うと男の子寄りの小物が解放され、ミックスして飾れます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
+            "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room — touch gear or frames to choose colors and patterns. In the DRESSING ROOM tab, playing as Kill Me unlocks girly pieces and playing as Guitar or Bass unlocks boyish ones, and you can mix the two sides freely. Your play style also earns titles; equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",
           /* Collection / characters / pause */
           "部屋と称号の切替": "Switch between room and titles",
           "部屋": "ROOM", "称号": "TITLE",
+          "部屋と楽屋と称号の切替":
+            "Switch between room, dressing room and titles",
+          "いつもの部屋": "ROOM", "楽屋": "DRESSING ROOM",
+          "楽屋の小物": "Dressing-room pieces",
+          "ラグ": "Rug", "ソファ": "Sofa", "ドレッサー": "Dresser",
+          "電飾": "String lights", "祝い花": "Celebration flowers",
+          "コンソールテーブル": "Console table",
+          "衣装ラック": "Costume rack", "衝立": "Screen",
+          "姿見": "Standing mirror", "サイドテーブル": "Side table",
+          "女の子寄り": "Girly", "男の子寄り": "Boyish",
+          "なし": "None",
+          "キルミーを使うと女の子寄りの小物、ギター・ベースを使うと男の子寄りの小物が解放されます。":
+            "Playing as Kill Me unlocks girly pieces; playing as Guitar or Bass unlocks boyish ones.",
+          "小物をタッチすると種類を選べて、女の子寄りと男の子寄りをミックスできます。":
+            "Touch a piece to choose its style — mix girly and boyish freely.",
+          "ピンクの壁紙と木の床の楽屋で、ラグに座るキャラクター":
+            "A character sitting on the rug in a dressing room with pink wallpaper and a wood floor",
+          "キルミー使用": "Kill Me plays",
+          "回 ・ ギター": "· Guitar", "回 ・ ベース": "· Bass",
           "紫グレーの壁の部屋で、床に座る黒フードのちびキルミー":
             "Chibi Kill Me in a black hood, sitting on the floor of a purple-grey room",
           "部屋のキャラクターを選ぶ": "Choose the room character",
@@ -23036,12 +23303,31 @@
               return "Unlock: " + T(a) + " (" + n + " to go)\n" +
                 "Once unlocked, you can choose its style";
             }],
+          [/^キルミー使用(\d+)回（あと(\d+)回）／ギター・ベース使用(\d+)回（あと(\d+)回）$/,
+            function (m, n, g, n2, b) {
+              return "Kill Me ×" + n + " (" + g + " to go) / " +
+                "Guitar·Bass ×" + n2 + " (" + b + " to go)";
+            }],
           [/^(.+)（あと(\d+)回）$/,
             function (m, a, n) { return T(a) + " (" + n + " to go)"; }],
           [/^★ (.+)・タッチで種類変更$/,
             function (m, a) { return "★ " + T(a) + " · tap to change style"; }],
           [/^種類を選んでください（現在：(.+)）$/,
             function (m, a) { return "Choose a style (now: " + T(a) + ")"; }],
+          [/^種類を選んでください（現在：(.+)）\n女の子寄り：キルミー使用(\d+)回（現在(\d+)回）\n男の子寄り：ギター・ベース使用(\d+)回（現在(\d+)回）$/,
+            function (m, a, n, g, n2, b) {
+              return "Choose a style (now: " + T(a) + ")\n" +
+                "Girly: play as Kill Me " + n + " times (now " + g + ")\n" +
+                "Boyish: play as Guitar/Bass " + n2 + " times (now " + b + ")";
+            }],
+          [/^★ 楽屋の小物 (\d+) \/ (\d+) GET$/,
+            function (m, a, b) {
+              return "★ Dressing-room pieces " + a + " / " + b + " GET";
+            }],
+          [/^楽屋の(.+)（(.+)）$/,
+            function (m, a, b) {
+              return "dressing-room " + T(a) + " (" + T(b) + ")";
+            }],
           [/^額縁の種類を選んでください（現在：(.+)）\n壁紙ダウンロードもここからどうぞ$/,
             function (m, a) {
               return "Choose a frame style (now: " + T(a) + ")\n" +

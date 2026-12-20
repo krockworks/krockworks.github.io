@@ -5276,7 +5276,7 @@
                   <button class="pick-btn selected" type="button" data-vs-items="0" aria-pressed="true"><span class="pick-name">OFF</span></button>
                   <button class="pick-btn" type="button" data-vs-items="1" aria-pressed="false"><span class="pick-name">ON</span></button>
                 </div>
-                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
+                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
               </div>
               <div class="picker">
                 <div class="picker-label-row">
@@ -9677,6 +9677,18 @@
         power: 1, late: false };
       var vsFxApproachMul = 1, vsFxRingMul = 1, vsFxDark = 0;
       var vsFxShakeAmp = 0, vsFxMirror = false, vsFxNoteMul = 1;
+      var vsFxHalf = 0, vsFxHalfSide = 0; // 半分見えない: cover alpha/side
+      /* 違う曲が流れる: a second song element plays over the
+         muted real one. The real element keeps running (only
+         its volume drops), so songTime() and every judgment
+         stay on the original chart. */
+      var vsFakeAudio = null, vsFakeSongId = "";
+      /* ドカッ連打: a ZETA-style mash section dropped into the
+         receiver's chart. Normal taps still judge notes; the
+         same presses, alternating sides, feed the count. */
+      var vsDoka = { active: false, count: 0, target: 0,
+        lastSide: -1 };
+      var vsDokaHideTimer = 0, vsDokaKeepUi = false;
       var vsSkulls = []; // {time, frac, done} fake notes to dodge
       /* Treasure-chest notes on my own screen (item battle):
          tap one to gain an item and fire it at every rival.
@@ -9690,14 +9702,19 @@
          solo and item-OFF versus runs register as before. */
       var vsItemRunNoRecord = false;
       /* Appended, never reordered: the index rides in the
-         room id tail as one digit (vsMakeId / vsIdParts). */
+         room id tail as one character (vsMakeId / vsIdParts):
+         0-8 as digits (the original nine), 9+ as letters from
+         "a", so an older client simply ignores a new-type
+         attack instead of misreading it. */
       var VS_ITEM_TYPES = ["speed", "shake", "ring", "dark",
-        "mirror", "skull", "swipe", "shrink", "burst"];
+        "mirror", "skull", "swipe", "shrink", "burst",
+        "half", "song", "doka"];
       var VS_ITEM_NAMES = { speed: "スピードアップ",
         shake: "画面ゆれ", ring: "リング縮小", dark: "レーン暗転",
         mirror: "ノーツ入れ替え", skull: "ドクロノーツ",
         swipe: "スワイプ化", shrink: "ノーツ小型化",
-        burst: "連打ノーツ追加" };
+        burst: "連打ノーツ追加", half: "半分見えない",
+        song: "違う曲が流れる", doka: "ドカッ連打" };
       function vsFxFlipInputs() {
         /* Mirror toggled mid-hold: every live finger's logical
            position flips with the picture, so a held tube stays
@@ -9746,12 +9763,169 @@
         vsFxMirror = on;
         vsFxFlipInputs();
       }
+      /* The decoy song: the next krockworks track after the
+         one being played, preloaded when an item battle starts
+         so it can cut in without a loading gap. */
+      function vsFakeSongPick() {
+        var order = ["alpha", "killme", "zeta", "toryanse",
+          "himegoto"];
+        var i = order.indexOf(songId);
+        return order[(i + 1) % order.length] === songId
+          ? "alpha" : order[(i + 1) % order.length];
+      }
+      function vsEnsureFakeAudio() {
+        var id = vsFakeSongPick();
+        if (!vsFakeAudio) {
+          vsFakeAudio = document.createElement("audio");
+          vsFakeAudio.preload = "auto";
+          vsFakeAudio.volume = 0;
+        }
+        if (vsFakeSongId !== id) {
+          vsFakeSongId = id;
+          setMediaSource(vsFakeAudio, SONGS[id].audio);
+          try { vsFakeAudio.load(); } catch (e) {}
+        }
+        return vsFakeAudio;
+      }
+      function vsStartFakeSong() {
+        var fake = vsEnsureFakeAudio();
+        fake.volume = 0;
+        try {
+          fake.currentTime = 8 + Math.random() * 30;
+        } catch (e) {}
+        var pr = fake.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+      function vsStopFakeSong() {
+        if (vsFakeAudio) {
+          try { vsFakeAudio.pause(); } catch (e) {}
+          vsFakeAudio.volume = 0;
+        }
+        if (typeof audio !== "undefined" && audio) {
+          audio.volume = 1;
+        }
+      }
+      /* The gauge ticks read 20/40/60 for ZETA's section;
+         the item mash fills to its own target, so hide them. */
+      function vsDokaTicks(show) {
+        var ticks = document.querySelector(".mash-ticks");
+        if (ticks) ticks.style.visibility = show ? "" : "hidden";
+      }
+      function vsDokaStart(tier, late) {
+        vsDokaTicks(false);
+        vsDoka.active = true;
+        vsDoka.count = 0;
+        vsDoka.lastSide = -1;
+        vsDoka.target = 14 + tier * 5 + (late ? 3 : 0);
+        if (vsDokaHideTimer) {
+          clearTimeout(vsDokaHideTimer);
+          vsDokaHideTimer = 0;
+        }
+        clearMashDoka();
+        el.mashTitle.textContent = "連打！";
+        el.mashCount.textContent = "0";
+        el.mashGaugeFill.style.transform = "scaleX(0)";
+        el.mashTimeFill.style.transform = "scaleX(1)";
+        el.mashLeft.classList.add("next");
+        el.mashRight.classList.add("next");
+        el.mashSub.textContent = "左右交互に叩け！目標" +
+          vsDoka.target + "回";
+        el.mashWrap.className = "";
+        void el.mashWrap.offsetWidth;
+        el.mashWrap.className = "show";
+      }
+      /* One press during ドカッ連打 (called from inputDown;
+         the press still judges its note as usual). Only
+         alternating sides count, like the ZETA section. */
+      function vsDokaHit(side) {
+        if (!vsDoka.active || state !== "playing") return;
+        if (side === vsDoka.lastSide) {
+          el.mashWrap.classList.remove("warn");
+          if (!lightestQuality()) void el.mashWrap.offsetWidth;
+          el.mashWrap.classList.add("warn");
+          return;
+        }
+        vsDoka.lastSide = side;
+        vsDoka.count++;
+        spawnMashDoka(side,
+          Math.round(vsDoka.count / vsDoka.target * 60));
+        score += 50 * multiplierFor(combo);
+        updateHud();
+        el.mashCount.textContent = vsDoka.count;
+        if (!lightestQuality()) {
+          el.mashCount.classList.remove("pop");
+          void el.mashCount.offsetWidth;
+          el.mashCount.classList.add("pop");
+        }
+        el.mashGaugeFill.style.transform = "scaleX(" +
+          Math.min(1, vsDoka.count / vsDoka.target) + ")";
+        el.mashLeft.classList.toggle("next", side === 1);
+        el.mashRight.classList.toggle("next", side === 0);
+      }
+      /* Natural end of the mash window: reach the target for
+         the burst + bonus, fall short and the combo breaks. */
+      function vsDokaFinish() {
+        var count = vsDoka.count, target = vsDoka.target;
+        var ok = count >= target;
+        var tier = ok ? (count >= target * 1.6 ? 3
+          : count >= target * 1.25 ? 2 : 1) : 0;
+        spawnMashBurst(tier);
+        playMashBurst(tier);
+        var bonus = ok ? 1000 * multiplierFor(combo) : 0;
+        if (bonus > 0) score += bonus;
+        if (!ok && !devInvincible) {
+          combo = 0;
+          lastMissAt = performance.now();
+          stopCrowdCheer(0.28, "miss");
+        }
+        updateHud();
+        syncTroupe(ok);
+        syncLanes();
+        syncHype();
+        el.mashTitle.textContent = count + "回！";
+        el.mashSub.textContent = ok
+          ? "ボーナス +" + pad(bonus)
+          : "目標" + target + "回に届かず…";
+        el.mashLeft.classList.remove("next");
+        el.mashRight.classList.remove("next");
+        el.mashWrap.classList.remove("warn");
+        el.mashWrap.classList.add("finish", "tier-" + tier);
+        vsDokaKeepUi = true;
+        vsFxClear();
+        vsDokaKeepUi = false;
+        if (typeof vsItemBannerText === "function") {
+          vsItemBannerText(ok ? "ドカッ連打クリア！"
+            : "連打失敗！コンボ切れ", vsFx.tier >= 2);
+        }
+        if (typeof vsItemSound === "function") {
+          vsItemSound(ok ? "chest" : "skull", vsFx.tier);
+        }
+        if (vsDokaHideTimer) clearTimeout(vsDokaHideTimer);
+        vsDokaHideTimer = setTimeout(function () {
+          vsDokaHideTimer = 0;
+          if (!vsDoka.active && !mashActive) {
+            el.mashWrap.className = "";
+            clearMashDoka();
+            vsDokaTicks(true);
+          }
+        }, 1600);
+      }
       function vsFxClear() {
         vsFx.type = ""; vsFx.until = 0;
         vsFxApproachMul = 1; vsFxRingMul = 1; vsFxDark = 0;
-        vsFxShakeAmp = 0; vsFxNoteMul = 1;
+        vsFxShakeAmp = 0; vsFxNoteMul = 1; vsFxHalf = 0;
         vsSkulls = [];
         vsBursts = [];
+        vsStopFakeSong();
+        if (vsDoka.active) {
+          vsDoka.active = false;
+          if (!vsDokaKeepUi) vsDokaTicks(true);
+          if (!vsDokaKeepUi && typeof el !== "undefined" && el &&
+              el.mashWrap && !mashActive) {
+            el.mashWrap.className = "";
+            clearMashDoka();
+          }
+        }
         vsFxSetMirror(false);
         if (typeof canvas !== "undefined" && canvas &&
             canvas.style.transform) canvas.style.transform = "";
@@ -9881,8 +10055,14 @@
         var power = [1, 1.3, 1.6][tier] * (late ? 1.35 : 1);
         var base = { speed: 4, shake: 3.5, ring: 4, dark: 4,
           mirror: 5, skull: 0, swipe: 5, shrink: 4.5,
-          burst: 0 }[type] || 4;
+          burst: 0, half: 4.5, song: 5, doka: 5 }[type] || 4;
         var dur = Math.min(8.5, base * power);
+        /* ドカッ連打 never stacks on ZETA's own mash section:
+           the two readouts share one UI, and the section's
+           presses already mean mash only. Fizzle instead. */
+        if (type === "doka" && (mashActive || (mashDef &&
+            songTime() > mashDef.from - 1.2 &&
+            songTime() < mashDef.to + 0.6))) return 0;
         vsFxClear();
         if (type === "skull") {
           dur = vsSpawnSkulls(tier, late);
@@ -9896,15 +10076,25 @@
         var songFrom = songTime();
         vsFx = { type: type, start: now,
           until: now + (dur + (type === "swipe" ? 0.35 : 0)) * 1000,
-          tier: tier, power: power, late: !!late,
+          tier: tier, power: power, late: !!late, dur: dur,
           songFrom: songFrom, songTo: songFrom + dur };
         if (type === "mirror") vsFxSetMirror(true);
+        if (type === "half") {
+          vsFxHalfSide = Math.random() < 0.5 ? 0 : 1;
+        }
+        if (type === "song") vsStartFakeSong();
+        if (type === "doka") vsDokaStart(tier, late);
         return dur;
       }
       function vsFxParams(now) {
         if (!vsFx.type) return;
         var remain = (vsFx.until - now) / 1000;
-        if (remain <= 0) { vsFxClear(); return; }
+        if (remain <= 0) {
+          if (vsFx.type === "doka" && vsDoka.active &&
+              state === "playing") vsDokaFinish();
+          else vsFxClear();
+          return;
+        }
         var age = (now - vsFx.start) / 1000;
         var env = Math.max(0, Math.min(1, age / 0.35, remain / 0.5));
         var power = vsFx.power;
@@ -9920,6 +10110,24 @@
            hold tubes, skulls); rings and judgment stay put. */
         vsFxNoteMul = vsFx.type === "shrink"
           ? Math.max(0.38, 1 - 0.42 * power * env) : 1;
+        /* 半分見えない: one half of the lanes is covered. */
+        vsFxHalf = vsFx.type === "half" ? env : 0;
+        /* 違う曲が流れる: crossfade the real song out and the
+           decoy in (and back at the end via the envelope);
+           the real element never stops, so judgment timing
+           is untouched. */
+        if (vsFx.type === "song") {
+          if (typeof audio !== "undefined" && audio) {
+            audio.volume = Math.max(0, 1 - env);
+          }
+          if (vsFakeAudio) vsFakeAudio.volume = 0.95 * env;
+        }
+        /* ドカッ連打: the mash readout's time bar drains. */
+        if (vsFx.type === "doka" && vsDoka.active &&
+            vsFx.dur > 0) {
+          el.mashTimeFill.style.transform = "scaleX(" +
+            Math.max(0, Math.min(1, remain / vsFx.dur)) + ")";
+        }
       }
       function vsFxActive() {
         return !!vsFx.type && performance.now() < vsFx.until;
@@ -14405,6 +14613,9 @@
           cymbalPauseRemaining = Math.max(0, activeCymbal.expiresAt - performance.now());
         }
         audio.pause();
+        if (vsFx.type === "song" && vsFakeAudio) {
+          try { vsFakeAudio.pause(); } catch (e) {}
+        }
         state = "paused";
         showScreen("pause");
       }
@@ -14429,6 +14640,10 @@
         });
         ownerless.forEach(function (id) { orphanTraceSession(id); });
         audio.play();
+        if (vsFx.type === "song" && vsFakeAudio) {
+          var fp = vsFakeAudio.play();
+          if (fp && fp.catch) fp.catch(function () {});
+        }
         resumeHoldRisers();
       }
       function toTitle(screen) {
@@ -14438,6 +14653,7 @@
         stopCrowdCheer(0.1, screen === "select" ? "to-select" : "to-title");
         audio.pause();
         try { audio.currentTime = 0; } catch (e) {}
+        vsFxClear();
         state = "title";
         inputBlinkEvents = [[], []];
         pointers.clear();
@@ -14971,6 +15187,7 @@
           return;
         }
         finished = true;
+        vsFxClear();
         clearMashDoka();
         el.mashWrap.className = "";
         el.cymbalBtn.className = "";
@@ -16564,10 +16781,13 @@
       function clearMashDoka() {
         while (el.mashFx.firstChild) el.mashFx.removeChild(el.mashFx.firstChild);
       }
-      function spawnMashDoka(side) {
+      function spawnMashDoka(side, effCount) {
+        /* effCount lets the item mash (ドカッ連打, target far
+           under 60) scale its stamps like the ZETA section. */
+        if (effCount === undefined) effCount = mashCount;
         /* q3: a stamp every fourth hit, six at most -- a fresh
            styled DOM node per rapid hit was its own hitch. */
-        if (lightestQuality() && mashCount % 4 !== 0) return;
+        if (lightestQuality() && effCount % 4 !== 0) return;
         /* Ring placement around the centre (50% / 45%): far
            enough out to keep title, count and gauge clear,
            biased toward the side just hit. */
@@ -16582,9 +16802,9 @@
         }
         x = Math.max(9, Math.min(91, x));
         y = Math.max(10, Math.min(90, y));
-        var tier = mashCount >= 60 ? 3 : mashCount >= 40 ? 2
-          : mashCount >= 20 ? 1 : 0;
-        var size = 27 + Math.min(mashCount, 60) * 0.95 + Math.random() * 20;
+        var tier = effCount >= 60 ? 3 : effCount >= 40 ? 2
+          : effCount >= 20 ? 1 : 0;
+        var size = 27 + Math.min(effCount, 60) * 0.95 + Math.random() * 20;
         var d = document.createElement("span");
         d.className = "mash-doka" + (tier ? " tier-" + tier : "");
         d.textContent = "ドカッ！";
@@ -16604,6 +16824,7 @@
       }
       function startMash() {
         mashActive = true;
+        vsDokaTicks(true);
         updateMashCymbal._step = -1;
         clearMashDoka();
         el.mashTitle.textContent = "連打！";
@@ -18206,6 +18427,13 @@
         if (mashActive && state === "playing") {
           mashHit(frac !== undefined ? (frac < 0.5 ? 0 : 1) : (interp[2] === 0 ? 0 : 1));
           return null;
+        }
+        /* ドカッ連打 (item): the press feeds the mash count
+           AND goes on to judge its note below -- mashing
+           blindly can grade a note early, which is the trap. */
+        if (vsDoka.active && state === "playing") {
+          vsDokaHit(frac !== undefined ? (frac < 0.5 ? 0 : 1)
+            : (interp[2] === 0 ? 0 : 1));
         }
         if (heldInputs.has(id)) {
           /* A fresh press under an id that is still marked held
@@ -20148,6 +20376,47 @@
           ctx.globalAlpha = vsFxDark;
           ctx.fillStyle = gradCache.vsDark;
           ctx.fillRect(0, laneTop, W, H - laneTop);
+          ctx.restore();
+        }
+        /* 半分見えない: one half of the lane room is covered
+           outright -- notes, tubes and rings on that side are
+           gone from sight (judgment still works from memory).
+           The chest below is drawn over it, like the dark. */
+        if (vsFxHalf > 0.01) {
+          var halfX = vsFxHalfSide === 0 ? 0 : centerX;
+          var halfW = vsFxHalfSide === 0 ? centerX : W - centerX;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, vsFxHalf * 1.15);
+          ctx.fillStyle = "#0a0614";
+          ctx.fillRect(halfX, laneTop, halfW, H - laneTop);
+          /* Diagonal hazard stripes, clipped to the cover. */
+          ctx.beginPath();
+          ctx.rect(halfX, laneTop, halfW, H - laneTop);
+          ctx.clip();
+          ctx.strokeStyle = "rgba(255,47,150,0.16)";
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          for (var hx = halfX - (H - laneTop);
+               hx < halfX + halfW; hx += 56) {
+            ctx.moveTo(hx, H);
+            ctx.lineTo(hx + (H - laneTop), laneTop);
+          }
+          ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.font = "900 " + Math.max(28, halfW * 0.22) +
+            "px 'Zen Kaku Gothic New', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("？", halfX + halfW / 2,
+            laneTop + (H - laneTop) * 0.42);
+          ctx.restore();
+          /* Glowing seam down the middle. */
+          ctx.save();
+          ctx.globalAlpha = vsFxHalf;
+          ctx.fillStyle = "#ff2f96";
+          ctx.shadowColor = "rgba(255,47,150,0.9)";
+          ctx.shadowBlur = lightestQuality() ? 0 : 14;
+          ctx.fillRect(centerX - 2, laneTop, 4, H - laneTop);
           ctx.restore();
         }
         /* Treasure-chest notes: tap to gain an item and fire it
@@ -22674,15 +22943,18 @@
         return String(id || "").split("~")[0];
       }
       function vsIdParts(id) {
-        var m = /~i([01])(?:a(\d)(\d)([0-2])([01]))?/
+        var m = /~i([01])(?:a(\d)([0-9a-z])([0-2])([01]))?/
           .exec(String(id || ""));
         if (!m) return { items: null, seq: 0, type: "", tier: 0,
           late: false };
+        var typeIdx = m[3] === undefined ? -1
+          : m[3] >= "a" ? 9 + (m[3].charCodeAt(0) - 97)
+          : Number(m[3]);
         return {
           items: m[1] === "1",
           seq: m[2] ? Number(m[2]) : 0,
-          type: m[3] !== undefined
-            ? (VS_ITEM_TYPES[Number(m[3])] || "") : "",
+          type: typeIdx >= 0
+            ? (VS_ITEM_TYPES[typeIdx] || "") : "",
           tier: m[4] ? Number(m[4]) : 0,
           late: m[5] === "1"
         };
@@ -22690,8 +22962,11 @@
       function vsMakeId(base, items, attack) {
         var id = vsIdBase(base) + "~i" + (items ? "1" : "0");
         if (attack) {
+          var typeIdx = VS_ITEM_TYPES.indexOf(attack.type);
           id += "a" + attack.seq +
-            VS_ITEM_TYPES.indexOf(attack.type) +
+            (typeIdx >= 9
+              ? String.fromCharCode(97 + typeIdx - 9)
+              : String(typeIdx)) +
             attack.tier + (attack.late ? "1" : "0");
         }
         return id;
@@ -23674,7 +23949,7 @@
         var pool = VS_ITEM_TYPES.slice();
         if (tl.tier >= 2) {
           pool = pool.concat(["mirror", "skull", "speed", "swipe",
-            "shrink", "burst"]);
+            "shrink", "burst", "half", "doka"]);
         }
         var type = pool[Math.floor(Math.random() * pool.length)];
         if (type === VS.itemLastType) {
@@ -23702,6 +23977,7 @@
         var dur = vsFxApply(attack.type, attack.tier, attack.late);
         VS.itemImmuneUntil = Date.now() +
           (dur > 0 ? dur * 1000 + 2500 : 3000);
+        if (!(dur > 0)) return; // fizzled (e.g. doka on mash)
         vsItemBannerAttack(attack.fromName,
           "の妨害！" + (attack.tier >= 2 ? "逆転・" : "") +
           VS_ITEM_NAMES[attack.type] +
@@ -23773,6 +24049,7 @@
         VS.chestNextAt = 8 + Math.random() * 2.5;
         vsFxClear();
         vsChests = [];
+        if (VS.itemsOnRound) vsEnsureFakeAudio();
         if (VS.itemsOnRound) {
           vsItemBannerText("アイテム妨害ON！宝箱ノーツをタップ！", false);
         }
@@ -24329,6 +24606,13 @@
               matching: !!VS.matching,
               itemSeq: VS.itemSeq, itemSent: VS.itemSent,
               fxType: vsFx.type, fxMirror: vsFxMirror,
+              fxHalfSide: vsFxHalfSide, fxHalf: vsFxHalf,
+              doka: { active: vsDoka.active,
+                count: vsDoka.count, target: vsDoka.target },
+              fakeSong: vsFakeSongId,
+              fakePlaying: !!(vsFakeAudio && !vsFakeAudio.paused),
+              fakeVolume: vsFakeAudio ? vsFakeAudio.volume : 0,
+              songVolume: audio.volume,
               skulls: vsSkulls.length,
               bursts: vsBursts.length,
               chests: vsChests.length,
@@ -24359,6 +24643,21 @@
           makeId: vsMakeId,
           applyItem: function (type, tier, late) {
             return vsFxApply(type, tier || 0, !!late);
+          },
+          fxState: function () {
+            return {
+              type: vsFx.type, tier: vsFx.tier,
+              half: vsFxHalf, halfSide: vsFxHalfSide,
+              doka: { active: vsDoka.active,
+                count: vsDoka.count, target: vsDoka.target },
+              fakeSong: vsFakeSongId,
+              fakePlaying: !!(vsFakeAudio && !vsFakeAudio.paused),
+              fakeVolume: vsFakeAudio ? vsFakeAudio.volume : 0,
+              fakeTime: vsFakeAudio ? vsFakeAudio.currentTime : 0,
+              songVolume: audio.volume,
+              songTime: audio.currentTime,
+              banner: vsEl.vsItemBanner.textContent
+            };
           },
           clearItem: vsFxClear,
           chestTick: vsChestTick,
@@ -24563,8 +24862,8 @@
           "開始できませんでした。もう一度準備OKしてね": "Could not start — press READY! again",
           "アイテム妨害": "ITEM BATTLE",
           "ホストが設定": "HOST SETTING",
-          "宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
-            "Tap a treasure-chest note to gain an item and hinder your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes / tiny notes / extra rapid-tap notes. If you are behind, and in the last 30 seconds, chests appear more often and hit harder. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
+          "宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
+            "Tap a treasure-chest note to gain an item and hinder your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes / tiny notes / extra rapid-tap notes / half the notes hidden / a different song plays / doka mash section. If you are behind, and in the last 30 seconds, chests appear more often and hit harder. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
           "アイテム妨害ON！全員もう一度準備OKしてね":
             "Item battle ON! Everyone press READY! again",
           "アイテム妨害OFF": "Item battle OFF",
@@ -24581,6 +24880,9 @@
           "アイテム発動！スワイプ化": "ITEM! SWIPE NOTES",
           "アイテム発動！ノーツ小型化": "ITEM! TINY NOTES",
           "アイテム発動！連打ノーツ追加": "ITEM! EXTRA RAPID TAPS",
+          "アイテム発動！半分見えない": "ITEM! HALF HIDDEN",
+          "アイテム発動！違う曲が流れる": "ITEM! DIFFERENT SONG",
+          "アイテム発動！ドカッ連打": "ITEM! DOKA MASH",
           "逆転アイテム発動！スピードアップ": "COMEBACK ITEM! SPEED UP",
           "逆転アイテム発動！画面ゆれ": "COMEBACK ITEM! SCREEN SHAKE",
           "逆転アイテム発動！リング縮小": "COMEBACK ITEM! RING SHRINK",
@@ -24590,9 +24892,14 @@
           "逆転アイテム発動！スワイプ化": "COMEBACK ITEM! SWIPE NOTES",
           "逆転アイテム発動！ノーツ小型化": "COMEBACK ITEM! TINY NOTES",
           "逆転アイテム発動！連打ノーツ追加": "COMEBACK ITEM! EXTRA RAPID TAPS",
+          "逆転アイテム発動！半分見えない": "COMEBACK ITEM! HALF HIDDEN",
+          "逆転アイテム発動！違う曲が流れる": "COMEBACK ITEM! DIFFERENT SONG",
+          "逆転アイテム発動！ドカッ連打": "COMEBACK ITEM! DOKA MASH",
           "連打ノーツを逃した！コンボ切れ":
             "MISSED A RAPID TAP! COMBO BROKEN",
           "ドクロを押した！減点": "YOU TAPPED A SKULL! POINTS DOWN",
+          "ドカッ連打クリア！": "DOKA MASH CLEAR!",
+          "連打失敗！コンボ切れ": "MASH FAILED! COMBO BROKEN",
 
           "コレクション": "COLLECTION",
           "キャラクター": "CHARACTER",
@@ -25167,6 +25474,14 @@
           [/^★ オンライン (\d+)位に登録しました$/,
             function (m, a) { return "★ Registered online at #" + a; }],
           [/^(\d+)回！$/, function (m, n) { return n + " HITS!"; }],
+          [/^左右交互に叩け！目標(\d+)回$/,
+            function (m, n) {
+              return "Alternate left/right! Target " + n;
+            }],
+          [/^目標(\d+)回に届かず…$/,
+            function (m, n) {
+              return "Short of the " + n + "-hit target…";
+            }],
           [/^ボーナス \+(.+)$/, function (m, a) { return "BONUS +" + a; }],
           [/^CHARACTER ・ (.+)$/,
             function (m, a) { return "CHARACTER · " + T(a); }],
@@ -25183,7 +25498,7 @@
           [/^(\d+)人中(\d+)位$/,
             function (m, n, place) { return "#" + place + " of " + n; }],
           [/^(\d+)位$/, function (m, n) { return "#" + n; }],
-          [/^の妨害！(逆転・)?(スピードアップ|画面ゆれ|リング縮小|レーン暗転|ノーツ入れ替え|ドクロノーツ|スワイプ化|ノーツ小型化|連打ノーツ追加)(（最後30秒倍率アップ）)?$/,
+          [/^の妨害！(逆転・)?(スピードアップ|画面ゆれ|リング縮小|レーン暗転|ノーツ入れ替え|ドクロノーツ|スワイプ化|ノーツ小型化|連打ノーツ追加|半分見えない|違う曲が流れる|ドカッ連打)(（最後30秒倍率アップ）)?$/,
             function (m, comeback, name, late) {
               var en = { "スピードアップ": "SPEED UP",
                 "画面ゆれ": "SCREEN SHAKE", "リング縮小": "RING SHRINK",
@@ -25192,7 +25507,10 @@
                 "ドクロノーツ": "SKULL NOTES",
                 "スワイプ化": "SWIPE NOTES",
                 "ノーツ小型化": "TINY NOTES",
-                "連打ノーツ追加": "EXTRA RAPID TAPS" }[name];
+                "連打ノーツ追加": "EXTRA RAPID TAPS",
+                "半分見えない": "HALF HIDDEN",
+                "違う曲が流れる": "DIFFERENT SONG",
+                "ドカッ連打": "DOKA MASH" }[name];
               return "'s item! " + (comeback ? "COMEBACK " : "") + en +
                 (late ? " (last-30s boost)" : "");
             }],

@@ -24154,49 +24154,79 @@
             setToServerValue: "REQUEST_TIME" }],
           currentDocument: { exists: false }
         }] };
+        function enterRoom() {
+          vsNewSession(code, "host", fields, legacy);
+          VS.matching = !!matching;
+          VS.myId = fields.hostId;
+          VS.myIdBase = vsIdBase(fields.hostId);
+          vsShowLobby();
+          vsSyncSelection();
+          vsStatus(vsLobbyStatusText());
+          vsPollLoop();
+          return true;
+        }
         return firestorePost(":commit", body).then(function (r) {
-          if (r.ok) {
-            vsNewSession(code, "host", fields, legacy);
-            VS.matching = !!matching;
-            VS.myId = fields.hostId;
-            VS.myIdBase = vsIdBase(fields.hostId);
-            vsShowLobby();
-            vsSyncSelection();
-            vsStatus(vsLobbyStatusText());
-            vsPollLoop();
-            return true;
-          }
+          if (r.ok) return enterRoom();
           var status = r.json && r.json.error && r.json.error.status;
           if ((r.status === 409 || status === "ALREADY_EXISTS") &&
               attempt < 6) {
-            /* Code taken: an abandoned room (2h+) may be cleared
-               and reused, otherwise just draw another code. A
-               fixed matching slot is also reusable when closed,
-               or when its waiting host has vanished (heartbeat
-               stale, still alone in the lobby); a live slot
-               simply reports false so matching tries the next. */
+            /* Code taken: an abandoned room (2h+) may be reused,
+               otherwise just draw another code. A fixed matching
+               slot is also reusable once its previous session is
+               over or everyone in it has vanished (see
+               vsMatchRoomReusable); a live slot simply reports
+               false so matching can join or rescan instead.
+               Reuse overwrites the document with a PATCH of every
+               field (createdAt stays, as the update rule wants):
+               the delete rule only allows removing rooms older
+               than 2h, so delete-and-recreate left every matching
+               slot burned for 2h after one session, and twelve
+               sessions killed matching outright. The updateTime
+               precondition keeps the takeover atomic -- if a
+               rival matcher claimed the slot first, this fails
+               and the rescan joins their waiting room. */
             return vsGetRoom(code).then(function (room) {
               var created = Date.parse(room.createdAt || "");
               var reusable = created &&
                 Date.now() - created > 2 * 3600 * 1000;
               if (fixedCode && !reusable) {
-                var seen = Number(room.hostSeen) || 0;
-                reusable = room.phase === "closed" ||
-                  (room.phase === "lobby" &&
-                   vsPresent(room).length <= 1 &&
-                   seen > 0 && Date.now() - seen > 60000);
+                reusable = vsMatchRoomReusable(room);
               }
-              if (reusable) {
-                return vsRequest("DELETE", "/rooms/" + code)
-                  .then(function (del) {
-                    if (fixedCode && (!del || !del.ok)) return false;
-                    return vsCreateRoom(attempt + 1, legacy,
-                      fixedCode, matching, songFallback);
-                  });
+              /* A legacy-filtered overwrite cannot clear the
+                 guest2/guest3 slots of a 4-player document, so
+                 that combination must not reuse the room. */
+              if (reusable && legacy && "guest2Id" in room) {
+                reusable = false;
               }
-              if (fixedCode) return false;
-              return vsCreateRoom(attempt + 1, legacy, null,
-                matching, songFallback);
+              if (!reusable) {
+                if (fixedCode) return false;
+                return vsCreateRoom(attempt + 1, legacy, null,
+                  matching, songFallback);
+              }
+              var mask = Object.keys(fields).map(function (k) {
+                return "updateMask.fieldPaths=" +
+                  encodeURIComponent(k);
+              }).join("&");
+              var path = "/rooms/" + code + "?" + mask +
+                "&currentDocument.updateTime=" +
+                encodeURIComponent(room._updateTime || "");
+              return vsRequest("PATCH", path,
+                { fields: vsEncode(fields) }).then(function (res) {
+                if (res && res.ok) return enterRoom();
+                if (res && res.status === 403 &&
+                    isSecretSong(wantSong) && !songFallback) {
+                  return vsCreateRoom(attempt, legacy, fixedCode,
+                    matching, true);
+                }
+                if (res && res.status === 403 && !legacy &&
+                    !("guest2Id" in room)) {
+                  return vsCreateRoom(attempt, true, fixedCode,
+                    matching, songFallback);
+                }
+                if (fixedCode) return false;
+                return vsCreateRoom(attempt + 1, legacy, null,
+                  matching, songFallback);
+              });
             }).catch(function () {
               if (fixedCode) return false;
               return vsCreateRoom(attempt + 1, legacy, null,
@@ -24326,14 +24356,36 @@
           return !room[pfx + "Id"] && !(legacy && pfx !== "guest");
         });
       }
+      /* A matching slot whose previous session is finished:
+         closed by its host, a lone waiting host who vanished,
+         or a lobby / battle room where every present player's
+         heartbeat has gone stale (lobby beats every ~5s, battle
+         writes every ~2s, so 2 minutes of silence is gone).
+         Anything less strict leaves dead rooms squatting on
+         slots forever -- a finished battle stays "countdown"
+         and a lobby both players abandoned stays occupied --
+         until all twelve slots are dead and matching stops. */
+      function vsMatchRoomReusable(room) {
+        if (!room) return false;
+        if (room.phase === "closed") return true;
+        if (room.phase !== "lobby" && room.phase !== "countdown") {
+          return false;
+        }
+        var present = vsPresent(room);
+        if (!present.length) return true;
+        var now = Date.now();
+        if (present.length === 1 && room.phase === "lobby") {
+          var seen = Number(room[present[0] + "Seen"]) || 0;
+          return seen > 0 && now - seen > 60000;
+        }
+        return present.every(function (pfx) {
+          var seen = Number(room[pfx + "Seen"]) || 0;
+          return !seen || now - seen > 120000;
+        });
+      }
       function vsMatchSlotFree(entry) {
         if (!entry.room) return true; // no doc yet (or unreadable)
-        var room = entry.room;
-        if (room.phase === "closed") return true;
-        var seen = Number(room.hostSeen) || 0;
-        return room.phase === "lobby" &&
-          vsPresent(room).length <= 1 &&
-          seen > 0 && Date.now() - seen > 60000;
+        return vsMatchRoomReusable(entry.room);
       }
       function vsMatchResetUi() {
         vsMatchSearching = 0;
@@ -24368,8 +24420,16 @@
           return chain.then(function (joined) {
             if (joined || cancelled()) return joined;
             var slots = entries.filter(vsMatchSlotFree);
+            /* Everyone claims the same first free slot, so two
+               players tapping matching at the same moment race
+               for one room: the loser rescans (below) and joins
+               the winner's waiting room instead of opening a
+               second one and waiting apart forever. Only the
+               last attempt walks the remaining slots, in case
+               the first is unusable rather than contended. */
+            var trySlots = attempt < 2 ? slots.slice(0, 1) : slots;
             var createChain = Promise.resolve(false);
-            slots.forEach(function (e) {
+            trySlots.forEach(function (e) {
               createChain = createChain.then(function (created) {
                 if (created || cancelled()) return created;
                 return vsCreateRoom(0, false, e.code, true)
@@ -24385,7 +24445,7 @@
             return;
           }
           if (done) { vsMatchResetUi(); return; }
-          if (attempt < 1) return vsMatchScan(token, attempt + 1);
+          if (attempt < 2) return vsMatchScan(token, attempt + 1);
           vsMatchResetUi();
           vsStatus("マッチングできませんでした。少し待って試してね", true);
         }).catch(function () {

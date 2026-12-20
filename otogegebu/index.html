@@ -2002,6 +2002,47 @@
       #vsHudNote { text-align: center; font-size: 11.5px; color: #ffb3c8;
         padding: 2px 0 1px; }
       #vsHudNote:empty { display: none; }
+      /* Item-battle banner: who fired what, over the lanes but
+         pointer-transparent so it never steals a tap. */
+      #vsItemBanner {
+        position: absolute; z-index: 7; pointer-events: none;
+        top: calc(max(env(safe-area-inset-top, 0px), 0px) + 176px);
+        left: 50%; transform: translateX(-50%);
+        width: max-content; max-width: 94vw; box-sizing: border-box;
+        padding: 7px 16px; border-radius: 999px; text-align: center;
+        background: linear-gradient(100deg, rgba(124, 29, 63, 0.92),
+          rgba(74, 20, 110, 0.92));
+        border: 1.5px solid rgba(255, 92, 216, 0.9);
+        box-shadow: 0 0 22px rgba(255, 47, 150, 0.65);
+        font-size: 15px; font-weight: 900; letter-spacing: 0.06em;
+        color: #fff; text-shadow: 0 0 12px rgba(255, 92, 216, 0.9);
+        opacity: 0; white-space: nowrap; overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #vsItemBanner.show { animation: vsItemBannerIn 2.6s ease-out forwards; }
+      #vsItemBanner.strong {
+        background: linear-gradient(100deg, rgba(190, 24, 93, 0.95),
+          rgba(124, 58, 237, 0.95));
+        border-color: #ffe93c;
+        box-shadow: 0 0 30px rgba(255, 201, 61, 0.8);
+        font-size: 17px;
+      }
+      @keyframes vsItemBannerIn {
+        0% { opacity: 0; transform: translateX(-50%) scale(0.7); }
+        10% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+        18% { transform: translateX(-50%) scale(1); }
+        82% { opacity: 1; }
+        100% { opacity: 0; transform: translateX(-50%) scale(0.96); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #vsItemBanner.show { animation-duration: 2.6s; }
+      }
+      .vs-item-note {
+        margin: 8px 2px 0; font-size: 12px; font-weight: 700;
+        line-height: 1.75; color: var(--pink-soft); text-align: center;
+      }
+      .vs-item-note[hidden] { display: none; }
+      .pick-row.vs-items { grid-template-columns: 1fr 1fr; }
       .vs-note { text-align: center; margin: 0; font-size: 13px; font-weight: 700;
         line-height: 1.7; color: var(--pink-soft); }
       .vs-field-label { font-size: 11px; font-weight: 900; letter-spacing: 0.3em; color: var(--pink); }
@@ -4965,6 +5006,7 @@
         <div id="vsHudRows"></div>
         <div id="vsHudNote"></div>
       </div>
+      <div id="vsItemBanner" aria-live="polite"></div>
       <div id="comboWrap"><div id="comboNum">0</div><div id="comboMult" aria-label="スコア倍率">×1</div><div class="label">COMBO</div></div>
       <div id="judgment" aria-live="off"></div>
       <div id="edgeFlash" aria-hidden="true"></div>
@@ -5207,6 +5249,17 @@
                   <button class="pick-btn" type="button" data-vs-diff="NORMAL" aria-pressed="false"><span class="pick-name">NORMAL</span></button>
                   <button class="pick-btn" type="button" data-vs-diff="HARD" aria-pressed="false"><span class="pick-name">HARD</span></button>
                 </div>
+              </div>
+              <div class="picker">
+                <div class="picker-label-row">
+                  <span class="picker-label">アイテム妨害</span>
+                  <span class="picker-hint">ホストが設定</span>
+                </div>
+                <div class="pick-row vs-items">
+                  <button class="pick-btn selected" type="button" data-vs-items="0" aria-pressed="true"><span class="pick-name">OFF</span></button>
+                  <button class="pick-btn" type="button" data-vs-items="1" aria-pressed="false"><span class="pick-name">ON</span></button>
+                </div>
+                <p class="vs-item-note" id="vsItemNote" hidden>コンボ25でアイテムが自動発動して相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化。負けてるほど早く・強く出て、最後30秒はさらに倍率アップ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
               </div>
               <div class="picker">
                 <div class="picker-label-row">
@@ -9594,6 +9647,183 @@
       var SONG_LENGTH = 75;
       var BPM = 135;
       var APPROACH = 1.6;        // seconds a note is visible before the line
+      /* ---------- versus item effects (received) ----------
+         One received item at a time, purely visual except the
+         skull notes' press penalty and the mirror's input flip:
+         judgment windows never move. vsFxParams() runs once per
+         drawn frame and folds the effect's envelope into the
+         multipliers the projection / rings / overlay read, so
+         the hot loops only multiply. Tier 0/1/2 is how far
+         behind the attacker was (the comeback scale), and the
+         last 30 seconds multiply power again. */
+      var vsFx = { type: "", start: 0, until: 0, tier: 0,
+        power: 1, late: false };
+      var vsFxApproachMul = 1, vsFxRingMul = 1, vsFxDark = 0;
+      var vsFxShakeAmp = 0, vsFxMirror = false;
+      var vsSkulls = []; // {time, frac, done} fake notes to dodge
+      /* Item-battle runs never register a high score (local or
+         online): the hindrances make the score incomparable.
+         Set at every startGame from the live versus session, so
+         solo and item-OFF versus runs register as before. */
+      var vsItemRunNoRecord = false;
+      var VS_ITEM_TYPES = ["speed", "shake", "ring", "dark",
+        "mirror", "skull", "swipe"];
+      var VS_ITEM_NAMES = { speed: "スピードアップ",
+        shake: "画面ゆれ", ring: "リング縮小", dark: "レーン暗転",
+        mirror: "ノーツ入れ替え", skull: "ドクロノーツ",
+        swipe: "スワイプ化" };
+      function vsFxFlipInputs() {
+        /* Mirror toggled mid-hold: every live finger's logical
+           position flips with the picture, so a held tube stays
+           under the finger that holds it. */
+        if (typeof pointers !== "undefined" && pointers) {
+          pointers.forEach(function (pt) {
+            pt.anchorX = W - pt.anchorX; pt.x = W - pt.x;
+            if (pt.interp) {
+              [2, 3, 4, 5].forEach(function (st) {
+                pt.interp[st] = st - 1 - pt.interp[st];
+              });
+            }
+          });
+        }
+        if (typeof heldInputs !== "undefined" && heldInputs) {
+          heldInputs.forEach(function (interp, id) {
+            if (String(id).charAt(0) !== "k") return; // touch: done above
+            var flipped = {};
+            [2, 3, 4, 5].forEach(function (st) {
+              flipped[st] = st - 1 - interp[st];
+            });
+            heldInputs.set(id, flipped);
+          });
+        }
+        if (typeof inputInfo !== "undefined" && inputInfo) {
+          inputInfo.forEach(function (info) {
+            if (typeof info.frac === "number") info.frac = 1 - info.frac;
+          });
+        }
+        if (typeof traceSessions !== "undefined" && traceSessions) {
+          traceSessions.forEach(function (sess) {
+            if (typeof sess.frac === "number") sess.frac = 1 - sess.frac;
+            if (typeof sess.anchorFrac === "number") {
+              sess.anchorFrac = 1 - sess.anchorFrac;
+            }
+            if (typeof sess.x === "number") sess.x = W - sess.x;
+          });
+        }
+        if (slideIntent && slideIntent.dir !== "up") {
+          slideIntent.dir = slideIntent.dir === "left" ? "right" : "left";
+        }
+      }
+      function vsFxSetMirror(on) {
+        on = !!on;
+        if (vsFxMirror === on) return;
+        vsFxMirror = on;
+        vsFxFlipInputs();
+      }
+      function vsFxClear() {
+        vsFx.type = ""; vsFx.until = 0;
+        vsFxApproachMul = 1; vsFxRingMul = 1; vsFxDark = 0;
+        vsFxShakeAmp = 0;
+        vsSkulls = [];
+        vsFxSetMirror(false);
+        if (typeof canvas !== "undefined" && canvas &&
+            canvas.style.transform) canvas.style.transform = "";
+      }
+      function vsSpawnSkulls(tier, late) {
+        /* Fake notes mixed into the chart: press one and it
+           costs combo + score, let it pass and nothing happens.
+           Times keep clear of same-side real notes (a press
+           that judges a real note never triggers a skull --
+           pressLane checks the chart first), and stay out of
+           the mash section. */
+        var count = 4 + tier + (late ? 1 : 0);
+        var t0 = songTime();
+        var placed = [];
+        for (var i = 0; i < count; i++) {
+          var done = false;
+          for (var tryN = 0; tryN < 10 && !done; tryN++) {
+            var cand = t0 + 1.15 + i * 1.25 + Math.random() * 0.55 +
+              tryN * 0.31;
+            if (cand > SONG_LENGTH - 2.5) break;
+            if (mashDef && cand > mashDef.from - 0.4 &&
+                cand < mashDef.to + 0.4) continue;
+            var lane = Math.floor(Math.random() * laneStage);
+            var frac = (lane + 0.5) / laneStage;
+            var clash = false;
+            for (var j = 0; j < notes.length; j++) {
+              if (notes[j].time - cand > 0.16) break;
+              if (Math.abs(notes[j].time - cand) >= 0.16) continue;
+              var nStage = notes[j].stage || 2;
+              var nFrac = (notes[j].lane + 0.5) / nStage;
+              if ((nFrac < 0.5) === (frac < 0.5)) {
+                clash = true; break;
+              }
+            }
+            if (clash) continue;
+            if (placed.some(function (sk) {
+              return Math.abs(sk.time - cand) < 0.95;
+            })) continue;
+            placed.push({ time: cand, frac: frac, done: false });
+            done = true;
+          }
+        }
+        vsSkulls = placed;
+        return placed.length
+          ? placed[placed.length - 1].time - t0 + 0.6 : 0;
+      }
+      /* Apply a received item; returns its seconds on screen. */
+      function vsFxApply(type, tier, late) {
+        tier = Math.max(0, Math.min(2, tier | 0));
+        var power = [1, 1.3, 1.6][tier] * (late ? 1.35 : 1);
+        var base = { speed: 4, shake: 3.5, ring: 4, dark: 4,
+          mirror: 5, skull: 0, swipe: 5 }[type] || 4;
+        var dur = Math.min(8.5, base * power);
+        vsFxClear();
+        if (type === "skull") {
+          dur = vsSpawnSkulls(tier, late);
+          if (!dur) return 0;
+        }
+        var now = performance.now();
+        var songFrom = songTime();
+        vsFx = { type: type, start: now,
+          until: now + (dur + (type === "swipe" ? 0.35 : 0)) * 1000,
+          tier: tier, power: power, late: !!late,
+          songFrom: songFrom, songTo: songFrom + dur };
+        if (type === "mirror") vsFxSetMirror(true);
+        return dur;
+      }
+      function vsFxParams(now) {
+        if (!vsFx.type) return;
+        var remain = (vsFx.until - now) / 1000;
+        if (remain <= 0) { vsFxClear(); return; }
+        var age = (now - vsFx.start) / 1000;
+        var env = Math.max(0, Math.min(1, age / 0.35, remain / 0.5));
+        var power = vsFx.power;
+        vsFxApproachMul = vsFx.type === "speed"
+          ? Math.max(0.5, 1 - 0.3 * power * env) : 1;
+        vsFxRingMul = vsFx.type === "ring"
+          ? Math.max(0.35, 1 - 0.45 * power * env) : 1;
+        vsFxDark = vsFx.type === "dark"
+          ? Math.min(0.78, 0.5 * power * env) : 0;
+        vsFxShakeAmp = vsFx.type === "shake"
+          ? Math.min(10, (reducedMotion ? 2 : 5) * power * env) : 0;
+      }
+      function vsFxActive() {
+        return !!vsFx.type && performance.now() < vsFx.until;
+      }
+      /* スワイプ化: tap notes inside the window need a flick in
+         their arrow direction; a plain press does not judge
+         them. Direction points outward from the centre lane. */
+      function vsNoteConverted(n) {
+        return vsFx.type === "swipe" && n.kind === "tap" && !n.trace &&
+          n.time >= vsFx.songFrom + 0.25 && n.time <= vsFx.songTo;
+      }
+      function vsSwipeDir(n) {
+        var stage = n.stage || 2;
+        if (n.lane * 2 < stage - 1) return "left";
+        if (n.lane * 2 > stage - 1) return "right";
+        return n.idx % 2 ? "right" : "left";
+      }
       /* 3・2・1 at one beat each, GO! on the song start: the
          count-in lasts exactly 3 beats of the chosen song
          (alpha 3x60/135 = 1.333s, KILL Me BaBY 3x60/140 = 1.286s).
@@ -11000,7 +11230,10 @@
          3 at -1/3 / 0 / +1/3, 4 at -3/8 / -1/8 / +1/8 / +3/8.
          Notes keep the geometry of the stage they spawned under, so
          a lane-count change never teleports a note already falling. */
-      function laneFrac(lane, count) { return (lane + 0.5) / count - 0.5; }
+      function laneFrac(lane, count) {
+        var f = (lane + 0.5) / count - 0.5;
+        return vsFxMirror ? -f : f;
+      }
       function laneCenter(lane, count) {
         return x0 + playW / 2 + laneFrac(lane, count || laneStage) * playW;
       }
@@ -11031,11 +11264,13 @@
          dividers merge back on a fold. */
       function displayBoundaryFrac(b, now) {
         var target = b / laneStage - 0.5;
+        if (vsFxMirror) target = -target;
         if (!laneAnim) return target;
         var p = laneAnimP(now);
         if (p >= 1) return target;
         var fromB = Math.round((b * laneAnim.from) / laneStage);
         var from = fromB / laneAnim.from - 0.5;
+        if (vsFxMirror) from = -from;
         return from + (target - from) * p;
       }
       /* Perspective projection. u runs 0 (far end, at the horizon) to 1
@@ -11053,12 +11288,12 @@
           scale: FAR_SCALE + (1 - FAR_SCALE) * persp
         };
       }
-      function project(dt) { return projectU(1 - dt / APPROACH); }
+      function project(dt) { return projectU(1 - dt / (APPROACH * vsFxApproachMul)); }
       /* Same projection into a caller-owned scratch object: the
          per-frame note / streak / beat-line loops used to allocate
          a fresh {u,persp,y,scale} for every item every frame. */
       function projectInto(dt, out) {
-        var u = 1 - dt / APPROACH;
+        var u = 1 - dt / (APPROACH * vsFxApproachMul);
         var persp = u < 0 ? u * 0.3 : Math.pow(u, 1.55);
         out.u = u; out.persp = persp;
         out.y = horizonY + (judgeY - horizonY) * persp;
@@ -11077,7 +11312,8 @@
       }
       function yForTime(noteTime, t) { return project(noteTime - t).y; }
       function spawnAlpha(dt) {
-        return Math.max(0, Math.min(1, (APPROACH + 0.22 - dt) / 0.38));
+        return Math.max(0, Math.min(1,
+          (APPROACH * vsFxApproachMul + 0.22 - dt) / 0.38));
       }
 
       /* ---------- time ---------- */
@@ -13037,6 +13273,7 @@
         devAssistedRun = devAutoplay || devInvincible;
         devMashNextAt = 0;
         score = 0; combo = 0; maxCombo = 0; finished = false;
+        vsFxClear();
         counts = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
         effects = []; particles = []; specialFx = [];
         slideIntent = null; slideLanding = null;
@@ -13914,6 +14151,8 @@
       }
 
       function startGame() {
+        vsItemRunNoRecord = !!(typeof VS !== "undefined" && VS &&
+          VS.phase === "playing" && VS.itemsOnRound);
         if (startBtnRetry) {
           /* The button is showing 読み込みエラー: tap = reload,
              re-resolving the source through a fresh Blob URL. */
@@ -15313,7 +15552,14 @@
         if (box) box.classList.remove("show");
         if (done) done.classList.remove("show");
         if (btn) { btn.disabled = false; btn.textContent = "登録する"; }
-        if (devAssistedRun) {
+        if (vsItemRunNoRecord) {
+          /* Item battle: no registration form, no local or
+             online record -- said out loud on the result. */
+          if (done) {
+            done.textContent = "アイテム対戦のためスコア登録なし（オンライン・この端末とも）";
+            done.classList.add("show");
+          }
+        } else if (devAssistedRun) {
           /* Autoplay / invincible / skip: no online record and
              no local high score, said out loud on the result. */
           if (done) {
@@ -15341,6 +15587,7 @@
         refreshRankings();
       }
       function registerRecord() {
+        if (vsItemRunNoRecord) return;
         if (!pendingRecord || pendingRecord.registering) return;
         var rec = pendingRecord;
         /* The title equipped at registration rides on the record
@@ -16611,6 +16858,7 @@
         syncLanes();
         syncHype();
         if (j !== "MISS" && !devSettling) {
+          vsItemOnCombo(combo);
           if (combo >= CHART.length) { fullFlashAt = performance.now(); showComboBurst(combo, true); }
           else if (COMBO_MILESTONES.indexOf(combo) >= 0 || isLaneUpCombo(combo)) showComboBurst(combo, false);
           /* Every 15 combo Kill Me cheers the next line in
@@ -16880,12 +17128,43 @@
         for (var i = lowerBoundNote(t - WIN.GOOD); i < notes.length; i++) {
           var n = notes[i];
           if (n.state !== "pending" || n.kind === "slide") continue;
+          if (vsNoteConverted(n)) continue;
           if (interp[n.stage || 2] !== n.lane) continue;
           var d = Math.abs(n.time - t);
           if (d <= WIN.GOOD && d < bestAbs) { best = n; bestAbs = d; }
           if (n.time - t > WIN.GOOD + 0.5) break;
         }
-        if (!best) return null;
+        if (!best) {
+          /* Skull note: pressing it is the miss -- combo breaks
+             and score drops. Letting it pass costs nothing. A
+             real note in the same press always wins (above), so
+             a required tap can never trigger this. */
+          if (vsSkulls.length) {
+            var pressFrac = frac !== undefined ? frac
+              : (interp[laneStage] + 0.5) / laneStage;
+            for (var ski = 0; ski < vsSkulls.length; ski++) {
+              var sk = vsSkulls[ski];
+              if (sk.done || Math.abs(sk.time - t) > 0.22) continue;
+              if (Math.abs(sk.frac - pressFrac) > 0.5 / laneStage) continue;
+              sk.done = true;
+              var penalty = 3000 * multiplierFor(combo) *
+                (1 + vsFx.tier * 0.5) * (vsFx.late ? 1.35 : 1);
+              score = Math.max(0, score - Math.round(penalty));
+              combo = 0;
+              lastMissAt = performance.now();
+              stopCrowdCheer(0.28, "miss");
+              showJudgment("MISS");
+              vsItemBannerText("ドクロを押した！減点", vsFx.tier >= 2);
+              vsItemSound("skull", vsFx.tier);
+              updateHud();
+              syncTroupe(false);
+              syncLanes();
+              syncHype();
+              return sk;
+            }
+          }
+          return null;
+        }
         var j = judgeFor(bestAbs);
         if (best.kind === "hold") {
           startHold(best, t, j, inputId, frac, py);
@@ -17173,8 +17452,11 @@
         var best = null, bestAbs = Infinity, upcoming = null;
         for (var i = lowerBoundNote(t - SLIDE_WIN); i < notes.length; i++) {
           var n = notes[i];
-          if (n.kind !== "slide" || n.trace || n.state !== "pending" ||
-              n.finalized || n.dir !== dir) continue;
+          var flickable = (n.kind === "slide" && !n.trace &&
+              n.dir === dir) ||
+            (vsNoteConverted(n) && vsSwipeDir(n) === dir);
+          if (!flickable || n.state !== "pending" ||
+              n.finalized) continue;
           var d = Math.abs(n.time - t);
           if (d <= SLIDE_WIN && d < bestAbs) { best = n; bestAbs = d; }
           else if (!upcoming && n.time > t && n.time - t <= SLIDE_WIN + 0.3) upcoming = n;
@@ -17191,7 +17473,30 @@
           }
           return false;
         }
+        if (best.kind === "tap") {
+          return completeConvertedTap(best, judgeFor(bestAbs), dir);
+        }
         return completeSlide(best, judgeFor(bestAbs), pointerId);
+      }
+      function completeConvertedTap(best, j, dir) {
+        if (!best || best.state !== "pending" || best.finalized) return false;
+        if (slideIntent && slideIntent.idx === best.idx) slideIntent = null;
+        laneFlash[best.lane] = performance.now();
+        playTouchSound("slide", best.lane, "slide", 1,
+          dir === "right" ? 1 : -1);
+        if (!applyJudgment(best, j)) return false;
+        spawnHit(best.lane, j === "PERFECT", SLIDE_COLOR, best.stage);
+        /* A simultaneous converted chord falls to the same
+           flick, like a slide's partner tap. */
+        notes.forEach(function (n) {
+          if (n !== best && n.state === "pending" && !n.finalized &&
+              Math.abs(n.time - best.time) < 0.01 &&
+              vsNoteConverted(n) && applyJudgment(n, j)) {
+            spawnHit(n.lane, j === "PERFECT", SLIDE_COLOR, n.stage);
+          }
+        });
+        vibrateHit(j);
+        return true;
       }
       function completeSlide(best, j, inputId) {
         if (!best || best.state !== "pending" || best.finalized) return false;
@@ -17483,6 +17788,7 @@
         for (var i = 0; i < notes.length; i++) {
           var n = notes[i];
           if (n.kind !== "tap" || n.time <= slideLanding.afterTime + 0.01) continue;
+          if (vsNoteConverted(n)) return;
           /* No tap inside the grace: keep it until expiry anyway,
              a hold head inside the window still grabs from it. */
           if (n.time > slideLanding.until) return;
@@ -17567,7 +17873,13 @@
             var intentAt = slideIntent.t;
             var intentId = slideIntent.inputId;
             slideIntent = null;
-            completeSlide(sn, judgeFor(Math.abs(sn.time - intentAt)), intentId);
+            if (sn.kind === "tap") {
+              completeConvertedTap(sn,
+                judgeFor(Math.abs(sn.time - intentAt)),
+                vsSwipeDir(sn));
+            } else {
+              completeSlide(sn, judgeFor(Math.abs(sn.time - intentAt)), intentId);
+            }
           }
         }
         checkSlideLanding(t);
@@ -17614,7 +17926,8 @@
                 n.traceBroken = true;
                 applyJudgment(n, "MISS");
               }
-            } else if (t > n.time + (n.kind === "slide" ? SLIDE_WIN : WIN.GOOD)) {
+            } else if (t > n.time + (n.kind === "slide" ||
+                vsNoteConverted(n) ? SLIDE_WIN : WIN.GOOD)) {
               applyJudgment(n, "MISS");
             }
           } else if (n.state === "holding") {
@@ -17761,6 +18074,7 @@
          Events. A cancel parks a trace owner (inputCancel); only
          the owner's own lift ends the tube. */
       function surfaceDown(id, px, py) {
+        if (vsFxMirror) px = W - px; // ノーツ入れ替え: tap the picture
         /* Track every press on the play surface so a flick starting
            anywhere is captured by the game instead of leaking to the
            page / host as a swipe. The screen divides equally into the
@@ -17773,6 +18087,7 @@
         if (interp !== null) inputDown(interp, id, px / W, py);
       }
       function surfaceMove(id, px, py) {
+        if (vsFxMirror) px = W - px;
         var p = pointers.get(id);
         if (!p) return;
         /* A finger that landed on the inert strip and slides down
@@ -17955,11 +18270,26 @@
             /* Song select: ←/→ walk the carousel. */
             if (!e.repeat) stepSongCarousel(e.code === "ArrowLeft" ? -1 : 1);
           } else if (!e.repeat) {
-            attemptSlide(e.code === "ArrowLeft" ? "left" : e.code === "ArrowRight" ? "right" : "up");
+            var arrowDir = e.code === "ArrowLeft" ? "left"
+              : e.code === "ArrowRight" ? "right" : "up";
+            if (vsFxMirror && arrowDir !== "up") {
+              arrowDir = arrowDir === "left" ? "right" : "left";
+            }
+            attemptSlide(arrowDir);
           }
         } else if (e.code in KEY_LANES) {
           e.preventDefault();
-          if (!e.repeat) inputDown(KEY_LANES[e.code], "k" + e.code);
+          if (!e.repeat) {
+            var keyInterp = KEY_LANES[e.code];
+            if (vsFxMirror) {
+              var flippedKey = {};
+              [2, 3, 4, 5].forEach(function (st) {
+                flippedKey[st] = st - 1 - keyInterp[st];
+              });
+              keyInterp = flippedKey;
+            }
+            inputDown(keyInterp, "k" + e.code);
+          }
         } else if (e.code === "Escape") {
           if (recordTitlePickerOpen()) {
             playSelectClick("key-escape"); closeRecordTitlePicker();
@@ -18429,6 +18759,14 @@
 
       function draw(t, now) {
         canvasCleared = false;
+        vsFxParams(now);
+        if (vsFxShakeAmp > 0.1) {
+          canvas.style.transform = "translate(" +
+            (Math.sin(now / 31) * vsFxShakeAmp).toFixed(1) + "px," +
+            (Math.cos(now / 27) * vsFxShakeAmp * 0.7).toFixed(1) + "px)";
+        } else if (canvas.style.transform) {
+          canvas.style.transform = "";
+        }
         ctx.clearRect(0, 0, W, H);
         drawnNoteCount = 0;
         if (state === "title" || state === "result") return;
@@ -18585,8 +18923,9 @@
           }
           /* glowing trapezoid edges, coloured by the outer roles */
           [0, laneStage - 1].forEach(function (edgeLane, side) {
-            var ec = RING_COLORS[edgeLane];
-            var edgeKey = "edge" + edgeLane;
+            var ecLane = vsFxMirror ? laneStage - 1 - edgeLane : edgeLane;
+            var ec = RING_COLORS[ecLane];
+            var edgeKey = "edge" + ecLane;
             if (!gradCache[edgeKey]) {
               var eg = g.createLinearGradient(0, horizonY, 0, H);
               eg.addColorStop(0, ec.glow + "0.25)");
@@ -18625,7 +18964,7 @@
           drawLaneStatic(ctx, now, animP, splitting);
         } else {
           var bgKey = laneStage + "|" + W + "x" + H + "|" +
-            canvasDpr + "|" + qualityTier;
+            canvasDpr + "|" + qualityTier + (vsFxMirror ? "|m" : "");
           if (laneBgKey !== bgKey || !laneBgCanvas) {
             laneBgKey = bgKey;
             if (!laneBgCanvas) laneBgCanvas = document.createElement("canvas");
@@ -18775,8 +19114,8 @@
           var cc = RING_COLORS[lane];
           var ringAge = (now - laneFlash[lane]) / 1000;
           var pulse = isHeld ? 1.06 : 1 + Math.max(0, 0.09 - ringAge * 0.32);
-          var ringRx = Math.min(noteWidthFor(laneStage) / 2 + 22, (playW / laneStage) * 0.49) * pulse * scaleMul;
-          var ringRy = 38 * pulse * scaleMul;
+          var ringRx = Math.min(noteWidthFor(laneStage) / 2 + 22, (playW / laneStage) * 0.49) * pulse * scaleMul * vsFxRingMul;
+          var ringRy = 38 * pulse * scaleMul * vsFxRingMul;
           ctx.save();
           ctx.globalAlpha = alpha;
           /* Big neon ring from its baked sprite (see ringSprite). */
@@ -18802,7 +19141,8 @@
           var ringRy = drawRing(l, cx, isNewLane ? 0.35 + 0.65 * animP : 1, ringScale, isHeld);
           var ringLabel = (laneStage === 2 ? "★ " : "") + LANE_NAMES[l] +
             (laneStage === 2 ? " ★" : "") +
-            (showKeys ? " · " + KEY_LABELS[laneStage][l] : "");
+            (showKeys ? " · " + KEY_LABELS[laneStage][
+              vsFxMirror ? laneStage - 1 - l : l] : "");
           var labelFontPx = laneStage >= 5 ? 10 : laneStage >= 4 ? 11.5 : 14;
           var lspr = labelSprite(ringLabel,
             isHeld ? "#ffffff" : RING_COLORS[l].light,
@@ -18862,7 +19202,7 @@
              re-sorting) it every frame, keyed by the stages:
              a checkpoint's stage only freezes when it spawns,
              later than the head, so the key must notice it. */
-          var nodeKey = (root.stage || 2) + "|" +
+          var nodeKey = (root.stage || 2) + (vsFxMirror ? "m" : "") + "|" +
             traceCheckpoints(root).map(function (cp) {
               return cp.stage || 2;
             }).join(",");
@@ -18968,7 +19308,7 @@
             ctx.lineTo(cx - aw / 2, cy - ah * 0.05);
             ctx.closePath();
           } else {
-            var sign = cp.dir === "right" ? 1 : -1;
+            var sign = (cp.dir === "right" ? 1 : -1) * (vsFxMirror ? -1 : 1);
             var len = Math.max(42, Math.min(104, Math.abs(b.x - a.x) * 0.8));
             var hh = Math.max(19, 46 * scale);
             var mx = (a.x + b.x) / 2, my = a.y;
@@ -19227,7 +19567,7 @@
           var stx = laneXAt(n.toLane, n.stage || 2, sp.scale);
           var sNoteW = noteWidthFor(n.stage || 2) * sp.scale;
           var sNoteH = (noteH + 8) * (0.5 + 0.5 * sp.scale);
-          var sign = n.dir === "right" ? 1 : -1;
+          var sign = (n.dir === "right" ? 1 : -1) * (vsFxMirror ? -1 : 1);
           var nearLine = Math.abs(sdt) <= WIN.GOOD;
           var sCol = noteColor(n);
           if (sAlpha > 0.02) drawnNoteCount++;
@@ -19391,9 +19731,25 @@
           var alpha = isMiss ? Math.max(0, 0.6 + dt * 1.4) : spawnAlpha(dt);
           if (alpha > 0.02) drawnNoteCount++;
           var tp = projectInto(dt, noteScratch);
-          drawCapsule(laneXAt(n.lane, n.stage || 2, tp.scale), tp.y,
-            noteWidthFor(n.stage || 2) * tp.scale, noteH * (0.5 + 0.5 * tp.scale),
-            LANE_COLORS[n.lane], alpha, isMiss);
+          var tapX = laneXAt(n.lane, n.stage || 2, tp.scale);
+          var tapW = noteWidthFor(n.stage || 2) * tp.scale;
+          var tapH = noteH * (0.5 + 0.5 * tp.scale);
+          var converted = !isMiss && vsNoteConverted(n);
+          drawCapsule(tapX, tp.y, tapW, tapH,
+            converted ? SLIDE_COLOR : LANE_COLORS[n.lane], alpha, isMiss);
+          if (converted && alpha > 0.02) {
+            var cSign = vsSwipeDir(n) === "right" ? 1 : -1;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.moveTo(tapX + cSign * tapW * 0.3, tp.y);
+            ctx.lineTo(tapX - cSign * tapW * 0.02, tp.y - tapH * 0.36);
+            ctx.lineTo(tapX - cSign * tapW * 0.02, tp.y + tapH * 0.36);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
         }
 
         /* Hit rings: baked sprites, kept in Light too. */
@@ -19459,6 +19815,61 @@
         }
         ctx.fillStyle = gradCache.fog;
         ctx.fillRect(0, laneTop, W, horizonY + 78 - laneTop);
+        }
+        /* Skull notes: black capsules with a skull, mixed into
+           the chart by a rival's item. Dodge them -- pressing
+           one breaks the combo and drops the score (pressLane). */
+        if (vsSkulls.length && !waitingForGo) {
+          var skullScratch = draw._skullPr || (draw._skullPr = {});
+          for (var ski2 = vsSkulls.length - 1; ski2 >= 0; ski2--) {
+            var skn = vsSkulls[ski2];
+            var skdt = skn.time - t;
+            if (skdt < -0.55) { vsSkulls.splice(ski2, 1); continue; }
+            if (skdt > APPROACH + 0.3) continue;
+            var skp = projectInto(skdt, skullScratch);
+            var skFrac = vsFxMirror ? 1 - skn.frac : skn.frac;
+            var skx = centerX + (skFrac - 0.5) * playW * skp.scale;
+            var skW = noteWidthFor(laneStage) * skp.scale;
+            var skH = (noteH + 6) * (0.5 + 0.5 * skp.scale);
+            var skAlpha = skn.done
+              ? Math.max(0, 0.7 + skdt * 2.2)
+              : spawnAlpha(skdt) * (skdt < 0 ? Math.max(0, 1 + skdt * 1.8) : 1);
+            if (skAlpha <= 0.02) continue;
+            ctx.save();
+            ctx.globalAlpha = skAlpha;
+            ctx.shadowColor = "rgba(168, 85, 247, 0.95)";
+            ctx.shadowBlur = lightestQuality() ? 0 : 18 * skp.scale;
+            ctx.fillStyle = "#160a24";
+            ctx.strokeStyle = "#c084fc";
+            ctx.lineWidth = Math.max(1.6, 3 * skp.scale);
+            roundRect(skx - skW / 2, skp.y - skH / 2, skW, skH, skH / 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = skn.done ? "#ff5c7a" : "#f3e8ff";
+            ctx.font = "900 " + Math.max(11, skH * 0.92) +
+              "px 'Zen Kaku Gothic New', sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("☠", skx, skp.y + 1);
+            ctx.restore();
+            drawnNoteCount++;
+          }
+        }
+        /* レーン暗転: the lane room dims, notes included. */
+        if (vsFxDark > 0.01) {
+          if (!gradCache.vsDark) {
+            var darkG = ctx.createLinearGradient(0, laneTop, 0, H);
+            darkG.addColorStop(0, "rgba(2,0,8,0.95)");
+            darkG.addColorStop(0.55, "rgba(2,0,8,0.72)");
+            darkG.addColorStop(1, "rgba(2,0,8,0.45)");
+            gradCache.vsDark = darkG;
+          }
+          ctx.save();
+          ctx.globalAlpha = vsFxDark;
+          ctx.fillStyle = gradCache.vsDark;
+          ctx.fillRect(0, laneTop, W, H - laneTop);
+          ctx.restore();
         }
         ctx.restore();
         drawSpecialFx(now);
@@ -21641,6 +22052,19 @@
          first (本当に部屋を出ますか？), so a stray tap never
          drops the room.
 
+         Item battle (host toggle in the lobby, default OFF):
+         combo milestones auto-fire a hindrance item at every
+         rival -- note speed up, screen shake, ring shrink, lane
+         darkening, mirrored notes, skull notes -- scaled by how
+         far behind the attacker is, and again in the last 30
+         seconds, so a losing player fires sooner and stronger.
+         No new room fields: the setting and each player's latest
+         attack ride in the tail of their existing *Id string
+         (base + "~i1" + optional "a<seq><type><tier><late>"),
+         which the current Firestore rules already accept, legacy
+         2-player rooms included. An id without the tail is an
+         older client / items OFF.
+
          Rooms made before the 4-player rules are pasted into
          Firestore (or by an older client) carry only the host
          and guest fields; those stay playable as 2-player
@@ -21662,7 +22086,7 @@
        "vsCharStrip", "vsCharPrevBtn", "vsCharNextBtn", "vsCharDots",
        "vsCharRow", "vsCharNote", "vsLeaveConfirm", "vsLeaveSub",
        "vsLeaveBackdrop", "vsLeaveCancelBtn",
-       "vsLeaveYesBtn"].forEach(function (id) {
+       "vsLeaveYesBtn", "vsItemBanner", "vsItemNote"].forEach(function (id) {
         vsEl[id] = document.getElementById(id);
       });
 
@@ -21894,6 +22318,76 @@
       }
       function vsIsHost() { return VS && VS.role === "host"; }
       function vsPrefix() { return VS.role; }
+      /* Item setting / attacks encoded in the *Id tail (see the
+         versus header comment). */
+      function vsIdBase(id) {
+        return String(id || "").split("~")[0];
+      }
+      function vsIdParts(id) {
+        var m = /~i([01])(?:a(\d)(\d)([0-2])([01]))?/
+          .exec(String(id || ""));
+        if (!m) return { items: null, seq: 0, type: "", tier: 0,
+          late: false };
+        return {
+          items: m[1] === "1",
+          seq: m[2] ? Number(m[2]) : 0,
+          type: m[3] !== undefined
+            ? (VS_ITEM_TYPES[Number(m[3])] || "") : "",
+          tier: m[4] ? Number(m[4]) : 0,
+          late: m[5] === "1"
+        };
+      }
+      function vsMakeId(base, items, attack) {
+        var id = vsIdBase(base) + "~i" + (items ? "1" : "0");
+        if (attack) {
+          id += "a" + attack.seq +
+            VS_ITEM_TYPES.indexOf(attack.type) +
+            attack.tier + (attack.late ? "1" : "0");
+        }
+        return id;
+      }
+      function vsItemsOn(room) {
+        return vsIdParts((room || VS.room).hostId).items === true;
+      }
+      function vsItemBannerText(text, strong) {
+        var banner = vsEl.vsItemBanner;
+        banner.textContent = text;
+        banner.className = "";
+        void banner.offsetWidth;
+        banner.className = "show" + (strong ? " strong" : "");
+      }
+      function vsItemBannerAttack(name, text, strong) {
+        var banner = vsEl.vsItemBanner;
+        banner.innerHTML = "";
+        var who = document.createElement("span");
+        who.className = "vs-name";
+        who.textContent = name || "相手";
+        var what = document.createElement("span");
+        what.textContent = text;
+        banner.appendChild(who);
+        banner.appendChild(what);
+        banner.className = "";
+        void banner.offsetWidth;
+        banner.className = "show" + (strong ? " strong" : "");
+      }
+      function vsItemSound(kind, tier) {
+        if (!actx || actx.state !== "running") return;
+        var t = actx.currentTime;
+        var notesHz = kind === "fire" ? [880, 1318.5]
+          : kind === "skull" ? [196, 146.8] : [659.3, 440];
+        if (tier >= 2) notesHz.push(kind === "fire" ? 1760 : 329.6);
+        notesHz.forEach(function (hz, i) {
+          var osc = actx.createOscillator();
+          osc.type = kind === "skull" ? "sawtooth" : "square";
+          osc.frequency.value = hz;
+          osc.connect(envGain(kind === "skull" ? 0.05 : 0.045,
+            t + i * 0.09, 0.005, 0.16));
+          osc.start(t + i * 0.09);
+          osc.stop(t + i * 0.09 + 0.2);
+        });
+        logSound({ type: "vs-item-" + kind, lane: -1,
+          source: "versus-item" });
+      }
       function vsPresent(room) {
         return VS_PREFIXES.filter(function (p) { return !!room[p + "Id"]; });
       }
@@ -22030,8 +22524,12 @@
           resultSent: false, resultAt: 0, verdictDone: false,
           titlesRecorded: false, wasBehind: false,
           lobbySig: "", charSig: "", errors: 0,
-          songShown: null, charShown: null
+          songShown: null, charShown: null,
+          myIdBase: "", itemsOnRound: false,
+          itemSeq: 0, itemSent: 0, itemLastAt: 0, itemLastType: "",
+          itemSeen: {}, itemPending: null, itemImmuneUntil: 0
         };
+        VS.myIdBase = vsIdBase(VS.myId);
         return VS;
       }
       function vsShowLobby() {
@@ -22041,7 +22539,8 @@
         vsEl.vsCodeBig.textContent = VS.code;
         vsEl.vsPickNote.textContent = vsIsHost()
           ? "曲と難易度を選んでね" : "曲と難易度はホストが選びます";
-        document.querySelectorAll("[data-vs-song],[data-vs-diff]")
+        document.querySelectorAll(
+          "[data-vs-song],[data-vs-diff],[data-vs-items]")
           .forEach(function (btn) { btn.disabled = !vsIsHost(); });
         VS.lobbySig = "";
         VS.charSig = "";
@@ -22142,6 +22641,15 @@
           btn.classList.toggle("selected", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
+        var itemsOn = vsItemsOn(r);
+        document.querySelectorAll("[data-vs-items]").forEach(function (btn) {
+          var on = (btn.getAttribute("data-vs-items") === "1") === itemsOn;
+          btn.classList.toggle("selected", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.disabled = !vsIsHost() || VS.phase !== "lobby" ||
+            r.phase !== "lobby";
+        });
+        vsEl.vsItemNote.hidden = !itemsOn;
         vsRenderCharRow();
         var myReady = !!r[vsPrefix() + "Ready"];
         vsEl.vsReadyBtn.textContent = myReady
@@ -22277,7 +22785,7 @@
         attempt = attempt || 0;
         var code = String(Math.floor(100000 + Math.random() * 900000));
         var fields = vsRoomDefaults();
-        fields.hostId = randomDocId();
+        fields.hostId = vsMakeId(randomDocId(), false, null);
         fields.hostName = vsMyName();
         fields.hostChar = selectedCharacter();
         /* The hidden song only opens a room for a host who has
@@ -22306,6 +22814,7 @@
           if (r.ok) {
             vsNewSession(code, "host", fields, legacy);
             VS.myId = fields.hostId;
+            VS.myIdBase = vsIdBase(fields.hostId);
             vsShowLobby();
             vsSyncSelection();
             vsStatus(vsLobbyStatusText());
@@ -22370,7 +22879,8 @@
           }
           vsNewSession(code, slot, room, legacy);
           var fields = {};
-          fields[slot + "Id"] = VS.myId;
+          fields[slot + "Id"] = vsMakeId(VS.myId, false, null);
+          VS.myId = fields[slot + "Id"];
           fields[slot + "Name"] = vsMyName();
           fields[slot + "Char"] = selectedCharacter();
           fields[slot + "Ready"] = false;
@@ -22424,6 +22934,9 @@
           songId = "alpha";
           applySelection();
         }
+        vsFxClear();
+        vsEl.vsItemBanner.className = "";
+        vsEl.vsItemBanner.textContent = "";
         vsEl.versusHud.hidden = true;
         vsEl.vsResultPanel.hidden = true;
         document.getElementById("pauseBtn").style.display = "";
@@ -22533,6 +23046,126 @@
             : "曲の変更がサーバーに拒否されました", true);
         }).catch(function () {});
       }
+      /* Host's item-battle toggle: rides in hostId's tail, and
+         un-readies everyone like a song change, so nobody is
+         dragged into an item battle they did not agree to. */
+      function vsHostSetItems(on) {
+        if (!VS || !vsIsHost() || VS.phase !== "lobby") return;
+        on = !!on;
+        if (vsItemsOn(VS.room) === on) return;
+        var prev = { hostId: VS.room.hostId };
+        VS_PREFIXES.forEach(function (pfx) {
+          prev[pfx + "Ready"] = !!VS.room[pfx + "Ready"];
+        });
+        var fields = {
+          hostId: vsMakeId(VS.myIdBase, on, null),
+          hostSeen: Date.now()
+        };
+        VS_PREFIXES.forEach(function (pfx) {
+          fields[pfx + "Ready"] = false;
+        });
+        VS.myId = fields.hostId;
+        Object.assign(VS.room, fields);
+        vsRenderLobby();
+        vsStatus(on ? "アイテム妨害ON！全員もう一度準備OKしてね"
+          : "アイテム妨害OFF");
+        var session = VS;
+        vsPatch(fields).then(function (res) {
+          if (!res || res.ok || VS !== session) return;
+          VS.myId = prev.hostId;
+          Object.assign(VS.room, prev);
+          vsRenderLobby();
+          vsStatus("アイテム設定がサーバーに拒否されました", true);
+        }).catch(function () {});
+      }
+      /* Combo milestone -> item auto-fire. Behind the leader the
+         threshold drops (25 -> 20 -> 15 combo) and the tier
+         rises; the last 30 seconds shave 5 more combo off and
+         multiply the effect, so a losing player gets the
+         comeback chances. Fires at every rival at once. */
+      function vsItemOnCombo(comboValue) {
+        if (!VS || VS.phase !== "playing" || !VS.itemsOnRound ||
+            state !== "playing" || devAssistedRun) return;
+        var t = songTime();
+        if (t < 2) return;
+        var leader = 0;
+        VS.players.forEach(function (pfx) {
+          if (pfx === VS.role) return;
+          leader = Math.max(leader,
+            Number(VS.room[pfx + "Score"]) || 0);
+        });
+        var tier = 0;
+        if (leader > score && t >= 8) {
+          var ratio = (leader - score) / Math.max(1, leader);
+          tier = ratio >= 0.12 ? 2 : ratio >= 0.03 ? 1 : 0;
+        }
+        var late = t >= SONG_LENGTH - 30;
+        var threshold = Math.max(10,
+          [25, 20, 15][tier] - (late ? 5 : 0));
+        if (comboValue % threshold !== 0) return;
+        var now = Date.now();
+        if (VS.itemSent >= 6) return;
+        if (now - VS.itemLastAt < (late ? 7000 : 9000)) return;
+        var pool = VS_ITEM_TYPES.slice();
+        if (tier >= 2) {
+          pool = pool.concat(["mirror", "skull", "speed", "swipe"]);
+        }
+        var type = pool[Math.floor(Math.random() * pool.length)];
+        if (type === VS.itemLastType) {
+          type = pool[Math.floor(Math.random() * pool.length)];
+        }
+        VS.itemSeq++;
+        VS.itemSent++;
+        VS.itemLastAt = now;
+        VS.itemLastType = type;
+        var fields = {};
+        fields[vsPrefix() + "Id"] = vsMakeId(VS.myIdBase,
+          vsIsHost() ? VS.itemsOnRound : false,
+          { seq: VS.itemSeq, type: type, tier: tier, late: late });
+        VS.myId = fields[vsPrefix() + "Id"];
+        Object.assign(VS.room, fields);
+        vsPatch(fields).catch(function () {});
+        vsItemBannerText(
+          (tier >= 2 ? "逆転アイテム発動！" : "アイテム発動！") +
+          VS_ITEM_NAMES[type], tier >= 2 || late);
+        vsItemSound("fire", tier);
+      }
+      function vsApplyReceivedItem(attack) {
+        var dur = vsFxApply(attack.type, attack.tier, attack.late);
+        VS.itemImmuneUntil = Date.now() +
+          (dur > 0 ? dur * 1000 + 2500 : 3000);
+        vsItemBannerAttack(attack.fromName,
+          "の妨害！" + (attack.tier >= 2 ? "逆転・" : "") +
+          VS_ITEM_NAMES[attack.type] +
+          (attack.late ? "（最後30秒倍率アップ）" : ""),
+          attack.tier >= 2 || attack.late);
+        vsItemSound("hit", attack.tier);
+      }
+      /* New attacks in the room data: apply now, or queue one
+         behind the current effect + immunity so 4-player
+         pile-ups cannot chain-lock a screen. */
+      function vsCheckItemAttacks() {
+        if (!VS || VS.phase !== "playing" || !VS.itemsOnRound) return;
+        VS.players.forEach(function (pfx) {
+          if (pfx === VS.role) return;
+          var parts = vsIdParts(VS.room[pfx + "Id"]);
+          if (!parts.type || parts.seq <= (VS.itemSeen[pfx] || 0)) return;
+          VS.itemSeen[pfx] = parts.seq;
+          var attack = { type: parts.type, tier: parts.tier,
+            late: parts.late,
+            fromName: VS.room[pfx + "Name"] || "" };
+          if (state !== "playing") return;
+          if (vsFxActive() || Date.now() < VS.itemImmuneUntil) {
+            if (!VS.itemPending ||
+                attack.tier >= VS.itemPending.tier) {
+              attack.expires = Date.now() + 8000;
+              VS.itemPending = attack;
+            }
+          } else {
+            vsApplyReceivedItem(attack);
+          }
+        });
+      }
       function vsScheduleStart() {
         var r = VS.room;
         if (VS.startedRound === r.round) return;
@@ -22558,6 +23191,21 @@
         VS.titlesRecorded = false;
         VS.wasBehind = false;
         VS.lastSentScore = -1;
+        VS.itemsOnRound = vsItemsOn(VS.room);
+        VS.itemSeq = vsIdParts(VS.room[vsPrefix() + "Id"]).seq;
+        VS.itemSent = 0;
+        VS.itemLastAt = 0;
+        VS.itemLastType = "";
+        VS.itemSeen = {};
+        VS.players.forEach(function (pfx) {
+          VS.itemSeen[pfx] = vsIdParts(VS.room[pfx + "Id"]).seq;
+        });
+        VS.itemPending = null;
+        VS.itemImmuneUntil = 0;
+        vsFxClear();
+        if (VS.itemsOnRound) {
+          vsItemBannerText("アイテム妨害ON！コンボで発動", false);
+        }
         vsSyncSelection();
         vsEl.vsHudNote.textContent = "";
         vsUpdateHud();
@@ -22865,6 +23513,7 @@
           }
         } else if (VS.phase === "playing") {
           vsEl.vsHudNote.textContent = "";
+          vsCheckItemAttacks();
           vsUpdateHud();
         } else if (VS.phase === "result") {
           vsVerdict();
@@ -22900,8 +23549,19 @@
             vsLeaveRoom(false);
             return;
           }
+          if (VS.phase === "playing" && VS.itemPending &&
+              state === "playing" && !vsFxActive() &&
+              Date.now() >= VS.itemImmuneUntil) {
+            var pending = VS.itemPending;
+            VS.itemPending = null;
+            if (Date.now() < pending.expires) {
+              vsApplyReceivedItem(pending);
+            }
+          }
           if (VS.phase === "playing" && state === "result" &&
               !VS.resultSent) {
+            vsFxClear();
+            VS.itemPending = null;
             VS.phase = "result";
             VS.resultSent = true;
             VS.resultAt = Date.now();
@@ -22953,6 +23613,9 @@
         fields[prefix + "MaxCombo"] = 0;
         fields[prefix + "Rank"] = "";
         fields[prefix + "Seen"] = Date.now();
+        fields[prefix + "Id"] = vsMakeId(VS.myIdBase,
+          vsIsHost() ? vsItemsOn(VS.room) : false, null);
+        VS.myId = fields[prefix + "Id"];
         if (vsIsHost()) {
           /* Reopen the lobby for everyone: stale ready/done
              flags from the last battle must not start the next
@@ -22975,6 +23638,13 @@
         VS.wasBehind = false;
         VS.startedRound = 0;
         VS.startSentRound = 0;
+        VS.itemSeq = 0;
+        VS.itemSent = 0;
+        VS.itemSeen = {};
+        VS.itemPending = null;
+        VS.itemImmuneUntil = 0;
+        vsFxClear();
+        vsEl.vsItemBanner.className = "";
         vsEl.vsResultPanel.hidden = true;
         document.getElementById("retryBtn").hidden = false;
         document.getElementById("toSelectBtn").hidden = false;
@@ -23051,6 +23721,11 @@
           vsHostPick(null, btn.getAttribute("data-vs-diff"));
         });
       });
+      document.querySelectorAll("[data-vs-items]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          vsHostSetItems(btn.getAttribute("data-vs-items") === "1");
+        });
+      });
       /* Handle for automated checks. */
       if (window.alphaGame) {
         window.alphaGame.versus = {
@@ -23059,6 +23734,11 @@
               code: VS.code, role: VS.role, phase: VS.phase,
               legacy: VS.legacy, players: VS.players.slice(),
               wasBehind: VS.wasBehind,
+              itemsOn: vsItemsOn(VS.room),
+              itemsOnRound: VS.itemsOnRound,
+              itemSeq: VS.itemSeq, itemSent: VS.itemSent,
+              fxType: vsFx.type, fxMirror: vsFxMirror,
+              skulls: vsSkulls.length,
               room: Object.assign({}, VS.room),
               verdict: vsEl.vsVerdict.textContent,
               hudHidden: vsEl.versusHud.hidden,
@@ -23077,6 +23757,15 @@
           leaveConfirmOpen: vsLeaveConfirmOpen,
           pickCharacter: vsPickCharacter,
           hostPick: vsHostPick,
+          setItems: vsHostSetItems,
+          itemsOn: function () { return VS ? vsItemsOn(VS.room) : false; },
+          idParts: vsIdParts,
+          makeId: vsMakeId,
+          applyItem: function (type, tier, late) {
+            return vsFxApply(type, tier || 0, !!late);
+          },
+          clearItem: vsFxClear,
+          itemOnCombo: vsItemOnCombo,
           recordResult: recordVersusResult,
           roomDefaults: vsRoomDefaults
         };
@@ -23248,6 +23937,32 @@
           "相手と通信できていません（そのまま続行）": "Lost contact with your rival (keep playing)",
           "部屋を出ました": "You left the room",
           "開始できませんでした。もう一度準備OKしてね": "Could not start — press READY! again",
+          "アイテム妨害": "ITEM BATTLE",
+          "ホストが設定": "HOST SETTING",
+          "コンボ25でアイテムが自動発動して相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化。負けてるほど早く・強く出て、最後30秒はさらに倍率アップ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
+            "At 25 combo an item auto-fires at your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes. The further behind you are, the sooner and stronger it fires — and the last 30 seconds multiply it further. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
+          "アイテム妨害ON！全員もう一度準備OKしてね":
+            "Item battle ON! Everyone press READY! again",
+          "アイテム妨害OFF": "Item battle OFF",
+          "アイテム設定がサーバーに拒否されました":
+            "The server refused that item setting",
+          "アイテム妨害ON！コンボで発動":
+            "ITEM BATTLE ON! Combo fires items",
+          "アイテム発動！スピードアップ": "ITEM! SPEED UP",
+          "アイテム発動！画面ゆれ": "ITEM! SCREEN SHAKE",
+          "アイテム発動！リング縮小": "ITEM! RING SHRINK",
+          "アイテム発動！レーン暗転": "ITEM! LANE DARKNESS",
+          "アイテム発動！ノーツ入れ替え": "ITEM! MIRRORED NOTES",
+          "アイテム発動！ドクロノーツ": "ITEM! SKULL NOTES",
+          "アイテム発動！スワイプ化": "ITEM! SWIPE NOTES",
+          "逆転アイテム発動！スピードアップ": "COMEBACK ITEM! SPEED UP",
+          "逆転アイテム発動！画面ゆれ": "COMEBACK ITEM! SCREEN SHAKE",
+          "逆転アイテム発動！リング縮小": "COMEBACK ITEM! RING SHRINK",
+          "逆転アイテム発動！レーン暗転": "COMEBACK ITEM! LANE DARKNESS",
+          "逆転アイテム発動！ノーツ入れ替え": "COMEBACK ITEM! MIRRORED NOTES",
+          "逆転アイテム発動！ドクロノーツ": "COMEBACK ITEM! SKULL NOTES",
+          "逆転アイテム発動！スワイプ化": "COMEBACK ITEM! SWIPE NOTES",
+          "ドクロを押した！減点": "YOU TAPPED A SKULL! POINTS DOWN",
 
           "コレクション": "COLLECTION",
           "キャラクター": "CHARACTER",
@@ -23424,6 +24139,8 @@
             "★ Registered online (outside the TOP 10)",
           "開発者モードのため登録不可（オンライン・この端末とも）":
             "Dev mode: registration disabled (online and this device)",
+          "アイテム対戦のためスコア登録なし（オンライン・この端末とも）":
+            "Item battle — no high-score registration (online or on this device)",
           "コピーしました": "Copied!",
           "コピーできませんでした": "Couldn't copy",
           "あと一歩でアートワーク": "So close to the artwork",
@@ -23836,6 +24553,17 @@
           [/^(\d+)人中(\d+)位$/,
             function (m, n, place) { return "#" + place + " of " + n; }],
           [/^(\d+)位$/, function (m, n) { return "#" + n; }],
+          [/^の妨害！(逆転・)?(スピードアップ|画面ゆれ|リング縮小|レーン暗転|ノーツ入れ替え|ドクロノーツ|スワイプ化)(（最後30秒倍率アップ）)?$/,
+            function (m, comeback, name, late) {
+              var en = { "スピードアップ": "SPEED UP",
+                "画面ゆれ": "SCREEN SHAKE", "リング縮小": "RING SHRINK",
+                "レーン暗転": "LANE DARKNESS",
+                "ノーツ入れ替え": "MIRRORED NOTES",
+                "ドクロノーツ": "SKULL NOTES",
+                "スワイプ化": "SWIPE NOTES" }[name];
+              return "'s item! " + (comeback ? "COMEBACK " : "") + en +
+                (late ? " (last-30s boost)" : "");
+            }],
           [/^BPM 80（半テンポ）\n(\d+)ノーツ・1:15$/,
             function (m, n) {
               return "BPM 80 (half-tempo)\n" + n + " notes · 1:15";

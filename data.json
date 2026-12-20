@@ -1,6 +1,20 @@
 {
   "videos": [
     {
+      "id": "2xHLTsXSROg",
+      "title": "謝肉祭-カーニバル- / BUCK-TICK cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=2xHLTsXSROg",
+      "published": "2026-12-20T09:00:07+00:00",
+      "thumbnail": "https://i3.ytimg.com/vi/2xHLTsXSROg/hqdefault.jpg"
+    },
+    {
+      "id": "W2oHQUpOIR4",
+      "title": "【24/7】Krockworks Non-stop Radio",
+      "url": "https://www.youtube.com/watch?v=W2oHQUpOIR4",
+      "published": "2026-12-19T22:18:05+00:00",
+      "thumbnail": "https://i4.ytimg.com/vi/W2oHQUpOIR4/hqdefault.jpg"
+    },
+    {
       "id": "T5T8luj-UHA",
       "title": "JEWEL SNAKE / SOFT BALLET cover Re-mix",
       "url": "https://www.youtube.com/watch?v=T5T8luj-UHA",
@@ -48,20 +62,6 @@
       "url": "https://www.youtube.com/watch?v=UTpJUA_R4VI",
       "published": "2026-12-14T09:00:22+00:00",
       "thumbnail": "https://i2.ytimg.com/vi/UTpJUA_R4VI/hqdefault.jpg"
-    },
-    {
-      "id": "C-xES1XYAQM",
-      "title": "EXPLOSION / 櫻井敦司 cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=C-xES1XYAQM",
-      "published": "2026-12-13T09:00:07+00:00",
-      "thumbnail": "https://i4.ytimg.com/vi/C-xES1XYAQM/hqdefault.jpg"
-    },
-    {
-      "id": "ISdpb36n0uQ",
-      "title": "雷神 風神 - レゾナンス (パソコン音楽クラブ Remix) / BUCK∞TICK cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=ISdpb36n0uQ",
-      "published": "2026-12-12T09:00:19+00:00",
-      "thumbnail": "https://i2.ytimg.com/vi/ISdpb36n0uQ/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Fri, 04 Dec 2026 11:33:42 +0900"
     }
   ],
-  "updated_at": "2026-12-19T21:14:00.788973+00:00"
+  "updated_at": "2026-12-20T12:07:55.499034+00:00"
 }

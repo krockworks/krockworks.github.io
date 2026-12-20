@@ -7915,9 +7915,31 @@
          those back on. */
       var TITLES_KEY = "otogegebu.titles.v1";
       var TITLES = [
-        { id: "nyubu", name: "入部届", hint: "まずは一曲、最後まで",
-          cond: "初めて完走する",
-          test: function (c) { return c.room.plays >= 1; } },
+        { id: "nyubu", name: "入部届",
+          hint: "装備してクリアすると、部活が始まる",
+          cond: "最初から装備できる",
+          test: function (c) { return true; } },
+        /* The club line: 入部届 is equippable from the very
+           start (loadTitleData unlocks it), and clears while
+           wearing it -- or any title it grows into, so
+           switching to the newer name never stalls the
+           climb -- raise the wearer through the club ranks. */
+        { id: "kitai", name: "期待の新人",
+          hint: "入部届を胸に、まずは五つのクリアを",
+          cond: "「入部届」系の称号を装備してクリア累計5回",
+          test: function (c) { return c.stats.clubClears >= 5; } },
+        { id: "ace", name: "エース",
+          hint: "部のエースは、十五のクリアで名乗れる",
+          cond: "「入部届」系の称号を装備してクリア累計15回",
+          test: function (c) { return c.stats.clubClears >= 15; } },
+        { id: "buin", name: "オトゲゲ部員",
+          hint: "三十のクリアを越えれば、立派な部員だ",
+          cond: "「入部届」系の称号を装備してクリア累計30回",
+          test: function (c) { return c.stats.clubClears >= 30; } },
+        { id: "buchou", name: "オトゲゲ部長",
+          hint: "五十のクリア。その背中を、部員が見ている",
+          cond: "「入部届」系の称号を装備してクリア累計50回",
+          test: function (c) { return c.stats.clubClears >= 50; } },
         { id: "karaburi", name: "空振り王", hint: "当たらないタップにも、愛がある",
           cond: "空打ち累計50回",
           test: function (c) { return c.stats.emptyTaps >= 50; } },
@@ -8193,8 +8215,43 @@
         { id: "vs-draw", name: "互角",
           hint: "互角の相手と、譲らぬ一戦を",
           cond: "通信対戦で引き分ける",
-          test: function (c) { return vsStatsOf(c).draws >= 1; } }
+          test: function (c) { return vsStatsOf(c).draws >= 1; } },
+        /* The club extras: the ghost who drifts back after a
+           month away, the advisor above every HARD chart, the
+           manager behind the versus stage, the legendary
+           senior, and the resignation letter nobody should
+           hand in. Every counter here is seeded from records
+           already on the device where they can prove it. */
+        { id: "yuurei", name: "幽霊部員",
+          hint: "三十日ぶりに現れた部員は、幽霊扱いだ",
+          cond: "称号を装備して、30日以上空けてクリア",
+          test: function (c) { return !!c.stats.ghostClear; } },
+        { id: "komon", name: "顧問",
+          hint: "全曲HARDフルコンボ。顧問の貫禄だ",
+          cond: "全曲をHARDでフルコンボ",
+          test: function (c) {
+            return Object.keys(SONGS).every(function (id) {
+              return c.stats.hardFcSongs[id];
+            });
+          } },
+        { id: "manager", name: "マネージャー",
+          hint: "対戦の場を十回支える、縁の下の力持ち",
+          cond: "通信対戦10戦",
+          test: function (c) { return vsStatsOf(c).plays >= 10; } },
+        { id: "senpai", name: "伝説の先輩",
+          hint: "Sランク五十回。先輩の伝説は、まだ続く",
+          cond: "Sランク累計50回",
+          test: function (c) {
+            return !!c.room && c.room.sRanks >= 50;
+          } },
+        { id: "taibu", name: "退部届",
+          hint: "どんまい十回。退部届は、まだ出さないで",
+          cond: "どんまい（Dランク完走）を通算10回",
+          test: function (c) { return c.stats.totalDonmai >= 10; } }
       ];
+      var CLUB_TITLE_IDS = ["nyubu", "kitai", "ace", "buin", "buchou"];
+      var CLUB_TITLE_NAMES = ["入部届", "期待の新人", "エース",
+        "オトゲゲ部員", "オトゲゲ部長"];
       function vsStatsOf(c) {
         return (c && c.stats && c.stats.vs) || {};
       }
@@ -8213,6 +8270,7 @@
             hellFcSongs: {}, hellClearedSongs: {},
             zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0,
             totalGreat: 0, totalPerfect: 0, totalDonmai: 0,
+            clubClears: 0, lastClearAt: 0, ghostClear: false,
             charPlays: { killme: 0, guitar: 0, bass: 0 },
             vs: { plays: 0, wins: 0, losses: 0, draws: 0,
               winStreak: 0, bestWinStreak: 0,
@@ -8232,7 +8290,8 @@
             if (saved.stats) {
               ["emptyTaps", "logoTaps", "bestMash", "bestCombo",
                "zetaBestCombo", "nightClears", "cymbalPerfects",
-               "totalGreat", "totalPerfect", "totalDonmai"]
+               "totalGreat", "totalPerfect", "totalDonmai",
+               "clubClears", "lastClearAt"]
                 .forEach(function (k) {
                   if (typeof saved.stats[k] === "number") {
                     data.stats[k] = Math.floor(saved.stats[k]);
@@ -8244,6 +8303,9 @@
                 .forEach(function (k) {
                   if (saved.stats[k]) data.stats[k] = saved.stats[k];
                 });
+              if (saved.stats.ghostClear === true) {
+                data.stats.ghostClear = true;
+              }
               if (saved.stats.vs) {
                 ["plays", "wins", "losses", "draws", "winStreak",
                  "bestWinStreak", "loseStreak", "bestLoseStreak",
@@ -8284,6 +8346,8 @@
           var scores = loadScores();
           var nightSeed = 0;
           var donmaiSeed = 0;
+          var clubSeed = 0;
+          var lastClearSeed = 0;
           Object.keys(scores).forEach(function (song) {
             var byDiff = scores[song] || {};
             Object.keys(byDiff).forEach(function (diff) {
@@ -8291,6 +8355,12 @@
                 if (!en) return;
                 if (diff === "HARD" && en.rank && en.rank !== "D") {
                   data.stats.hardClearedSongs[song] = true;
+                  if (SONGS[song] &&
+                      typeof en.maxCombo === "number" &&
+                      en.maxCombo >= SONGS[song].chart.length) {
+                    data.stats.hardFcSongs[song] = true;
+                    data.stats.fcSongs[song] = true;
+                  }
                 }
                 if (diff === "HELL" && en.rank && en.rank !== "D") {
                   data.stats.hellClearedSongs[song] = true;
@@ -8313,6 +8383,15 @@
                   nightSeed++;
                 }
                 if (en.rank === "D") donmaiSeed++;
+                if (en.rank && en.rank !== "D") {
+                  if (CLUB_TITLE_NAMES.indexOf(en.titleName) >= 0) {
+                    clubSeed++;
+                  }
+                  if (!isNaN(when.getTime())) {
+                    lastClearSeed = Math.max(
+                      lastClearSeed, when.getTime());
+                  }
+                }
               });
             });
           });
@@ -8320,11 +8399,21 @@
             data.stats.nightClears, nightSeed);
           data.stats.totalDonmai = Math.max(
             data.stats.totalDonmai, donmaiSeed);
+          data.stats.clubClears = Math.max(
+            data.stats.clubClears, clubSeed);
+          data.stats.lastClearAt = Math.max(
+            data.stats.lastClearAt, lastClearSeed);
         } catch (e) {}
         /* A cymbal sweep already proven by the older title
            counts as the first of the three. */
         if (data.unlocked.cymbal && data.stats.cymbalPerfects < 1) {
           data.stats.cymbalPerfects = 1;
+        }
+        /* 入部届 is in hand from the very first visit, so it
+           can be equipped before the first song and start
+           counting club clears right away. */
+        if (!data.unlocked.nyubu) {
+          data.unlocked.nyubu = new Date().toISOString();
         }
         if (data.equipped && !data.unlocked[data.equipped]) {
           data.equipped = null;
@@ -8512,6 +8601,20 @@
         if (ctx.char && stats.charPlays[ctx.char] !== undefined) {
           stats.charPlays[ctx.char]++;
         }
+        if (ctx.rank && ctx.rank !== "D") {
+          var now = typeof ctx.now === "number" ? ctx.now : Date.now();
+          if (CLUB_TITLE_IDS.indexOf(data.equipped) >= 0) {
+            stats.clubClears++;
+          }
+          /* A month or more since the last clear, wearing any
+             title: the ghost member drifts back in. The gap
+             is read before this clear becomes the latest. */
+          if (data.equipped && stats.lastClearAt &&
+              now - stats.lastClearAt >= 30 * 24 * 60 * 60 * 1000) {
+            stats.ghostClear = true;
+          }
+          stats.lastClearAt = Math.max(stats.lastClearAt, now);
+        }
         ctx.stats = stats;
         var fresh = [];
         TITLES.forEach(function (title) {
@@ -8561,7 +8664,8 @@
         TITLES.forEach(function (title) {
           if (data.unlocked[title.id]) return;
           var ok = false;
-          try { ok = !!title.test({ stats: data.stats }); } catch (e) {}
+          try { ok = !!title.test({ stats: data.stats,
+            room: loadRoomStats() }); } catch (e) {}
           if (ok) {
             data.unlocked[title.id] = new Date().toISOString();
             fresh.push(title.name);
@@ -23125,7 +23229,7 @@
           "青・赤・黄": "Blue, red & yellow", "ピンク系": "Pinks",
           "モノトーン": "Monochrome", "標準": "Standard",
           /* Title conditions (names stay Japanese) */
-          "初めて完走する": "Finish a song for the first time",
+          "最初から装備できる": "Equippable from the very start",
           "空打ち累計50回": "50 empty taps in total",
           "連打40回以上": "Mash 40 or more",
           "連打60回以上": "Mash 60 or more",
@@ -23191,8 +23295,23 @@
           "通信対戦100戦": "Play 100 online battles",
           "通信対戦で10連敗": "Lose 10 online battles in a row",
           "通信対戦で引き分ける": "Draw an online battle",
+          "「入部届」系の称号を装備してクリア累計5回":
+            "Clear 5 songs in total wearing 入部届 or a title it grows into",
+          "「入部届」系の称号を装備してクリア累計15回":
+            "Clear 15 songs in total wearing 入部届 or a title it grows into",
+          "「入部届」系の称号を装備してクリア累計30回":
+            "Clear 30 songs in total wearing 入部届 or a title it grows into",
+          "「入部届」系の称号を装備してクリア累計50回":
+            "Clear 50 songs in total wearing 入部届 or a title it grows into",
+          "称号を装備して、30日以上空けてクリア":
+            "Wear a title and clear a song after 30 or more days away",
+          "全曲をHARDでフルコンボ": "Full-combo every song on HARD",
+          "通信対戦10戦": "Play 10 online battles",
+          "Sランク累計50回": "Rank S 50 times in total",
+          "どんまい（Dランク完走）を通算10回":
+            "10 so-close finishes (rank D) in total",
           /* Title hints */
-          "まずは一曲、最後まで": "First, one song, all the way to the end",
+          "装備してクリアすると、部活が始まる": "Equip it and clear songs, and club life begins",
           "当たらないタップにも、愛がある": "Even taps that hit nothing carry love",
           "ZETAの連打で、ドカッを積み上げろ": "Stack up the BAMs in ZETA's mash",
           "ZETAの連打、限界まで叩き続けろ": "ZETA's mash, hammered to the limit",
@@ -23279,7 +23398,25 @@
           "負け続けても挑み続ける者に、不屈の名を":
             "For the one who keeps challenging through the losses",
           "互角の相手と、譲らぬ一戦を":
-            "One unyielding battle against an equal"
+            "One unyielding battle against an equal",
+          "入部届を胸に、まずは五つのクリアを":
+            "Application in hand, first clear five songs",
+          "部のエースは、十五のクリアで名乗れる":
+            "Fifteen clears earn the right to call yourself the club ace",
+          "三十のクリアを越えれば、立派な部員だ":
+            "Past thirty clears, a proper club member",
+          "五十のクリア。その背中を、部員が見ている":
+            "Fifty clears. The members are watching your back",
+          "三十日ぶりに現れた部員は、幽霊扱いだ":
+            "Show up after thirty days and you are treated as a ghost",
+          "全曲HARDフルコンボ。顧問の貫禄だ":
+            "Every song full-comboed on HARD. The advisor's dignity",
+          "対戦の場を十回支える、縁の下の力持ち":
+            "Support the versus stage ten times, the unsung backbone",
+          "Sランク五十回。先輩の伝説は、まだ続く":
+            "Rank S fifty times. The senior's legend goes on",
+          "どんまい十回。退部届は、まだ出さないで":
+            "Ten so-close finishes. Please do not hand in that resignation yet"
         };
         function T(s) {
           return Object.prototype.hasOwnProperty.call(EXACT, s) ? EXACT[s] : s;

@@ -4974,7 +4974,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=459c4b11"></script><script src="assets7.js?v=3d83044b"></script><script src="assets8.js?v=6a21e1a0"></script><script src="assets9.js?v=1c5042c0"></script></head>
+  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=eaf73176"></script><script src="assets3.js?v=9e895e49"></script><script src="assets4.js?v=51fd1be3"></script><script src="assets5.js?v=409133f4"></script><script src="assets6.js?v=459c4b11"></script><script src="assets7.js?v=3d83044b"></script><script src="assets8.js?v=a12f1e34"></script><script src="assets9.js?v=1c5042c0"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5400,7 +5400,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-short"><div class="cap"></div><div class="bar"></div><div class="head">四分</div></div></div>
-                <div>短い長押し（ミントの真っ直ぐな帯）<small>NORMAL以上で登場。二分・四分・八分音符の長さの帯で、頭を押したら終端のリングまで押しっぱなし。途中で離すとミス、終端の手前で離しても、押しっぱなしで過ぎてもOKです。帯の間も別のレーンに普通のノーツや連打が出るので、空いている指で叩いてください。HARD以上では三拍子フレーズ（強・弱・弱の3つ＋休符）と三連符（1拍に3つ）も混ざります</small></div>
+                <div>短い長押し（ミントの真っ直ぐな帯）<small>HELLのみで登場。二分・四分・八分音符の長さの帯で、頭を押したら終端のリングまで押しっぱなし。途中で離すとミス、終端の手前で離しても、押しっぱなしで過ぎてもOKです。帯の間も別のレーンに普通のノーツや連打が出るので、空いている指で叩いてください。HARD以上では三拍子フレーズ（強・弱・弱の3つ＋休符）と三連符（1拍に3つ）も混ざります</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-mash"><div class="demo-pad kick">左</div><div class="demo-pad snare">右</div></div></div>
@@ -6670,7 +6670,7 @@
         NORMAL: {
           approach: 1.6, win: { PERFECT: 0.06, GREAT: 0.12, GOOD: 0.18 }, traceWin: 0.3, slideWin: 0.3,
           lanesLabel: "最大4レーン",
-          howto: "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります。ミントの短い長押し（二分・四分）も入ります"
+          howto: "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります"
         },
         /* HARD grows lanes exactly like NORMAL (2 -> 3 at 25 ->
            4 at 75, a miss folds to 2); the difficulty is density
@@ -6679,7 +6679,7 @@
         HARD: {
           approach: 1.38, win: { PERFECT: 0.05, GREAT: 0.1, GOOD: 0.15 }, traceWin: 0.27, slideWin: 0.26,
           lanesLabel: "2→4レーン",
-          howto: "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります。短い長押し（二分・四分・八分）と三拍子・三連符も混ざります"
+          howto: "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります。三拍子・三連符も混ざります"
         },
         /* HELL: hidden per song until that song's HARD is full-comboed.
            Lanes grow 2 -> 3 -> 4 -> 5 at 25 / 50 / 75 combo and
@@ -7160,7 +7160,8 @@
         return out;
       }
       /* Short holds (短い長押し) + triple-feel phrases, woven
-         into NORMAL / HARD / HELL (EASY stays plain). A short
+         into HELL only (NORMAL / HARD keep plain taps;
+         the triple-feel phrases below also ride HARD). A short
          hold is a plain (non-trace) hold whose length is a note
          value -- half / quarter / eighth -- drawn as a straight
          mint bar: press the head, keep the finger down to the
@@ -7275,13 +7276,24 @@
                   strong.push(outer);
                   weak.push(flip ? stage - 2 : 1);
                 }
-                notes.push({
-                  t: Math.round(start * 1000) / 1000, l: strong[0],
-                  k: "hold", d: beat / 2, role: "drum", s: 1,
-                  extraLanes: strong, srcIdx: -1,
-                  shortHold: true, noteValue: "eighth",
-                  tripleBeat: true
-                });
+                if (diff === "HELL") {
+                  notes.push({
+                    t: Math.round(start * 1000) / 1000, l: strong[0],
+                    k: "hold", d: beat / 2, role: "drum", s: 1,
+                    extraLanes: strong, srcIdx: -1,
+                    shortHold: true, noteValue: "eighth",
+                    tripleBeat: true
+                  });
+                } else {
+                  /* Short holds are HELL-only: on HARD the
+                     strong beat is a plain tap. */
+                  notes.push({
+                    t: Math.round(start * 1000) / 1000, l: strong[0],
+                    k: "tap", role: "drum", s: 1,
+                    extraLanes: strong, srcIdx: -1,
+                    tripleBeat: true
+                  });
+                }
                 for (pos = 1; pos <= 2; pos++) {
                   notes.push({
                     t: Math.round((start + pos * beat / 2) * 1000) / 1000,
@@ -7336,14 +7348,14 @@
           }
           return during;
         }
-        var pattern = diff === "NORMAL"
-          ? ["half", "quarter", "half", "quarter"]
-          : diff === "HARD"
-            ? ["quarter", "eighth", "half", "quarter",
-               "eighth", "quarter", "half", "eighth"]
-            : ["eighth", "quarter", "eighth", "half",
-               "quarter", "eighth", "quarter", "eighth",
-               "half", "quarter", "eighth", "quarter"];
+        /* Short holds are HELL-only (NORMAL / HARD keep plain
+           taps; the triple-feel phrases above still ride HARD,
+           with a tap on the strong beat). */
+        var pattern = diff === "HELL"
+          ? ["eighth", "quarter", "eighth", "half",
+             "quarter", "eighth", "quarter", "eighth",
+             "half", "quarter", "eighth", "quarter"]
+          : [];
         var fallbacks = {
           half: ["half", "quarter", "eighth"],
           quarter: ["quarter", "half", "eighth"],
@@ -7401,7 +7413,7 @@
         /* A half note still missing (dense charts convert
            none): drop one into the widest clean gap as a
            lead-in, ending a beat before the next accent. */
-        if (diff !== "NORMAL" &&
+        if (diff === "HELL" &&
             !picked.some(function (p) {
               return p.value.name === "half";
             })) {
@@ -8159,15 +8171,15 @@
       }
       var GK_ITEMS = [
         { id: "gk-rug", name: "ラグ", need: 1, z: 1, gk: true,
-          girl: { src: window.__A["b79e24cd2d"],
+          girl: { src: window.__A["422f5aa2d8"],
             pos: [18,74.5,64,22.93] },
-          boy: { src: window.__A["926793adf4"],
+          boy: { src: window.__A["cf5ffb57f8"],
             pos: [18,74.5,64,21.97] } },
         { id: "gk-sofa", name: "ソファ", need: 2, z: 5, gk: true,
           shadow: true,
-          girl: { src: window.__A["4ff4fa310f"],
+          girl: { src: window.__A["03b1a0de40"],
             pos: [16,55.14,37,16.46] },
-          boy: { src: window.__A["a281724fec"],
+          boy: { src: window.__A["3425aa6fca"],
             pos: [16,53.4,37,18.2] } },
         { id: "gk-dresser", name: "ドレッサー", need: 3, z: 6,
           gk: true, shadow: true,
@@ -8182,33 +8194,33 @@
             pos: [0,3.5,100,12.98] } },
         { id: "gk-flower", name: "祝い花", need: 6, z: 3, gk: true,
           shadow: true,
-          girl: { src: window.__A["d274d3233d"],
+          girl: { src: window.__A["a81178e1ea"],
             pos: [22.5,41.54,23,27.76] },
-          boy: { src: window.__A["18bb972038"],
+          boy: { src: window.__A["f331937de3"],
             pos: [22.5,41.64,23,27.66] } },
         { id: "gk-console", name: "コンソールテーブル", need: 8,
           z: 4, gk: true, shadow: true,
-          girl: { src: window.__A["5a9c31026d"],
+          girl: { src: window.__A["65446712fc"],
             pos: [39.5,45.75,26,24.05] },
-          boy: { src: window.__A["4e64b58805"],
+          boy: { src: window.__A["59e5d6c8ee"],
             pos: [39.5,47.04,26,22.76] } },
         { id: "gk-rack", name: "衣装ラック", need: 10, z: 5,
           gk: true, shadow: true,
-          girl: { src: window.__A["736ebae9f2"],
+          girl: { src: window.__A["26f6a833f9"],
             pos: [62.5,45.32,25,31.78] },
-          boy: { src: window.__A["0319e4689b"],
+          boy: { src: window.__A["69420b85ba"],
             pos: [62.5,44.62,25,32.48] } },
         { id: "gk-screen", name: "衝立", need: 12, z: 2, gk: true,
           shadow: true,
-          girl: { src: window.__A["044f961c1f"],
+          girl: { src: window.__A["ec5bd61e79"],
             pos: [54.5,42.6,32,29.7] },
-          boy: { src: window.__A["630c9a3362"],
+          boy: { src: window.__A["82180d1d60"],
             pos: [55.3,42.6,30.3,29.7] } },
         { id: "gk-mirror", name: "姿見", need: 15, z: 6, gk: true,
           shadow: true,
-          girl: { src: window.__A["f6d96781be"],
+          girl: { src: window.__A["59cbf04aa8"],
             pos: [84,49.23,16,29.37] },
-          boy: { src: window.__A["a8c3c8bcbb"],
+          boy: { src: window.__A["45b99d0079"],
             pos: [84,47.37,16,31.23] } },
         /* The side table sits behind the seated character
            (z 6, under their z 7) and a touch left of the
@@ -8217,9 +8229,9 @@
            it, whichever side is mixed in. */
         { id: "gk-sidetable", name: "サイドテーブル", need: 18,
           z: 6, gk: true, shadow: true,
-          girl: { src: window.__A["2ecdd5e8b5"],
+          girl: { src: window.__A["7ce8b4426a"],
             pos: [27,64.5,19,13.59] },
-          boy: { src: window.__A["cc5ff6fd7a"],
+          boy: { src: window.__A["7e8457fa26"],
             pos: [27,64.5,19,13.54] } }
       ];
       function gakuyaMode() {
@@ -25567,8 +25579,8 @@
             "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Holding straight without moving misses at the arrow, and lifting your finger midway is a miss too. Always finish by lifting your finger at the ring at the end — keeping it held down past the end is a miss too. There are no heads in the middle and no taps during a ribbon (except in HELL, where rainbow ribbons add taps on another lane — hit them with your free finger). Lift at the end and it bursts with a pop.",
           "四分": "1/4",
           "短い長押し（ミントの真っ直ぐな帯）": "Short holds (straight mint bars)",
-          "NORMAL以上で登場。二分・四分・八分音符の長さの帯で、頭を押したら終端のリングまで押しっぱなし。途中で離すとミス、終端の手前で離しても、押しっぱなしで過ぎてもOKです。帯の間も別のレーンに普通のノーツや連打が出るので、空いている指で叩いてください。HARD以上では三拍子フレーズ（強・弱・弱の3つ＋休符）と三連符（1拍に3つ）も混ざります":
-            "From NORMAL up. Bars a half, quarter or eighth note long: press the head and keep holding to the ring at the end. Lifting midway is a miss; lifting just before the ring, or holding straight through it, is fine. Ordinary notes and rapid taps keep coming on other lanes during the bar — hit them with your free finger. From HARD up, triple-time phrases (strong-weak-weak, then a rest) and triplets (three in one beat) join in too.",
+          "HELLのみで登場。二分・四分・八分音符の長さの帯で、頭を押したら終端のリングまで押しっぱなし。途中で離すとミス、終端の手前で離しても、押しっぱなしで過ぎてもOKです。帯の間も別のレーンに普通のノーツや連打が出るので、空いている指で叩いてください。HARD以上では三拍子フレーズ（強・弱・弱の3つ＋休符）と三連符（1拍に3つ）も混ざります":
+            "HELL only. Bars a half, quarter or eighth note long: press the head and keep holding to the ring at the end. Lifting midway is a miss; lifting just before the ring, or holding straight through it, is fine. Ordinary notes and rapid taps keep coming on other lanes during the bar — hit them with your free finger. From HARD up, triple-time phrases (strong-weak-weak, then a rest) and triplets (three in one beat) join in too.",
           "連打（ZETAのオイ区間）": "Mash (ZETA's shout section)",
           "「連打！」が出たら画面の左半分・右半分を交互に叩きまくれ。交互の分だけカウントされ、20・40・60回でボーナス。PCはF/J（D/Kも可）":
             "When MASH! appears, hammer the left and right halves of the screen alternately. Only alternating hits count, with bonuses at 20 / 40 / 60. On PC: F/J (D/K also work).",
@@ -25580,10 +25592,10 @@
             "Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes.",
           "2レーン固定でノーツも少なめ。判定は広め、流れる速さもゆっくりです。左キック／右スネア":
             "Fixed at 2 lanes with fewer notes, wide judgment windows and a gentle speed. Kick on the left, snare on the right.",
-          "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります。ミントの短い長押し（二分・四分）も入ります":
-            "Starts with kick on the left and snare on the right. Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes. Mint short holds (half and quarter notes) join in.",
-          "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります。短い長押し（二分・四分・八分）と三拍子・三連符も混ざります":
-            "Starts at 2 lanes: 3 lanes at 25 combo, 4 at 75. More notes than NORMAL (offbeats and simultaneous notes), faster, and stricter judgments. A miss folds you back to 2 lanes. Short holds (half, quarter and eighth notes), triple-time phrases and triplets join in.",
+          "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります":
+            "Starts with kick on the left and snare on the right. Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes.",
+          "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります。三拍子・三連符も混ざります":
+            "Starts at 2 lanes: 3 lanes at 25 combo, 4 at 75. More notes than NORMAL (offbeats and simultaneous notes), faster, and stricter judgments. A miss folds you back to 2 lanes. Triple-time phrases and triplets join in.",
           "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。短い長押しは八分が多めで、三拍子・三連符も増えます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）":
             "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, taps on another lane during rainbow ribbons, eighth-note short holds and more triple-time phrases and triplets, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
           "節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります":

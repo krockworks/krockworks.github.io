@@ -7619,7 +7619,10 @@
          at 62.5%, mirror right against the wall at 84% --
          so the rack's pole and front caster clear the
          mirror instead of crossing its glass, and only the
-         hanging clothes brush its top corner. Playing as
+         hanging clothes brush its top corner; where the two
+         still overlap, the mirror (z 6) is drawn in front of
+         the rack (z 5), so its frame and glass stay whole
+         and the clothes pass behind it. Playing as
          Kill Me unlocks the girl-side pieces, playing as Guitar
          or Bass the boy-side ones (the per-character play counts
          the titles already keep); the kind picker then mixes
@@ -7667,7 +7670,7 @@
             pos: [39.5,45.75,26,24.05] },
           boy: { src: window.__A["4e64b58805"],
             pos: [39.5,47.04,26,22.76] } },
-        { id: "gk-rack", name: "衣装ラック", need: 10, z: 6,
+        { id: "gk-rack", name: "衣装ラック", need: 10, z: 5,
           gk: true, shadow: true,
           girl: { src: window.__A["736ebae9f2"],
             pos: [62.5,45.32,25,31.78] },
@@ -7679,7 +7682,7 @@
             pos: [54.5,42.6,32,29.7] },
           boy: { src: window.__A["630c9a3362"],
             pos: [55.3,42.6,30.3,29.7] } },
-        { id: "gk-mirror", name: "姿見", need: 15, z: 5, gk: true,
+        { id: "gk-mirror", name: "姿見", need: 15, z: 6, gk: true,
           shadow: true,
           girl: { src: window.__A["f6d96781be"],
             pos: [84,49.23,16,29.37] },

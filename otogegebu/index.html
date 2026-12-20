@@ -2553,6 +2553,25 @@
         background: conic-gradient(from 20deg, #ff3355, #ff9f1c, #ffe93c, #37e08b, #28d7ff, #b26bff, #ff3355);
         box-shadow: 0 0 14px rgba(255,79,216,0.75), inset 0 0 0 2.5px rgba(255,255,255,0.9);
       }
+      .demo-short { position: relative; width: 54px; height: 38px; }
+      .demo-short .bar {
+        position: absolute; left: 18px; bottom: 10px; width: 15px; height: 26px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #b8ffe4, #2ee6a8 55%, #0da873);
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,0.8), 0 0 13px rgba(46,230,168,0.65);
+      }
+      .demo-short .cap {
+        position: absolute; left: 13px; top: 0; width: 25px; height: 13px;
+        border-radius: 50%; border: 2.5px solid #fff;
+        box-shadow: 0 0 0 2px #2ee6a8, 0 0 12px rgba(46,230,168,0.7);
+      }
+      .demo-short .head {
+        position: absolute; left: 8px; bottom: 0; width: 35px; height: 17px;
+        border-radius: 999px; display: grid; place-items: center;
+        font-size: 9px; font-weight: 900; color: #04382a;
+        background: linear-gradient(180deg, #b8ffe4, #2ee6a8 60%, #0da873);
+        box-shadow: 0 0 14px rgba(46,230,168,0.7), inset 0 0 0 2px rgba(255,255,255,0.85);
+      }
       .keys { display: flex; gap: 4px; }
       kbd {
         font-family: Oswald, sans-serif; font-size: 11px; font-weight: 600;
@@ -5377,6 +5396,10 @@
                 <div>長押しスライド（虹色・マゼンタの帯）<small>始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。動かさず真っ直ぐ押しっぱなしのままだと、矢印のところでミスになります。途中で指を離してもミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます</small></div>
               </div>
               <div class="howto-row">
+                <div class="demo"><div class="demo-short"><div class="cap"></div><div class="bar"></div><div class="head">四分</div></div></div>
+                <div>短い長押し（ミントの真っ直ぐな帯）<small>NORMAL以上で登場。二分・四分・八分音符の長さの帯で、頭を押したら終端のリングまで押しっぱなし。途中で離すとミス、終端の手前で離しても、押しっぱなしで過ぎてもOKです。帯の間も別のレーンに普通のノーツや連打が出るので、空いている指で叩いてください。HARD以上では三拍子フレーズ（強・弱・弱の3つ＋休符）と三連符（1拍に3つ）も混ざります</small></div>
+              </div>
+              <div class="howto-row">
                 <div class="demo"><div class="demo-mash"><div class="demo-pad kick">左</div><div class="demo-pad snare">右</div></div></div>
                 <div>連打（ZETAのオイ区間）<small>「連打！」が出たら画面の左半分・右半分を交互に叩きまくれ。交互の分だけカウントされ、20・40・60回でボーナス。PCはF/J（D/Kも可）</small></div>
               </div>
@@ -6526,7 +6549,7 @@
         NORMAL: {
           approach: 1.6, win: { PERFECT: 0.06, GREAT: 0.12, GOOD: 0.18 }, traceWin: 0.3, slideWin: 0.3,
           lanesLabel: "最大4レーン",
-          howto: "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります"
+          howto: "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります。ミントの短い長押し（二分・四分）も入ります"
         },
         /* HARD grows lanes exactly like NORMAL (2 -> 3 at 25 ->
            4 at 75, a miss folds to 2); the difficulty is density
@@ -6535,7 +6558,7 @@
         HARD: {
           approach: 1.38, win: { PERFECT: 0.05, GREAT: 0.1, GOOD: 0.15 }, traceWin: 0.27, slideWin: 0.26,
           lanesLabel: "2→4レーン",
-          howto: "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります"
+          howto: "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります。短い長押し（二分・四分・八分）と三拍子・三連符も混ざります"
         },
         /* HELL: hidden per song until that song's HARD is full-comboed.
            Lanes grow 2 -> 3 -> 4 -> 5 at 25 / 50 / 75 combo and
@@ -6551,7 +6574,7 @@
         HELL: {
           approach: 1.05, win: { PERFECT: 0.04, GREAT: 0.085, GOOD: 0.13 }, traceWin: 0.27, slideWin: 0.26,
           lanesLabel: "2→5レーン",
-          howto: "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）"
+          howto: "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。短い長押しは八分が多めで、三拍子・三連符も増えます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）"
         }
       };
       /* ---------- HELL unlock (per song) ----------
@@ -7015,6 +7038,308 @@
         });
         return out;
       }
+      /* Short holds (短い長押し) + triple-feel phrases, woven
+         into NORMAL / HARD / HELL (EASY stays plain). A short
+         hold is a plain (non-trace) hold whose length is a note
+         value -- half / quarter / eighth -- drawn as a straight
+         mint bar: press the head, keep the finger down to the
+         end cap, lift near the cap or just keep holding through
+         it (see resolveHoldRelease). Most are conversions: an
+         existing single tap becomes the head, so the timing is
+         the song's own and the other finger keeps tapping the
+         ordinary notes / 連打 that fall inside the span. The
+         standing rules hold for every conversion, checked in
+         every lane stage (2-5), because a note's stage freezes
+         only when it spawns: no same-lane note inside the span
+         or hard on its tail, no simultaneous pair inside (that
+         would be three fingers), no slide inside except on
+         HELL (hold with one finger, flick with the other), no
+         burst inside on NORMAL, nothing crossing a trace tube,
+         the mash section or a cymbal. Where a half note finds
+         no convertible tap (alpha's dense HARD / HELL), one is
+         dropped into a wide gap as a lead-in instead.
+         Triple-feel phrases ride the same gaps: a 三拍子
+         phrase (three eighth-spaced notes, strong-weak-weak,
+         the strong one a short eighth hold, then a rest into
+         the accent) and a triplet (三連符, three taps inside
+         one beat as a lead-in). HARD gets one of each, HELL
+         two of each where the gaps allow. */
+      var SHORT_HOLD_VALUES = [
+        { name: "half", beats: 2, label: "二分" },
+        { name: "quarter", beats: 1, label: "四分" },
+        { name: "eighth", beats: 0.5, label: "八分" }
+      ];
+      function decorateChart(id, diff, chart, beatOverride) {
+        var song = SONGS[id];
+        var beat = beatOverride || 60 / song.bpm;
+        var tubes = chart.filter(function (n) {
+          return n.k === "hold" && n.trace;
+        });
+        function laneAt(n, stage) {
+          if (n.extraLanes) return n.extraLanes[stage - 2];
+          if (stage === 2) return n.l;
+          return Number(song["lanes" + stage][n.srcIdx]);
+        }
+        function sameLaneAnyStage(a, b) {
+          for (var stage = 2; stage <= 5; stage++) {
+            if (laneAt(a, stage) === laneAt(b, stage)) return true;
+          }
+          return false;
+        }
+        function spanBlocked(start, end) {
+          if (tubes.some(function (h) {
+            return end > h.t - 0.3 && start < h.traceEnd;
+          })) return true;
+          if (song.mash && end > song.mash.from - 0.3 &&
+              start < song.mash.to + 0.3) return true;
+          if (song.cymbals && song.cymbals.some(function (c) {
+            return c.t > start - 0.3 && c.t < end + 0.3;
+          })) return true;
+          return false;
+        }
+        var notes = chart.slice();
+        var phraseSpans = [];
+        /* ---- triple-feel phrases into the gaps ---- */
+        if (diff === "HARD" || diff === "HELL") {
+          var events = [];
+          notes.forEach(function (n) {
+            var last = events[events.length - 1];
+            if (last && Math.abs(last.t - n.t) < 0.001) last.items.push(n);
+            else events.push({ t: n.t, items: [n] });
+          });
+          var gapCands = [];
+          for (var gi = 0; gi + 1 < events.length; gi++) {
+            var aEv = events[gi], bEv = events[gi + 1];
+            if (aEv.t < 3.2 || bEv.t > 74.3) continue;
+            if (bEv.items.some(function (n) {
+              return n.k !== "tap" || n.burst;
+            })) continue;
+            if (aEv.items.some(function (n) { return n.burst; })) continue;
+            if (tubes.some(function (h) {
+              return bEv.t > h.t && aEv.t < h.traceEnd;
+            })) continue;
+            if (song.mash && bEv.t > song.mash.from - 0.3 &&
+                aEv.t < song.mash.to + 0.3) continue;
+            if (song.cymbals && song.cymbals.some(function (c) {
+              return Math.abs(c.t - aEv.t) < 1.2 ||
+                Math.abs(c.t - bEv.t) < 1.2;
+            })) continue;
+            gapCands.push({ a: aEv.t, b: bEv.t, gap: bEv.t - aEv.t });
+          }
+          gapCands.sort(function (x, y) {
+            return y.gap - x.gap || x.a - y.a;
+          });
+          var want = diff === "HELL"
+            ? ["waltz", "triplet", "waltz", "triplet"]
+            : ["waltz", "triplet"];
+          var flip = false;
+          want.forEach(function (kind) {
+            for (var ci = 0; ci < gapCands.length; ci++) {
+              var c = gapCands[ci];
+              var start = kind === "waltz"
+                ? c.b - 1.5 * beat : c.b - beat;
+              var room = kind === "waltz" ? 0.5 * beat : 0.45 * beat;
+              if (start - c.a < room) continue;
+              if (phraseSpans.some(function (p) {
+                return Math.abs(p.start - start) < 5;
+              })) continue;
+              var pos;
+              if (kind === "waltz") {
+                /* Strong-weak-weak: outer lane holds an eighth,
+                   the two weak taps land inner, then a rest
+                   into the accent at c.b. */
+                var strong = [], weak = [];
+                for (var stage = 2; stage <= 5; stage++) {
+                  var outer = flip ? stage - 1 : 0;
+                  strong.push(outer);
+                  weak.push(flip ? stage - 2 : 1);
+                }
+                notes.push({
+                  t: Math.round(start * 1000) / 1000, l: strong[0],
+                  k: "hold", d: beat / 2, role: "drum", s: 1,
+                  extraLanes: strong, srcIdx: -1,
+                  shortHold: true, noteValue: "eighth",
+                  tripleBeat: true
+                });
+                for (pos = 1; pos <= 2; pos++) {
+                  notes.push({
+                    t: Math.round((start + pos * beat / 2) * 1000) / 1000,
+                    l: weak[0], k: "tap", role: "drum", s: 1,
+                    extraLanes: weak.slice(), srcIdx: -1,
+                    tripleBeat: true
+                  });
+                }
+              } else {
+                for (pos = 0; pos < 3; pos++) {
+                  var lanes = hellCrossLanes(1, flip, pos);
+                  notes.push({
+                    t: Math.round((start + pos * beat / 3) * 1000) / 1000,
+                    l: lanes[0], k: "tap", role: "drum", s: 1,
+                    extraLanes: lanes, srcIdx: -1, triplet: true
+                  });
+                }
+              }
+              phraseSpans.push({ start: start, end: c.b });
+              flip = !flip;
+              break;
+            }
+          });
+          notes.sort(function (x, y) { return x.t - y.t; });
+        }
+        /* ---- short-hold conversions ---- */
+        var counts = {};
+        notes.forEach(function (n) {
+          var key = n.t.toFixed(3);
+          counts[key] = (counts[key] || 0) + 1;
+        });
+        var tailMargin = diff === "NORMAL" ? 0.3
+          : diff === "HARD" ? 0.22 : 0.18;
+        function candidateOk(n, value) {
+          var end = n.t + value.beats * beat;
+          if (end > 74.3 || spanBlocked(n.t, end)) return -1;
+          var during = 0;
+          for (var i = 0; i < notes.length; i++) {
+            var m = notes[i];
+            if (m === n) continue;
+            if (m.t > n.t + 0.001 && m.t < end - 0.001) {
+              during++;
+              if (m.k === "hold") return -1;
+              if (m.k === "slide" && diff !== "HELL") return -1;
+              if (m.burst && diff === "NORMAL") return -1;
+              if (counts[m.t.toFixed(3)] > 1) return -1;
+              if (sameLaneAnyStage(m, n)) return -1;
+            }
+            if (m.t >= end - 0.001 && m.t < end + tailMargin &&
+                sameLaneAnyStage(m, n)) return -1;
+            if (m.k !== "tap" && Math.abs(m.t - end) < 0.18) return -1;
+          }
+          return during;
+        }
+        var pattern = diff === "NORMAL"
+          ? ["half", "quarter", "half", "quarter"]
+          : diff === "HARD"
+            ? ["quarter", "eighth", "half", "quarter",
+               "eighth", "quarter", "half", "eighth"]
+            : ["eighth", "quarter", "eighth", "half",
+               "quarter", "eighth", "quarter", "eighth",
+               "half", "quarter", "eighth", "quarter"];
+        var fallbacks = {
+          half: ["half", "quarter", "eighth"],
+          quarter: ["quarter", "half", "eighth"],
+          eighth: ["eighth", "quarter", "half"]
+        };
+        var valueByName = {};
+        SHORT_HOLD_VALUES.forEach(function (v) {
+          valueByName[v.name] = v;
+        });
+        var picked = []; // {note, value, start, end}
+        var minSep = diff === "NORMAL" ? 6
+          : diff === "HARD" ? 3.2 : 2.6;
+        pattern.forEach(function (wantName, slot) {
+          var centre = (slot + 0.5) * 75 / pattern.length;
+          var best = null;
+          fallbacks[wantName].forEach(function (name, rank) {
+            if (best && rank > 0) return;
+            var value = valueByName[name];
+            notes.forEach(function (n) {
+              if (n.k !== "tap" || n.burst || n.tripleBeat ||
+                  n.triplet) return;
+              if (n.t < 4 || n.t > 72) return;
+              /* A half note may take one side of a simultaneous
+                 pair as its head (press both, keep one down);
+                 shorter values keep single heads. */
+              var headChord = counts[n.t.toFixed(3)] > 1;
+              if (headChord && (name !== "half" ||
+                  diff === "NORMAL")) return;
+              if (headChord && notes.some(function (m) {
+                return m !== n &&
+                  Math.abs(m.t - n.t) < 0.001 &&
+                  (m.k !== "tap" || sameLaneAnyStage(m, n));
+              })) return;
+              if (picked.some(function (p) {
+                return p.note === n ||
+                  Math.abs(p.start - n.t) < minSep;
+              })) return;
+              if (phraseSpans.some(function (p) {
+                return n.t > p.start - 1.2 && n.t < p.end + 1.2;
+              })) return;
+              var during = candidateOk(n, value);
+              if (during < 0) return;
+              /* Prefer a span the other finger works through,
+                 near this slot's centre of the song. */
+              var score = Math.abs(n.t - centre) -
+                Math.min(during, 3) * 2.2 + (headChord ? 3 : 0);
+              if (!best || score < best.score) {
+                best = { note: n, value: value, score: score,
+                         start: n.t, end: n.t + value.beats * beat };
+              }
+            });
+          });
+          if (best) picked.push(best);
+        });
+        /* A half note still missing (dense charts convert
+           none): drop one into the widest clean gap as a
+           lead-in, ending a beat before the next accent. */
+        if (diff !== "NORMAL" &&
+            !picked.some(function (p) {
+              return p.value.name === "half";
+            })) {
+          var ev2 = [];
+          notes.forEach(function (n) {
+            var last = ev2[ev2.length - 1];
+            if (last && Math.abs(last.t - n.t) < 0.001) last.items.push(n);
+            else ev2.push({ t: n.t, items: [n] });
+          });
+          var gaps = [];
+          for (var gj = 0; gj + 1 < ev2.length; gj++) {
+            var ga = ev2[gj], gb = ev2[gj + 1];
+            var start2 = gb.t - 3 * beat;
+            if (ga.t < 3.2 || gb.t > 74.3) continue;
+            if (start2 - ga.t < 0.75 * beat) continue;
+            if (gb.items.some(function (n) {
+              return n.k !== "tap";
+            })) continue;
+            if (ga.items.some(function (n) { return n.burst; })) continue;
+            if (spanBlocked(start2, start2 + 2 * beat)) continue;
+            if (picked.some(function (p) {
+              return Math.abs(p.start - start2) < minSep;
+            })) continue;
+            if (phraseSpans.some(function (p) {
+              return Math.abs(p.start - start2) < 5;
+            })) continue;
+            gaps.push({ start: start2, gap: gb.t - ga.t });
+          }
+          gaps.sort(function (x, y) {
+            return y.gap - x.gap || x.start - y.start;
+          });
+          if (gaps.length) {
+            var lanes2 = [];
+            for (var st2 = 2; st2 <= 5; st2++) {
+              lanes2.push(picked.length % 2 ? st2 - 1 : 0);
+            }
+            notes.push({
+              t: Math.round(gaps[0].start * 1000) / 1000,
+              l: lanes2[0], k: "hold", d: 2 * beat,
+              role: "drum", s: 1, extraLanes: lanes2, srcIdx: -1,
+              shortHold: true, noteValue: "half"
+            });
+          }
+        }
+        var converted = {};
+        picked.forEach(function (p) { converted[p.note.t.toFixed(3) + "|" + (p.note.srcIdx) + "|" + p.note.l] = p; });
+        var out = notes.map(function (n) {
+          var p = converted[n.t.toFixed(3) + "|" + n.srcIdx + "|" + n.l];
+          if (!p || p.note !== n) return n;
+          var clone = Object.assign({}, n);
+          clone.k = "hold";
+          clone.d = p.value.beats * beat;
+          clone.shortHold = true;
+          clone.noteValue = p.value.name;
+          return clone;
+        });
+        out.sort(function (x, y) { return x.t - y.t; });
+        return out;
+      }
       var denseChartCache = {};
       function denseChart(id, diff) {
         var key = id + ":" + diff;
@@ -7033,7 +7358,7 @@
             merged = merged.concat(cross, hellRainbowTaps(id, taken))
               .sort(function (a, b) { return a.t - b.t; });
           }
-          denseChartCache[key] = merged;
+          denseChartCache[key] = decorateChart(id, diff, merged);
         }
         return denseChartCache[key];
       }
@@ -7051,11 +7376,12 @@
       function normalChart(id) {
         if (!normalChartCache[id]) {
           var run = 0;
-          normalChartCache[id] = SONGS[id].chart.filter(function (n) {
-            if (!n.burst) { run = 0; return true; }
-            run += 1;
-            return run <= 4;
-          });
+          normalChartCache[id] = decorateChart(id, "NORMAL",
+            SONGS[id].chart.filter(function (n) {
+              if (!n.burst) { run = 0; return true; }
+              run += 1;
+              return run <= 4;
+            }));
         }
         return normalChartCache[id];
       }
@@ -7126,6 +7452,11 @@
           taken[n.t.toFixed(3)] = true;
           out.push(n);
         });
+        /* NORMAL at half tempo still gets its short holds,
+           sized to the half-tempo beat (0.75s); EASY none. */
+        if (diff === "NORMAL") {
+          out = decorateChart("himegoto", "NORMAL", out, 0.75);
+        }
         himegotoHalfCache[diff] = out.map(function (n) {
           if (n.k === "hold" && zigGuides[n.chainId]) {
             var clone = Object.assign({}, n);
@@ -8460,7 +8791,15 @@
         { id: "taibu", name: "退部届",
           hint: "どんまい十回。退部届は、まだ出さないで",
           cond: "どんまい（Dランク完走）を通算10回",
-          test: function (c) { return c.stats.totalDonmai >= 10; } }
+          test: function (c) { return c.stats.totalDonmai >= 10; } },
+        /* The resignation letter, carried through five clears
+           instead of handed in: never give up. */
+        { id: "never-give-up", name: "ネバーギブアップ",
+          hint: "退部届を握りしめて、五回クリア。まだ辞めない",
+          cond: "「退部届」を装備してクリア累計5回",
+          test: function (c) {
+            return (c.stats.taibuClears || 0) >= 5;
+          } }
       ];
       var CLUB_TITLE_IDS = ["nyubu", "kitai", "ace", "buin", "buchou"];
       var CLUB_TITLE_NAMES = ["入部届", "期待の新人", "エース",
@@ -8483,7 +8822,8 @@
             hellFcSongs: {}, hellClearedSongs: {},
             zetaBestCombo: 0, nightClears: 0, cymbalPerfects: 0,
             totalGreat: 0, totalPerfect: 0, totalDonmai: 0,
-            clubClears: 0, lastClearAt: 0, ghostClear: false,
+            clubClears: 0, taibuClears: 0, lastClearAt: 0,
+            ghostClear: false,
             charPlays: { killme: 0, guitar: 0, bass: 0 },
             vs: { plays: 0, wins: 0, losses: 0, draws: 0,
               winStreak: 0, bestWinStreak: 0,
@@ -8504,7 +8844,7 @@
               ["emptyTaps", "logoTaps", "bestMash", "bestCombo",
                "zetaBestCombo", "nightClears", "cymbalPerfects",
                "totalGreat", "totalPerfect", "totalDonmai",
-               "clubClears", "lastClearAt"]
+               "clubClears", "taibuClears", "lastClearAt"]
                 .forEach(function (k) {
                   if (typeof saved.stats[k] === "number") {
                     data.stats[k] = Math.floor(saved.stats[k]);
@@ -8560,6 +8900,7 @@
           var nightSeed = 0;
           var donmaiSeed = 0;
           var clubSeed = 0;
+          var taibuSeed = 0;
           var lastClearSeed = 0;
           Object.keys(scores).forEach(function (song) {
             var byDiff = scores[song] || {};
@@ -8600,6 +8941,7 @@
                   if (CLUB_TITLE_NAMES.indexOf(en.titleName) >= 0) {
                     clubSeed++;
                   }
+                  if (en.titleName === "退部届") taibuSeed++;
                   if (!isNaN(when.getTime())) {
                     lastClearSeed = Math.max(
                       lastClearSeed, when.getTime());
@@ -8614,6 +8956,8 @@
             data.stats.totalDonmai, donmaiSeed);
           data.stats.clubClears = Math.max(
             data.stats.clubClears, clubSeed);
+          data.stats.taibuClears = Math.max(
+            data.stats.taibuClears, taibuSeed);
           data.stats.lastClearAt = Math.max(
             data.stats.lastClearAt, lastClearSeed);
         } catch (e) {}
@@ -8819,6 +9163,7 @@
           if (CLUB_TITLE_IDS.indexOf(data.equipped) >= 0) {
             stats.clubClears++;
           }
+          if (data.equipped === "taibu") stats.taibuClears++;
           /* A month or more since the last clear, wearing any
              title: the ghost member drifts back in. The gap
              is read before this clear becomes the latest. */
@@ -10195,6 +10540,9 @@
          turns grey. */
       var RAINBOW_COLOR = { main: "#ff4fd8", light: "#ffffff", deep: "#7c3aed", glow: "rgba(255,79,216," };
       var CHAIN_GRAY = { main: "#6b5f68", light: "#a79aa2", deep: "#453c44", glow: "rgba(150,135,145," };
+      /* Short holds (二分/四分/八分) wear mint, a colour no lane,
+         slide or trace uses, so the straight bar reads at once. */
+      var SHORT_HOLD_COLOR = { main: "#2ee6a8", light: "#b8ffe4", deep: "#0da873", glow: "rgba(46,230,168," };
       /* Staged rainbow for the long trace tube: 12 prebuilt steps
          around the hue wheel (red -> orange -> yellow -> green ->
          cyan -> blue -> violet -> magenta -> back to red), so the
@@ -10233,6 +10581,7 @@
       /* The colour a note is drawn in: rainbow for trace members,
          else the slide / lane colour. */
       function noteColor(n) {
+        if (n.shortHold) return SHORT_HOLD_COLOR;
         if (n.trace) return RAINBOW_COLOR;
         if (n.kind === "slide") return n.dir === "up" ? UP_COLOR : SLIDE_COLOR;
         return LANE_COLORS[n.lane];
@@ -13476,6 +13825,10 @@
                columns of 2, or a 3連打 into a 2連 plus a stray. */
             burst: !!n.burst,
             hellCross: !!n.hellCross,
+            shortHold: !!n.shortHold,
+            noteValue: n.noteValue || null,
+            tripleBeat: !!n.tripleBeat,
+            triplet: !!n.triplet,
             fastRun: -1,
             rainbow: !!n.rainbow,
             zigzag: !!n.zigzag,
@@ -18025,7 +18378,14 @@
           completeHold(note, t);
           return;
         }
-        if (t >= note.end - TRACE_WIN || atEnd) {
+        /* A short hold's release window scales with its length:
+           an eighth note held for a tap's instant and let go is
+           a miss, so the lift only counts in the last stretch
+           of the bar (keeping the finger down through the end
+           cap completes it in update() either way). */
+        var releaseWin = note.shortHold
+          ? Math.min(TRACE_WIN, note.duration * 0.4) : TRACE_WIN;
+        if (t >= note.end - releaseWin || atEnd) {
           completeHold(note, t);
           return;
         }
@@ -20006,6 +20366,116 @@
             ctx.arc(sess.x, Math.min(sess.y, judgeY + 46), 4, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
+          }
+        }
+
+        /* Short holds: a straight mint bar in one lane from the
+           head capsule to the end cap, length = note value
+           (二分/四分/八分, labelled on the head). While held,
+           the part already played lights up white-hot and the
+           cap pulses as it arrives; a missed one greys out.
+           Drawn over the trace tubes, under slides and taps, so
+           the other finger's notes stay readable on top. */
+        for (var shi = 0; shi < (waitingForGo ? 0 : holdNotes.length); shi++) {
+          var sh = holdNotes[shi];
+          if (!sh.shortHold) continue;
+          if (sh.end - t < -0.45 || sh.time - t > APPROACH + 0.3) continue;
+          if (sh.state === "done" && sh.holdSuccess) continue;
+          var shMiss = sh.state === "done";
+          var shAlpha = sh.state === "holding" ? 1
+            : shMiss ? Math.max(0, 0.72 - (t - sh.time) * 0.25)
+            : spawnAlpha(sh.time - t);
+          if (shAlpha <= 0.02) continue;
+          drawnNoteCount++;
+          var shStage = sh.stage || 2;
+          var shFrac = laneFrac(sh.lane, shStage);
+          var shFrom = Math.max(sh.time, t - 0.34);
+          var shTo = Math.min(sh.end, t + APPROACH + 0.28);
+          if (shTo < shFrom) continue;
+          var shSteps = Math.max(2, Math.ceil((shTo - shFrom) / 0.08));
+          var shPts = [];
+          for (var ssi = 0; ssi <= shSteps; ssi++) {
+            shPts.push(tracePointAt(
+              shFrom + (shTo - shFrom) * ssi / shSteps,
+              shFrac, shStage));
+          }
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          function shStroke(mul, style, alpha) {
+            ctx.globalAlpha = shAlpha * alpha;
+            ctx.strokeStyle = style;
+            for (var spi2 = 0; spi2 < shPts.length - 1; spi2++) {
+              var pa2 = shPts[spi2], pb2 = shPts[spi2 + 1];
+              ctx.lineWidth = Math.max(2,
+                (pa2.width + pb2.width) / 2 * 0.52 * mul);
+              ctx.beginPath();
+              ctx.moveTo(pa2.x, pa2.y);
+              ctx.lineTo(pb2.x, pb2.y);
+              ctx.stroke();
+            }
+          }
+          shStroke(1.14, "rgba(6,24,18,0.9)", 0.55);
+          if (!lightestQuality()) {
+            shStroke(1.45, shMiss ? CHAIN_GRAY.glow + "0.8)"
+              : SHORT_HOLD_COLOR.glow + "0.8)", 0.3);
+          }
+          shStroke(1, shMiss ? CHAIN_GRAY.main : SHORT_HOLD_COLOR.main, 0.96);
+          shStroke(0.3, shMiss ? "rgba(225,218,222,0.9)" : "#ffffff", 0.94);
+          ctx.restore();
+          /* End cap: a mint ring the finger holds to. */
+          var shEndDt = sh.end - t;
+          if (shEndDt <= APPROACH + 0.28 && shEndDt >= -0.4) {
+            var ep2 = tracePointAt(sh.end, shFrac, shStage);
+            var erx2 = Math.max(15 * vsFxNoteMul, ep2.width * 0.38);
+            var ery2 = Math.max(11 * vsFxNoteMul,
+              (noteH + 4) * (0.5 + 0.5 * ep2.scale) * vsFxNoteMul);
+            ctx.save();
+            ctx.globalAlpha = shAlpha * spawnAlpha(shEndDt);
+            ctx.strokeStyle = shMiss ? CHAIN_GRAY.glow + "0.4)"
+              : SHORT_HOLD_COLOR.glow + "0.5)";
+            ctx.lineWidth = Math.max(7, 12 * ep2.scale);
+            ctx.beginPath();
+            ctx.ellipse(ep2.x, ep2.y, erx2, ery2, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = shMiss ? CHAIN_GRAY.light : "#ffffff";
+            ctx.lineWidth = Math.max(2.4, 4.2 * ep2.scale);
+            ctx.beginPath();
+            ctx.ellipse(ep2.x, ep2.y, erx2, ery2, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = shMiss ? CHAIN_GRAY.main
+              : SHORT_HOLD_COLOR.main;
+            ctx.lineWidth = Math.max(1.6, 2.6 * ep2.scale);
+            ctx.beginPath();
+            ctx.ellipse(ep2.x, ep2.y, erx2 * 0.76, ery2 * 0.72,
+              0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          /* Head capsule with its note-value label. */
+          if (sh.state === "pending" || t - sh.time < 0.34) {
+            var hp2 = tracePointAt(sh.time, shFrac, shStage);
+            var hw = hp2.width * 1.02;
+            var hh = (noteH + 8) * (0.5 + 0.5 * hp2.scale) * vsFxNoteMul;
+            drawCapsule(hp2.x, hp2.y, hw, hh,
+              SHORT_HOLD_COLOR, shAlpha, shMiss);
+            if (hp2.scale > 0.42) {
+              ctx.save();
+              ctx.globalAlpha = shAlpha;
+              ctx.fillStyle = shMiss ? "rgba(255,255,255,0.6)" : "#04382a";
+              ctx.font = "900 " + Math.max(9, Math.round(13 * hp2.scale)) +
+                "px 'Zen Kaku Gothic New', sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(
+                window.__otogegeLang === "en"
+                  ? (sh.noteValue === "half" ? "1/2"
+                    : sh.noteValue === "quarter" ? "1/4" : "1/8")
+                  : (sh.noteValue === "half" ? "二分"
+                    : sh.noteValue === "quarter" ? "四分" : "八分"),
+                hp2.x, hp2.y + 0.5);
+              ctx.restore();
+            }
           }
         }
 
@@ -24946,6 +25416,10 @@
           "長押しスライド（虹色・マゼンタの帯）": "Trace holds (rainbow / magenta ribbons)",
           "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。動かさず真っ直ぐ押しっぱなしのままだと、矢印のところでミスになります。途中で指を離してもミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます":
             "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Holding straight without moving misses at the arrow, and lifting your finger midway is a miss too. Always finish by lifting your finger at the ring at the end — keeping it held down past the end is a miss too. There are no heads in the middle and no taps during a ribbon (except in HELL, where rainbow ribbons add taps on another lane — hit them with your free finger). Lift at the end and it bursts with a pop.",
+          "四分": "1/4",
+          "短い長押し（ミントの真っ直ぐな帯）": "Short holds (straight mint bars)",
+          "NORMAL以上で登場。二分・四分・八分音符の長さの帯で、頭を押したら終端のリングまで押しっぱなし。途中で離すとミス、終端の手前で離しても、押しっぱなしで過ぎてもOKです。帯の間も別のレーンに普通のノーツや連打が出るので、空いている指で叩いてください。HARD以上では三拍子フレーズ（強・弱・弱の3つ＋休符）と三連符（1拍に3つ）も混ざります":
+            "From NORMAL up. Bars a half, quarter or eighth note long: press the head and keep holding to the ring at the end. Lifting midway is a miss; lifting just before the ring, or holding straight through it, is fine. Ordinary notes and rapid taps keep coming on other lanes during the bar — hit them with your free finger. From HARD up, triple-time phrases (strong-weak-weak, then a rest) and triplets (three in one beat) join in too.",
           "連打（ZETAのオイ区間）": "Mash (ZETA's shout section)",
           "「連打！」が出たら画面の左半分・右半分を交互に叩きまくれ。交互の分だけカウントされ、20・40・60回でボーナス。PCはF/J（D/Kも可）":
             "When MASH! appears, hammer the left and right halves of the screen alternately. Only alternating hits count, with bonuses at 20 / 40 / 60. On PC: F/J (D/K also work).",
@@ -24957,12 +25431,12 @@
             "Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes.",
           "2レーン固定でノーツも少なめ。判定は広め、流れる速さもゆっくりです。左キック／右スネア":
             "Fixed at 2 lanes with fewer notes, wide judgment windows and a gentle speed. Kick on the left, snare on the right.",
-          "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります":
-            "Starts with kick on the left and snare on the right. Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes.",
-          "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります":
-            "Starts at 2 lanes: 3 lanes at 25 combo, 4 at 75. More notes than NORMAL (offbeats and simultaneous notes), faster, and stricter judgments. A miss folds you back to 2 lanes.",
-          "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）":
-            "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, taps on another lane during rainbow ribbons, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
+          "左キック／右スネアから開始。コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります。ミントの短い長押し（二分・四分）も入ります":
+            "Starts with kick on the left and snare on the right. Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes. Mint short holds (half and quarter notes) join in.",
+          "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります。短い長押し（二分・四分・八分）と三拍子・三連符も混ざります":
+            "Starts at 2 lanes: 3 lanes at 25 combo, 4 at 75. More notes than NORMAL (offbeats and simultaneous notes), faster, and stricter judgments. A miss folds you back to 2 lanes. Short holds (half, quarter and eighth notes), triple-time phrases and triplets join in.",
+          "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。短い長押しは八分が多めで、三拍子・三連符も増えます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）":
+            "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, taps on another lane during rainbow ribbons, eighth-note short holds and more triple-time phrases and triplets, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
           "節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります":
             "The dancers on stage multiply at every milestone, too. A miss sends everyone but one home.",
           "3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます":
@@ -25235,6 +25709,8 @@
           "Sランク累計50回": "Rank S 50 times in total",
           "どんまい（Dランク完走）を通算10回":
             "10 so-close finishes (rank D) in total",
+          "「退部届」を装備してクリア累計5回":
+            "Clear 5 songs in total wearing 退部届 (the resignation letter)",
           /* Title hints */
           "装備してクリアすると、部活が始まる": "Equip it and clear songs, and club life begins",
           "当たらないタップにも、愛がある": "Even taps that hit nothing carry love",
@@ -25341,7 +25817,9 @@
           "Sランク五十回。先輩の伝説は、まだ続く":
             "Rank S fifty times. The senior's legend goes on",
           "どんまい十回。退部届は、まだ出さないで":
-            "Ten so-close finishes. Please do not hand in that resignation yet"
+            "Ten so-close finishes. Please do not hand in that resignation yet",
+          "退部届を握りしめて、五回クリア。まだ辞めない":
+            "Clutch that resignation letter and clear five songs. Not quitting yet"
         };
         function T(s) {
           return Object.prototype.hasOwnProperty.call(EXACT, s) ? EXACT[s] : s;

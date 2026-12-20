@@ -5304,7 +5304,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-hold"><div class="bar"></div><div class="bend"></div><div class="head"></div></div></div>
-                <div>長押しスライド（虹色・マゼンタの帯）<small>始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。途中で指を離すとミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます</small></div>
+                <div>長押しスライド（虹色・マゼンタの帯）<small>始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。動かさず真っ直ぐ押しっぱなしのままだと、矢印のところでミスになります。途中で指を離してもミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-mash"><div class="demo-pad kick">左</div><div class="demo-pad snare">右</div></div></div>
@@ -14623,8 +14623,8 @@
           if (n.state === "holding") resolveHoldRelease(n, t, true);
           else if (n.state === "pending") {
             var root = n.trace ? traceRootOf(n) : null;
-            if (root && root.state === "holding" && !root.traceBroken)
-              completeCheckpoint(n, t, n.time + WIN.GOOD);
+            if (root && root.state === "holding")
+              settleTraceCheckpoint(n, t);
             else applyJudgment(n, "MISS", false);
           }
         });
@@ -16919,11 +16919,15 @@
          into the target lane, up by travelling upward. The window
          is wide (TRACE_WIN) and an entry a little before it still
          counts if the finger stays there, so tracing the bend a
-         touch early or late is fine. A checkpoint nobody traces
-         still clears automatically (GOOD, with its sound and
-         effects) when its beat arrives, as long as the tube is
-         still being held -- it misses when the head was never
-         pressed or the finger lifted and broke the tube. */
+         touch early or late is fine. Holding the head straight
+         without following the bend is not tracing, though: if
+         the owning finger / key has not reached the band's side
+         (or travelled up) by TRACE_LATE after the beat, that
+         checkpoint misses -- the tube itself stays held, so the
+         next fold can still be traced. Only a parked session
+         (browser cancel / pause, not the player's lift) or a
+         head grabbed with no owning input clears automatically
+         (GOOD) on its beat. */
       function nextCheckpoint(root) {
         var cps = traceCheckpoints(root);
         for (var i = 0; i < cps.length; i++) {
@@ -17083,6 +17087,40 @@
           Math.min(cp.time + TRACE_WIN, movedAt));
         return completeCheckpoint(cp, t, movedAt);
       }
+      /* A checkpoint the finger never followed to misses on its
+         own: combo cuts and the tube greys (chainBroken), but
+         the session lives on from where the finger actually is,
+         so tracing the next fold still counts. */
+      function missCheckpoint(cp) {
+        if (cp.state !== "pending" || cp.finalized) return false;
+        var root = traceRootOf(cp);
+        var sess = root ? sessionForRoot(root) : null;
+        if (sess) {
+          sess.keyLane = laneForFrac(sess.frac, cp.stage || 2);
+          sess.upAnchorY = sess.y;
+          sess.anchorFrac = sess.frac;
+          delete sess.enteredAt[cp.idx];
+          delete sess.upAt[cp.idx];
+          delete sess.arrowIntent[cp.idx];
+        }
+        return applyJudgment(cp, "MISS");
+      }
+      /* Settle a checkpoint whose moment has run out -- the late
+         deadline passed, the finger lifted at the end ring, or
+         the song finished -- instead of letting it linger or
+         auto-clear: a finger that did follow the band (a frame
+         hitch may have jumped the whole window) still clears
+         GOOD, a parked / ownerless tube keeps its cancel grace,
+         and a straight hold that never slid misses. */
+      function settleTraceCheckpoint(cp, t) {
+        if (cp.state !== "pending" || cp.finalized) return false;
+        var root = traceRootOf(cp);
+        var sess = root ? sessionForRoot(root) : null;
+        if (!sess || sess.orphaned || checkpointSatisfied(cp, sess, t)) {
+          return completeCheckpoint(cp, t, cp.time + WIN.GOOD);
+        }
+        return missCheckpoint(cp);
+      }
       /* Arrow key / debug slide while a trace is held: switch the
          destination without letting go of the lane key. Inside the
          window it clears at once; a little early it is remembered
@@ -17195,18 +17233,21 @@
 
       /* The finger lifted at the end ring: the riser arrives, a
          crash and sparkle land on it, and the tube bursts open
-         in rainbow. Any checkpoint still pending clears first
-         (GOOD), so no arrow may miss after -- or because of --
-         the completion, even if a frame hitch jumped past its
-         deadline. The root is judged by its head press; how far
-         the lift landed from the ring only sizes the burst. */
+         in rainbow. Any checkpoint still pending settles first
+         by where the finger actually is (settleTraceCheckpoint),
+         so no arrow is left pending after the completion, even
+         if a frame hitch jumped past its deadline -- and a bend
+         the finger never followed still misses instead of
+         clearing GOOD under a straight hold. The root is judged
+         by its head press; how far the lift landed from the
+         ring only sizes the burst. */
       function completeHold(note, t) {
         if (note.state !== "holding" || note.finalized) return;
         if (note.trace && !note.completing) {
           note.completing = true;
           traceCheckpoints(note).forEach(function (cp) {
             if (cp.state === "pending" && !cp.finalized) {
-              completeCheckpoint(cp, t, cp.time + WIN.GOOD);
+              settleTraceCheckpoint(cp, t);
             }
           });
           note.completing = false;
@@ -17284,9 +17325,9 @@
             return;
           }
           /* A checkpoint still pending at the lift gets its chance
-             from the finger's position first, then completes with
-             the tube (GOOD) inside completeHold rather than
-             missing after the burst. */
+             from the finger's position first, then settles inside
+             completeHold by that same position rather than being
+             left pending after the burst. */
           var cps = traceCheckpoints(note);
           var finalCp = cps.length ? cps[cps.length - 1] : null;
           if (finalCp && finalCp.state === "pending") {
@@ -17543,20 +17584,24 @@
           if (n.state === "pending" && !n.finalized) {
             if (n.trace && n.kind === "slide") {
               /* Checkpoint: tracing it clears it at that moment,
-                 graded by the move. If nobody traced it -- stopped
-                 short, simply not sliding, or parked by a browser
-                 cancel -- it clears automatically (GOOD, sound and
-                 effects included) when its beat arrives, as long
-                 as the tube is still held. A tube whose head was
-                 never pressed, or that broke on a midway lift,
-                 misses its remaining checkpoints instead. */
+                 graded by the move. The late deadline is generous
+                 (TRACE_LATE past the beat, on top of the rough
+                 target-side test), but it is a deadline: a finger
+                 that held straight through the bend without
+                 sliding -- or never travelled up -- misses that
+                 checkpoint there, while the tube stays held for
+                 the next fold. Parked by a browser cancel, the
+                 checkpoint still clears GOOD on its beat inside
+                 checkTraceCheckpoint. A tube whose head was never
+                 pressed, or that broke on a midway lift, misses
+                 its remaining checkpoints instead. */
               var root = traceRootOf(n);
               if (root && root.state === "holding") checkTraceCheckpoint(root, t);
-              if (n.state === "pending" && !n.finalized) {
-                if (root && root.state === "holding" && t >= n.time) {
-                  completeCheckpoint(n, t, n.time + WIN.GOOD);
-                } else if (t > n.time + TRACE_LATE &&
-                    !(root && root.state === "holding")) {
+              if (n.state === "pending" && !n.finalized &&
+                  t > n.time + TRACE_LATE) {
+                if (root && root.state === "holding") {
+                  settleTraceCheckpoint(n, t);
+                } else {
                   if (root) root.traceBroken = true;
                   applyJudgment(n, "MISS");
                 }
@@ -23247,8 +23292,8 @@
           "ピンクの左右矢印ノーツは内側へ、金色の上矢印は上へフリック。画面のどこからでもOKです（PCは ← → ↑）":
             "Flick pink left/right arrow notes inward, and gold up arrows up. Anywhere on the screen works (on PC: ← → ↑).",
           "長押しスライド（虹色・マゼンタの帯）": "Trace holds (rainbow / magenta ribbons)",
-          "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。途中で指を離すとミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます":
-            "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Lifting your finger midway is a miss. Always finish by lifting your finger at the ring at the end — keeping it held down past the end is a miss too. There are no heads in the middle and no taps during a ribbon (except in HELL, where rainbow ribbons add taps on another lane — hit them with your free finger). Lift at the end and it bursts with a pop.",
+          "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。動かさず真っ直ぐ押しっぱなしのままだと、矢印のところでミスになります。途中で指を離してもミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます":
+            "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Holding straight without moving misses at the arrow, and lifting your finger midway is a miss too. Always finish by lifting your finger at the ring at the end — keeping it held down past the end is a miss too. There are no heads in the middle and no taps during a ribbon (except in HELL, where rainbow ribbons add taps on another lane — hit them with your free finger). Lift at the end and it bursts with a pop.",
           "連打（ZETAのオイ区間）": "Mash (ZETA's shout section)",
           "「連打！」が出たら画面の左半分・右半分を交互に叩きまくれ。交互の分だけカウントされ、20・40・60回でボーナス。PCはF/J（D/Kも可）":
             "When MASH! appears, hammer the left and right halves of the screen alternately. Only alternating hits count, with bonuses at 20 / 40 / 60. On PC: F/J (D/K also work).",

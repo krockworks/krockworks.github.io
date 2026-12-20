@@ -4160,7 +4160,8 @@
       }
       /* The dressing room (楽屋): each character in their own
          relaxed pose, seated on the rug where the illustration
-         puts them, above the furniture and under the side table. */
+         puts them, above the furniture (side table included,
+         so no tabletop crosses their face). */
       .room-char-btn.gk-killme {
         left: 35%; top: 63%; width: 37%;
         aspect-ratio: 472 / 636; z-index: 7;
@@ -7568,12 +7569,17 @@
             pos: [81.5,39.5,18.5,33.96] },
           boy: { src: window.__A["a8c3c8bcbb"],
             pos: [81.5,39.5,18.5,36.11] } },
+        /* The side table sits behind the seated character
+           (z 6, under their z 7) and a touch left of the
+           illustration spot, so its top and the cup on it
+           clear every character's face instead of crossing
+           it, whichever side is mixed in. */
         { id: "gk-sidetable", name: "サイドテーブル", need: 18,
-          z: 8, gk: true, shadow: true,
+          z: 6, gk: true, shadow: true,
           girl: { src: window.__A["2ecdd5e8b5"],
-            pos: [29.5,64.5,19,13.59] },
+            pos: [27,64.5,19,13.59] },
           boy: { src: window.__A["cc5ff6fd7a"],
-            pos: [29.5,64.5,19,13.54] } }
+            pos: [27,64.5,19,13.54] } }
       ];
       function gakuyaMode() {
         return typeof collectionTab !== "undefined" &&

@@ -7106,35 +7106,84 @@
          checkpoints (clear of every checkpoint moment), every
          other segment on the fast zigzags and every segment on
          the slow tubes -- a modest density. The lane for each
-         stage is the one farthest from where the tube sits at
-         that moment, so it never overlaps the tracing finger's
-         lane; simultaneous presses stay at two (held tube + this
-         tap). Normal/magenta traces and every other difficulty
-         keep the old rule: no taps inside a tube. The trace rule
-         is untouched -- hold to the end ring and release there,
-         lifting midway misses -- and these taps judge as
-         ordinary taps. Multitouch already
+         stage is picked from where the tube actually is at that
+         moment (the centre line interpolated between its bend
+         nodes, exactly as traceNodes draws it), farthest from
+         the tracing finger and never on the side the finger is
+         heading into: a tap on the destination side lands under
+         the arriving finger and reads as overlapping the tube,
+         so on a zigzag the tap goes on the side the finger just
+         left, and on the straight run into the end ring it goes
+         opposite the ring's lane. Simultaneous presses stay at
+         two (held tube + this tap). Normal/magenta traces and
+         every other difficulty keep the old rule: no taps inside
+         a tube. The trace rule is untouched -- hold to the end
+         ring and release there, lifting midway misses -- and
+         these taps judge as ordinary taps. Multitouch already
          tracks each finger separately (see surfaceDown), so the
          holding finger and the tapping finger coexist. */
       function hellRainbowTaps(id, takenTimes) {
         var song = SONGS[id], out = [], prevSide = 1;
-        function pointLane(pt, stage) {
-          if (stage === 2) return pt.lane2;
-          return Number(song["lanes" + stage + (pt.useTo ? "To" : "")][pt.srcIdx]);
+        function laneFracOf(n, stage, useTo) {
+          var lane;
+          if (stage === 2) {
+            lane = useTo && n.to !== undefined ? n.to : n.l;
+          } else {
+            var c = song["lanes" + stage + (useTo ? "To" : "")][n.srcIdx];
+            lane = c === "-" || c === undefined
+              ? (useTo && n.to !== undefined ? n.to : n.l) : Number(c);
+          }
+          return (lane + 0.5) / stage;
+        }
+        /* The tube's centre line as (time, screen fraction)
+           nodes per stage, mirroring traceNodes: a zigzag fold
+           is one peak in the arrival lane, a plain checkpoint
+           bends at its moment from its lane to its target. */
+        function tubeNodes(head, cps, stage) {
+          var nodes = [{ t: head.t, frac: laneFracOf(head, stage, false) }];
+          cps.forEach(function (cp) {
+            if (cp === head) return;
+            if (cp.zigzag) {
+              nodes.push({ t: cp.t, frac: laneFracOf(cp, stage, true) });
+            } else {
+              nodes.push({ t: cp.t, frac: laneFracOf(cp, stage, false) });
+              if (cp.dir !== "up") {
+                nodes.push({ t: cp.t, frac: laneFracOf(cp, stage, true) });
+              }
+            }
+          });
+          var lastNode = nodes[nodes.length - 1];
+          if (head.traceEnd > lastNode.t + 0.001) {
+            var lastCp = cps[cps.length - 1];
+            nodes.push({ t: head.traceEnd,
+                         frac: laneFracOf(lastCp, stage, true) });
+          }
+          return nodes;
+        }
+        function tubeFracAt(nodes, t) {
+          if (t <= nodes[0].t) return nodes[0].frac;
+          for (var i = 0; i + 1 < nodes.length; i++) {
+            var a = nodes[i], b = nodes[i + 1];
+            if (t >= a.t && t <= b.t) {
+              if (b.t - a.t < 0.000001) return b.frac;
+              return a.frac + (b.frac - a.frac) * (t - a.t) / (b.t - a.t);
+            }
+          }
+          return nodes[nodes.length - 1].frac;
         }
         song.chart.forEach(function (head) {
           if (head.k !== "hold" || !head.rainbow || !head.chainId) return;
           var cps = song.chart.filter(function (n) {
             return n.chainId === head.chainId;
           });
-          var pts = cps.map(function (n) {
-            return { t: n.t, srcIdx: n.srcIdx, lane2: n.l, useTo: false };
-          });
+          var pts = cps.map(function (n) { return { t: n.t }; });
           var last = cps[cps.length - 1];
           if (head.traceEnd > last.t + 0.01) {
-            pts.push({ t: head.traceEnd, srcIdx: last.srcIdx,
-                       lane2: last.to !== undefined ? last.to : last.l,
-                       useTo: true });
+            pts.push({ t: head.traceEnd });
+          }
+          var nodesByStage = {};
+          for (var st = 2; st <= 5; st++) {
+            nodesByStage[st] = tubeNodes(head, cps, st);
           }
           for (var i = 0; i + 1 < pts.length; i++) {
             var a = pts[i], b = pts[i + 1], gap = b.t - a.t;
@@ -7147,14 +7196,28 @@
             if (clash) continue;
             var lanes = [];
             for (var stage = 2; stage <= 5; stage++) {
-              var la = pointLane(a, stage), lb = pointLane(b, stage);
-              var pos = (la + lb) / 2, best = 0, bestScore = -1;
+              var nodes = nodesByStage[stage];
+              var tubeFrac = tubeFracAt(nodes, t);
+              var destFrac = tubeFracAt(nodes, b.t);
+              var originFrac = tubeFracAt(nodes, a.t);
+              var heading = destFrac - originFrac;
+              var best = 0, bestScore = -Infinity;
               for (var lane = 0; lane < stage; lane++) {
-                var score = Math.abs(lane - pos);
-                /* Ties go to the side the tube is heading away
-                   from the free finger's last tap, alternating. */
-                if (lb !== la && Math.sign(lane - pos) === Math.sign(lb - la)) score += 0.01;
-                if (Math.sign(lane - pos) === -prevSide) score += 0.005;
+                var laneFrac = (lane + 0.5) / stage;
+                var score = Math.abs(laneFrac - tubeFrac);
+                /* Never where the tracing finger is arriving:
+                   that side is the tube's next position, so a
+                   tap there overlaps the finger's path even
+                   when it is far from the tube right now. */
+                if (Math.abs(heading) > 0.01 &&
+                    Math.abs(destFrac - 0.5) > 0.01 &&
+                    Math.sign(laneFrac - 0.5) ===
+                      Math.sign(destFrac - 0.5)) {
+                  score -= 0.08;
+                }
+                if (Math.sign(laneFrac - 0.5) === -prevSide) {
+                  score += 0.005;
+                }
                 if (score > bestScore) { bestScore = score; best = lane; }
               }
               lanes.push(best);
@@ -7357,10 +7420,16 @@
          ordinary notes / 連打 that fall inside the span. The
          standing rules hold for every conversion, checked in
          every lane stage (2-5), because a note's stage freezes
-         only when it spawns: no same-lane note inside the span
-         or hard on its tail, no simultaneous pair inside (that
-         would be three fingers), no slide inside except on
-         HELL (hold with one finger, flick with the other), no
+         only when it spawns: no note inside the span on the
+         holding thumb's side of the screen (same lane, or an
+         adjacent lane in the same half at 4/5 lanes -- the free
+         thumb would have to cross over the holding one, and the
+         tap reads as overlapping the bar), nothing hard against
+         the head or the end cap inside the span, no same-lane
+         note hard on its tail, no simultaneous pair inside
+         (that would be three fingers), no slide inside except
+         on HELL (hold with one finger, flick with the other,
+         and only from the free side), no
          burst inside on NORMAL, nothing crossing a trace tube,
          the mash section or a cymbal. Where a half note finds
          no convertible tap (alpha's dense HARD / HELL), one is
@@ -7390,6 +7459,32 @@
         function sameLaneAnyStage(a, b) {
           for (var stage = 2; stage <= 5; stage++) {
             if (laneAt(a, stage) === laneAt(b, stage)) return true;
+          }
+          return false;
+        }
+        function toLaneAt(n, stage) {
+          if (n.extraLanes) return n.extraLanes[stage - 2];
+          if (stage === 2) return n.to !== undefined ? n.to : n.l;
+          var c = song["lanes" + stage + "To"][n.srcIdx];
+          return c === "-" || c === undefined
+            ? (n.to !== undefined ? n.to : n.l) : Number(c);
+        }
+        /* Same half of the screen in any stage: the centre lane
+           of a 3/5-lane stage is neutral (either thumb reaches
+           it), so only a genuinely shared side counts. A slide
+           occupies both its lane and its target lane. */
+        function sameSideAnyStage(a, b) {
+          for (var stage = 2; stage <= 5; stage++) {
+            var bFrac = (laneAt(b, stage) + 0.5) / stage;
+            if (Math.abs(bFrac - 0.5) < 0.01) continue;
+            var aFracs = [(laneAt(a, stage) + 0.5) / stage];
+            if (a.k === "slide") {
+              aFracs.push((toLaneAt(a, stage) + 0.5) / stage);
+            }
+            for (var i = 0; i < aFracs.length; i++) {
+              if (Math.abs(aFracs[i] - 0.5) >= 0.01 &&
+                  (aFracs[i] < 0.5) === (bFrac < 0.5)) return true;
+            }
           }
           return false;
         }
@@ -7525,7 +7620,13 @@
               if (m.k === "slide" && diff !== "HELL") return -1;
               if (m.burst && diff === "NORMAL") return -1;
               if (counts[m.t.toFixed(3)] > 1) return -1;
-              if (sameLaneAnyStage(m, n)) return -1;
+              if (sameLaneAnyStage(m, n) ||
+                  sameSideAnyStage(m, n)) return -1;
+              /* A note hard against the head or the end cap is
+                 not honestly tappable while holding, whichever
+                 side it sits on: its press and the head press /
+                 end lift land in the same instant. */
+              if (m.t - n.t < 0.06 || end - m.t < 0.06) return -1;
             }
             if (m.t >= end - 0.001 && m.t < end + tailMargin &&
                 sameLaneAnyStage(m, n)) return -1;
@@ -7572,7 +7673,8 @@
               if (headChord && notes.some(function (m) {
                 return m !== n &&
                   Math.abs(m.t - n.t) < 0.001 &&
-                  (m.k !== "tap" || sameLaneAnyStage(m, n));
+                  (m.k !== "tap" || sameLaneAnyStage(m, n) ||
+                   sameSideAnyStage(m, n));
               })) return;
               if (picked.some(function (p) {
                 return p.note === n ||
@@ -10672,8 +10774,10 @@
            costs combo + score, let it pass and nothing happens.
            Times keep clear of same-side real notes (a press
            that judges a real note never triggers a skull --
-           pressLane checks the chart first), and stay out of
-           the mash section. */
+           pressLane checks the chart first), stay out of hold
+           spans (a skull capsule overlapping a tube / bar the
+           finger is already holding reads as part of it), and
+           stay out of the mash section. */
         var count = 4 + tier + (late ? 1 : 0);
         var t0 = songTime();
         var placed = [];
@@ -10690,6 +10794,9 @@
             var clash = false;
             for (var j = 0; j < notes.length; j++) {
               if (notes[j].time - cand > 0.16) break;
+              if (notes[j].kind === "hold" &&
+                  notes[j].time - 0.1 < cand &&
+                  cand < notes[j].end + 0.1) { clash = true; break; }
               if (Math.abs(notes[j].time - cand) >= 0.16) continue;
               var nStage = notes[j].stage || 2;
               var nFrac = (notes[j].lane + 0.5) / nStage;
@@ -19022,18 +19129,41 @@
         heldInputs.set(parkId, interp || interpForFrac(sess.frac));
         return true;
       }
-      /* A press that hit no note takes an orphaned tube over,
-         wherever it lands: no tap ever falls inside a tube, so an
-         empty press while one is parked is the player re-grabbing
-         it, not a stray tap stealing it. From there that finger
-         traces and releases it as the owner. A press that judged
-         a note never steals the tube. */
+      /* A press that hit no note takes an orphaned tube over --
+         but only a press that reads as re-grabbing it. Taps do
+         fall inside a rainbow tube on HELL, and the second
+         finger landing for one can be what cancelled the holder
+         in the first place: that tap finger pressing a touch
+         early (no note judged yet) must not steal the tube, or
+         its position would judge the checkpoints and its lift
+         would park the tube again mid-bend. So a press on the
+         far side from where the tube sits, or one aimed at a
+         tap / slide note due within a beat on its side, leaves
+         the tube parked (checkpoints auto-clear, a later press
+         on the tube's side re-grabs). A press that judged a
+         note never steals the tube either (inputDown). */
       function adoptOrphanedTrace(inputId, interp, frac, py) {
         var adopted = false;
+        var pressFrac = frac !== undefined ? frac
+          : (interp[laneStage] + 0.5) / laneStage;
+        var pressSide = pressFrac < 0.5 ? -1 : 1;
+        var t = songTime();
+        var aimedAtNote = notes.some(function (n) {
+          if (n.state !== "pending" || n.finalized || n.trace) return false;
+          if (n.kind !== "tap" && n.kind !== "slide") return false;
+          if (Math.abs(n.time - t) >= 0.4) return false;
+          var nFrac = (n.lane + 0.5) / (n.stage || 2);
+          return Math.abs(nFrac - 0.5) < 0.01 ||
+            (nFrac < 0.5 ? -1 : 1) === pressSide;
+        });
+        if (aimedAtNote) return false;
         traceSessions.forEach(function (sess, id) {
           if (adopted || !sess.orphaned) return;
           var root = notes[sess.rootIdx];
           if (!root || root.state !== "holding") return;
+          if (Math.abs(pressFrac - sess.frac) > 0.3 &&
+              Math.abs(sess.frac - 0.5) >= 0.01 &&
+              (sess.frac < 0.5 ? -1 : 1) !== pressSide) return;
           traceSessions.delete(id);
           heldInputs.delete(id);
           sess.inputId = inputId;
@@ -19054,7 +19184,6 @@
           startHoldRiser(root, songTime());
           adopted = true;
         });
-        return adopted;
         return adopted;
       }
       /* Any physical finger / key currently down (parked
@@ -19159,7 +19288,11 @@
          holding the lane down in advance cannot clear it.
          A press on a simultaneous tap in another lane never
          grabs: it does not match the head's lane and is not the
-         slide's landing finger. */
+         slide's landing finger. Neither does a finger that
+         already judged a tap with this press -- a tap landing
+         just before the head in the head's lane is that tap's
+         finger, and handing it the tube would break the tube
+         when the tap finger lifts. */
       function tryGrabHold(root, t) {
         if (root.state !== "pending" || root.finalized || !root.trace) return false;
         if (t < root.time || t > root.time + TRACE_LATE) return false;
@@ -19170,6 +19303,7 @@
           if (!info) return;
           var landing = slideLanding && slideLanding.inputId === id &&
             t <= slideLanding.until;
+          if (!landing && info.judged) return;
           if (!landing && info.downT < root.time - WIN.GOOD) return;
           var laneMatch = interp[root.stage || 2] === root.lane ||
             laneForFrac(info.frac, root.stage || 2) === root.lane;
@@ -19368,6 +19502,10 @@
         blinkLane(interp[laneStage], laneStage, 1, "press");
         laneTouchSound(interp[laneStage]);
         var hit = pressLane(interp, id, frac, py);
+        if (hit) {
+          var hitInfo = inputInfo.get(id);
+          if (hitInfo) hitInfo.judged = true;
+        }
         /* An empty press re-grabs a parked tube (browser cancel
            or pause); a press that judged a note is that note's
            finger and leaves any held tube to its owner. */

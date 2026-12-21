@@ -2203,6 +2203,23 @@
         border: 1px solid rgba(167, 120, 255, 0.5); color: var(--muted); }
       .vs-badge.ready { color: #0a1f14; background: #37e08b; border-color: #37e08b;
         box-shadow: 0 0 14px rgba(55, 224, 139, 0.7); }
+      /* Host-only: remove a not-ready player from the lobby row. */
+      .vs-kick-btn { flex: none; appearance: none; cursor: pointer;
+        min-height: 34px; padding: 4px 12px; border-radius: 999px;
+        border: 1px solid rgba(255, 92, 120, 0.75);
+        background: rgba(124, 29, 63, 0.55); color: #ffd3de;
+        font-family: inherit; font-size: 12px; font-weight: 900;
+        letter-spacing: 0.1em; -webkit-tap-highlight-color: transparent; }
+      .vs-kick-btn:active { background: rgba(255, 47, 78, 0.5); color: #fff; }
+      .vs-players.many .vs-kick-btn { min-height: 28px; padding: 2px 7px;
+        font-size: 10.5px; }
+      /* Host-only force start with the ready players only, shown
+         while someone present is still not ready. */
+      #vsForceStartBtn { border-color: rgba(255, 201, 61, 0.75);
+        color: #ffe9a8; background: rgba(74, 52, 8, 0.55); }
+      #vsForceStartBtn:active { background: rgba(255, 170, 40, 0.35); }
+      #vsForceStartBtn:disabled { opacity: 0.55; cursor: default; }
+      #vsForceStartBtn[hidden] { display: none; }
       .pick-row.vs-diffs { grid-template-columns: 1fr 1fr 1fr; }
       #versusScreen .pick-btn:disabled { opacity: 0.55; cursor: default; }
       #vsStatus { text-align: center; margin: 0; min-height: 1.5em;
@@ -5483,6 +5500,7 @@
               </div>
               <p class="vs-note" id="vsPickNote">曲と難易度を選んでね</p>
               <button id="vsReadyBtn" class="start-btn" type="button">準備OK！</button>
+              <button id="vsForceStartBtn" class="ghost-btn" type="button" hidden>準備OKの人だけで強制スタート</button>
               <button id="vsLeaveBtn" class="ghost-btn" type="button">部屋を出る</button>
             </div>
             <p id="vsStatus" role="status" aria-live="polite"></p>
@@ -23786,7 +23804,16 @@
          their row instead of squeezing a grid.
          Leaving from the lobby or the result panel asks
          first (本当に部屋を出ますか？), so a stray tap never
-         drops the room.
+         drops the room. So one stalled not-ready player cannot
+         hold the room hostage, the host can remove a not-ready
+         player from their lobby row (外す), or force-start with
+         the ready players only: both just clear the not-ready
+         slots (the force start stamps the usual countdown in
+         the same patch), so the remaining room is all-ready by
+         the normal rule, older clients included, and no new
+         fields or Firestore rule change are needed. A removed
+         player's client notices its slot is no longer theirs
+         and leaves with ホストに部屋から外されました.
 
          Item battle (host toggle in the lobby, default OFF):
          tapping a treasure-chest note fires a hindrance item
@@ -23853,12 +23880,14 @@
       ["versusHud", "vsHudRows", "vsHudNote", "vsEntry", "vsLobby",
        "vsName", "vsCodeInput", "vsCreateBtn", "vsJoinBtn", "vsCodeBig",
        "vsCodeMode", "vsMatchMode", "vsMatchBtn", "vsCodeLabel",
-       "vsPlayers", "vsPickNote", "vsReadyBtn", "vsLeaveBtn", "vsStatus",
+       "vsPlayers", "vsPickNote", "vsReadyBtn", "vsForceStartBtn",
+       "vsLeaveBtn", "vsStatus",
        "vsBackBtn", "vsResultPanel", "vsVerdict", "vsResultRows",
        "vsResultNote", "vsRematchBtn", "vsExitBtn", "vsSongRow",
        "vsSongStrip", "vsSongPrevBtn", "vsSongNextBtn", "vsSongDots",
        "vsCharStrip", "vsCharPrevBtn", "vsCharNextBtn", "vsCharDots",
-       "vsCharRow", "vsCharNote", "vsLeaveConfirm", "vsLeaveSub",
+       "vsCharRow", "vsCharNote", "vsLeaveConfirm", "vsLeaveTitle",
+       "vsLeaveSub",
        "vsLeaveBackdrop", "vsLeaveCancelBtn",
        "vsLeaveYesBtn", "vsItemBanner", "vsItemNote"].forEach(function (id) {
         vsEl[id] = document.getElementById(id);
@@ -24494,7 +24523,14 @@
             ? "相手を待っています。コードを伝えてね"
             : "ホストの再戦待ち…";
         }
-        return "現在" + n + "人（最大" + VS.capacity + "人）。全員そろったら「準備OK！」で開始（2人からOK）";
+        var base = "現在" + n + "人（最大" + VS.capacity +
+          "人）。全員そろったら「準備OK！」で開始（2人からOK）";
+        var waiting = vsPresent(VS.room).some(function (p) {
+          return !VS.room[p + "Ready"];
+        });
+        return vsIsHost() && waiting
+          ? base + "。準備中の人は「外す」か、準備OKの人だけで強制スタートもできるよ"
+          : base;
       }
       function vsRenderLobby() {
         if (!VS) return;
@@ -24502,7 +24538,9 @@
         var sig = VS_PREFIXES.slice(0, VS.capacity).map(function (p) {
           return [r[p + "Id"], r[p + "Name"], r[p + "Char"],
             r[p + "Ready"] ? 1 : 0].join(":");
-        }).join("|") + "#" + VS.role + "#" + VS.capacity;
+        }).join("|") + "#" + VS.role + "#" + VS.capacity + "#" +
+          (vsIsHost() && r.phase === "lobby" &&
+            VS.phase === "lobby" ? "kick" : "");
         if (sig !== VS.lobbySig) {
           VS.lobbySig = sig;
           vsEl.vsPlayers.innerHTML = "";
@@ -24541,6 +24579,22 @@
             row.appendChild(face);
             row.appendChild(name);
             row.appendChild(badge);
+            if (present && vsIsHost() && p !== "host" &&
+                !r[p + "Ready"] && r.phase === "lobby" &&
+                VS.phase === "lobby") {
+              var kick = document.createElement("button");
+              kick.type = "button";
+              kick.className = "vs-kick-btn";
+              kick.textContent = "外す";
+              kick.setAttribute("aria-label",
+                (r[p + "Name"] || VS_ROLE_LABELS[p]) +
+                "を部屋から外す");
+              kick.addEventListener("click", function () {
+                playSelectClick("vs-kick");
+                vsAskKick(p);
+              });
+              row.appendChild(kick);
+            }
             vsEl.vsPlayers.appendChild(row);
           });
         }
@@ -24597,6 +24651,29 @@
           ? "準備OKを取り消す" : "準備OK！";
         vsEl.vsReadyBtn.disabled =
           r.phase !== "lobby" || VS.phase !== "lobby";
+        /* Force start appears for the host while someone present
+           is still not ready; it needs the host ready plus at
+           least one more ready player, so the battle that starts
+           is the ready players only, never a solo run. */
+        var presentNow = vsPresent(r);
+        var readyN = presentNow.filter(function (p) {
+          return !!r[p + "Ready"];
+        }).length;
+        var showForce = vsIsHost() && VS.phase === "lobby" &&
+          r.phase === "lobby" && presentNow.length >= 2 &&
+          readyN < presentNow.length;
+        vsEl.vsForceStartBtn.hidden = !showForce;
+        if (showForce) {
+          vsEl.vsForceStartBtn.disabled = !!VS.forceStarting ||
+            !r.hostReady || readyN < 2;
+          vsEl.vsForceStartBtn.textContent = VS.forceStarting
+            ? "強制スタート中…"
+            : !r.hostReady
+            ? "強制スタート（まず自分が準備OKしてね）"
+            : readyN < 2
+            ? "強制スタート（準備OKがあと1人必要）"
+            : "準備OKの" + readyN + "人だけで強制スタート";
+        }
       }
       /* My character, picked in the lobby: the same saved play
          character as song select (selectCharacter), written to
@@ -24692,24 +24769,64 @@
          退出 still lands on the title and 部屋を出る on the
          versus entry. Internal leaves (poll loop, host closed)
          never come through here. */
-      var vsLeavePending = null; // null | { toTitle: bool }
+      /* One confirmation card for leaving, removing a not-ready
+         player and force-starting: every one of them drops
+         someone from the room, so none of them is one stray tap. */
+      var vsConfirmPending = null;
+      // null | { kind: "leave", toTitle } |
+      //        { kind: "kick", prefix, idBase, name } |
+      //        { kind: "force" }
       function vsLeaveConfirmOpen() {
-        return !!vsLeavePending;
+        return !!vsConfirmPending;
       }
-      function vsAskLeave(toTitleAfter) {
-        if (!VS) { vsLeaveRoom(toTitleAfter); return; }
-        vsLeavePending = { toTitle: !!toTitleAfter };
-        vsEl.vsLeaveSub.textContent = VS.matching && vsIsHost() &&
-            vsPresent(VS.room).length < 2
-          ? "マッチングをやめて、待機部屋を閉じます。"
-          : vsIsHost()
-          ? "ホストが退出すると部屋が閉じて、全員退出になります。"
-          : "対戦相手との部屋から退出します。";
+      function vsOpenConfirm(title, sub, yesText) {
+        vsEl.vsLeaveTitle.textContent = title;
+        vsEl.vsLeaveSub.textContent = sub;
+        vsEl.vsLeaveYesBtn.textContent = yesText;
         vsEl.vsLeaveConfirm.classList.add("open");
         vsEl.vsLeaveCancelBtn.focus();
       }
+      function vsAskLeave(toTitleAfter) {
+        if (!VS) { vsLeaveRoom(toTitleAfter); return; }
+        vsConfirmPending = { kind: "leave",
+          toTitle: !!toTitleAfter };
+        vsOpenConfirm("本当に部屋を出ますか？",
+          VS.matching && vsIsHost() &&
+              vsPresent(VS.room).length < 2
+            ? "マッチングをやめて、待機部屋を閉じます。"
+            : vsIsHost()
+            ? "ホストが退出すると部屋が閉じて、全員退出になります。"
+            : "対戦相手との部屋から退出します。",
+          "部屋を出る");
+      }
+      function vsAskKick(prefix) {
+        if (!VS || !vsIsHost() || VS.phase !== "lobby" ||
+            VS.room.phase !== "lobby" || prefix === "host" ||
+            !VS.room[prefix + "Id"] || VS.room[prefix + "Ready"]) {
+          return;
+        }
+        var name = VS.room[prefix + "Name"] ||
+          VS_ROLE_LABELS[prefix];
+        vsConfirmPending = { kind: "kick", prefix: prefix,
+          idBase: vsIdBase(VS.room[prefix + "Id"]), name: name };
+        vsOpenConfirm(name + "さんを外しますか？",
+          "準備中のプレイヤーを部屋から外します。" +
+            "外された人は退出になります。" +
+            "残り全員が準備OKなら、そのまま開始します。",
+          "外す");
+      }
+      function vsAskForceStart() {
+        if (!vsCanForceStart()) return;
+        var readyN = vsReadyPresent(VS.room).length;
+        var waitingN = vsNotReadyPresent(VS.room).length;
+        vsConfirmPending = { kind: "force" };
+        vsOpenConfirm("強制スタートしますか？",
+          "準備中の" + waitingN + "人を外して、準備OKの" +
+            readyN + "人で開始します。",
+          "強制スタート");
+      }
       function closeVsLeaveConfirm() {
-        vsLeavePending = null;
+        vsConfirmPending = null;
         vsEl.vsLeaveConfirm.classList.remove("open");
       }
       /* Keep the local selection (and its audio load) matched to
@@ -25270,6 +25387,138 @@
         vsRenderLobby();
         vsPatch(fields).catch(function () {});
       }
+      function vsReadyPresent(room) {
+        return vsPresent(room).filter(function (p) {
+          return !!room[p + "Ready"];
+        });
+      }
+      function vsNotReadyPresent(room) {
+        return vsPresent(room).filter(function (p) {
+          return !room[p + "Ready"];
+        });
+      }
+      /* Force start is the ready players only: the host ready,
+         at least two ready in all, and somebody not ready to
+         leave behind (otherwise the normal all-ready start
+         fires on its own). */
+      function vsCanForceStart() {
+        return !!VS && vsIsHost() && VS.phase === "lobby" &&
+          VS.room.phase === "lobby" && !!VS.room.hostReady &&
+          vsReadyPresent(VS.room).length >= 2 &&
+          vsNotReadyPresent(VS.room).length >= 1;
+      }
+      /* Empty one slot completely, so the player is simply not
+         present any more: standings, all-ready and join-slot
+         searches all read presence off the Id field. */
+      function vsClearSlotFields(fields, prefix) {
+        fields[prefix + "Id"] = "";
+        fields[prefix + "Name"] = "";
+        fields[prefix + "Char"] = "killme";
+        fields[prefix + "Ready"] = false;
+        fields[prefix + "Score"] = 0;
+        fields[prefix + "Combo"] = 0;
+        fields[prefix + "MaxCombo"] = 0;
+        fields[prefix + "Done"] = false;
+        fields[prefix + "Seen"] = 0;
+        fields[prefix + "Rank"] = "";
+        fields[prefix + "BestRank"] = "";
+      }
+      /* Host removes one not-ready player. The slot's id is
+         re-checked at confirm time, so a player who readied up
+         (or left and was replaced) while the card was open is
+         never removed. If everyone left is ready, the next poll
+         stamps the normal all-ready start. */
+      function vsKickPlayer(pending) {
+        if (!VS || !vsIsHost() || VS.phase !== "lobby" ||
+            VS.room.phase !== "lobby" || !pending) return;
+        var p = pending.prefix;
+        if (!VS.room[p + "Id"] ||
+            vsIdBase(VS.room[p + "Id"]) !== pending.idBase) {
+          vsStatus("その人はもう退出しています", true);
+          return;
+        }
+        if (VS.room[p + "Ready"]) {
+          vsStatus("準備OKになったので外しませんでした", true);
+          return;
+        }
+        var fields = { hostSeen: Date.now() };
+        vsClearSlotFields(fields, p);
+        var prev = {};
+        Object.keys(fields).forEach(function (k) {
+          prev[k] = VS.room[k];
+        });
+        var session = VS;
+        Object.assign(VS.room, fields);
+        vsRenderLobby();
+        vsStatus(pending.name + "さんを外しました");
+        var fail = function () {
+          if (VS !== session) return;
+          Object.assign(VS.room, prev);
+          vsRenderLobby();
+          vsStatus("外せませんでした。通信を確認してね", true);
+        };
+        vsPatch(fields).then(function (res) {
+          if (!res || !res.ok) fail();
+        }).catch(fail);
+      }
+      /* Host force-starts with the ready players only: the
+         not-ready slots are cleared and the shared countdown
+         stamped in one patch, so every remaining client (older
+         ones included) sees an all-ready room counting down.
+         The host's own start waits for the patch to land, so a
+         refused write never starts a battle nobody else joined. */
+      function vsForceStart() {
+        if (!vsCanForceStart() || VS.forceStarting) return;
+        vsSyncSelection();
+        vsUnlockAudio();
+        var session = VS;
+        var fields = {
+          phase: "countdown",
+          startAt: Date.now() + 7000,
+          hostSeen: Date.now()
+        };
+        VS_PREFIXES.forEach(function (p) {
+          fields[p + "Score"] = 0;
+          fields[p + "Combo"] = 0;
+          fields[p + "MaxCombo"] = 0;
+          fields[p + "Done"] = false;
+          fields[p + "Rank"] = "";
+        });
+        vsNotReadyPresent(VS.room).forEach(function (p) {
+          vsClearSlotFields(fields, p);
+        });
+        var prev = {};
+        Object.keys(fields).forEach(function (k) {
+          prev[k] = VS.room[k];
+        });
+        VS.forceStarting = true;
+        /* The poll's all-ready stamp must not race this one. */
+        VS.startSentRound = VS.room.round;
+        Object.assign(VS.room, fields);
+        vsRenderLobby();
+        vsStatus("準備OKの人だけで開始します…");
+        var fail = function () {
+          if (VS !== session) return;
+          session.forceStarting = false;
+          if (VS.phase === "lobby") {
+            VS.startSentRound = 0;
+            Object.assign(VS.room, prev);
+            vsRenderLobby();
+            vsStatus("強制スタートできませんでした。" +
+              "通信を確認してね", true);
+          }
+        };
+        vsPatch(fields).then(function (res) {
+          if (VS !== session) return;
+          if (!res || !res.ok) { fail(); return; }
+          session.forceStarting = false;
+          /* A poll may have re-read the pre-patch lobby over the
+             local copy meanwhile; the countdown is on the server
+             now, so put it back before scheduling. */
+          Object.assign(VS.room, fields);
+          vsScheduleStart();
+        }).catch(fail);
+      }
       function vsHostPick(song, diff) {
         if (!VS || !vsIsHost() || VS.phase !== "lobby") return;
         if (isSecretSong(song) && !toryanseUnlocked()) return;
@@ -25822,6 +26071,15 @@
           }
           return;
         }
+        /* The host removed me (my slot was cleared, or somebody
+           else took it): leave instead of haunting the lobby as
+           a not-present ghost who can never start. */
+        if (!vsIsHost() &&
+            (VS.phase === "lobby" || VS.phase === "starting") &&
+            vsIdBase(r[VS.role + "Id"]) !== VS.myIdBase) {
+          vsEndSession("ホストに部屋から外されました", true);
+          return;
+        }
         if (VS.phase === "lobby" || VS.phase === "starting") {
           vsRenderLobby();
           vsSyncSelection();
@@ -26079,6 +26337,10 @@
         if (e.key === "Enter") vsJoinFromInput();
       });
       vsEl.vsReadyBtn.addEventListener("click", vsToggleReady);
+      vsEl.vsForceStartBtn.addEventListener("click", function () {
+        playSelectClick("vs-force-start");
+        vsAskForceStart();
+      });
       vsEl.vsLeaveBtn.addEventListener("click", function () {
         playSelectClick("vs-leave");
         vsAskLeave(false);
@@ -26091,11 +26353,13 @@
         closeVsLeaveConfirm();
       });
       vsEl.vsLeaveYesBtn.addEventListener("click", function () {
-        if (!vsLeavePending) return;
-        var toTitleAfter = vsLeavePending.toTitle;
+        if (!vsConfirmPending) return;
+        var pending = vsConfirmPending;
         closeVsLeaveConfirm();
         playSelectClick("vs-leave-yes");
-        vsLeaveRoom(toTitleAfter);
+        if (pending.kind === "kick") vsKickPlayer(pending);
+        else if (pending.kind === "force") vsForceStart();
+        else vsLeaveRoom(pending.toTitle);
       });
       vsEl.vsBackBtn.addEventListener("click", function () {
         showScreen("title");
@@ -26129,6 +26393,7 @@
               itemsOn: vsItemsOn(VS.room),
               itemsOnRound: VS.itemsOnRound,
               matching: !!VS.matching,
+              forceStarting: !!VS.forceStarting,
               itemSeq: VS.itemSeq, itemSent: VS.itemSent,
               fxType: vsFx.type, fxMirror: vsFxMirror,
               fxHalfSide: vsFxHalfSide, fxHalf: vsFxHalf,
@@ -26155,6 +26420,17 @@
             vsJoinFromInput();
           },
           ready: vsToggleReady,
+          askKick: vsAskKick,
+          kick: function (prefix) {
+            if (!VS) return;
+            vsKickPlayer({ prefix: prefix,
+              idBase: vsIdBase(VS.room[prefix + "Id"]),
+              name: VS.room[prefix + "Name"] ||
+                VS_ROLE_LABELS[prefix] });
+          },
+          askForceStart: vsAskForceStart,
+          forceStart: vsForceStart,
+          canForceStart: vsCanForceStart,
           matchStart: vsMatchStart,
           matchCodes: VS_MATCH_CODES.slice(),
           prefixes: VS_PREFIXES.slice(),
@@ -26352,6 +26628,27 @@
           "対戦相手との部屋から退出します。":
             "You will leave the room with your rivals.",
           "部屋を出る確認を閉じる": "Close the leave-room confirmation",
+          "外す": "REMOVE",
+          "強制スタート": "FORCE START",
+          "強制スタートしますか？": "Force start?",
+          "準備中のプレイヤーを部屋から外します。外された人は退出になります。残り全員が準備OKなら、そのまま開始します。":
+            "Remove this not-ready player from the room. They will be sent out. If everyone left is ready, the battle starts right away.",
+          "ホストに部屋から外されました":
+            "The host removed you from the room",
+          "その人はもう退出しています": "That player already left",
+          "準備OKになったので外しませんでした":
+            "They are ready now, so they were not removed",
+          "外せませんでした。通信を確認してね":
+            "Could not remove them — check your connection",
+          "強制スタートできませんでした。通信を確認してね":
+            "Force start failed — check your connection",
+          "準備OKの人だけで開始します…":
+            "Starting with the ready players only…",
+          "強制スタート中…": "FORCE STARTING…",
+          "強制スタート（まず自分が準備OKしてね）":
+            "FORCE START (press READY! first)",
+          "強制スタート（準備OKがあと1人必要）":
+            "FORCE START (need 1 more READY)",
           "対戦で使うキャラクター": "Character for versus",
           "◀ 横スクロール ▶": "◀ Scroll sideways ▶",
           "対戦の曲（横スクロールで選曲）":
@@ -27057,6 +27354,31 @@
             function (m, n, max) {
               return n + " / " + max + " in the room. When " +
                 "everyone's here, press READY! to start (2+ players)";
+            }],
+          [/^現在(\d+)人（最大(\d+)人）。全員そろったら「準備OK！」で開始（2人からOK）。準備中の人は「外す」か、準備OKの人だけで強制スタートもできるよ$/,
+            function (m, n, max) {
+              return n + " / " + max + " in the room. Everyone " +
+                "press READY! to start (2+ players). As host you " +
+                "can also remove not-ready players, or force-start " +
+                "with the ready players only";
+            }],
+          [/^準備OKの(\d+)人だけで強制スタート$/,
+            function (m, n) {
+              return "FORCE START WITH " + n + " READY";
+            }],
+          [/^準備中の(\d+)人を外して、準備OKの(\d+)人で開始します。$/,
+            function (m, waiting, ready) {
+              return "Remove the " + waiting +
+                " not-ready player(s) and start with the " +
+                ready + " ready player(s).";
+            }],
+          [/^(.+)さんを外しますか？$/,
+            function (m, name) { return "Remove " + name + "?"; }],
+          [/^(.+)さんを外しました$/,
+            function (m, name) { return "Removed " + name; }],
+          [/^(.+)を部屋から外す$/,
+            function (m, name) {
+              return "Remove " + name + " from the room";
             }],
           [/^(\d+)人中(\d+)位（相手が切断しました）$/,
             function (m, n, place) {

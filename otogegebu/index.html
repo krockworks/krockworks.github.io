@@ -2074,7 +2074,7 @@
 
       /* ---------- Overlays ---------- */
 
-      /* ---------- versus: up to 4 players ---------- */
+      /* ---------- versus: up to 8 players ---------- */
       #versusHud[hidden], #vsEntry[hidden], #vsLobby[hidden],
       #vsResultPanel[hidden], #vsBackBtn[hidden] { display: none !important; }
       #versusHud {
@@ -2267,6 +2267,26 @@
       .vs-result-face { width: 26px; height: 26px; }
       .vs-hud-row { grid-template-columns: 36px 22px 1fr auto auto; }
       .vs-result-row { grid-template-columns: 40px 26px 1fr auto auto; }
+      /* 5-8 players: the lobby list goes two-up and the HUD /
+         result rows compact, so eight standings still fit a
+         phone without covering the lanes. */
+      .vs-players.many { display: grid;
+        grid-template-columns: 1fr 1fr; gap: 6px; }
+      .vs-players.many .vs-player { padding: 7px 9px; gap: 6px;
+        font-size: 13px; min-width: 0; }
+      .vs-players.many .vs-player-face { width: 28px; height: 28px; }
+      .vs-players.many .vs-badge { padding: 2px 6px; font-size: 10px; }
+      #versusHud.many { width: min(302px, 96vw); font-size: 11.5px;
+        padding: 5px 8px; }
+      #versusHud.many .vs-hud-row { padding: 1px 5px; gap: 5px;
+        grid-template-columns: 30px 17px 1fr auto auto; }
+      #versusHud.many .vs-hud-face { width: 17px; height: 17px; }
+      #versusHud.many .vs-hud-rank { font-size: 10.5px; }
+      #versusHud.many .vs-hud-combo { min-width: 34px; font-size: 10px; }
+      #vsResultPanel.many .vs-result-row { padding: 3px 6px;
+        font-size: 13px; gap: 6px;
+        grid-template-columns: 36px 22px 1fr auto auto; }
+      #vsResultPanel.many .vs-result-face { width: 22px; height: 22px; }
       /* Versus song / character pickers: sideways strips, not
          grids, so the roster can keep growing -- a new song or
          character just extends its row and the next card peeks
@@ -5279,7 +5299,7 @@
           </div>
           <nav class="title-menu" aria-label="メインメニュー">
             <button id="menuStartBtn" class="menu-btn primary" type="button"><span class="menu-main">GAME START</span><span class="menu-sub">楽曲選択へ</span></button>
-            <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対戦</span><span class="menu-sub">オンライン最大4人対戦</span></button>
+            <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対戦</span><span class="menu-sub">オンライン最大8人対戦</span></button>
             <button id="menuCollectionBtn" class="menu-btn" type="button"><span class="menu-main">コレクション</span><span class="menu-sub" id="menuCollectionSub">COLLECTION ROOM</span></button>
             <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター</span><span class="menu-sub" id="menuCharacterSub">CHARACTER ・ キルミー</span></button>
             <button id="menuScoresBtn" class="menu-btn" type="button"><span class="menu-main">ハイスコア</span><span class="menu-sub">ONLINE TOP 10</span></button>
@@ -5374,15 +5394,15 @@
         </div>
       </section>
 
-      <!-- Versus (up to 4P): room code over Firestore -->
+      <!-- Versus (up to 8P): room code over Firestore -->
       <section id="versusScreen" class="overlay">
         <div class="sheet">
           <div class="screen-head">
-            <p class="kicker">VERSUS · MAX 4P</p>
+            <p class="kicker">VERSUS · MAX 8P</p>
             <h2 class="screen-title">対戦</h2>
           </div>
           <div class="title-body">
-            <p class="vs-note">離れた相手と同時にスタートして、スコアで対戦！<br />「コードで対戦」か「オンライン対戦（マッチング）」を選んでね。最大4人まで！</p>
+            <p class="vs-note">離れた相手と同時にスタートして、スコアで対戦！<br />「コードで対戦」か「オンライン対戦（マッチング）」を選んでね。最大8人まで！</p>
             <div id="vsEntry">
               <div class="picker">
                 <span class="vs-field-label">名前</span>
@@ -5444,7 +5464,7 @@
                   <button class="pick-btn selected" type="button" data-vs-items="0" aria-pressed="true"><span class="pick-name">OFF</span></button>
                   <button class="pick-btn" type="button" data-vs-items="1" aria-pressed="false"><span class="pick-name">ON</span></button>
                 </div>
-                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
+                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→ランダムな相手1人を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
               </div>
               <div class="picker">
                 <div class="picker-label-row">
@@ -8994,7 +9014,7 @@
           hint: "ベースの隣に百回立てば、照れもほどける",
           cond: "ベースを100回使用",
           test: function (c) { return c.stats.charPlays.bass >= 100; } },
-        /* The versus line: online battles, up to four players,
+        /* The versus line: online battles, up to eight players,
            counted in stats.vs when a verdict lands (never for a
            dev-assisted run). A win is a sole first place; a
            shared first is a draw. 格上 is read off each player's
@@ -10368,7 +10388,7 @@
       var vsDokaHideTimer = 0, vsDokaKeepUi = false;
       var vsSkulls = []; // {time, frac, done} fake notes to dodge
       /* Treasure-chest notes on my own screen (item battle):
-         tap one to gain an item and fire it at every rival.
+         tap one to gain an item and fire it at one random rival.
          Kept apart from vsFxClear -- receiving a hindrance
          must not take my chest away. */
       var vsChests = []; // {time, frac, done, doneAt}
@@ -23723,12 +23743,24 @@
         devResetProgress: devResetProgress
       };
 
-      /* ---------- versus: up to 4 players ----------
-         Two to four players, one Firestore room document
-         (rooms/{6-digit code}) over the same REST path as the
-         online ranking. The room carries four flat slots --
-         host, guest, guest2, guest3 -- so a 2-player room is
-         just the first two slots filled. The host picks
+      /* ---------- versus: up to 8 players ----------
+         Two to eight players over the same Firestore REST path
+         as the online ranking. The rules only allow four flat
+         slots per room document (host, guest, guest2, guest3),
+         so players 5-8 live in a companion document
+         (rooms/{derived code}, see vsCompCode) whose four
+         slots are their logical guest4-guest7 slots: every
+         document individually satisfies the current rules, so
+         8 players need no rule change. Clients merge the two
+         documents into one logical room (vsMergeRoom) and
+         vsPatch splits logical fields back to their document;
+         the host mirrors song/diff/phase/startAt to the
+         companion. The companion's round field is a marker
+         (8000 + the room code's last three digits) so it is
+         never joined directly and never mistaken for a
+         stranger's room on the derived code; if that code is
+         squatted by a live room the battle simply caps at 4.
+         A 2-player room is just the first two slots filled. The host picks
          song/difficulty; once everyone present is ready (and
          at least two are in) the host stamps a shared startAt
          a few seconds ahead and each client begins its own
@@ -23757,14 +23789,19 @@
          drops the room.
 
          Item battle (host toggle in the lobby, default OFF):
-         combo milestones auto-fire a hindrance item at every
-         rival -- note speed up, screen shake, ring shrink, lane
+         tapping a treasure-chest note fires a hindrance item
+         at one random rival (never everyone at once) -- note
+         speed up, screen shake, ring shrink, lane
          darkening, mirrored notes, skull notes -- scaled by how
          far behind the attacker is, and again in the last 30
          seconds, so a losing player fires sooner and stronger.
          No new room fields: the setting and each player's latest
          attack ride in the tail of their existing *Id string
-         (base + "~i1" + optional "a<seq><type><tier><late>"),
+         (base + "~i1" + optional "a<seq><type><tier><late>"
+         + optional "t<target slot index>"), and only the
+         targeted rival's client applies the attack (an older
+         client's untargeted attack still lands on everyone,
+         as it did before targeting existed),
          which the current Firestore rules already accept, legacy
          2-player rooms included. An id without the tail is an
          older client / items OFF.
@@ -23776,9 +23813,41 @@
          (VS.legacy) so the old rules accept them. */
       var VS_SONGS = ["alpha", "killme", "zeta", "toryanse", "himegoto", "gozu"];
       var VS_DIFFS = ["EASY", "NORMAL", "HARD"];
-      var VS_PREFIXES = ["host", "guest", "guest2", "guest3"];
+      var VS_PREFIXES = ["host", "guest", "guest2", "guest3",
+        "guest4", "guest5", "guest6", "guest7"];
       var VS_ROLE_LABELS = { host: "ホスト", guest: "2P",
-        guest2: "3P", guest3: "4P" };
+        guest2: "3P", guest3: "4P", guest4: "5P", guest5: "6P",
+        guest6: "7P", guest7: "8P" };
+      var VS_SLOT_SUFFIXES = ["Id", "Name", "Char", "Ready",
+        "Score", "Combo", "MaxCombo", "Done", "Seen", "Rank",
+        "BestRank"];
+      /* Logical slot -> physical slot prefix: players 5-8 are
+         the companion document's host/guest/guest2/guest3. */
+      var VS_PHYS = { host: "host", guest: "guest",
+        guest2: "guest2", guest3: "guest3", guest4: "host",
+        guest5: "guest", guest6: "guest2", guest7: "guest3" };
+      function vsIsCompPrefix(p) {
+        return VS_PREFIXES.indexOf(p) >= 4;
+      }
+      /* Companion code, derived from the room code so joiners
+         find it without it ever being shown. Kept clear of the
+         matching slots (700001-700012) and of the room itself. */
+      function vsCompCode(code) {
+        var n = 100000 + ((Number(code) * 7 + 12345) % 900000);
+        if (String(n) === String(code)) n += 1;
+        if (n >= 700001 && n <= 700012) n += 100;
+        if (n > 999999) n -= 900000;
+        return String(n);
+      }
+      /* The companion's round field is its marker (see the
+         header comment): a normal room's round counts
+         rematches from 1. */
+      function vsCompMarker(code) {
+        return 8000 + (Number(code) % 1000);
+      }
+      function vsIsCompDoc(doc, code) {
+        return !!doc && Number(doc.round) === vsCompMarker(code);
+      }
       var VS = null; // live session, null when not in a room
       var vsEl = {};
       ["versusHud", "vsHudRows", "vsHudNote", "vsEntry", "vsLobby",
@@ -24029,10 +24098,10 @@
         return String(id || "").split("~")[0];
       }
       function vsIdParts(id) {
-        var m = /~i([01])(?:a(\d)([0-9a-z])([0-2])([01]))?(?:s(\d))?/
+        var m = /~i([01])(?:a(\d)([0-9a-z])([0-2])([01])(?:t([0-7]))?)?(?:s(\d))?/
           .exec(String(id || ""));
         if (!m) return { items: null, seq: 0, type: "", tier: 0,
-          late: false, song: "" };
+          late: false, target: -1, song: "" };
         var typeIdx = m[3] === undefined ? -1
           : m[3] >= "a" ? 9 + (m[3].charCodeAt(0) - 97)
           : Number(m[3]);
@@ -24043,8 +24112,9 @@
             ? (VS_ITEM_TYPES[typeIdx] || "") : "",
           tier: m[4] ? Number(m[4]) : 0,
           late: m[5] === "1",
-          song: m[6] !== undefined
-            ? (VS_SONGS[Number(m[6])] || "") : ""
+          target: m[6] !== undefined ? Number(m[6]) : -1,
+          song: m[7] !== undefined
+            ? (VS_SONGS[Number(m[7])] || "") : ""
         };
       }
       function vsMakeId(base, items, attack, song) {
@@ -24056,6 +24126,9 @@
               ? String.fromCharCode(97 + typeIdx - 9)
               : String(typeIdx)) +
             attack.tier + (attack.late ? "1" : "0");
+          /* The one rival this attack lands on, as a logical
+             slot index; omitted only by older clients. */
+          if (attack.target >= 0) id += "t" + attack.target;
         }
         /* A hidden-song pick also rides in the host id tail
            ("s" + VS_SONGS index): Firestore rules that do not
@@ -24199,6 +24272,44 @@
           throw err;
         });
       }
+      /* The two physical documents as one logical room:
+         players 5-8 take the companion's four slots. */
+      function vsMergeRoom(raw, compDoc) {
+        var room = Object.assign(vsRoomDefaults(), raw);
+        if (compDoc) {
+          VS_PREFIXES.slice(4).forEach(function (p) {
+            VS_SLOT_SUFFIXES.forEach(function (suffix) {
+              var v = compDoc[VS_PHYS[p] + suffix];
+              if (v !== undefined) room[p + suffix] = v;
+            });
+          });
+          room._compUpdateTime = compDoc._updateTime || "";
+        }
+        return room;
+      }
+      /* Poll fetch: main document, plus the companion when this
+         session has one. A companion hiccup keeps the last
+         known players 5-8 instead of vanishing them from the
+         standings (or settling the verdict without them). */
+      function vsFetchMerged() {
+        return vsGetRoom(VS.code).then(function (raw) {
+          if (!VS.comp) return vsMergeRoom(raw, null);
+          return vsGetRoom(VS.compCode).then(function (doc) {
+            if (!vsIsCompDoc(doc, VS.code)) {
+              throw new Error("companion marker mismatch");
+            }
+            return vsMergeRoom(raw, doc);
+          }).catch(function () {
+            var room = vsMergeRoom(raw, null);
+            VS_PREFIXES.slice(4).forEach(function (p) {
+              VS_SLOT_SUFFIXES.forEach(function (suffix) {
+                room[p + suffix] = VS.room[p + suffix];
+              });
+            });
+            return room;
+          });
+        });
+      }
       /* In a legacy (pre-4P) room only the old host/guest field
          set may be written, or the old rules refuse the patch. */
       function vsLegacyFilter(fields) {
@@ -24210,18 +24321,84 @@
         });
         return out;
       }
-      function vsPatch(fields, updateTime) {
-        if (!VS) return Promise.resolve(null);
-        if (VS.legacy) fields = vsLegacyFilter(fields);
+      function vsPatchDoc(code, fields, updateTime) {
         var mask = Object.keys(fields).map(function (k) {
           return "updateMask.fieldPaths=" + encodeURIComponent(k);
         }).join("&");
-        var path = "/rooms/" + VS.code + "?" + mask;
+        var path = "/rooms/" + code + "?" + mask;
         if (updateTime) {
           path += "&currentDocument.updateTime=" +
             encodeURIComponent(updateTime);
         }
         return vsRequest("PATCH", path, { fields: vsEncode(fields) });
+      }
+      /* Logical fields -> the two physical documents. Slot
+         fields go to their slot's document under its physical
+         prefix; room globals (song/diff/phase/startAt) go to
+         the main document and, from the host, are mirrored to
+         the companion so its phase never disagrees (round is
+         the companion's marker and is never mirrored). Without
+         a companion (legacy / derived code squatted) the
+         players 5-8 fields are dropped. The updateTime
+         precondition (atomic slot-taking) applies to whichever
+         document the patch touches, and that document's answer
+         speaks for the patch; a companion failure alone never
+         blocks the battle. */
+      function vsPatch(fields, updateTime) {
+        if (!VS) return Promise.resolve(null);
+        var main = {}, comp = {};
+        Object.keys(fields).forEach(function (k) {
+          var m = /^(host|guest[2-7]?)(Id|Name|Char|Ready|Score|Combo|MaxCombo|Done|Seen|Rank|BestRank)$/
+            .exec(k);
+          if (!m) {
+            main[k] = fields[k];
+            if (VS.comp && vsIsHost() && k !== "round") {
+              comp[k] = fields[k];
+            }
+          } else if (vsIsCompPrefix(m[1])) {
+            if (VS.comp) comp[VS_PHYS[m[1]] + m[2]] = fields[k];
+          } else {
+            main[k] = fields[k];
+          }
+        });
+        if (VS.legacy) main = vsLegacyFilter(main);
+        var jobs = [];
+        if (Object.keys(main).length) {
+          jobs.push(vsPatchDoc(VS.code, main,
+            Object.keys(comp).length ? null : updateTime));
+        }
+        if (Object.keys(comp).length) {
+          jobs.push(vsPatchDoc(VS.compCode, comp,
+            Object.keys(main).length ? null : updateTime));
+        }
+        if (!jobs.length) {
+          return Promise.resolve({ ok: true, status: 200 });
+        }
+        return Promise.all(jobs).then(function (rs) { return rs[0]; });
+      }
+      /* The main document's physical fields out of a logical
+         room object (creation must not send guest4-guest7
+         fields: the rules' hasOnly would refuse the room). */
+      function vsMainFields(fields) {
+        var out = {};
+        Object.keys(fields).forEach(function (k) {
+          if (/^guest[4-7]/.test(k)) return;
+          out[k] = fields[k];
+        });
+        return out;
+      }
+      /* A fresh companion document's fields: four empty slots,
+         the room's song/diff, the marker in round. */
+      function vsCompFields(song, diff, code) {
+        var all = vsRoomDefaults();
+        var fields = { song: song, diff: diff, phase: "lobby",
+          startAt: 0, round: vsCompMarker(code) };
+        VS_PREFIXES.slice(0, 4).forEach(function (p) {
+          VS_SLOT_SUFFIXES.forEach(function (suffix) {
+            fields[p + suffix] = all[p + suffix];
+          });
+        });
+        return fields;
       }
       function vsErrorText(err) {
         return err && err.status === 403
@@ -24248,9 +24425,11 @@
         });
         return room;
       }
-      function vsNewSession(code, role, room, legacy) {
+      function vsNewSession(code, role, room, legacy, comp) {
         VS = {
           code: code, role: role, legacy: !!legacy,
+          comp: !!comp, compCode: vsCompCode(code),
+          capacity: legacy ? 2 : comp ? 8 : 4,
           myId: randomDocId(),
           room: Object.assign(vsRoomDefaults(), room || {}),
           phase: "lobby", // lobby | starting | playing | result
@@ -24264,6 +24443,7 @@
           songShown: null, charShown: null,
           myIdBase: "", itemsOnRound: false,
           itemSeq: 0, itemSent: 0, itemLastAt: 0, itemLastType: "",
+          itemTarget: "",
           itemSeen: {}, itemPending: null, itemImmuneUntil: 0,
           chestNextAt: 0, matching: false
         };
@@ -24314,19 +24494,20 @@
             ? "相手を待っています。コードを伝えてね"
             : "ホストの再戦待ち…";
         }
-        return "現在" + n + "人。全員そろったら「準備OK！」で開始（2人からOK）";
+        return "現在" + n + "人（最大" + VS.capacity + "人）。全員そろったら「準備OK！」で開始（2人からOK）";
       }
       function vsRenderLobby() {
         if (!VS) return;
         var r = VS.room;
-        var sig = VS_PREFIXES.map(function (p) {
+        var sig = VS_PREFIXES.slice(0, VS.capacity).map(function (p) {
           return [r[p + "Id"], r[p + "Name"], r[p + "Char"],
             r[p + "Ready"] ? 1 : 0].join(":");
-        }).join("|") + "#" + VS.role;
+        }).join("|") + "#" + VS.role + "#" + VS.capacity;
         if (sig !== VS.lobbySig) {
           VS.lobbySig = sig;
           vsEl.vsPlayers.innerHTML = "";
-          VS_PREFIXES.forEach(function (p) {
+          vsEl.vsPlayers.classList.toggle("many", VS.capacity > 4);
+          VS_PREFIXES.slice(0, VS.capacity).forEach(function (p) {
             var present = !!r[p + "Id"];
             var row = document.createElement("div");
             row.className = "vs-player" +
@@ -24544,6 +24725,73 @@
           applySelection();
         }
       }
+      /* May this document be taken over as a companion? A
+         closed room, a room whose players have all gone silent
+         (lobby beats every ~5s, battle writes every ~2s, so
+         two minutes is gone), or our own previous companion
+         left empty. An empty marked document that is not ours
+         is a live room's companion waiting for players 5-8 and
+         is left alone unless it is hours old. */
+      function vsCompReusable(doc, code) {
+        if (!doc) return true;
+        if (doc.phase === "closed") return true;
+        var present = VS_PREFIXES.slice(0, 4).filter(function (p) {
+          return !!doc[p + "Id"];
+        });
+        if (!present.length) {
+          var created = Date.parse(doc.createdAt || "");
+          return vsIsCompDoc(doc, code) ||
+            (created && Date.now() - created > 2 * 3600 * 1000);
+        }
+        var now = Date.now();
+        return present.every(function (p) {
+          var seen = Number(doc[p + "Seen"]) || 0;
+          return !seen || now - seen > 120000;
+        });
+      }
+      /* Claim the companion document for players 5-8, creating
+         it or overwriting a dead one (updateTime precondition,
+         like matching-slot reuse). Resolves false when the
+         derived code is squatted by a live room: the battle
+         then caps at 4, exactly as before 8-player rooms. */
+      function vsEnsureCompanion(code, mainFields) {
+        var compCode = vsCompCode(code);
+        var fields = vsCompFields(mainFields.song,
+          mainFields.diff, code);
+        var claim = function (doc) {
+          if (!vsCompReusable(doc, code)) return false;
+          var mask = Object.keys(fields).map(function (k) {
+            return "updateMask.fieldPaths=" + encodeURIComponent(k);
+          }).join("&");
+          var path = "/rooms/" + compCode + "?" + mask +
+            "&currentDocument.updateTime=" +
+            encodeURIComponent(doc._updateTime || "");
+          return vsRequest("PATCH", path,
+            { fields: vsEncode(fields) }).then(function (r) {
+              return !!(r && r.ok);
+            });
+        };
+        return vsGetRoom(compCode).then(claim).catch(function (err) {
+          if (!err || err.status !== 404) return false;
+          var body = { writes: [{
+            update: {
+              name: "projects/otogegebu-198df/databases/(default)" +
+                "/documents/rooms/" + compCode,
+              fields: vsEncode(fields)
+            },
+            updateTransforms: [{ fieldPath: "createdAt",
+              setToServerValue: "REQUEST_TIME" }],
+            currentDocument: { exists: false }
+          }] };
+          return firestorePost(":commit", body).then(function (r) {
+            if (r.ok) return true;
+            /* The derived code was claimed first: take it over
+               only if what landed there is already dead. */
+            return vsGetRoom(compCode).then(claim)
+              .catch(function () { return false; });
+          });
+        });
+      }
       function vsCreateRoom(attempt, legacy, fixedCode, matching,
           songFallback) {
         attempt = attempt || 0;
@@ -24572,27 +24820,33 @@
           ? difficulty : "NORMAL";
         fields.hostBestRank = vsMyBestRank(wantSong, fields.diff);
         fields.hostSeen = Date.now();
-        if (legacy) fields = vsLegacyFilter(fields);
+        var docFields = legacy ? vsLegacyFilter(fields)
+          : vsMainFields(fields);
         var body = { writes: [{
           update: {
             name: "projects/otogegebu-198df/databases/(default)" +
               "/documents/rooms/" + code,
-            fields: vsEncode(fields)
+            fields: vsEncode(docFields)
           },
           updateTransforms: [{ fieldPath: "createdAt",
             setToServerValue: "REQUEST_TIME" }],
           currentDocument: { exists: false }
         }] };
         function enterRoom() {
-          vsNewSession(code, "host", fields, legacy);
-          VS.matching = !!matching;
-          VS.myId = fields.hostId;
-          VS.myIdBase = vsIdBase(fields.hostId);
-          vsShowLobby();
-          vsSyncSelection();
-          vsStatus(vsLobbyStatusText());
-          vsPollLoop();
-          return true;
+          var enter = function (comp) {
+            vsNewSession(code, "host", fields, legacy, comp);
+            VS.matching = !!matching;
+            VS.myId = fields.hostId;
+            VS.myIdBase = vsIdBase(fields.hostId);
+            vsShowLobby();
+            vsSyncSelection();
+            vsStatus(vsLobbyStatusText());
+            vsPollLoop();
+            return true;
+          };
+          if (legacy) return enter(false);
+          return vsEnsureCompanion(code, fields).then(enter)
+            .catch(function () { return enter(false); });
         }
         return firestorePost(":commit", body).then(function (r) {
           if (r.ok) return enterRoom();
@@ -24627,12 +24881,22 @@
               if (reusable && legacy && "guest2Id" in room) {
                 reusable = false;
               }
+              /* A live room's companion document (marker round,
+                 players 5-8 still beating) is never stolen as
+                 a main room, however old it is. */
+              if (reusable && Number(room.round) >= 8000 &&
+                  VS_PREFIXES.slice(0, 4).some(function (p) {
+                    var seen = Number(room[p + "Seen"]) || 0;
+                    return seen && Date.now() - seen <= 120000;
+                  })) {
+                reusable = false;
+              }
               if (!reusable) {
                 if (fixedCode) return false;
                 return vsCreateRoom(attempt + 1, legacy, null,
                   matching, songFallback);
               }
-              var mask = Object.keys(fields).map(function (k) {
+              var mask = Object.keys(docFields).map(function (k) {
                 return "updateMask.fieldPaths=" +
                   encodeURIComponent(k);
               }).join("&");
@@ -24640,7 +24904,7 @@
                 "&currentDocument.updateTime=" +
                 encodeURIComponent(room._updateTime || "");
               return vsRequest("PATCH", path,
-                { fields: vsEncode(fields) }).then(function (res) {
+                { fields: vsEncode(docFields) }).then(function (res) {
                 if (res && res.ok) return enterRoom();
                 if (res && res.status === 403 &&
                     isSecretSong(wantSong) && !songFallback) {
@@ -24685,9 +24949,22 @@
       function vsJoinRoom(code, attempt, matching) {
         attempt = attempt || 0;
         return vsGetRoom(code).then(function (raw) {
+          if (Number(raw.round) >= 8000) {
+            /* A companion document (players 5-8 of some room):
+               never joined directly by its derived code. */
+            if (matching) return false;
+            vsStatus("そのコードでは入室できません", true);
+            vsShowEntry();
+            return false;
+          }
           var legacy = !("guest2Id" in raw);
-          var room = vsNormalizeRoomSong(
-            Object.assign(vsRoomDefaults(), raw));
+          var compFetch = legacy ? Promise.resolve(null)
+            : vsGetRoom(vsCompCode(code)).then(function (doc) {
+                return vsIsCompDoc(doc, code) &&
+                  doc.phase !== "closed" ? doc : null;
+              }).catch(function () { return null; });
+          return compFetch.then(function (compDoc) {
+          var room = vsNormalizeRoomSong(vsMergeRoom(raw, compDoc));
           if (room.phase === "closed" || !room.hostId) {
             if (matching) return false;
             vsStatus("ホストが退出しました", true);
@@ -24700,21 +24977,22 @@
             vsShowEntry();
             return false;
           }
+          var capacity = legacy ? 2 : compDoc ? 8 : 4;
           var slot = null;
-          ["guest", "guest2", "guest3"].forEach(function (p) {
-            if (!slot && !room[p + "Id"] && !(legacy && p !== "guest")) {
-              slot = p;
-            }
+          VS_PREFIXES.slice(1, capacity).forEach(function (p) {
+            if (!slot && !room[p + "Id"]) slot = p;
           });
           if (!slot) {
             if (matching) return false;
-            vsStatus(legacy
+            vsStatus(capacity === 2
               ? "その部屋は満員です（2人まで）"
+              : capacity === 8
+              ? "その部屋は満員です（8人まで）"
               : "その部屋は満員です（4人まで）", true);
             vsShowEntry();
             return false;
           }
-          vsNewSession(code, slot, room, legacy);
+          vsNewSession(code, slot, room, legacy, !!compDoc);
           VS.matching = !!matching;
           var fields = {};
           fields[slot + "Id"] = vsMakeId(VS.myId, false, null);
@@ -24732,7 +25010,9 @@
           /* The updateTime precondition makes slot-taking atomic:
              if someone grabbed a slot first, re-read and take
              the next free one. */
-          return vsPatch(fields, raw._updateTime).then(function (r) {
+          return vsPatch(fields, vsIsCompPrefix(slot)
+            ? compDoc._updateTime : raw._updateTime)
+            .then(function (r) {
             if (!r || !r.ok) {
               VS = null;
               if (matching) return false;
@@ -24740,7 +25020,7 @@
                 vsStatus(vsErrorText({ status: 403 }), true);
                 vsShowEntry();
               } else if (attempt < 3) {
-                return vsJoinRoom(code, attempt + 1);
+                return vsJoinRoom(code, attempt + 1, matching);
               } else {
                 vsStatus("その部屋は満員です", true);
                 vsShowEntry();
@@ -24753,6 +25033,7 @@
             vsStatus(vsLobbyStatusText());
             vsPollLoop();
             return true;
+          });
           });
         }).catch(function (err) {
           VS = null;
@@ -24780,10 +25061,11 @@
         if (!room || room.phase !== "lobby" || !room.hostId) return false;
         var seen = Number(room.hostSeen) || 0;
         if (!seen || Date.now() - seen > 20000) return false;
-        var legacy = !("guest2Id" in room);
-        return ["guest", "guest2", "guest3"].some(function (pfx) {
-          return !room[pfx + "Id"] && !(legacy && pfx !== "guest");
-        });
+        /* A full main document may still have companion slots
+           (players 5-8); the join attempt itself decides, and
+           a truly full room just falls through to the next
+           waiting room or a fresh one. */
+        return true;
       }
       /* A matching slot whose previous session is finished:
          closed by its host, a lone waiting host who vanished,
@@ -25078,7 +25360,7 @@
       }
       /* Treasure-chest notes replace combo auto-fire: a chest
          falls on my screen now and then, and tapping it gains
-         an item that fires at every rival at once. Chests come
+         an item that fires at one random rival. Chests come
          more often the further behind I am and in the last 30
          seconds, and the item itself is stronger then too
          (tier / late at tap time) -- the comeback scale.
@@ -25150,11 +25432,20 @@
         }
         VS.chestNextAt = t + 2; // no clean spot: retry soon
       }
-      /* Chest tapped: gain an item and fire it at every rival. */
+      /* Chest tapped: gain an item and fire it at one random rival. */
       function vsChestTap(chest) {
         if (!VS || VS.phase !== "playing" || !VS.itemsOnRound ||
             state !== "playing" || devAssistedRun) return false;
         if (VS.itemSent >= 6) return false;
+        /* One random rival takes the hit, not everyone: the
+           target slot rides in the attack tail (t<index>) and
+           only that player's client applies it. No rival left
+           standing, no fire -- the chest stays tappable. */
+        var rivals = VS.players.filter(function (p) {
+          return p !== VS.role && !vsPlayerGone(p);
+        });
+        if (!rivals.length) return false;
+        var target = rivals[Math.floor(Math.random() * rivals.length)];
         chest.done = true;
         chest.doneAt = performance.now();
         var tl = vsItemTierLate();
@@ -25175,14 +25466,17 @@
         fields[vsPrefix() + "Id"] = vsMakeId(VS.myIdBase,
           vsIsHost() ? VS.itemsOnRound : false,
           { seq: VS.itemSeq, type: type, tier: tl.tier,
-            late: tl.late },
+            late: tl.late, target: VS_PREFIXES.indexOf(target) },
           vsIsHost() ? vsSongOverride(VS.room) : "");
         VS.myId = fields[vsPrefix() + "Id"];
         Object.assign(VS.room, fields);
         vsPatch(fields).catch(function () {});
+        VS.itemTarget = target;
         vsItemBannerText(
           (tl.tier >= 2 ? "逆転アイテム発動！" : "アイテム発動！") +
-          VS_ITEM_NAMES[type], tl.tier >= 2 || tl.late);
+          VS_ITEM_NAMES[type] + "（" +
+          (VS.room[target + "Name"] || VS_ROLE_LABELS[target]) +
+          "へ）", tl.tier >= 2 || tl.late);
         vsItemSound("chest", tl.tier);
         return true;
       }
@@ -25199,7 +25493,7 @@
         vsItemSound("hit", attack.tier);
       }
       /* New attacks in the room data: apply now, or queue one
-         behind the current effect + immunity so 4-player
+         behind the current effect + immunity so 8-player
          pile-ups cannot chain-lock a screen. */
       function vsCheckItemAttacks() {
         if (!VS || VS.phase !== "playing" || !VS.itemsOnRound) return;
@@ -25208,6 +25502,11 @@
           var parts = vsIdParts(VS.room[pfx + "Id"]);
           if (!parts.type || parts.seq <= (VS.itemSeen[pfx] || 0)) return;
           VS.itemSeen[pfx] = parts.seq;
+          /* A targeted attack lands on that one rival only; an
+             untargeted attack from an older client still lands
+             on everyone, as it did before targeting. */
+          if (parts.target >= 0 &&
+              VS_PREFIXES[parts.target] !== VS.role) return;
           var attack = { type: parts.type, tier: parts.tier,
             late: parts.late,
             fromName: VS.room[pfx + "Name"] || "" };
@@ -25253,6 +25552,7 @@
         VS.itemSent = 0;
         VS.itemLastAt = 0;
         VS.itemLastType = "";
+        VS.itemTarget = "";
         VS.itemSeen = {};
         VS.players.forEach(function (pfx) {
           VS.itemSeen[pfx] = vsIdParts(VS.room[pfx + "Id"]).seq;
@@ -25328,6 +25628,11 @@
             entries.some(function (e) { return !e.me && e.score > score; })) {
           VS.wasBehind = true;
         }
+        vsEl.versusHud.classList.toggle("many", entries.length > 4);
+        /* The item banner drops below an 8-row HUD. */
+        vsEl.vsItemBanner.style.top = entries.length > 4
+          ? "calc(max(env(safe-area-inset-top, 0px), 0px) + 252px)"
+          : "";
         vsEl.vsHudRows.innerHTML = "";
         entries.forEach(function (e) {
           var row = document.createElement("div");
@@ -25395,6 +25700,8 @@
       }
       function vsRenderResultRows() {
         var entries = vsStandings();
+        vsEl.vsResultPanel.classList.toggle("many",
+          entries.length > 4);
         vsEl.vsResultRows.innerHTML = "";
         entries.forEach(function (e) {
           var row = document.createElement("div");
@@ -25643,7 +25950,7 @@
               Date.now() - VS.lastWriteAt > 2500) {
             vsWriteMine(true);
           }
-          vsGetRoom(VS.code).then(function (room) {
+          vsFetchMerged().then(function (room) {
             if (VS !== session) return;
             vsOnRoom(room);
           }).catch(function (err) {
@@ -25814,7 +26121,10 @@
           session: function () {
             return VS ? {
               code: VS.code, role: VS.role, phase: VS.phase,
-              legacy: VS.legacy, players: VS.players.slice(),
+              legacy: VS.legacy, comp: VS.comp,
+              compCode: VS.compCode, capacity: VS.capacity,
+              itemTarget: VS.itemTarget,
+              players: VS.players.slice(),
               wasBehind: VS.wasBehind,
               itemsOn: vsItemsOn(VS.room),
               itemsOnRound: VS.itemsOnRound,
@@ -25847,6 +26157,9 @@
           ready: vsToggleReady,
           matchStart: vsMatchStart,
           matchCodes: VS_MATCH_CODES.slice(),
+          prefixes: VS_PREFIXES.slice(),
+          compCodeFor: vsCompCode,
+          compMarker: vsCompMarker,
           leave: function () { vsLeaveRoom(false); },
           askLeave: vsAskLeave,
           leaveConfirmOpen: vsLeaveConfirmOpen,
@@ -25993,9 +26306,9 @@
           "メインメニュー": "Main menu",
           "楽曲選択へ": "SONG SELECT",
           "対戦": "VERSUS",
-          "オンライン最大4人対戦": "ONLINE BATTLE · UP TO 4P",
+          "オンライン最大8人対戦": "ONLINE BATTLE · UP TO 8P",
           "離れた相手と同時にスタートして、スコアで対戦！": "Start at the same time as a faraway rival and battle on score!",
-          "「コードで対戦」か「オンライン対戦（マッチング）」を選んでね。最大4人まで！": "Pick \"PLAY WITH CODE\" or \"ONLINE MATCH\". Up to 4 players!",
+          "「コードで対戦」か「オンライン対戦（マッチング）」を選んでね。最大8人まで！": "Pick \"PLAY WITH CODE\" or \"ONLINE MATCH\". Up to 8 players!",
           "コードで対戦": "PLAY WITH CODE",
           "オンライン対戦（マッチング）": "ONLINE MATCH",
           "対戦方式": "Versus mode",
@@ -26079,6 +26392,8 @@
           "その部屋は対戦中です": "That room is already battling",
           "その部屋は満員です（2人まで）": "That room is full (2 players max)",
           "その部屋は満員です（4人まで）": "That room is full (4 players max)",
+          "その部屋は満員です（8人まで）": "That room is full (8 players max)",
+          "そのコードでは入室できません": "That code cannot be used to join a room",
           "その部屋は満員です": "That room is full",
           "通信エラー。電波のいいところで試してね": "Connection error — try again with a better signal",
           "対戦のサーバー設定がまだ有効になっていません": "Versus server setup is not enabled yet",
@@ -26087,8 +26402,8 @@
           "開始できませんでした。もう一度準備OKしてね": "Could not start — press READY! again",
           "アイテム妨害": "ITEM BATTLE",
           "ホストが設定": "HOST SETTING",
-          "宝箱ノーツをタップするとアイテム獲得→相手を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
-            "Tap a treasure-chest note to gain an item and hinder your rivals! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes / tiny notes / extra rapid-tap notes / half the notes hidden / a different song plays / doka mash section / bomb. If you are behind, and in the last 30 seconds, chests appear more often and hit harder. When a bomb appears at the top right, tap it within 5 seconds to defuse it — if it explodes, that is a miss and your combo breaks. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
+          "宝箱ノーツをタップするとアイテム獲得→ランダムな相手1人を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
+            "Tap a treasure-chest note to gain an item and hinder one random rival! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes / tiny notes / extra rapid-tap notes / half the notes hidden / a different song plays / doka mash section / bomb. If you are behind, and in the last 30 seconds, chests appear more often and hit harder. When a bomb appears at the top right, tap it within 5 seconds to defuse it — if it explodes, that is a miss and your combo breaks. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
           "アイテム妨害ON！全員もう一度準備OKしてね":
             "Item battle ON! Everyone press READY! again",
           "アイテム妨害OFF": "Item battle OFF",
@@ -26738,10 +27053,10 @@
           [/^ボーナス \+(.+)$/, function (m, a) { return "BONUS +" + a; }],
           [/^CHARACTER ・ (.+)$/,
             function (m, a) { return "CHARACTER · " + T(a); }],
-          [/^現在(\d+)人。全員そろったら「準備OK！」で開始（2人からOK）$/,
-            function (m, n) {
-              return n + " in the room. When everyone's here, " +
-                "press READY! to start (2+ players)";
+          [/^現在(\d+)人（最大(\d+)人）。全員そろったら「準備OK！」で開始（2人からOK）$/,
+            function (m, n, max) {
+              return n + " / " + max + " in the room. When " +
+                "everyone's here, press READY! to start (2+ players)";
             }],
           [/^(\d+)人中(\d+)位（相手が切断しました）$/,
             function (m, n, place) {
@@ -26767,6 +27082,23 @@
                 "爆弾": "BOMB" }[name];
               return "'s item! " + (comeback ? "COMEBACK " : "") + en +
                 (late ? " (last-30s boost)" : "");
+            }],
+          [/^(逆転)?アイテム発動！(スピードアップ|画面ゆれ|リング縮小|レーン暗転|ノーツ入れ替え|ドクロノーツ|スワイプ化|ノーツ小型化|連打ノーツ追加|半分見えない|違う曲が流れる|ドカッ連打|爆弾)（(.+)へ）$/,
+            function (m, comeback, name, target) {
+              var en = { "スピードアップ": "SPEED UP",
+                "画面ゆれ": "SCREEN SHAKE", "リング縮小": "RING SHRINK",
+                "レーン暗転": "LANE DARKNESS",
+                "ノーツ入れ替え": "MIRRORED NOTES",
+                "ドクロノーツ": "SKULL NOTES",
+                "スワイプ化": "SWIPE NOTES",
+                "ノーツ小型化": "TINY NOTES",
+                "連打ノーツ追加": "EXTRA RAPID TAPS",
+                "半分見えない": "HALF HIDDEN",
+                "違う曲が流れる": "DIFFERENT SONG",
+                "ドカッ連打": "DOKA MASH",
+                "爆弾": "BOMB" }[name];
+              return (comeback ? "COMEBACK ITEM! " : "ITEM! ") + en +
+                " \u2192 " + target;
             }],
           [/^BPM 80（半テンポ）\n(\d+)ノーツ・1:15$/,
             function (m, n) {

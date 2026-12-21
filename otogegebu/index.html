@@ -5581,7 +5581,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-hold"><div class="bar"></div><div class="bend"></div><div class="head"></div></div></div>
-                <div>長押しスライド（虹色・マゼンタの帯）<small>始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。動かさず真っ直ぐ押しっぱなしのままだと、矢印のところでミスになります。途中で指を離してもミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます</small></div>
+                <div>長押しスライド（虹色・マゼンタの帯）<small>始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。動かさず真っ直ぐ押しっぱなしのままだと、矢印のところでミスになります。途中で指を離してもミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません。終端で離すとパーンと弾けます</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-short"><div class="cap"></div><div class="bar"></div><div class="head">四分</div></div></div>
@@ -5601,7 +5601,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">HELL</div></div>
-                <div>HELLモード<small>曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです</small></div>
+                <div>HELLモード<small>曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。流れる速さも判定もHARDより厳しめです</small></div>
               </div>
               <div class="howto-row howto-keys">
                 <div class="demo keys-demo"><div class="keys"><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></div></div>
@@ -6880,7 +6880,7 @@
         HELL: {
           approach: 1.05, win: { PERFECT: 0.04, GREAT: 0.085, GOOD: 0.13 }, traceWin: 0.27, slideWin: 0.26,
           lanesLabel: "2→5レーン",
-          howto: "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。短い長押しは八分が多めで、三拍子・三連符も増えます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）"
+          howto: "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。短い長押しは八分が多めで、三拍子・三連符も増えます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）"
         }
       };
       /* ---------- HELL unlock (per song) ----------
@@ -7100,136 +7100,6 @@
          count on each menu change. Extra taps carry their lane
          for every stage in extraLanes and srcIdx -1 (they have no
          place in the base lane strings). */
-      /* HELL-only trial: taps on another lane while a rainbow
-         trace (rainbow: true) is running, so the free finger has
-         work during the tube. One tap at the midpoint between
-         checkpoints (clear of every checkpoint moment), every
-         other segment on the fast zigzags and every segment on
-         the slow tubes -- a modest density. The lane for each
-         stage is picked from where the tube actually is at that
-         moment (the centre line interpolated between its bend
-         nodes, exactly as traceNodes draws it), farthest from
-         the tracing finger and never on the side the finger is
-         heading into: a tap on the destination side lands under
-         the arriving finger and reads as overlapping the tube,
-         so on a zigzag the tap goes on the side the finger just
-         left, and on the straight run into the end ring it goes
-         opposite the ring's lane. Simultaneous presses stay at
-         two (held tube + this tap). Normal/magenta traces and
-         every other difficulty keep the old rule: no taps inside
-         a tube. The trace rule is untouched -- hold to the end
-         ring and release there, lifting midway misses -- and
-         these taps judge as ordinary taps. Multitouch already
-         tracks each finger separately (see surfaceDown), so the
-         holding finger and the tapping finger coexist. */
-      function hellRainbowTaps(id, takenTimes) {
-        var song = SONGS[id], out = [], prevSide = 1;
-        function laneFracOf(n, stage, useTo) {
-          var lane;
-          if (stage === 2) {
-            lane = useTo && n.to !== undefined ? n.to : n.l;
-          } else {
-            var c = song["lanes" + stage + (useTo ? "To" : "")][n.srcIdx];
-            lane = c === "-" || c === undefined
-              ? (useTo && n.to !== undefined ? n.to : n.l) : Number(c);
-          }
-          return (lane + 0.5) / stage;
-        }
-        /* The tube's centre line as (time, screen fraction)
-           nodes per stage, mirroring traceNodes: a zigzag fold
-           is one peak in the arrival lane, a plain checkpoint
-           bends at its moment from its lane to its target. */
-        function tubeNodes(head, cps, stage) {
-          var nodes = [{ t: head.t, frac: laneFracOf(head, stage, false) }];
-          cps.forEach(function (cp) {
-            if (cp === head) return;
-            if (cp.zigzag) {
-              nodes.push({ t: cp.t, frac: laneFracOf(cp, stage, true) });
-            } else {
-              nodes.push({ t: cp.t, frac: laneFracOf(cp, stage, false) });
-              if (cp.dir !== "up") {
-                nodes.push({ t: cp.t, frac: laneFracOf(cp, stage, true) });
-              }
-            }
-          });
-          var lastNode = nodes[nodes.length - 1];
-          if (head.traceEnd > lastNode.t + 0.001) {
-            var lastCp = cps[cps.length - 1];
-            nodes.push({ t: head.traceEnd,
-                         frac: laneFracOf(lastCp, stage, true) });
-          }
-          return nodes;
-        }
-        function tubeFracAt(nodes, t) {
-          if (t <= nodes[0].t) return nodes[0].frac;
-          for (var i = 0; i + 1 < nodes.length; i++) {
-            var a = nodes[i], b = nodes[i + 1];
-            if (t >= a.t && t <= b.t) {
-              if (b.t - a.t < 0.000001) return b.frac;
-              return a.frac + (b.frac - a.frac) * (t - a.t) / (b.t - a.t);
-            }
-          }
-          return nodes[nodes.length - 1].frac;
-        }
-        song.chart.forEach(function (head) {
-          if (head.k !== "hold" || !head.rainbow || !head.chainId) return;
-          var cps = song.chart.filter(function (n) {
-            return n.chainId === head.chainId;
-          });
-          var pts = cps.map(function (n) { return { t: n.t }; });
-          var last = cps[cps.length - 1];
-          if (head.traceEnd > last.t + 0.01) {
-            pts.push({ t: head.traceEnd });
-          }
-          var nodesByStage = {};
-          for (var st = 2; st <= 5; st++) {
-            nodesByStage[st] = tubeNodes(head, cps, st);
-          }
-          for (var i = 0; i + 1 < pts.length; i++) {
-            var a = pts[i], b = pts[i + 1], gap = b.t - a.t;
-            if (gap < 0.34) continue;
-            if (gap < 0.9 && i % 2 === 0) continue;
-            var t = Math.round((a.t + gap / 2) * 1000) / 1000;
-            var clash = takenTimes.some(function (x) {
-              return Math.abs(x - t) < 0.07;
-            });
-            if (clash) continue;
-            var lanes = [];
-            for (var stage = 2; stage <= 5; stage++) {
-              var nodes = nodesByStage[stage];
-              var tubeFrac = tubeFracAt(nodes, t);
-              var destFrac = tubeFracAt(nodes, b.t);
-              var originFrac = tubeFracAt(nodes, a.t);
-              var heading = destFrac - originFrac;
-              var best = 0, bestScore = -Infinity;
-              for (var lane = 0; lane < stage; lane++) {
-                var laneFrac = (lane + 0.5) / stage;
-                var score = Math.abs(laneFrac - tubeFrac);
-                /* Never where the tracing finger is arriving:
-                   that side is the tube's next position, so a
-                   tap there overlaps the finger's path even
-                   when it is far from the tube right now. */
-                if (Math.abs(heading) > 0.01 &&
-                    Math.abs(destFrac - 0.5) > 0.01 &&
-                    Math.sign(laneFrac - 0.5) ===
-                      Math.sign(destFrac - 0.5)) {
-                  score -= 0.08;
-                }
-                if (Math.sign(laneFrac - 0.5) === -prevSide) {
-                  score += 0.005;
-                }
-                if (score > bestScore) { bestScore = score; best = lane; }
-              }
-              lanes.push(best);
-            }
-            prevSide = lanes[3] >= 2 ? 1 : -1;
-            out.push({ t: t, l: lanes[0], k: "tap", role: "drum", s: 1,
-                       extraLanes: lanes, srcIdx: -1, hellRainbowTap: true });
-            takenTimes.push(t);
-          }
-        });
-        return out;
-      }
       /* HELL cross bursts: four-hit runs that jump between far
          lanes -- type 0 alternates the two outermost lanes
          (左右4連打: 0-4-0-4 at five lanes), type 1 hops wide
@@ -7772,10 +7642,7 @@
           var merged = SONGS[id].chart.concat(extra)
             .sort(function (a, b) { return a.t - b.t; });
           if (diff === "HELL") {
-            var cross = hellCrossBursts(id, merged);
-            var taken = merged.map(function (n) { return n.t; })
-              .concat(cross.map(function (n) { return n.t; }));
-            merged = merged.concat(cross, hellRainbowTaps(id, taken))
+            merged = merged.concat(hellCrossBursts(id, merged))
               .sort(function (a, b) { return a.t - b.t; });
           }
           denseChartCache[key] = decorateChart(id, diff, merged);
@@ -7896,14 +7763,43 @@
           (diff === "EASY" || diff === "NORMAL")
           ? 80 : SONGS[id].bpm;
       }
+      /* Standing rule, every song and difficulty: while a trace
+         tube runs, the tube and its checkpoint arrows are the
+         only thing to play -- no tap, slide or short hold falls
+         strictly inside it, on the far lane either (the tracing
+         finger slides across both sides, so a note there reads
+         as riding on the band and cannot honestly be hit).
+         Notes on the head / end-ring moments themselves stay:
+         those are simultaneous presses and release accents, not
+         notes in the middle of the band. The chart builders
+         already honour this; this last filter keeps the rule
+         true whatever a future density layer adds. */
+      function withoutTraceOverlaps(chart) {
+        var tubes = chart.filter(function (n) {
+          return n.k === "hold" && n.trace && n.traceEnd;
+        });
+        if (!tubes.length) return chart;
+        return chart.filter(function (n) {
+          if (n.trace) return true;
+          var end = n.shortHold ? n.t + (n.d || 0) : n.t;
+          return !tubes.some(function (h) {
+            return end > h.t + 0.001 && n.t < h.traceEnd - 0.001;
+          });
+        });
+      }
       function chartFor(id, diff) {
+        var chart;
         if (id === "himegoto" &&
             (diff === "EASY" || diff === "NORMAL")) {
-          return himegotoHalfChart(diff);
+          chart = himegotoHalfChart(diff);
+        } else if (diff === "EASY") {
+          chart = easyChart(SONGS[id].chart);
+        } else if (diff === "HARD" || diff === "HELL") {
+          chart = denseChart(id, diff);
+        } else {
+          chart = normalChart(id);
         }
-        if (diff === "EASY") return easyChart(SONGS[id].chart);
-        if (diff === "HARD" || diff === "HELL") return denseChart(id, diff);
-        return normalChart(id);
+        return withoutTraceOverlaps(chart);
       }
       /* Combo milestones (burst each; one more dancer each up to
          the seven-dancer cap at 125, then burst + lighting only),
@@ -26933,8 +26829,8 @@
           "ピンクの左右矢印ノーツは内側へ、金色の上矢印は上へフリック。画面のどこからでもOKです（PCは ← → ↑）":
             "Flick pink left/right arrow notes inward, and gold up arrows up. Anywhere on the screen works (on PC: ← → ↑).",
           "長押しスライド（虹色・マゼンタの帯）": "Trace holds (rainbow / magenta ribbons)",
-          "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。動かさず真っ直ぐ押しっぱなしのままだと、矢印のところでミスになります。途中で指を離してもミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません（HELLの虹色の帯だけ、別のレーンにタップが出ます。空いている指で叩いてください）。終端で離すとパーンと弾けます":
-            "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Holding straight without moving misses at the arrow, and lifting your finger midway is a miss too. Always finish by lifting your finger at the ring at the end — keeping it held down past the end is a miss too. There are no heads in the middle and no taps during a ribbon (except in HELL, where rainbow ribbons add taps on another lane — hit them with your free finger). Lift at the end and it bursts with a pop.",
+          "始点の丸を押したら、押しっぱなしで曲がる帯と白い矢印に沿ってなぞってください。ジグザグに折れる区間は、押しっぱなしで左右へ滑らせ続けます。動かさず真っ直ぐ押しっぱなしのままだと、矢印のところでミスになります。途中で指を離してもミスになります。最後は終端のリングで必ず指を離して終わってください（押しっぱなしのままでもミスです）。途中の頭はなく、帯の間はタップも出ません。終端で離すとパーンと弾けます":
+            "Press the round head, then keep holding and trace along the bending ribbon and its white arrows. Where it zigzags, keep sliding left and right without lifting. Holding straight without moving misses at the arrow, and lifting your finger midway is a miss too. Always finish by lifting your finger at the ring at the end — keeping it held down past the end is a miss too. There are no heads in the middle and no taps during a ribbon. Lift at the end and it bursts with a pop.",
           "四分": "1/4",
           "短い長押し（ミントの真っ直ぐな帯）": "Short holds (straight mint bars)",
           "HELLのみで登場。二分・四分・八分音符の長さの帯で、頭を押したら終端のリングまで押しっぱなし。途中で離すとミス、終端の手前で離しても、押しっぱなしで過ぎてもOKです。帯の間も別のレーンに普通のノーツや連打が出るので、空いている指で叩いてください。HARD以上では三拍子フレーズ（強・弱・弱の3つ＋休符）と三連符（1拍に3つ）も混ざります":
@@ -26954,8 +26850,8 @@
             "Starts with kick on the left and snare on the right. Your combo grows the lanes (3 lanes at 25, 4 at 75). A miss folds you back to 2 lanes.",
           "2レーンから開始して、25コンボで3レーン、75コンボで4レーン。NORMALよりノーツが多く（裏拍・同時押し）速く、判定も厳しめです。ミスで2レーンに戻ります。三拍子・三連符も混ざります":
             "Starts at 2 lanes: 3 lanes at 25 combo, 4 at 75. More notes than NORMAL (offbeats and simultaneous notes), faster, and stricter judgments. A miss folds you back to 2 lanes. Triple-time phrases and triplets join in.",
-          "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。短い長押しは八分が多めで、三拍子・三連符も増えます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）":
-            "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, taps on another lane during rainbow ribbons, eighth-note short holds and more triple-time phrases and triplets, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
+          "HELL：2レーンから開始して、25コンボで3、50で4、75で最大5レーン。ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。短い長押しは八分が多めで、三拍子・三連符も増えます。流れる速さも判定もHARDより厳しめです（PCは5レーン時 S/D/F/J/K）":
+            "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, eighth-note short holds and more triple-time phrases and triplets, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
           "節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります":
             "The dancers on stage multiply at every milestone, too. A miss sends everyone but one home.",
           "3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます":
@@ -26963,8 +26859,8 @@
           "10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります":
             "Every 10 combo doubles your score multiplier (×2 at 10 combo, ×4 at 20, ×8 at 30…). A miss breaks the combo and drops it back to ×1.",
           "HELLモード": "HELL mode",
-          "曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。虹色の帯の間は別のレーンにもタップが出ます。流れる速さも判定もHARDより厳しめです":
-            "Unlocked per song: clear that song's HARD with a full combo (0 misses) to open its HELL. Starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75 — and a miss folds you back to 2. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, taps on another lane during rainbow ribbons, faster and stricter than HARD.",
+          "曲ごとに解放。その曲のHARDをフルコンボ（ミス0）でクリアすると、その曲のHELLが開きます。2レーンから開始して25コンボで3、50で4、75で最大5レーンになり、ミスで2レーンに戻ります。16分刻み・裏拍・同時押しでノーツが大幅に増え、左右の端を交互に叩く4連打と離れたレーンを跳ぶ連打も入ります。流れる速さも判定もHARDより厳しめです":
+            "Unlocked per song: clear that song's HARD with a full combo (0 misses) to open its HELL. Starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75 — and a miss folds you back to 2. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, faster and stricter than HARD.",
           "PCは D / F / J / K": "On PC: D / F / J / K",
           "2レーン＝F/J、3レーン＝D/F/J、4レーン＝D/F/J/K、HELLの5レーン＝S/D/F/J/K。帯はレーンキーを押しっぱなしのまま ← → ↑ でなぞり、終端でキーを離します（途中で離す・押しっぱなしのままはミス）。Space／Enterで開始（ZETAのシンバルもSpace）、Escでポーズ":
             "2 lanes = F/J, 3 lanes = D/F/J, 4 lanes = D/F/J/K, HELL's 5 lanes = S/D/F/J/K. Trace ribbons with ← → ↑ while holding the lane key, and release the key at the end (releasing midway or holding past the end is a miss). Space / Enter to start (ZETA's cymbal is Space too), Esc to pause.",

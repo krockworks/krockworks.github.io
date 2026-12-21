@@ -1,6 +1,13 @@
 {
   "videos": [
     {
+      "id": "vG6vkndmero",
+      "title": "FIGHT & PRIDE / AA＝ cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=vG6vkndmero",
+      "published": "2026-12-21T09:00:10+00:00",
+      "thumbnail": "https://i3.ytimg.com/vi/vG6vkndmero/hqdefault.jpg"
+    },
+    {
       "id": "2xHLTsXSROg",
       "title": "謝肉祭-カーニバル- / BUCK-TICK cover Re-mix",
       "url": "https://www.youtube.com/watch?v=2xHLTsXSROg",
@@ -55,13 +62,6 @@
       "url": "https://www.youtube.com/watch?v=9VMW3ySE3K4",
       "published": "2026-12-15T09:00:27+00:00",
       "thumbnail": "https://i2.ytimg.com/vi/9VMW3ySE3K4/hqdefault.jpg"
-    },
-    {
-      "id": "UTpJUA_R4VI",
-      "title": "Snow White / BUCK-TICK cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=UTpJUA_R4VI",
-      "published": "2026-12-14T09:00:22+00:00",
-      "thumbnail": "https://i2.ytimg.com/vi/UTpJUA_R4VI/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Fri, 04 Dec 2026 11:33:42 +0900"
     }
   ],
-  "updated_at": "2026-12-20T12:07:55.499034+00:00"
+  "updated_at": "2026-12-21T15:07:50.423632+00:00"
 }

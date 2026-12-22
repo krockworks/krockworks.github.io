@@ -15954,6 +15954,15 @@
 
       function beginSong() {
         state = "playing";
+        /* Anonymous counter: GO! is a play (versus runs count
+           as plays too, plus their own vsPlays share). The
+           versus flag is snapshotted here for the finish
+           counter, whose session phase may already have moved
+           on. Fire-and-forget; see countStats. */
+        statsRunVersus = !!(typeof VS !== "undefined" && VS &&
+          VS.phase === "playing");
+        countStats(statsRunVersus ? ["plays", "vsPlays"] : ["plays"],
+          [ONLINE_DIFF[difficulty]]);
         /* Final guarantee at GO!: every non-song element silent
            before the song's first beat, whatever happened. */
         setBgmPhase("game");
@@ -16638,6 +16647,17 @@
            rank: the 100th finished run brings him in
            (announced on the result screen, last in queue). */
         recordBassUnlock(devAssistedRun);
+        /* Anonymous counter: the song ended (finishes), and a
+           clear / full combo / versus clear each add their
+           own count. finishGame runs once per run (the
+           `finished` latch above), so this counts once. */
+        var statsFields = ["finishes"];
+        if (rank !== "D") {
+          statsFields.push("clears");
+          if (counts.MISS === 0) statsFields.push("fullCombos");
+          if (statsRunVersus) statsFields.push("vsClears");
+        }
+        countStats(statsFields);
         /* And the run is judged for titles, from the counters
            the game already keeps. The announcement itself waits
            for the result screen, after the finale beat. */
@@ -17006,6 +17026,61 @@
           return res.json().catch(function () { return null; })
             .then(function (json) { return { status: res.status, ok: res.ok, json: json }; });
         });
+      }
+      /* ---------- anonymous play counters (Firestore `stats`) ----------
+         Counts only, never who: no name, no id, no device info.
+         One fire-and-forget commit per event increments three
+         counter documents by 1 with server-side increment
+         transforms (atomic, so simultaneous players never lose
+         a count): stats/total, stats/YYYY-MM-DD (the JST day),
+         and stats/song_<online song id> (which also carries the
+         play count per difficulty: easy/normal/hard/hell).
+         Fields: plays (GO! reached), finishes (song ended),
+         clears (rank C or better), fullCombos, vsPlays and
+         vsClears (the versus share of plays/clears). Reading
+         the collection over REST is the whole report. Any
+         failure -- offline, rules not pasted yet, preview
+         sandbox -- is swallowed silently: the game never waits
+         on, or notices, a counter. Developer-assisted runs are
+         not counted, same as they earn no record. */
+      var statsRunVersus = false;
+      function statsDayKey() {
+        var d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        var m = d.getUTCMonth() + 1, day = d.getUTCDate();
+        return d.getUTCFullYear() + "-" +
+          (m < 10 ? "0" : "") + m + "-" +
+          (day < 10 ? "0" : "") + day;
+      }
+      function countStats(fields, songExtraFields) {
+        try {
+          fields = (fields || []).filter(function (f) { return !!f; });
+          songExtraFields = (songExtraFields || []).filter(
+            function (f) { return !!f; });
+          if (devAssistedRun || !fields.length) return;
+          var song = ONLINE_SONG[songId];
+          if (!song) return;
+          var docs = [
+            { id: "total", fields: fields },
+            { id: statsDayKey(), fields: fields },
+            { id: "song_" + song,
+              fields: fields.concat(songExtraFields || []) }
+          ];
+          var writes = docs.map(function (doc) {
+            return {
+              update: {
+                name: "projects/otogegebu-198df/databases/(default)/documents/stats/" + doc.id,
+                fields: {}
+              },
+              updateMask: { fieldPaths: doc.fields.slice() },
+              updateTransforms: doc.fields.map(function (f) {
+                return { fieldPath: f,
+                  increment: { integerValue: "1" } };
+              })
+            };
+          });
+          firestorePost(":commit", { writes: writes })
+            .then(function () {}, function () {});
+        } catch (e) {}
       }
       function onlineQueryBody(song, diff, ordered) {
         var query = {

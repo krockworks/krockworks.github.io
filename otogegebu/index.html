@@ -5150,7 +5150,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=4a8a767c"></script><script src="assets8.js?v=4bc12db9"></script><script src="assets9.js?v=323f76ed"></script><script src="assets10.js?v=3dd3e4e7"></script></head>
+  <script src="assets1.js?v=dbaf6bcf"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=4a8a767c"></script><script src="assets8.js?v=9e8d67cd"></script><script src="assets9.js?v=323f76ed"></script><script src="assets10.js?v=3dd3e4e7"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -8493,11 +8493,16 @@
             pos: [0,3.5,100,16.34] },
           boy: { src: window.__A["ffed2f0e60"],
             pos: [0,3.5,100,12.98] } },
+        /* The flower sprites carry a _v2 name: the first
+           published copies had an opaque black ground baked
+           in, and phones kept serving that cached file under
+           the old name. The _v2 sprites are keyed clean --
+           flowers, stand and sign only, ground transparent. */
         { id: "gk-flower", name: "祝い花", need: 6, z: 3, gk: true,
           shadow: true,
-          girl: { src: window.__A["41e0b7b68f"],
+          girl: { src: window.__A["5e25bfeaa0"],
             pos: [22.5,41.54,23,27.76] },
-          boy: { src: window.__A["eaca9fa86c"],
+          boy: { src: window.__A["60b6f03317"],
             pos: [22.5,41.64,23,27.66] } },
         { id: "gk-console", name: "コンソールテーブル", need: 8,
           z: 4, gk: true, shadow: true,

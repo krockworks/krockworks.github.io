@@ -5316,7 +5316,7 @@
           </div>
           <nav class="title-menu" aria-label="メインメニュー">
             <button id="menuStartBtn" class="menu-btn primary" type="button"><span class="menu-main">GAME START</span><span class="menu-sub">楽曲選択へ</span></button>
-            <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対戦</span><span class="menu-sub">オンライン最大8人対戦</span></button>
+            <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対バン</span><span class="menu-sub">オンライン対戦・最大8人</span></button>
             <button id="menuCollectionBtn" class="menu-btn" type="button"><span class="menu-main">コレクション</span><span class="menu-sub" id="menuCollectionSub">COLLECTION ROOM</span></button>
             <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター</span><span class="menu-sub" id="menuCharacterSub">CHARACTER ・ キルミー</span></button>
             <button id="menuScoresBtn" class="menu-btn" type="button"><span class="menu-main">ハイスコア</span><span class="menu-sub">ONLINE TOP 10</span></button>
@@ -5417,21 +5417,21 @@
       <section id="versusScreen" class="overlay">
         <div class="sheet">
           <div class="screen-head">
-            <p class="kicker">VERSUS · MAX 8P</p>
-            <h2 class="screen-title">対戦</h2>
+            <p class="kicker">TAIBAN · MAX 8P</p>
+            <h2 class="screen-title">対バン</h2>
           </div>
           <div class="title-body">
-            <p class="vs-note">離れた相手と同時にスタートして、スコアで対戦！<br />「コードで対戦」か「オンライン対戦（マッチング）」を選んでね。最大8人まで！</p>
+            <p class="vs-note">離れた相手と同時にスタートして、スコアで対バン！<br />「コードで対バン」か「オンライン対バン（マッチング）」を選んでね。最大8人まで！</p>
             <div id="vsEntry">
               <div class="picker">
                 <span class="vs-field-label">名前</span>
                 <input id="vsName" class="vs-input" type="text" placeholder="名前（12文字まで）"
-                       autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="対戦で表示する名前（12文字まで）" />
+                       autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="対バンで表示する名前（12文字まで）" />
               </div>
               <div class="spacer"></div>
-              <div class="pick-row vs-modes" role="group" aria-label="対戦方式">
-                <button class="pick-btn selected" type="button" data-vs-mode="code" aria-pressed="true"><span class="pick-name">コードで対戦</span></button>
-                <button class="pick-btn" type="button" data-vs-mode="match" aria-pressed="false"><span class="pick-name">オンライン対戦（マッチング）</span></button>
+              <div class="pick-row vs-modes" role="group" aria-label="対バン方式">
+                <button class="pick-btn selected" type="button" data-vs-mode="code" aria-pressed="true"><span class="pick-name">コードで対バン</span></button>
+                <button class="pick-btn" type="button" data-vs-mode="match" aria-pressed="false"><span class="pick-name">オンライン対バン（マッチング）</span></button>
               </div>
               <div class="spacer"></div>
               <div id="vsCodeMode">
@@ -5443,7 +5443,7 @@
                 <button id="vsJoinBtn" class="ghost-btn" type="button">コードで入る</button>
               </div>
               <div id="vsMatchMode" hidden>
-                <p class="vs-note">待っている人がいたらその部屋へ、誰もいなければ待機部屋を作って相手を待つよ。曲・難易度・アイテム妨害はホストが決めるよ。</p>
+                <p class="vs-note">待っている人がいたらその部屋へ、誰もいなければ待機部屋を作って相手を待つよ。曲・難易度・お邪魔対バンはホストが決めるよ。</p>
                 <div class="spacer"></div>
                 <button id="vsMatchBtn" class="start-btn" type="button">マッチング開始</button>
               </div>
@@ -5459,7 +5459,7 @@
                 </div>
                 <div class="vs-strip-wrap">
                   <button class="carousel-arrow vs-strip-arrow prev" id="vsSongPrevBtn" type="button" aria-label="前の曲">‹</button>
-                  <div class="vs-strip" id="vsSongStrip" aria-label="対戦の曲（横スクロールで選曲）">
+                  <div class="vs-strip" id="vsSongStrip" aria-label="対バンの曲（横スクロールで選曲）">
                     <div class="pick-row songs vs-songs vs-strip-track" id="vsSongRow"></div>
                   </div>
                   <button class="carousel-arrow vs-strip-arrow next" id="vsSongNextBtn" type="button" aria-label="次の曲">›</button>
@@ -5476,14 +5476,14 @@
               </div>
               <div class="picker">
                 <div class="picker-label-row">
-                  <span class="picker-label">アイテム妨害</span>
+                  <span class="picker-label">お邪魔対バン（アイテム妨害）</span>
                   <span class="picker-hint">ホストが設定</span>
                 </div>
                 <div class="pick-row vs-items">
                   <button class="pick-btn selected" type="button" data-vs-items="0" aria-pressed="true"><span class="pick-name">OFF</span></button>
                   <button class="pick-btn" type="button" data-vs-items="1" aria-pressed="false"><span class="pick-name">ON</span></button>
                 </div>
-                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→ランダムな相手1人を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。</p>
+                <p class="vs-item-note" id="vsItemNote" hidden>宝箱ノーツをタップするとアイテム獲得→ランダムな相手1人を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。お邪魔対バンONではハイスコア登録なし。</p>
               </div>
               <div class="picker">
                 <div class="picker-label-row">
@@ -5492,7 +5492,7 @@
                 </div>
                 <div class="vs-strip-wrap">
                   <button class="carousel-arrow vs-strip-arrow prev" id="vsCharPrevBtn" type="button" aria-label="前のキャラクター">‹</button>
-                  <div class="vs-strip" id="vsCharStrip" aria-label="対戦で使うキャラクター">
+                  <div class="vs-strip" id="vsCharStrip" aria-label="対バンで使うキャラクター">
                     <div class="select-char-row vs-strip-track" id="vsCharRow" role="group"></div>
                   </div>
                   <button class="carousel-arrow vs-strip-arrow next" id="vsCharNextBtn" type="button" aria-label="次のキャラクター">›</button>
@@ -9156,20 +9156,20 @@
            when they ready up -- the run's own rank follows its
            score, so it can never sit below a beaten rival's. */
         { id: "vs-first", name: "初陣",
-          hint: "対戦の舞台で、初めての勝利を掴む",
-          cond: "通信対戦で初勝利",
+          hint: "対バンの舞台で、初めての勝利を掴む",
+          cond: "対バンで初勝利",
           test: function (c) { return vsStatsOf(c).wins >= 1; } },
-        { id: "vs-10wins", name: "対戦の申し子",
-          hint: "勝ち続ける者は、対戦に愛されている",
-          cond: "通信対戦で10勝",
+        { id: "vs-10wins", name: "対バンの申し子",
+          hint: "勝ち続ける者は、対バンに愛されている",
+          cond: "対バンで10勝",
           test: function (c) { return vsStatsOf(c).wins >= 10; } },
         { id: "vs-50wins", name: "無敗の支配者",
           hint: "五十の勝利を積んだ先に、支配者の名がある",
-          cond: "通信対戦で50勝",
+          cond: "対バンで50勝",
           test: function (c) { return vsStatsOf(c).wins >= 50; } },
         { id: "vs-streak10", name: "連勝街道",
           hint: "連勝の街道を、十まで駆け抜けろ",
-          cond: "通信対戦で10連勝",
+          cond: "対バンで10連勝",
           test: function (c) { return vsStatsOf(c).bestWinStreak >= 10; } },
         { id: "vs-giant", name: "ジャイアントキリング",
           hint: "格上の記録を持つ相手を、打ち破ってみせろ",
@@ -9184,16 +9184,16 @@
           cond: "途中負けていて最終的に勝つ",
           test: function (c) { return vsStatsOf(c).comebacks >= 1; } },
         { id: "vs-100plays", name: "百戦錬磨",
-          hint: "百の対戦を重ねた者は、錬磨されている",
-          cond: "通信対戦100戦",
+          hint: "百の対バンを重ねた者は、錬磨されている",
+          cond: "対バン通算100戦",
           test: function (c) { return vsStatsOf(c).plays >= 100; } },
         { id: "vs-unyielding", name: "不屈の挑戦者",
           hint: "負け続けても挑み続ける者に、不屈の名を",
-          cond: "通信対戦で10連敗",
+          cond: "対バンで10連敗",
           test: function (c) { return vsStatsOf(c).bestLoseStreak >= 10; } },
         { id: "vs-draw", name: "互角",
           hint: "互角の相手と、譲らぬ一戦を",
-          cond: "通信対戦で引き分ける",
+          cond: "対バンで引き分ける",
           test: function (c) { return vsStatsOf(c).draws >= 1; } },
         /* The club extras: the ghost who drifts back after a
            month away, the advisor above every HARD chart, the
@@ -9214,8 +9214,8 @@
             });
           } },
         { id: "manager", name: "マネージャー",
-          hint: "対戦の場を十回支える、縁の下の力持ち",
-          cond: "通信対戦10戦",
+          hint: "対バンの場を十回支える、縁の下の力持ち",
+          cond: "対バン通算10戦",
           test: function (c) { return vsStatsOf(c).plays >= 10; } },
         { id: "senpai", name: "伝説の先輩",
           hint: "Sランク五十回。先輩の伝説は、まだ続く",
@@ -16924,7 +16924,7 @@
           /* Item battle: no registration form, no local or
              online record -- said out loud on the result. */
           if (done) {
-            done.textContent = "アイテム対戦のためスコア登録なし（オンライン・この端末とも）";
+            done.textContent = "お邪魔対バンのためスコア登録なし（オンライン・この端末とも）";
             done.classList.add("show");
           }
         } else if (devAssistedRun) {
@@ -24696,7 +24696,7 @@
       }
       function vsErrorText(err) {
         return err && err.status === 403
-          ? "対戦のサーバー設定がまだ有効になっていません"
+          ? "対バンのサーバー設定がまだ有効になっていません"
           : "通信エラー。電波のいいところで試してね";
       }
       function vsRoomDefaults() {
@@ -24750,7 +24750,7 @@
         vsEl.vsLobby.hidden = false;
         vsEl.vsBackBtn.hidden = true;
         vsEl.vsCodeLabel.textContent = VS.matching
-          ? "オンライン対戦（マッチング）" : "部屋コード";
+          ? "オンライン対バン（マッチング）" : "部屋コード";
         vsEl.vsCodeBig.classList.toggle("matching", !!VS.matching);
         vsEl.vsCodeBig.textContent = VS.matching
           ? (vsIsHost() ? "相手を待っています…" : "マッチング中…")
@@ -25061,7 +25061,7 @@
             ? "マッチングをやめて、待機部屋を閉じます。"
             : vsIsHost()
             ? "ホストが退出すると部屋が閉じて、全員退出になります。"
-            : "対戦相手との部屋から退出します。",
+            : "対バン相手との部屋から退出します。",
           "部屋を出る");
       }
       function vsAskKick(prefix) {
@@ -25355,7 +25355,7 @@
           }
           if (room.phase !== "lobby") {
             if (matching) return false;
-            vsStatus("その部屋は対戦中です", true);
+            vsStatus("その部屋は対バン中です", true);
             vsShowEntry();
             return false;
           }
@@ -25861,8 +25861,8 @@
         VS.myId = fields.hostId;
         Object.assign(VS.room, fields);
         vsRenderLobby();
-        vsStatus(on ? "アイテム妨害ON！全員もう一度準備OKしてね"
-          : "アイテム妨害OFF");
+        vsStatus(on ? "お邪魔対バンON！全員もう一度準備OKしてね"
+          : "お邪魔対バンOFF");
         var session = VS;
         vsPatch(fields).then(function (res) {
           if (!res || res.ok || VS !== session) return;
@@ -26078,7 +26078,7 @@
         vsChests = [];
         if (VS.itemsOnRound) vsEnsureFakeAudio();
         if (VS.itemsOnRound) {
-          vsItemBannerText("アイテム妨害ON！宝箱ノーツをタップ！", false);
+          vsItemBannerText("お邪魔対バンON！宝箱ノーツをタップ！", false);
         }
         vsSyncSelection();
         vsEl.vsHudNote.textContent = "";
@@ -26846,15 +26846,15 @@
             "Otogegebu (tap to hear “Otogegebuu”)",
           "メインメニュー": "Main menu",
           "楽曲選択へ": "SONG SELECT",
-          "対戦": "VERSUS",
-          "オンライン最大8人対戦": "ONLINE BATTLE · UP TO 8P",
-          "離れた相手と同時にスタートして、スコアで対戦！": "Start at the same time as a faraway rival and battle on score!",
-          "「コードで対戦」か「オンライン対戦（マッチング）」を選んでね。最大8人まで！": "Pick \"PLAY WITH CODE\" or \"ONLINE MATCH\". Up to 8 players!",
-          "コードで対戦": "PLAY WITH CODE",
-          "オンライン対戦（マッチング）": "ONLINE MATCH",
-          "対戦方式": "Versus mode",
-          "待っている人がいたらその部屋へ、誰もいなければ待機部屋を作って相手を待つよ。曲・難易度・アイテム妨害はホストが決めるよ。":
-            "If someone is waiting you join their room; if not, you open a waiting room. The host picks the song, difficulty and item battle.",
+          "対バン": "TAIBAN",
+          "オンライン対戦・最大8人": "ONLINE BATTLE · UP TO 8P",
+          "離れた相手と同時にスタートして、スコアで対バン！": "Start at the same time as a faraway rival — highest score wins the taiban!",
+          "「コードで対バン」か「オンライン対バン（マッチング）」を選んでね。最大8人まで！": "Pick \"PLAY WITH CODE\" or \"ONLINE MATCH\". Up to 8 players!",
+          "コードで対バン": "PLAY WITH CODE",
+          "オンライン対バン（マッチング）": "ONLINE MATCH",
+          "対バン方式": "Taiban mode",
+          "待っている人がいたらその部屋へ、誰もいなければ待機部屋を作って相手を待つよ。曲・難易度・お邪魔対バンはホストが決めるよ。":
+            "If someone is waiting you join their room; if not, you open a waiting room. The host picks the song, difficulty and hindrance items.",
           "マッチング開始": "START MATCHING",
           "マッチング中…相手を探しています": "Matching… looking for a rival",
           "マッチングをキャンセルしました": "Matching cancelled",
@@ -26869,7 +26869,7 @@
           "マッチングをやめて、待機部屋を閉じます。":
             "Stop matching and close the waiting room.",
           "名前": "NAME",
-          "対戦で表示する名前（12文字まで）": "Name shown in versus (up to 12 characters)",
+          "対バンで表示する名前（12文字まで）": "Name shown in taiban (up to 12 characters)",
           "部屋を作る": "CREATE ROOM",
           "または": "OR",
           "6桁コード": "6-DIGIT CODE",
@@ -26890,7 +26890,7 @@
           "キャンセル": "CANCEL",
           "ホストが退出すると部屋が閉じて、全員退出になります。":
             "If the host leaves, the room closes and everyone is removed.",
-          "対戦相手との部屋から退出します。":
+          "対バン相手との部屋から退出します。":
             "You will leave the room with your rivals.",
           "部屋を出る確認を閉じる": "Close the leave-room confirmation",
           "外す": "REMOVE",
@@ -26914,10 +26914,10 @@
             "FORCE START (press READY! first)",
           "強制スタート（準備OKがあと1人必要）":
             "FORCE START (need 1 more READY)",
-          "対戦で使うキャラクター": "Character for versus",
+          "対バンで使うキャラクター": "Character for taiban",
           "◀ 横スクロール ▶": "◀ Scroll sideways ▶",
-          "対戦の曲（横スクロールで選曲）":
-            "Versus songs (scroll sideways to pick)",
+          "対バンの曲（横スクロールで選曲）":
+            "Taiban songs (scroll sideways to pick)",
           "キャラクターの位置": "Character position",
           "前のキャラクター": "Previous character",
           "次のキャラクター": "Next character",
@@ -26951,27 +26951,27 @@
           "入室しています…": "Joining…",
           "コードは6桁の数字だよ": "The code is 6 digits",
           "そのコードの部屋が見つかりません": "No room with that code",
-          "その部屋は対戦中です": "That room is already battling",
+          "その部屋は対バン中です": "That room is already battling",
           "その部屋は満員です（2人まで）": "That room is full (2 players max)",
           "その部屋は満員です（4人まで）": "That room is full (4 players max)",
           "その部屋は満員です（8人まで）": "That room is full (8 players max)",
           "そのコードでは入室できません": "That code cannot be used to join a room",
           "その部屋は満員です": "That room is full",
           "通信エラー。電波のいいところで試してね": "Connection error — try again with a better signal",
-          "対戦のサーバー設定がまだ有効になっていません": "Versus server setup is not enabled yet",
+          "対バンのサーバー設定がまだ有効になっていません": "Taiban server setup is not enabled yet",
           "相手と通信できていません（そのまま続行）": "Lost contact with your rival (keep playing)",
           "部屋を出ました": "You left the room",
           "開始できませんでした。もう一度準備OKしてね": "Could not start — press READY! again",
-          "アイテム妨害": "ITEM BATTLE",
+          "お邪魔対バン（アイテム妨害）": "ITEM BATTLE",
           "ホストが設定": "HOST SETTING",
-          "宝箱ノーツをタップするとアイテム獲得→ランダムな相手1人を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。アイテムONの対戦はハイスコア登録なし。":
+          "宝箱ノーツをタップするとアイテム獲得→ランダムな相手1人を妨害！スピードアップ／画面ゆれ／リング縮小／レーン暗転／ノーツ入れ替え／ドクロノーツ／スワイプ化／ノーツ小型化／連打ノーツ追加／半分見えない／違う曲が流れる／ドカッ連打／爆弾。負けてる方と最後30秒は宝箱がよく出て、効果も強くなるよ。爆弾は右上に出たら5秒以内にタップで解除、爆発するとミスでコンボ切れ。ドクロは押さずに見送って、ピンクの矢印ノーツは矢印方向にフリックしてね。お邪魔対バンONではハイスコア登録なし。":
             "Tap a treasure-chest note to gain an item and hinder one random rival! Speed up / screen shake / ring shrink / lane darkness / mirrored notes / skull notes / swipe notes / tiny notes / extra rapid-tap notes / half the notes hidden / a different song plays / doka mash section / bomb. If you are behind, and in the last 30 seconds, chests appear more often and hit harder. When a bomb appears at the top right, tap it within 5 seconds to defuse it — if it explodes, that is a miss and your combo breaks. Let skull notes pass, and flick the pink arrow notes in their arrow direction! Item battles do not register high scores.",
-          "アイテム妨害ON！全員もう一度準備OKしてね":
+          "お邪魔対バンON！全員もう一度準備OKしてね":
             "Item battle ON! Everyone press READY! again",
-          "アイテム妨害OFF": "Item battle OFF",
+          "お邪魔対バンOFF": "Item battle OFF",
           "アイテム設定がサーバーに拒否されました":
             "The server refused that item setting",
-          "アイテム妨害ON！宝箱ノーツをタップ！":
+          "お邪魔対バンON！宝箱ノーツをタップ！":
             "ITEM BATTLE ON! Tap the treasure chests!",
           "アイテム発動！スピードアップ": "ITEM! SPEED UP",
           "アイテム発動！画面ゆれ": "ITEM! SCREEN SHAKE",
@@ -27198,7 +27198,7 @@
             "★ Registered online (outside the TOP 10)",
           "開発者モードのため登録不可（オンライン・この端末とも）":
             "Dev mode: registration disabled (online and this device)",
-          "アイテム対戦のためスコア登録なし（オンライン・この端末とも）":
+          "お邪魔対バンのためスコア登録なし（オンライン・この端末とも）":
             "Item battle — no high-score registration (online or on this device)",
           "コピーしました": "Copied!",
           "コピーできませんでした": "Couldn't copy",
@@ -27330,18 +27330,18 @@
           "キルミーを100回使用": "Use Kill Me 100 times",
           "ギターを100回使用": "Use Guitar 100 times",
           "ベースを100回使用": "Use Bass 100 times",
-          "通信対戦で初勝利": "Win your first online battle",
-          "通信対戦で10勝": "Win 10 online battles",
-          "通信対戦で50勝": "Win 50 online battles",
-          "通信対戦で10連勝": "Win 10 online battles in a row",
+          "対バンで初勝利": "Win your first online battle",
+          "対バンで10勝": "Win 10 online battles",
+          "対バンで50勝": "Win 50 online battles",
+          "対バンで10連勝": "Win 10 online battles in a row",
           "自分より高ランクの記録を持つ相手に勝つ":
             "Beat a rival whose best rank on the chart beats yours",
           "1%以内の僅差で勝つ": "Win by a margin of 1% or less",
           "途中負けていて最終的に勝つ":
             "Fall behind mid-song, then win it",
-          "通信対戦100戦": "Play 100 online battles",
-          "通信対戦で10連敗": "Lose 10 online battles in a row",
-          "通信対戦で引き分ける": "Draw an online battle",
+          "対バン通算100戦": "Play 100 online battles",
+          "対バンで10連敗": "Lose 10 online battles in a row",
+          "対バンで引き分ける": "Draw an online battle",
           "「入部届」系の称号を装備してクリア累計5回":
             "Clear 5 songs in total wearing 入部届 or a title it grows into",
           "「入部届」系の称号を装備してクリア累計15回":
@@ -27353,7 +27353,7 @@
           "称号を装備して、30日以上空けてクリア":
             "Wear a title and clear a song after 30 or more days away",
           "全曲をHARDでフルコンボ": "Full-combo every song on HARD",
-          "通信対戦10戦": "Play 10 online battles",
+          "対バン通算10戦": "Play 10 online battles",
           "Sランク累計50回": "Rank S 50 times in total",
           "どんまい（Dランク完走）を通算10回":
             "10 so-close finishes (rank D) in total",
@@ -27430,9 +27430,9 @@
             "Ride Guitar's groove a hundred times",
           "ベースの隣に百回立てば、照れもほどける":
             "Stand beside Bass a hundred times, and even shyness melts away",
-          "対戦の舞台で、初めての勝利を掴む":
-            "Seize your first victory on the versus stage",
-          "勝ち続ける者は、対戦に愛されている":
+          "対バンの舞台で、初めての勝利を掴む":
+            "Seize your first victory on the taiban stage",
+          "勝ち続ける者は、対バンに愛されている":
             "Those who keep winning are loved by the battle",
           "五十の勝利を積んだ先に、支配者の名がある":
             "Fifty victories stacked up earn the ruler's name",
@@ -27444,7 +27444,7 @@
             "A victory seized by a hair is something special",
           "負けていたところから、最後にひっくり返す":
             "Turn it around at the end, from behind",
-          "百の対戦を重ねた者は、錬磨されている":
+          "百の対バンを重ねた者は、錬磨されている":
             "A hundred battles temper the one who fought them",
           "負け続けても挑み続ける者に、不屈の名を":
             "For the one who keeps challenging through the losses",
@@ -27462,8 +27462,8 @@
             "Show up after thirty days and you are treated as a ghost",
           "全曲HARDフルコンボ。顧問の貫禄だ":
             "Every song full-comboed on HARD. The advisor's dignity",
-          "対戦の場を十回支える、縁の下の力持ち":
-            "Support the versus stage ten times, the unsung backbone",
+          "対バンの場を十回支える、縁の下の力持ち":
+            "Support the taiban stage ten times, the unsung backbone",
           "Sランク五十回。先輩の伝説は、まだ続く":
             "Rank S fifty times. The senior's legend goes on",
           "どんまい十回。退部届は、まだ出さないで":

@@ -9172,6 +9172,44 @@
           hint: "五十の勝利を積んだ先に、支配者の名がある",
           cond: "対バンで50勝",
           test: function (c) { return vsStatsOf(c).wins >= 50; } },
+        /* The billing ladder: cumulative versus wins raise
+           the act's spot on the bill, from the first white
+           star through 前座 and オープニングアクト to
+           ヘッドライナー, and at 200 wins the act itself
+           becomes a legend. It reads the same stats.vs.wins
+           counter the titles above already keep on the
+           device, so wins banked before this ladder existed
+           count too -- they unlock at the next finished run
+           or versus verdict, whichever judges first. The
+           older versus titles stay as they are beside it. */
+        { id: "vs-shiroboshi", name: "初白星",
+          hint: "最初の白星は、対バンの舞台で掴む",
+          cond: "対バン累計1勝",
+          test: function (c) { return vsStatsOf(c).wins >= 1; } },
+        { id: "vs-maeza", name: "前座",
+          hint: "五つの白星で、まずは前座から",
+          cond: "対バン累計5勝",
+          test: function (c) { return vsStatsOf(c).wins >= 5; } },
+        { id: "vs-opening-act", name: "オープニングアクト",
+          hint: "十勝を越えたら、幕開けを任される",
+          cond: "対バン累計10勝",
+          test: function (c) { return vsStatsOf(c).wins >= 10; } },
+        { id: "vs-regular", name: "対バン常連",
+          hint: "二十五勝。対バンの常連として名が知れる",
+          cond: "対バン累計25勝",
+          test: function (c) { return vsStatsOf(c).wins >= 25; } },
+        { id: "vs-face", name: "対バンの顔",
+          hint: "五十勝も積めば、対バンの顔だ",
+          cond: "対バン累計50勝",
+          test: function (c) { return vsStatsOf(c).wins >= 50; } },
+        { id: "vs-headliner", name: "ヘッドライナー",
+          hint: "百勝の先に待つのは、トリの出番",
+          cond: "対バン累計100勝",
+          test: function (c) { return vsStatsOf(c).wins >= 100; } },
+        { id: "vs-legend-band", name: "伝説のバンド",
+          hint: "二百勝。その名は、伝説のバンドとして語り継がれる",
+          cond: "対バン累計200勝",
+          test: function (c) { return vsStatsOf(c).wins >= 200; } },
         { id: "vs-streak10", name: "連勝街道",
           hint: "連勝の街道を、十まで駆け抜けろ",
           cond: "対バンで10連勝",
@@ -27338,6 +27376,13 @@
           "対バンで初勝利": "Win your first online battle",
           "対バンで10勝": "Win 10 online battles",
           "対バンで50勝": "Win 50 online battles",
+          "対バン累計1勝": "1 online battle win in total",
+          "対バン累計5勝": "5 online battle wins in total",
+          "対バン累計10勝": "10 online battle wins in total",
+          "対バン累計25勝": "25 online battle wins in total",
+          "対バン累計50勝": "50 online battle wins in total",
+          "対バン累計100勝": "100 online battle wins in total",
+          "対バン累計200勝": "200 online battle wins in total",
           "対バンで10連勝": "Win 10 online battles in a row",
           "自分より高ランクの記録を持つ相手に勝つ":
             "Beat a rival whose best rank on the chart beats yours",
@@ -27441,6 +27486,20 @@
             "Those who keep winning are loved by the battle",
           "五十の勝利を積んだ先に、支配者の名がある":
             "Fifty victories stacked up earn the ruler's name",
+          "最初の白星は、対バンの舞台で掴む":
+            "Seize your first white star on the taiban stage",
+          "五つの白星で、まずは前座から":
+            "Five white stars, and you start as the opening act's opener",
+          "十勝を越えたら、幕開けを任される":
+            "Past ten wins, the opening of the show is yours",
+          "二十五勝。対バンの常連として名が知れる":
+            "Twenty-five wins, and your name is known as a taiban regular",
+          "五十勝も積めば、対バンの顔だ":
+            "Stack up fifty wins and you are the face of the taiban",
+          "百勝の先に待つのは、トリの出番":
+            "Beyond a hundred wins waits the headliner's slot",
+          "二百勝。その名は、伝説のバンドとして語り継がれる":
+            "Two hundred wins. That name is told as a legendary band",
           "連勝の街道を、十まで駆け抜けろ":
             "Race the winning road all the way to ten",
           "格上の記録を持つ相手を、打ち破ってみせろ":

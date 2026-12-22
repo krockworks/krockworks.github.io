@@ -1,6 +1,20 @@
 {
   "videos": [
     {
+      "id": "e4TlTqsiPoE",
+      "title": "Brain, Whisper, Head, Hate is noise / BUCK-TICK cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=e4TlTqsiPoE",
+      "published": "2026-12-22T09:00:38+00:00",
+      "thumbnail": "https://i2.ytimg.com/vi/e4TlTqsiPoE/hqdefault.jpg"
+    },
+    {
+      "id": "YLikGPMYnOE",
+      "title": "【24/7】Krockworks Non-stop Radio",
+      "url": "https://www.youtube.com/watch?v=YLikGPMYnOE",
+      "published": "2026-12-22T07:48:58+00:00",
+      "thumbnail": "https://i2.ytimg.com/vi/YLikGPMYnOE/hqdefault.jpg"
+    },
+    {
       "id": "vG6vkndmero",
       "title": "FIGHT & PRIDE / AA＝ cover Re-mix",
       "url": "https://www.youtube.com/watch?v=vG6vkndmero",
@@ -13,13 +27,6 @@
       "url": "https://www.youtube.com/watch?v=2xHLTsXSROg",
       "published": "2026-12-20T09:00:07+00:00",
       "thumbnail": "https://i3.ytimg.com/vi/2xHLTsXSROg/hqdefault.jpg"
-    },
-    {
-      "id": "W2oHQUpOIR4",
-      "title": "【24/7】Krockworks Non-stop Radio",
-      "url": "https://www.youtube.com/watch?v=W2oHQUpOIR4",
-      "published": "2026-12-19T22:18:05+00:00",
-      "thumbnail": "https://i4.ytimg.com/vi/W2oHQUpOIR4/hqdefault.jpg"
     },
     {
       "id": "T5T8luj-UHA",
@@ -55,13 +62,6 @@
       "url": "https://www.youtube.com/watch?v=8Hkm96ORf78",
       "published": "2026-12-16T09:00:01+00:00",
       "thumbnail": "https://i1.ytimg.com/vi/8Hkm96ORf78/hqdefault.jpg"
-    },
-    {
-      "id": "9VMW3ySE3K4",
-      "title": "Glider / Lucy cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=9VMW3ySE3K4",
-      "published": "2026-12-15T09:00:27+00:00",
-      "thumbnail": "https://i2.ytimg.com/vi/9VMW3ySE3K4/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Fri, 04 Dec 2026 11:33:42 +0900"
     }
   ],
-  "updated_at": "2026-12-21T15:07:50.423632+00:00"
+  "updated_at": "2026-12-22T13:56:04.332588+00:00"
 }

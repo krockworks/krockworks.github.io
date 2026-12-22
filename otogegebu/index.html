@@ -10431,14 +10431,32 @@
         var startedAt = performance.now();
         var timer = setInterval(function () {
           if (currentSong().audio !== src || state !== "title" ||
-              loadedAudio[src] || !el.startBtn.disabled || audio.error) {
+              !el.startBtn.disabled || audio.error) {
+            /* The song landed another way while this watch ran --
+               the idle prefetch finishing its fetch after the
+               player picked the song it was warming (KILL Me
+               BaBY, first in the prefetch queue, is the usual
+               case: cancelPrefetch's abort lands too late and
+               the fetch still resolves, marking the song loaded)
+               or the element erroring after that mark. The watch
+               must hand the button over ready, never just stop:
+               stopping here left LOADING… disabled forever when
+               the element itself never fired canplay. */
+            if (currentSong().audio === src && state === "title" &&
+                loadedAudio[src] && el.startBtn.disabled &&
+                !startBtnRetry) {
+              audioReady(true);
+            }
             clearInterval(timer);
             if (songLoadWatch && songLoadWatch.timer === timer) {
               songLoadWatch = null;
             }
             return;
           }
-          if (songPlayable()) { audioReady(); return; }
+          if (loadedAudio[src] || songPlayable()) {
+            audioReady(true);
+            return;
+          }
           var elapsed = performance.now() - startedAt;
           if (bufferedAhead() >= 2.5 ||
               (audio.readyState >= 1 && elapsed >= 2500) ||
@@ -10514,7 +10532,18 @@
             return res.ok ? res.arrayBuffer() : null;
           }).then(function (buf) {
             prefetchRunning = false;
-            if (buf && item.song) loadedAudio[item.song] = true;
+            if (buf && item.song) {
+              loadedAudio[item.song] = true;
+              /* Picked while this fetch was in flight (the abort
+                 in applySelection came too late to stop it): the
+                 song is in, so LOADING… flips ready now instead
+                 of waiting on an element event that may not come. */
+              if (currentSong().audio === item.song &&
+                  state === "title" && el.startBtn.disabled &&
+                  !startBtnRetry) {
+                setStartReady(true);
+              }
+            }
             prefetchQueue.shift();
             scheduleIdlePrefetch();
           }).catch(function (err) {
@@ -15733,7 +15762,18 @@
         setMediaSource(audio, currentSong().audio);
         audio.muted = true;
         var p = audio.play();
+        /* play() on a still-buffering element can leave its
+           promise unsettled indefinitely on a stalled line:
+           without a ceiling the tap looks dead (startPending
+           blocks every retry). Eight seconds is far past a
+           healthy unlock; past it, fail like a rejected play()
+           and ignore the promise if it ever lands. */
+        var startSettled = false;
+        var startWatchdog = 0;
         var begin = function () {
+          if (startSettled) return;
+          startSettled = true;
+          clearTimeout(startWatchdog);
           startPending = false;
           countinBeat = currentSong().countinBeat || 60 / BPM;
           countinDuration = 3 * countinBeat;
@@ -15758,15 +15798,21 @@
           updateCountdown(songTime());
         };
         if (p && p.then) {
-          p.then(begin).catch(function () {
+          var failStart = function () {
+            if (startSettled) return;
+            startSettled = true;
+            clearTimeout(startWatchdog);
             startPending = false;
             hideCountdown();
+            try { audio.pause(); } catch (e) {}
             audio.muted = false;
             el.audioError.textContent = "音源を再生できませんでした。もう一度タップしてみてください。";
             el.audioError.classList.add("show");
             state = "title";
             showScreen("select");
-          });
+          };
+          startWatchdog = setTimeout(failStart, 8000);
+          p.then(begin).catch(failStart);
         } else { begin(); }
       }
 
@@ -23095,7 +23141,17 @@
            and startGame's own play() failure note covers a tap
            that truly cannot sound. */
         var src = canonicalMediaSrc(audio);
-        if (!audio.error || src !== currentSong().audio || loadedAudio[src]) return;
+        if (!audio.error || src !== currentSong().audio) return;
+        if (loadedAudio[src]) {
+          /* Already in (played or prefetched): the button stays
+             as it is -- unless it is still sitting disabled on
+             LOADING…, which must never be a dead end. */
+          if (state === "title" && el.startBtn.disabled &&
+              !startBtnRetry) {
+            setStartReady(false);
+          }
+          return;
+        }
         if (state !== "title") return;
         if (!audio._loadRetried) {
           /* One automatic retry before bothering the player,

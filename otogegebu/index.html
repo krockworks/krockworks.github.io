@@ -7096,6 +7096,56 @@
       Object.keys(SONGS).forEach(function (id) {
         SONGS[id].chart.forEach(function (n, i) { n.srcIdx = i; });
       });
+      /* Missing-song-audio recovery (the KILL Me BaBY LOADING
+         freeze): in the single-file public build every asset
+         string above is replaced by a lookup into the bundled
+         asset table (window.__A), and a version-skewed bundle
+         -- a cached or half-updated asset chunk beside a newer
+         page -- can leave one song's lookup undefined while
+         its audio bytes sit in the table under another key,
+         referenced by nothing. That undefined source then
+         froze LOADING… forever (see watchSongLoad). When
+         exactly one song is missing its audio and exactly one
+         large unreferenced audio payload is in the table, it
+         can only be that song, so adopt it and the song plays
+         as normal. Any other shape is left missing, and the
+         loading flow below turns it into a tappable reload
+         instead of a dead LOADING…. In the multi-file build
+         there is no asset table and every source is a path,
+         so this is a no-op. */
+      (function recoverMissingSongAudio() {
+        var table = window.__A;
+        if (!table || typeof table !== "object") return;
+        var missing = Object.keys(SONGS).filter(function (id) {
+          return typeof SONGS[id].audio !== "string" || !SONGS[id].audio;
+        });
+        if (missing.length !== 1) return;
+        var referenced = new Set();
+        var collect = function (v) {
+          if (typeof v === "string") { referenced.add(v); return; }
+          if (v && typeof v === "object") {
+            Object.keys(v).forEach(function (k) { collect(v[k]); });
+          }
+        };
+        collect(SONGS);
+        [TITLE_BGM_SRC, CLEAR_BGM_SRC, TITLE_VIDEO_SRC].forEach(collect);
+        document.querySelectorAll("[data-asset-src]").forEach(function (n) {
+          collect(table[n.getAttribute("data-asset-src")]);
+        });
+        var orphans = Object.keys(table).map(function (k) {
+          return table[k];
+        }).filter(function (v) {
+          /* A 75s song payload is well over 800k base64 chars;
+             voices, icons and the manifest are far smaller, and
+             artwork carries an image mime, so only a song (or
+             the already-referenced title video) can match. */
+          return typeof v === "string" && v.length > 800000 &&
+            !referenced.has(v) &&
+            /^data:(application\/octet-stream|audio\/[a-z0-9.+-]+);base64,/i
+              .test(v);
+        });
+        if (orphans.length === 1) SONGS[missing[0]].audio = orphans[0];
+      })();
       var DIFFICULTIES = {
         EASY: {
           approach: 1.85, win: { PERFECT: 0.075, GREAT: 0.15, GOOD: 0.22 }, traceWin: 0.36, slideWin: 0.34,
@@ -10424,12 +10474,35 @@
          gesture and the countdown only begins once playback
          actually starts, so an early tap waits there instead
          of staring at a dead LOADING. A real error still goes
-         through the error handler's retry button. */
+         through the error handler's retry button.
+         Final fallback, whatever the cause (missing source,
+         version-skewed bundle, element holding another song):
+         every exit from this watch hands the button over --
+         ready, or the tappable reload -- and the five-second
+         ceiling is checked before any "playable" shortcut, so
+         no state can leave LOADING… disabled forever. The
+         KILL Me BaBY freeze was exactly that shortcut: its
+         source was undefined in the skewed public bundle, the
+         element still held the previous song buffered, so
+         songPlayable() stayed true, audioReady() no-oped on
+         the source mismatch, and the ceiling was never
+         reached. */
       function watchSongLoad(src) {
+        if (typeof src !== "string" || !src) {
+          setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
+          return;
+        }
         if (songLoadWatch && songLoadWatch.src === src) return;
         if (songLoadWatch) clearInterval(songLoadWatch.timer);
         var startedAt = performance.now();
         var timer = setInterval(function () {
+          var elapsed = performance.now() - startedAt;
+          var stop = function () {
+            clearInterval(timer);
+            if (songLoadWatch && songLoadWatch.timer === timer) {
+              songLoadWatch = null;
+            }
+          };
           if (currentSong().audio !== src || state !== "title" ||
               !el.startBtn.disabled || audio.error) {
             /* The song landed another way while this watch ran --
@@ -10441,15 +10514,29 @@
                or the element erroring after that mark. The watch
                must hand the button over ready, never just stop:
                stopping here left LOADING… disabled forever when
-               the element itself never fired canplay. */
+               the element itself never fired canplay. An error
+               on a source the element does not even hold (the
+               error handler drops those as stale) hands over
+               the reload button instead. */
+            stop();
             if (currentSong().audio === src && state === "title" &&
-                loadedAudio[src] && el.startBtn.disabled &&
-                !startBtnRetry) {
-              audioReady(true);
+                el.startBtn.disabled && !startBtnRetry) {
+              if (loadedAudio[src]) audioReady(true);
+              else if (audio.error &&
+                  canonicalMediaSrc(audio) !== src) {
+                setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
+              }
             }
-            clearInterval(timer);
-            if (songLoadWatch && songLoadWatch.timer === timer) {
-              songLoadWatch = null;
+            return;
+          }
+          if (canonicalMediaSrc(audio) !== src) {
+            /* The element holds another song (or nothing): its
+               buffered state says nothing about this one, so
+               never take the playable shortcut. Give a source
+               switch a moment to land, then offer the reload. */
+            if (elapsed >= 5000) {
+              stop();
+              setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
             }
             return;
           }
@@ -10457,14 +10544,10 @@
             audioReady(true);
             return;
           }
-          var elapsed = performance.now() - startedAt;
           if (bufferedAhead() >= 2.5 ||
               (audio.readyState >= 1 && elapsed >= 2500) ||
               elapsed >= 5000) {
-            clearInterval(timer);
-            if (songLoadWatch && songLoadWatch.timer === timer) {
-              songLoadWatch = null;
-            }
+            stop();
             setStartReady(true);
           }
         }, 200);
@@ -10481,7 +10564,8 @@
         Object.keys(SONGS).forEach(function (id) {
           if (isSecretSong(id) && !toryanseUnlocked()) return;
           var sng = SONGS[id];
-          if (!loadedAudio[sng.audio]) {
+          if (typeof sng.audio === "string" && sng.audio &&
+              !loadedAudio[sng.audio]) {
             q.push({ url: sng.audio, song: sng.audio, media: true });
           }
           [sng.artworkScreen, sng.artworkBlur].forEach(function (u) {
@@ -10577,6 +10661,26 @@
         el.startBtn.setAttribute("aria-label", "音源を読み込み中");
         el.startBtn.classList.add("loading");
         el.startBtn.classList.remove("ready", "ready-pop");
+        el.startWrap.classList.remove("ready");
+        syncSongStartConfirm();
+      }
+      /* The never-frozen end state: LOADING… gives up and the
+         button itself becomes the reload (startGame's retry
+         branch re-resolves the source, or reloads the page
+         when the source is missing outright). Every loading
+         failure path lands here rather than leaving a disabled
+         LOADING… on screen. */
+      function setStartRetry(message) {
+        clearTimeout(startPopTimer);
+        if (message) {
+          el.audioError.textContent = message;
+          el.audioError.classList.add("show");
+        }
+        startBtnRetry = true;
+        el.startBtn.disabled = false;
+        el.startBtn.textContent = "タップで再読み込み";
+        el.startBtn.removeAttribute("aria-label");
+        el.startBtn.classList.remove("loading", "ready", "ready-pop");
         el.startWrap.classList.remove("ready");
         syncSongStartConfirm();
       }
@@ -10680,7 +10784,15 @@
         syncSongArtwork();
         refreshRankings();
         stage.style.setProperty("--beat", (60 / BPM).toFixed(3) + "s");
-        if (canonicalMediaSrc(audio) !== song.audio) {
+        if (typeof song.audio !== "string" || !song.audio) {
+          /* Source missing outright (skewed bundle; the orphan
+             recovery above could not identify it): never enter
+             LOADING… at all -- the button is the reload, and
+             tapping it reloads the page for a consistent
+             bundle (see startGame's retry branch). */
+          cancelPrefetch();
+          setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
+        } else if (canonicalMediaSrc(audio) !== song.audio) {
           el.audioError.classList.remove("show");
           startBtnRetry = false;
           audio._loadRetried = null;
@@ -10697,11 +10809,15 @@
             setStartLoading();
             watchSongLoad(song.audio);
           }
-        } else if (!loadedAudio[song.audio]) {
-          if (songPlayable()) audioReady();
-          else if (el.startBtn.disabled && !startBtnRetry) {
-            watchSongLoad(song.audio);
-          }
+        } else if (loadedAudio[song.audio] || songPlayable()) {
+          /* Already in the element: ready at once, clearing a
+             reload button left over from a song whose source
+             was missing (its pick never touched the element,
+             so coming back here is a same-source re-pick). */
+          el.audioError.classList.remove("show");
+          audioReady(true);
+        } else if (el.startBtn.disabled && !startBtnRetry) {
+          watchSongLoad(song.audio);
         }
       }
       var SONG_LENGTH = 75;
@@ -15588,8 +15704,12 @@
         syncTitleVideo();
         if (name === "select") {
           /* Entering song select: the chosen song loads first,
-             everything else waits for idle. */
-          if (!loadedAudio[currentSong().audio]) {
+             everything else waits for idle. A missing source
+             never enters LOADING…: the reload button shows. */
+          if (typeof currentSong().audio !== "string" ||
+              !currentSong().audio) {
+            setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
+          } else if (!loadedAudio[currentSong().audio]) {
             audio.preload = "auto";
             if (audio.readyState < 2 &&
                 (audio.networkState === 0 || audio.networkState === 3)) {
@@ -15716,7 +15836,20 @@
           VS.phase === "playing" && VS.itemsOnRound);
         if (startBtnRetry) {
           /* The button is showing 読み込みエラー: tap = reload,
-             re-resolving the source through a fresh Blob URL. */
+             re-resolving the source through a fresh Blob URL.
+             A source missing outright cannot be re-resolved --
+             the page and its asset bundle disagree (cache /
+             half-updated publish), so reload the page itself
+             for a consistent set. Mid-battle that would drop
+             the room, so there the note simply stays. */
+          if (typeof currentSong().audio !== "string" ||
+              !currentSong().audio) {
+            if (!(typeof VS !== "undefined" && VS &&
+                (VS.phase === "starting" || VS.phase === "playing"))) {
+              try { window.location.reload(); } catch (e) {}
+            }
+            return;
+          }
           startBtnRetry = false;
           el.audioError.classList.remove("show");
           setStartLoading();
@@ -15806,10 +15939,13 @@
             hideCountdown();
             try { audio.pause(); } catch (e) {}
             audio.muted = false;
-            el.audioError.textContent = "音源を再生できませんでした。もう一度タップしてみてください。";
-            el.audioError.classList.add("show");
             state = "title";
             showScreen("select");
+            /* Not a ready button that fails the same way on
+               every tap: the reload button, whose tap
+               re-resolves the source (or reloads the page
+               when the source is missing outright). */
+            setStartRetry("音源を再生できませんでした。もう一度タップしてみてください。");
           };
           startWatchdog = setTimeout(failStart, 8000);
           p.then(begin).catch(failStart);
@@ -23141,7 +23277,18 @@
            and startGame's own play() failure note covers a tap
            that truly cannot sound. */
         var src = canonicalMediaSrc(audio);
-        if (!audio.error || src !== currentSong().audio) return;
+        if (!audio.error || src !== currentSong().audio) {
+          /* Dropped as stale -- unless the chosen song has no
+             source at all and LOADING… is still up, which must
+             never be left as a dead end. */
+          if (state === "title" && el.startBtn.disabled &&
+              !startBtnRetry &&
+              (typeof currentSong().audio !== "string" ||
+               !currentSong().audio)) {
+            setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
+          }
+          return;
+        }
         if (loadedAudio[src]) {
           /* Already in (played or prefetched): the button stays
              as it is -- unless it is still sitting disabled on
@@ -23167,16 +23314,7 @@
           return;
         }
         /* Never a dead end: the button itself retries the load. */
-        el.audioError.textContent = "音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。";
-        el.audioError.classList.add("show");
-        clearTimeout(startPopTimer);
-        startBtnRetry = true;
-        el.startBtn.disabled = false;
-        el.startBtn.textContent = "タップで再読み込み";
-        el.startBtn.removeAttribute("aria-label");
-        el.startBtn.classList.remove("loading", "ready", "ready-pop");
-        el.startWrap.classList.remove("ready");
-        syncSongStartConfirm();
+        setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
       });
 
 

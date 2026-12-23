@@ -4418,9 +4418,14 @@
       /* Kill Me whole, cut out of the old room picture and
          seated centre-floor on the rug: the rug's ellipse is
          drawn complete underneath her, so nothing is masked
-         around her and no floor-coloured hole shows. Gear in
-         front of her (mic, guitars, effector) still draws over
-         this layer; the drums and keyboard behind her do too. */
+         around her and no floor-coloured hole shows. The
+         character layer (z 4) sits in front of the back-wall
+         gear -- the drum set and keyboard (z 2), amps (z 3),
+         rug, speakers and wall guitars (z 1) -- so the bass
+         drum never crosses her face, whichever character is
+         in the room; the gear meant to stand in front of her
+         (mic z 9, floor guitars z 8, effector z 7) still
+         draws over this layer. */
       /* The room character is a button sized to her own box, so
          tapping her opens the room-character picker while the
          gear around her keeps its own taps. Every character's
@@ -4429,7 +4434,7 @@
          so feet sit at ~81.5% -- not toward its front edge. */
       .room-char-btn {
         position: absolute; left: 32.5%; top: 53.4%; width: 39%;
-        aspect-ratio: 282 / 361; z-index: 2;
+        aspect-ratio: 282 / 361; z-index: 4;
         appearance: none; background: none; border: 0; padding: 0;
         cursor: pointer; touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
@@ -23507,7 +23512,22 @@
       document.getElementById("menuCharacterBtn").addEventListener("click", function () {
         showScreen("character");
       });
-      document.getElementById("roomCharBtn").addEventListener("click", function () {
+      document.getElementById("roomCharBtn").addEventListener("click", function (e) {
+        /* The character now draws in front of the drum set and
+           keyboard, so their visible pixels inside her box land
+           on this button. A tap that misses her sprite but hits
+           one of those back pieces is still that piece's tap,
+           as it was when they drew in front of her. */
+        if (e.detail > 0) {
+          var img = document.getElementById("roomKillme");
+          if (img && !gearAlphaAt(img, e.clientX, e.clientY)) {
+            var hit = roomItemAtPoint(e.clientX, e.clientY);
+            if (hit && (hit.id === "drums" || hit.id === "keyboard")) {
+              openItemPicker(hit);
+              return;
+            }
+          }
+        }
         playSelectClick("room-char");
         openRoomCharPicker();
       });

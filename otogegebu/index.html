@@ -11975,6 +11975,26 @@
         }
       };
       var CHAR_IDS = ["killme", "guitar", "bass", "drum"];
+      /* Face icons everywhere (song-select pills, card clear
+         marks, high-score rows, versus lobby/HUD/result) go
+         through here. In the published bundle each asset is a
+         data URI in a chunked assetsN.js; a stale cached page
+         paired with re-chunked assets can leave one character's
+         face undefined (ベース showed a broken-image mark after
+         ドラム was added and face_bass moved into the new
+         assets11.js, which the old cached index never loaded).
+         Fall back to the character's still image instead of a
+         broken icon. */
+      function setCharFace(img, ch) {
+        if (!img) return;
+        ch = ch || CHARACTERS.killme;
+        var fallback = ch.still || ch.dance || "";
+        img.onerror = function () {
+          img.onerror = null;
+          if (fallback) img.src = fallback;
+        };
+        img.src = ch.face || fallback;
+      }
       var GUITAR_SONGS = ["alpha", "killme", "zeta"];
       var BASS_PLAYS = 100;
       var DRUM_HARD_CLEARS = 20;
@@ -12242,7 +12262,7 @@
             if (!data.clears[id][song]) return;
             var img = document.createElement("img");
             img.className = "clear-mark";
-            img.src = CHARACTERS[id].face;
+            setCharFace(img, CHARACTERS[id]);
             img.alt = "";
             img.draggable = false;
             img.title = CHARACTERS[id].name + "でクリア済み";
@@ -12349,7 +12369,7 @@
           }
           var img = document.createElement("img");
           img.className = "select-char-face";
-          img.src = ch.face;
+          setCharFace(img, ch);
           img.alt = "";
           img.draggable = false;
           btn.appendChild(img);
@@ -17160,7 +17180,7 @@
             (charId === "guitar" ? " guitar"
               : charId === "bass" ? " bass"
               : charId === "drum" ? " drum" : "");
-          face.src = CHARACTERS[charId].face;
+          setCharFace(face, CHARACTERS[charId]);
           face.alt = CHARACTERS[charId].name;
           if (knownChar) {
             face.title = CHARACTERS[charId].name + "でプレイ";
@@ -25595,7 +25615,7 @@
               var ch = CHARACTERS[r[p + "Char"]] || CHARACTERS.killme;
               face = document.createElement("img");
               face.className = "vs-player-face";
-              face.src = ch.face;
+              setCharFace(face, ch);
               face.alt = ch.name;
               face.title = ch.name;
               face.draggable = false;
@@ -25751,7 +25771,7 @@
           }
           var img = document.createElement("img");
           img.className = "select-char-face";
-          img.src = ch.face;
+          setCharFace(img, ch);
           img.alt = "";
           img.draggable = false;
           btn.appendChild(img);
@@ -26928,7 +26948,7 @@
           place.textContent = e.place + "位";
           var face = document.createElement("img");
           face.className = "vs-hud-face";
-          face.src = CHARACTERS[e.char].face;
+          setCharFace(face, CHARACTERS[e.char]);
           face.alt = CHARACTERS[e.char].name;
           face.draggable = false;
           var name = document.createElement("span");
@@ -26997,7 +27017,7 @@
           place.textContent = e.place + "位";
           var face = document.createElement("img");
           face.className = "vs-result-face";
-          face.src = CHARACTERS[e.char].face;
+          setCharFace(face, CHARACTERS[e.char]);
           face.alt = CHARACTERS[e.char].name;
           face.draggable = false;
           var name = document.createElement("span");

@@ -4303,12 +4303,17 @@
         display: flex; align-items: flex-end;
         justify-content: center;
         overflow: hidden; pointer-events: none;
+        /* Ground shadow as a gradient ellipse: a drop-shadow
+           filter darkens the art's whole box on iOS Safari,
+           leaving a square around the feet. */
+        background: radial-gradient(42% 7% at 50% 97%,
+          rgba(0, 0, 0, 0.55), transparent 72%);
       }
       .character-img {
         height: auto; max-height: min(25dvh, 190px);
         width: auto; max-width: 100%;
         object-fit: contain; pointer-events: none;
-        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+        background: transparent;
       }
       .character-card[data-character="guitar"] .character-img,
       .character-card[data-character="bass"] .character-img,
@@ -4316,8 +4321,7 @@
         max-height: calc(min(25dvh, 190px) * 0.93);
       }
       .character-card.locked .character-img {
-        filter: brightness(0) opacity(0.55)
-          drop-shadow(0 0 14px rgba(167, 120, 255, 0.5));
+        filter: brightness(0) opacity(0.55);
       }
       .character-name {
         font-size: 17px; font-weight: 900; letter-spacing: 0.14em;
@@ -4439,10 +4443,23 @@
         cursor: pointer; touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
+      /* No drop-shadow filter on the character art: on iOS
+         Safari it darkens the image's whole rectangular box,
+         leaving a visible square around the feet on the rug.
+         The ground shadow is a radial-gradient ellipse under
+         the button instead, like the stage dancers'. */
+      .room-char-btn::after {
+        content: ""; position: absolute; z-index: 0;
+        left: 8%; right: 8%; bottom: -1.5%; height: 6.5%;
+        background: radial-gradient(50% 50% at 50% 50%,
+          rgba(12, 6, 22, 0.42), transparent 72%);
+        pointer-events: none;
+      }
       .room-killme {
-        position: absolute; inset: 0; width: 100%; height: 100%;
+        position: absolute; inset: 0; z-index: 1;
+        width: 100%; height: 100%;
         object-fit: contain; pointer-events: none;
-        filter: drop-shadow(0 6px 6px rgba(12, 6, 22, 0.45));
+        background: transparent;
       }
       /* Guitar standing on the rug at Kill Me's seated height:
          narrower (taller aspect), same top and floor line. */
@@ -4471,9 +4488,14 @@
         left: 35%; top: 57.6%; width: 37%;
         aspect-ratio: 472 / 636; z-index: 7;
       }
+      /* Guitar in the dressing room sits cross-legged with
+         one fist raised, hyping the crowd -- a different
+         pose from Bass's seated playing stance. The raised
+         fist makes the art taller, so the box starts higher
+         and the feet still rest at ~85.7%. */
       .room-char-btn.gk-guitar {
-        left: 33%; top: 60.8%; width: 44%;
-        aspect-ratio: 537 / 540; z-index: 7;
+        left: 29%; top: 58%; width: 42%;
+        aspect-ratio: 546 / 640; z-index: 7;
       }
       .room-char-btn.gk-bass {
         left: 33%; top: 61.4%; width: 44%;
@@ -5220,7 +5242,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=7e62b9fe"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=4a8a767c"></script><script src="assets8.js?v=fbad3b41"></script><script src="assets9.js?v=c4437a44"></script><script src="assets10.js?v=7f0ee6ef"></script><script src="assets11.js?v=6125a144"></script></head>
+  <script src="assets1.js?v=25f702a9"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=4a8a767c"></script><script src="assets8.js?v=fbad3b41"></script><script src="assets9.js?v=c4437a44"></script><script src="assets10.js?v=5037412b"></script><script src="assets11.js?v=477f1050"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5347,7 +5369,7 @@
         <div class="get-core">
           <p class="get-kicker">NEW CHARACTER</p>
           <p class="get-title guitar-join-title">『ドラム』参戦！</p>
-          <img class="guitar-join-img" src="" data-asset-src="c9a4ecd7f6" alt="黒いフードとペストマスクで両腕を力こぶに構えたドラム" draggable="false" />
+          <img class="guitar-join-img" src="" data-asset-src="3bf885f39b" alt="黒いフードとペストマスクで両腕を力こぶに構えたドラム" draggable="false" />
           <p class="get-sub">HARD20回クリア達成！ タイトルの「キャラクター」で選べます</p>
           <p class="get-tap">タップで閉じる</p>
         </div>
@@ -11932,7 +11954,7 @@
           dance: window.__A["9919f9a02f"],
           still: window.__A["f6f601d222"],
           room: window.__A["f6f601d222"],
-          gakuya: window.__A["06c1148e62"],
+          gakuya: window.__A["90548a2b36"],
           face: window.__A["f4d271f7fd"]
         },
         bass: {
@@ -11946,9 +11968,9 @@
         drum: {
           id: "drum", name: "ドラム",
           dance: window.__A["9018e0aaec"],
-          still: window.__A["c9a4ecd7f6"],
-          room: window.__A["3166db53b0"],
-          gakuya: window.__A["59137991bd"],
+          still: window.__A["3bf885f39b"],
+          room: window.__A["be92182ccb"],
+          gakuya: window.__A["4be7e925e4"],
           face: window.__A["2005610f0e"]
         }
       };

@@ -4423,9 +4423,12 @@
          this layer; the drums and keyboard behind her do too. */
       /* The room character is a button sized to her own box, so
          tapping her opens the room-character picker while the
-         gear around her keeps its own taps. */
+         gear around her keeps its own taps. Every character's
+         feet (the bottom of their box) rest at the middle of
+         the rug -- the rug spans 71-92% of the scene height,
+         so feet sit at ~81.5% -- not toward its front edge. */
       .room-char-btn {
-        position: absolute; left: 32.5%; top: 59.5%; width: 39%;
+        position: absolute; left: 32.5%; top: 53.4%; width: 39%;
         aspect-ratio: 282 / 361; z-index: 2;
         appearance: none; background: none; border: 0; padding: 0;
         cursor: pointer; touch-action: manipulation;
@@ -4444,33 +4447,37 @@
       /* Bass's art is wider (the headstock reaches out), so he
          stands a touch shorter to keep the same floor line. */
       .room-char-btn.bass {
-        left: 30%; top: 61.7%; width: 40%; aspect-ratio: 452 / 520;
+        left: 30%; top: 55.6%; width: 40%; aspect-ratio: 452 / 520;
       }
       /* Drum in the collection room: the hands-on-hips pose,
          standing on the same floor line as Guitar and Bass. */
       .room-char-btn.drum {
-        left: 30.5%; top: 59.8%; width: 39%; aspect-ratio: 323 / 406;
+        left: 30.5%; top: 53.9%; width: 39%; aspect-ratio: 323 / 406;
       }
       /* The dressing room (楽屋): each character in their own
-         relaxed pose, seated on the rug where the illustration
-         puts them, above the furniture (side table included,
-         so no tabletop crosses their face). */
+         relaxed pose on the rug, above the furniture (side
+         table included, so no tabletop crosses their face).
+         As in the collection room, every character's feet
+         rest at the middle of the rug: it spans 74.5% to
+         ~96.5-97.4% (boy/girl side), so feet sit at ~85.7%.
+         The seated Guitar and Bass already rested there;
+         Kill Me and Drum move up from the rug's front edge. */
       .room-char-btn.gk-killme {
-        left: 35%; top: 63%; width: 37%;
+        left: 35%; top: 57.6%; width: 37%;
         aspect-ratio: 472 / 636; z-index: 7;
       }
       .room-char-btn.gk-guitar {
-        left: 33%; top: 61.5%; width: 44%;
+        left: 33%; top: 60.8%; width: 44%;
         aspect-ratio: 537 / 540; z-index: 7;
       }
       .room-char-btn.gk-bass {
-        left: 33%; top: 61.5%; width: 44%;
+        left: 33%; top: 61.4%; width: 44%;
         aspect-ratio: 553 / 542; z-index: 7;
       }
       /* Drum in the dressing room: the one-arm flex pose,
          a different stance from the collection room. */
       .room-char-btn.gk-drum {
-        left: 30.5%; top: 62.5%; width: 39%;
+        left: 30.5%; top: 57.4%; width: 39%;
         aspect-ratio: 316 / 408; z-index: 7;
       }
       /* Dressing-room conditions name both sides, so its list
@@ -8588,8 +8595,9 @@
       }
       /* pos is [left, top, width, height] in percent of the room
          picture: small frames hang in rows at the top of the
-         back wall, the tiled floor starts at ~57.5% and Kill Me
-         sits centre-floor on the rug (head ~63%), so wall gear
+         back wall, the tiled floor starts at ~57.5% and the
+         room character rests with their feet at the middle of
+         the rug (~81.5%), so wall gear
          hangs above the floor line and floor gear stands on it,
          larger pieces nearer the front. */
       /* Illustrated gear sprites (transparent WebP cut-outs in

@@ -9086,11 +9086,15 @@
             pos: [0,3.5,100,16.34] },
           boy: { src: window.__A["ffed2f0e60"],
             pos: [0,3.5,100,12.98] } },
-        /* The flower sprites carry a _v2 name: the first
+        /* The flower sprites carry a _v3 name: earlier
            published copies had an opaque black ground baked
            in, and phones kept serving that cached file under
-           the old name. The _v2 sprites are keyed clean --
-           flowers, stand and sign only, ground transparent. */
+           the old names (_v2 included -- the black rectangle
+           was still showing behind the bouquet on
+           2026-12-23 even though the _v2 files on disk are
+           keyed clean). Renaming busts the cache; the _v3
+           sprites are the same keyed-clean art -- flowers,
+           stand and sign only, ground transparent. */
         { id: "gk-flower", name: "祝い花", need: 6, z: 3, gk: true,
           shadow: true,
           girl: { src: window.__A["5e25bfeaa0"],

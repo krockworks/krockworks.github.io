@@ -12133,6 +12133,44 @@
       var drawnNoteCount = 0; // notes actually drawn last frame (0 during 3・2・1)
       var countinHiddenAt = 0;      // tab hidden mid-countdown: freeze
       var countinPausedMs = 0;
+      /* Song-clock fallback: notes are timed by audio.currentTime,
+         so a phone whose song element silently stalls after GO!
+         (play() accepted but the position never moves -- reported
+         on iPhone: GO! reached, song selectable, no notes ever
+         flow) froze the whole chart at t=0. If the position stops
+         advancing while playing, songTime() switches to a wall
+         clock anchored where the audio stopped, so the notes keep
+         flowing, and keeps retrying the element (seeked to the
+         wall time) until it runs in step again and hands back. */
+      var songClockFallback = false;
+      var songClockAnchorMs = 0, songClockAnchorT = 0;
+      var songClockFrozenT = 0; // fallback time held across a pause
+      var audioClockLastT = 0, audioClockLastAdvanceMs = 0;
+      var audioClockRetryMs = 0;
+      var frameErrorCount = 0; // update/draw throws swallowed per frame
+      function resetSongClock(nowMs) {
+        songClockFallback = false;
+        songClockAnchorMs = nowMs || 0;
+        songClockAnchorT = 0;
+        songClockFrozenT = 0;
+        audioClockLastT = 0;
+        audioClockLastAdvanceMs = nowMs || 0;
+        audioClockRetryMs = 0;
+      }
+      function retrySongAudio(t) {
+        var nowMs = performance.now();
+        if (nowMs - audioClockRetryMs < 400) return;
+        audioClockRetryMs = nowMs;
+        try {
+          if (Math.abs(audio.currentTime - t) > 0.35) {
+            audio.currentTime = Math.max(0, Math.min(t, SONG_LENGTH - 0.1));
+          }
+        } catch (e) {}
+        try {
+          var p = audio.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
       var startPending = false;     // a START tap is already unlocking audio
       var effects = [];   // {x,y,color,born}
       var particles = []; // {x,y,vx,vy,born,life,color,size}
@@ -13918,8 +13956,55 @@
           return -countinDuration +
             (nowMs - countinStart - countinPausedMs) / 1000;
         }
-        if (state === "playing" || state === "paused" ||
-            state === "finale" || state === "result") return audio.currentTime;
+        if (state === "playing") {
+          var now = performance.now();
+          var at = audio.currentTime;
+          if (!isFinite(at) || at < 0) at = 0;
+          var wallT = songClockAnchorT + (now - songClockAnchorMs) / 1000;
+          if (at > audioClockLastT + 0.02 ||
+              at < audioClockLastT - 0.5) {
+            /* The element is moving (or was seeked): trust it,
+               and hand the clock back once it runs in step with
+               the wall time the notes have been following. */
+            audioClockLastT = at;
+            audioClockLastAdvanceMs = now;
+            if (songClockFallback && Math.abs(at - wallT) >= 0.25) {
+              if (now - audioClockRetryMs > 2000) retrySongAudio(wallT);
+              return wallT;
+            }
+            songClockFallback = false;
+            return at;
+          }
+          if (songClockFallback) {
+            if (now - audioClockRetryMs > 2000) retrySongAudio(wallT);
+            return wallT;
+          }
+          if (audioClockLastAdvanceMs &&
+              now - audioClockLastAdvanceMs > 700 &&
+              at < SONG_LENGTH - 0.2) {
+            /* Position frozen for 0.7s of play: the element
+               stalled after GO!. Anchor the wall clock where it
+               stopped so the notes start flowing from there, and
+               try to restart the song in step. */
+            songClockFallback = true;
+            songClockAnchorMs = now;
+            songClockAnchorT = Math.max(at, audioClockLastT);
+            retrySongAudio(songClockAnchorT);
+            return songClockAnchorT;
+          }
+          return at;
+        }
+        if (state === "paused") {
+          return songClockFallback ? songClockFrozenT : audio.currentTime;
+        }
+        if (state === "finale" || state === "result") {
+          if (!songClockFallback) return audio.currentTime;
+          var wallEnd = songClockAnchorMs
+            ? songClockAnchorT +
+              (performance.now() - songClockAnchorMs) / 1000
+            : 0;
+          return Math.max(songClockFrozenT, audio.currentTime, wallEnd);
+        }
         return -countinDuration;
       }
 
@@ -16926,6 +17011,7 @@
 
       function beginSong() {
         state = "playing";
+        resetSongClock(performance.now());
         /* Anonymous counter: GO! is a play (versus runs count
            as plays too, plus their own vsPlays share). The
            versus flag is snapshotted here for the finish
@@ -16951,17 +17037,25 @@
         countdownHideTimer = setTimeout(function () {
           if (gen === countdownGen) hideCountdown();
         }, 740);
-        var p = audio.play();
+        var p = null;
+        try { p = audio.play(); } catch (e) { p = null; }
         if (p && p.catch) p.catch(function () {
-          hideCountdown();
-          stopAllHoldRisers();
-          state = "paused";
-          showScreen("pause");
+          /* GO! play() refused (iOS can refuse the play that
+             lands outside the tap gesture): do not park the
+             player on the pause screen with no notes -- run the
+             chart on the wall clock from 0 and let the next lane
+             tap, a real gesture, restart the song in step. */
+          if (state !== "playing") return;
+          songClockFallback = true;
+          songClockAnchorMs = performance.now();
+          songClockAnchorT = Math.max(0, audio.currentTime || 0);
+          audioClockLastAdvanceMs = songClockAnchorMs;
         });
       }
 
       function pauseGame() {
         if (state !== "playing") return;
+        if (songClockFallback) songClockFrozenT = songTime();
         clearMashDoka();
         /* A finish burst never survives a pause: its layer is
            cleared above, and the result call and flashes go too.
@@ -17022,7 +17116,19 @@
           if (!sess.orphaned && !heldInputs.has(id)) ownerless.push(id);
         });
         ownerless.forEach(function (id) { orphanTraceSession(id); });
-        audio.play();
+        audioClockLastAdvanceMs = performance.now();
+        audioClockLastT = audio.currentTime || 0;
+        if (songClockFallback) {
+          /* Re-anchor the wall clock at the frozen time and use
+             this resume tap -- a real gesture -- to restart the
+             song seeked to where the notes are. */
+          songClockAnchorMs = performance.now();
+          songClockAnchorT = songClockFrozenT;
+          audioClockRetryMs = 0;
+          retrySongAudio(songClockFrozenT);
+        } else {
+          audio.play();
+        }
         if (vsFx.type === "song" && vsFakeAudio) {
           var fp = vsFakeAudio.play();
           if (fp && fp.catch) fp.catch(function () {});
@@ -17037,6 +17143,7 @@
         audio.pause();
         try { audio.currentTime = 0; } catch (e) {}
         vsFxClear();
+        resetSongClock(0);
         state = "title";
         inputBlinkEvents = [[], []];
         pointers.clear();
@@ -17257,7 +17364,7 @@
         finale = {
           full: result.full, rank: result.rank, msg: result.msg,
           cleared: result.rank !== "D",
-          acc: result.acc, endT: audio.currentTime,
+          acc: result.acc, endT: songTime(),
           startedAt: performance.now(),
           durationMs: result.full && result.rank !== "D"
             ? FINALE_FULL_MS : FINALE_MS,
@@ -17558,7 +17665,7 @@
            too, in case a frame stall jumped past its start. */
         for (var ci = 0; ci < cymbalDefs.length; ci++) {
           var cc = cymbalDefs[ci];
-          if (cc.finish && cc.state === "waiting" && audio.currentTime >= cc.t) {
+          if (cc.finish && cc.state === "waiting" && songTime() >= cc.t) {
             activateCymbal(cc);
           }
         }
@@ -17577,7 +17684,7 @@
         el.mashWrap.className = "";
         el.cymbalBtn.className = "";
         activeCymbal = null;
-        var t = audio.currentTime;
+        var t = songTime();
         notes.forEach(function (n) {
           if (n.state === "holding") resolveHoldRelease(n, t, true);
           else if (n.state === "pending") {
@@ -17684,7 +17791,16 @@
         });
       }
       audio.addEventListener("ended", function () {
-        if (state === "playing") finishGame();
+        if (state !== "playing") return;
+        /* On the wall clock the element can end out of step
+           (seeked near the end by a retry): only finish when
+           the chart itself is at the end, else restart it. */
+        if (songClockFallback && songTime() < SONG_LENGTH - 1) {
+          audioClockRetryMs = 0;
+          retrySongAudio(songTime());
+          return;
+        }
+        finishGame();
       });
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) {
@@ -21005,6 +21121,12 @@
            still over a second away, so nothing legitimate is lost
            and mashing / resting fingers cannot break the start. */
         if (state === "countin" || state === "finale") return null;
+        /* A lane tap is a real gesture: if the song element
+           stalled and the chart is on the wall clock, use it to
+           restart the song in step with the notes. */
+        if (songClockFallback && state === "playing") {
+          retrySongAudio(songTime());
+        }
         /* Mash section: every press is a left/right drum hit.
            Screen halves for touch, the 2-lane key division for
            D/F/J/K; nothing is held, so no trace or tap can be
@@ -23593,13 +23715,17 @@
               lastProgressStep = 0;
               el.progress.style.transform = "scaleX(0)";
             }
-            draw(Math.min(t, 0), now);
+            try { draw(Math.min(t, 0), now); }
+            catch (e) { frameErrorCount++; }
           }
           return;
         }
         if (state === "playing") {
           var ct = frameSongT;
-          update(ct);
+          /* A device-specific throw in update must not starve
+             draw (and vice versa) frame after frame: that reads
+             exactly as "the song plays but no notes flow". */
+          try { update(ct); } catch (e) { frameErrorCount++; }
           if (lightestQuality()) {
             /* 300 steps over the song: the bar still moves a few
                times a second, without a style write per frame. */
@@ -23621,8 +23747,9 @@
                 "scaleX(" + (progressStepN / 900) + ")";
             }
           }
-          draw(ct, now);
-          if (ct >= SONG_LENGTH - 0.05 && audio.paused) finishGame();
+          try { draw(ct, now); } catch (e) { frameErrorCount++; }
+          if (ct >= SONG_LENGTH - 0.05 &&
+              (audio.paused || songClockFallback)) finishGame();
           return;
         }
         if (state === "finale") { draw(finaleStageTime(now), now); return; }

@@ -3802,7 +3802,7 @@
       /* Play-character switcher on song select: one compact row
          of face pills under the difficulty buttons, clear of the
          carousel's swipe area and the start-confirm sheet. Same
-         gold "selected" language as the character screen, whose
+         gold "selected" language as the character book, whose
          saved choice this shares. */
       .select-char-row {
         display: grid; gap: 6px;
@@ -4259,81 +4259,8 @@
         #newSongNote { animation: none; }
       }
 
-      /* Character select cards. */
-      .character-note {
-        margin: 0; text-align: center;
-        font-size: 12.5px; font-weight: 700; line-height: 1.75;
-        color: var(--pink-soft);
-      }
-      .character-grid {
-        display: grid; gap: 8px;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        width: min(100%, 560px); margin: 0 auto;
-      }
-      @media (min-width: 700px) {
-        .character-grid {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          width: min(100%, 760px);
-        }
-      }
-      .character-card {
-        position: relative; appearance: none; cursor: pointer;
-        min-width: 0;
-        display: flex; flex-direction: column; align-items: center;
-        gap: 6px; padding: 14px 6px 12px; border-radius: 16px;
-        border: 1.5px solid rgba(167, 120, 255, 0.4);
-        background: linear-gradient(160deg, rgba(52, 28, 88, 0.72), rgba(18, 9, 34, 0.88));
-        color: #fff; font: inherit; touch-action: manipulation;
-        -webkit-tap-highlight-color: transparent;
-        transition: transform 0.1s ease;
-      }
-      .character-card:active { transform: scale(0.98); }
-      .character-card.selected {
-        border-color: var(--gold);
-        background: linear-gradient(160deg, rgba(96, 64, 10, 0.72), rgba(44, 20, 70, 0.9));
-        box-shadow: 0 0 22px rgba(255, 200, 60, 0.45);
-      }
-      .character-card:disabled { cursor: default; }
-      .character-card:disabled:active { transform: none; }
-      /* Both stand the same height: the frame is fixed and
-         Guitar, whose art fills its frame, stands a touch
-         shorter than Kill Me's headroom art. */
-      .character-img-wrap {
-        height: min(25dvh, 190px); width: 100%;
-        display: flex; align-items: flex-end;
-        justify-content: center;
-        overflow: hidden; pointer-events: none;
-        /* Ground shadow as a gradient ellipse: a drop-shadow
-           filter darkens the art's whole box on iOS Safari,
-           leaving a square around the feet. */
-        background: radial-gradient(42% 7% at 50% 97%,
-          rgba(0, 0, 0, 0.55), transparent 72%);
-      }
-      .character-img {
-        height: auto; max-height: min(25dvh, 190px);
-        width: auto; max-width: 100%;
-        object-fit: contain; pointer-events: none;
-        background: transparent;
-      }
-      .character-card[data-character="guitar"] .character-img,
-      .character-card[data-character="bass"] .character-img,
-      .character-card[data-character="drum"] .character-img {
-        max-height: calc(min(25dvh, 190px) * 0.93);
-      }
-      .character-card.locked .character-img {
-        filter: brightness(0) opacity(0.55);
-      }
-      .character-name {
-        font-size: 17px; font-weight: 900; letter-spacing: 0.14em;
-        text-indent: 0.14em;
-        text-shadow: 0 0 14px rgba(255, 79, 216, 0.6);
-      }
-      .character-status {
-        font-size: 11px; font-weight: 900; letter-spacing: 0.06em;
-        line-height: 1.6; color: var(--cyan); text-align: center;
-      }
-      .character-card.selected .character-status { color: var(--gold); }
-      .character-card.locked .character-status { color: var(--muted); }
+      /* Per-character song clear marks, shown on the
+         character-book cards and profile pages. */
       .character-clears {
         display: flex; gap: 3px; align-items: center;
         font-size: 10.5px; font-weight: 700; color: var(--muted);
@@ -4351,23 +4278,15 @@
         background: linear-gradient(120deg, #ffe98a, var(--gold));
         box-shadow: 0 0 9px rgba(255, 200, 60, 0.7);
       }
-      .character-check {
-        position: absolute; top: 8px; right: 8px;
-        width: 24px; height: 24px; border-radius: 50%;
-        display: grid; place-items: center;
-        font-size: 13px; font-weight: 900; color: #2a1802;
-        background: linear-gradient(120deg, #ffe98a, var(--gold));
-        box-shadow: 0 0 12px rgba(255, 200, 60, 0.85);
-      }
-
-      /* Character book (キャラクター図鑑): the four playable
-         members (Kill Me / Guitar / Bass / Drum) as a roster
-         of cards; a tap opens the profile page inside the
-         same screen, and the page turns with a sideways
-         flick or the prev/next buttons under it. Members
-         follow the same unlocks as character select
-         (locked = silhouette, ？？？ and the join condition
-         with its progress). */
+      /* Character book (キャラクター図鑑), merged with
+         character select: the four playable members
+         (Kill Me / Guitar / Bass / Drum) as a roster of
+         cards; a tap opens the profile page inside the
+         same screen, the page turns with a sideways flick
+         or the prev/next buttons under it, and the stage
+         character is picked from the profile page. Members
+         follow the character unlocks (locked = silhouette,
+         ？？？ and the join condition with its progress). */
       #zukanScreen .sheet { width: min(100%, 760px); }
       .zukan-note {
         margin: 0; text-align: center;
@@ -4419,6 +4338,16 @@
       .zukan-card:active { transform: scale(0.98); }
       .zukan-card.joined {
         border-color: rgba(255, 217, 77, 0.65);
+      }
+      /* The chosen stage character, in the gold "selected"
+         language the old character screen used. */
+      .zukan-card.selected {
+        border-color: var(--gold);
+        background: linear-gradient(160deg, rgba(96, 64, 10, 0.72), rgba(44, 20, 70, 0.9));
+        box-shadow: 0 0 22px rgba(255, 200, 60, 0.45);
+      }
+      .zukan-card .character-clears {
+        flex-wrap: wrap; justify-content: center; margin-top: 2px;
       }
       .zukan-no {
         position: absolute; top: 8px; left: 10px; z-index: 1;
@@ -4611,6 +4540,42 @@
         box-shadow: 0 0 10px rgba(255, 200, 60, 0.65);
       }
       .zukan-list-btn { min-height: 50px; }
+      /* Picking the stage character from the profile page. */
+      .zukan-select {
+        display: flex; flex-direction: column; align-items: center;
+        gap: 8px;
+      }
+      .zukan-select-btn {
+        width: 100%; min-height: 56px; cursor: pointer;
+        padding: 12px 16px; border-radius: 999px;
+        border: 1.5px solid rgba(255, 143, 192, 0.7);
+        background: linear-gradient(120deg, #ff2f96, #9333ea);
+        box-shadow: 0 0 20px rgba(255, 47, 150, 0.4);
+        color: #fff; font: inherit; font-size: 16.5px;
+        font-weight: 900; letter-spacing: 0.12em;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.1s ease;
+      }
+      .zukan-select-btn:active { transform: scale(0.98); }
+      .zukan-select-btn.selected {
+        border-color: var(--gold); color: #2a1802;
+        background: linear-gradient(120deg, #ffe98a, var(--gold));
+        box-shadow: 0 0 22px rgba(255, 200, 60, 0.55);
+        cursor: default;
+      }
+      .zukan-select-btn.selected:active { transform: none; }
+      .zukan-select-btn:disabled:not(.selected) {
+        border: 1.5px dashed rgba(167, 120, 255, 0.55);
+        background: rgba(20, 12, 36, 0.72);
+        box-shadow: none; color: var(--muted); cursor: default;
+      }
+      .zukan-select-btn:disabled:active { transform: none; }
+      .zukan-select-clears {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+        color: var(--muted);
+      }
 
       /* The collection room: Kill Me's own room, from the
          illustration she chose -- a flat purple-grey wall with
@@ -5591,7 +5556,7 @@
           <p class="get-kicker">NEW CHARACTER</p>
           <p class="get-title guitar-join-title">『ギター』参戦！</p>
           <img class="guitar-join-img" src="" data-asset-src="f6f601d222" alt="黒いフードとペストマスクでギターを抱えたギター" draggable="false" />
-          <p class="get-sub">3曲クリア達成！ タイトルの「キャラクター」で選べます</p>
+          <p class="get-sub">3曲クリア達成！ タイトルの「キャラクター図鑑」で選べます</p>
           <p class="get-tap">タップで閉じる</p>
         </div>
       </div>
@@ -5612,7 +5577,7 @@
           <p class="get-kicker">NEW CHARACTER</p>
           <p class="get-title guitar-join-title">『ベース』参戦！</p>
           <img class="guitar-join-img" src="" data-asset-src="f3273b2e1e" alt="黒いフードとペストマスクでベースを抱えたベース" draggable="false" />
-          <p class="get-sub">通算100回プレイ達成！ タイトルの「キャラクター」で選べます</p>
+          <p class="get-sub">通算100回プレイ達成！ タイトルの「キャラクター図鑑」で選べます</p>
           <p class="get-tap">タップで閉じる</p>
         </div>
       </div>
@@ -5622,7 +5587,7 @@
           <p class="get-kicker">NEW CHARACTER</p>
           <p class="get-title guitar-join-title">『ドラム』参戦！</p>
           <img class="guitar-join-img" src="" data-asset-src="3bf885f39b" alt="黒いフードとペストマスクで両腕を力こぶに構えたドラム" draggable="false" />
-          <p class="get-sub">HARD20回クリア達成！ タイトルの「キャラクター」で選べます</p>
+          <p class="get-sub">HARD20回クリア達成！ タイトルの「キャラクター図鑑」で選べます</p>
           <p class="get-tap">タップで閉じる</p>
         </div>
       </div>
@@ -5672,8 +5637,7 @@
             <button id="menuStartBtn" class="menu-btn primary" type="button"><span class="menu-main">GAME START</span><span class="menu-sub">楽曲選択へ</span></button>
             <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対バン</span><span class="menu-sub">オンライン対戦・最大8人</span></button>
             <button id="menuCollectionBtn" class="menu-btn" type="button"><span class="menu-main">コレクション</span><span class="menu-sub" id="menuCollectionSub">COLLECTION ROOM</span></button>
-            <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター</span><span class="menu-sub" id="menuCharacterSub">CHARACTER ・ キルミー</span></button>
-            <button id="menuZukanBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター図鑑</span><span class="menu-sub">CHARACTER BOOK</span></button>
+            <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター図鑑</span><span class="menu-sub" id="menuCharacterSub">CHARACTER BOOK ・ キルミー</span></button>
             <button id="menuScoresBtn" class="menu-btn" type="button"><span class="menu-main">ハイスコア</span><span class="menu-sub">ONLINE TOP 10</span></button>
             <button id="menuManualBtn" class="menu-btn" type="button"><span class="menu-main">操作説明書</span><span class="menu-sub" data-en="MANUAL">HOW TO PLAY</span></button>
           </nav>
@@ -5958,7 +5922,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★★★</div></div>
-                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』、HARDを20回クリアすると新キャラ『ドラム』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>初期3曲をすべてCランク以上でクリアすると、新曲が楽曲選択に追加されます。同じレーンをダカダカ連打する区間があります</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
+                <div>コンボでレーンとキャラが増加<small id="howtoLanes">コンボでレーンが増えます（25で3レーン、75で4レーン）。ミスで2レーンに戻ります</small><small>節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります</small><small>3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』、HARDを20回クリアすると新キャラ『ドラム』が参戦。タイトルの「キャラクター図鑑」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます</small><small>初期3曲をすべてCランク以上でクリアすると、新曲が楽曲選択に追加されます。同じレーンをダカダカ連打する区間があります</small><small>10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">HELL</div></div>
@@ -6024,31 +5988,15 @@
         </div>
       </section>
 
-      <!-- Character select: Kill Me from the start, Guitar joins
-           once all three songs have been cleared, Bass at 100
-           total plays. The stage
-           dancers follow this choice; the collection room keeps
-           its own, picked by tapping the character in the room. -->
-      <section id="characterScreen" class="overlay">
-        <div class="sheet">
-          <div class="screen-head">
-            <p class="kicker">CHARACTER</p>
-            <h2 class="screen-title">キャラクター</h2>
-          </div>
-          <div class="title-body">
-            <p class="character-note">ステージで踊るキャラを選べます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。</p>
-            <div class="character-grid" id="characterGrid"></div>
-            <button id="characterBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Character book: the four playable members of
-           DEATH LULLABY as a roster with profiles. Members
-           follow the character unlocks; locked ones stay
-           silhouettes with their join condition. The profile
-           page turns with a sideways flick or the prev/next
-           buttons. -->
+      <!-- Character book, merged with character select:
+           the four playable members of DEATH LULLABY as a
+           roster with profiles, and the stage character is
+           picked from each profile page. Members follow the
+           character unlocks; locked ones stay silhouettes
+           with their join condition. The profile page turns
+           with a sideways flick or the prev/next buttons.
+           The collection room keeps its own character,
+           picked by tapping the character in the room. -->
       <section id="zukanScreen" class="overlay">
         <div class="sheet">
           <div class="screen-head">
@@ -6056,7 +6004,7 @@
             <h2 class="screen-title">キャラクター図鑑</h2>
           </div>
           <div class="title-body">
-            <p class="zukan-note">バンド「DEATH LULLABY」の4人の記録。タップでプロフィールが見られます。プロフィールは横フリックや左右のボタンでめくれます。</p>
+            <p class="zukan-note">バンド「DEATH LULLABY」の4人の記録。タップでプロフィールが見られ、プロフィールからステージで踊るキャラを選べます。プロフィールは横フリックや左右のボタンでめくれます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。</p>
             <div class="zukan-progress">
               <span class="zukan-progress-text" id="zukanProgressText">発見 0 / 4</span>
               <span class="zukan-progress-bar" aria-hidden="true"><span class="zukan-progress-fill" id="zukanProgressFill" style="display:block"></span></span>
@@ -6129,15 +6077,15 @@
           </div>
           <div id="guitarJoinNote" hidden>
             <p class="guitar-join-head">『ギター』参戦！</p>
-            <p class="hell-unlock-sub">3曲クリア達成！ タイトルの「キャラクター」で選べるようになりました</p>
+            <p class="hell-unlock-sub">3曲クリア達成！ タイトルの「キャラクター図鑑」で選べるようになりました</p>
           </div>
           <div id="bassJoinNote" hidden>
             <p class="guitar-join-head bass-join-head">『ベース』参戦！</p>
-            <p class="hell-unlock-sub">通算100回プレイ達成！ タイトルの「キャラクター」で選べるようになりました</p>
+            <p class="hell-unlock-sub">通算100回プレイ達成！ タイトルの「キャラクター図鑑」で選べるようになりました</p>
           </div>
           <div id="drumJoinNote" hidden>
             <p class="guitar-join-head drum-join-head">『ドラム』参戦！</p>
-            <p class="hell-unlock-sub">HARD20回クリア達成！ タイトルの「キャラクター」で選べるようになりました</p>
+            <p class="hell-unlock-sub">HARD20回クリア達成！ タイトルの「キャラクター図鑑」で選べるようになりました</p>
           </div>
           <div id="hellUnlockNote" hidden>
             <p class="hell-unlock-head">HELLモード解放！</p>
@@ -12056,7 +12004,6 @@
         scores: document.getElementById("scoresScreen"),
         manual: document.getElementById("manualScreen"),
         collection: document.getElementById("collectionScreen"),
-        character: document.getElementById("characterScreen"),
         zukan: document.getElementById("zukanScreen"),
         versus: document.getElementById("versusScreen"),
         pause: document.getElementById("pauseScreen"),
@@ -12504,7 +12451,7 @@
         }
         var sub = document.getElementById("menuCharacterSub");
         if (sub) {
-          sub.textContent = "CHARACTER ・ " + CHARACTERS[id].name;
+          sub.textContent = "CHARACTER BOOK ・ " + CHARACTERS[id].name;
         }
       }
       /* The room keeps its own character, picked in the room. */
@@ -12564,65 +12511,15 @@
         });
         return wrap;
       }
-      function renderCharacterScreen() {
-        var data = loadCharacterData();
-        var grid = document.getElementById("characterGrid");
-        if (!grid) return;
-        grid.innerHTML = "";
-        CHAR_IDS.forEach(function (id) {
-          var ch = CHARACTERS[id];
-          var unlocked = characterUnlocked(id, data);
-          var selected = data.selected === id;
-          var card = document.createElement("button");
-          card.type = "button";
-          card.className = "character-card" +
-            (selected ? " selected" : "") +
-            (unlocked ? "" : " locked");
-          card.setAttribute("data-character", id);
-          card.setAttribute("aria-pressed", selected ? "true" : "false");
-          if (!unlocked) card.disabled = true;
-          var imgWrap = document.createElement("span");
-          imgWrap.className = "character-img-wrap";
-          var img = document.createElement("img");
-          img.className = "character-img";
-          img.src = ch.still;
-          img.alt = unlocked ? ch.name : "未解放のキャラクター";
-          img.draggable = false;
-          imgWrap.appendChild(img);
-          card.appendChild(imgWrap);
-          var name = document.createElement("span");
-          name.className = "character-name";
-          name.textContent = unlocked ? ch.name : "？？？";
-          card.appendChild(name);
-          var status = document.createElement("span");
-          status.className = "character-status";
-          if (!unlocked) {
-            status.textContent = lockedStatusText(id, data);
-          } else {
-            status.textContent = selected
-              ? "選択中 ・ ステージで踊ります"
-              : "タップで選択";
-          }
-          card.appendChild(status);
-          card.appendChild(characterClearDots(data, id));
-          if (selected) {
-            var check = document.createElement("span");
-            check.className = "character-check";
-            check.textContent = "✓";
-            card.appendChild(check);
-          }
-          card.addEventListener("click", function () {
-            selectCharacter(id);
-          });
-          grid.appendChild(card);
-        });
-        renderSelectCharacters();
-      }
       /* ---------- character book (キャラクター図鑑) ----------
          The four playable members with profiles, reusing
          CHARACTERS and their unlocks, so a locked Guitar /
          Bass / Drum is a silhouette with the join condition
-         and its progress, exactly like character select.
+         and its progress. Character select lives here too:
+         the stage character is picked from the profile page
+         (selectCharacter, the same saved choice the song-
+         select pills use), and the roster cards carry the
+         selected mark and each member's clear marks.
          The profile page turns with a sideways flick or the
          prev/next buttons, wrapping around at both ends.
          Every asset path is a full literal, like the
@@ -12665,12 +12562,14 @@
       function zukanState(entry, data) {
         return characterUnlocked(entry.id, data) ? "joined" : "locked";
       }
-      function zukanBadge(state) {
+      function zukanBadge(state, selected) {
+        if (selected) return "選択中";
         return state === "joined" ? "参戦中" : "未参戦";
       }
-      function zukanStatus(entry, state, data) {
+      function zukanStatus(entry, state, data, selected) {
         if (state === "locked") return lockedStatusText(entry.id, data);
-        return "タップでプロフィール";
+        if (selected) return "選択中 ・ ステージで踊ります";
+        return "タップでプロフィール・選択";
       }
       function zukanImg(entry, state) {
         var img = document.createElement("img");
@@ -12692,20 +12591,25 @@
         var found = 0;
         ZUKAN.forEach(function (entry) {
           var state = zukanState(entry, data);
+          var selected = state === "joined" &&
+            data.selected === entry.id;
           if (state === "joined") found++;
           var card = document.createElement("button");
           card.type = "button";
-          card.className = "zukan-card " + state;
+          card.className = "zukan-card " + state +
+            (selected ? " selected" : "");
           card.setAttribute("data-zukan", entry.id);
           card.setAttribute("aria-label", state === "locked"
-            ? "未解放のキャラクター" : entry.name + "のプロフィール");
+            ? "未解放のキャラクター"
+            : entry.name + "のプロフィール" +
+              (selected ? "（選択中）" : ""));
           var no = document.createElement("span");
           no.className = "zukan-no";
           no.textContent = entry.no;
           card.appendChild(no);
           var badge = document.createElement("span");
           badge.className = "zukan-badge";
-          badge.textContent = zukanBadge(state);
+          badge.textContent = zukanBadge(state, selected);
           card.appendChild(badge);
           var wrap = document.createElement("span");
           wrap.className = "zukan-img-wrap";
@@ -12721,8 +12625,10 @@
           card.appendChild(role);
           var status = document.createElement("span");
           status.className = "zukan-status";
-          status.textContent = zukanStatus(entry, state, data);
+          status.textContent =
+            zukanStatus(entry, state, data, selected);
           card.appendChild(status);
+          card.appendChild(characterClearDots(data, entry.id));
           card.addEventListener("click", function () {
             renderZukanDetail(entry.id);
           });
@@ -12815,6 +12721,8 @@
         if (!entry) return;
         zukanPageIndex = ZUKAN.indexOf(entry);
         var state = zukanState(entry, data);
+        var selected = state === "joined" &&
+          data.selected === entry.id;
         var grid = document.getElementById("zukanGrid");
         var detail = document.getElementById("zukanDetail");
         if (!grid || !detail) return;
@@ -12830,7 +12738,7 @@
         art.appendChild(no);
         var badge = document.createElement("span");
         badge.className = "zukan-badge";
-        badge.textContent = zukanBadge(state);
+        badge.textContent = zukanBadge(state, selected);
         art.appendChild(badge);
         art.appendChild(zukanImg(entry, state));
         main.appendChild(art);
@@ -12859,7 +12767,7 @@
           cond.appendChild(condMain);
           var condSub = document.createElement("div");
           condSub.className = "zukan-condition-sub";
-          condSub.textContent = "参戦するとプロフィールが開きます。";
+          condSub.textContent = "参戦するとプロフィールが開き、ステージのキャラに選べるようになります。";
           cond.appendChild(condSub);
           info.appendChild(cond);
         } else {
@@ -12890,6 +12798,45 @@
         }
         main.appendChild(info);
         detail.appendChild(main);
+        /* Pick this member as the stage character, through
+           the same selectCharacter the song-select pills use,
+           so the saved choice, the dancers and the title
+           menu sub all stay in step. Locked members show
+           their join condition above and cannot be picked. */
+        var selectWrap = document.createElement("div");
+        selectWrap.className = "zukan-select";
+        var selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.className = "zukan-select-btn" +
+          (selected ? " selected" : "");
+        selectBtn.setAttribute("data-zukan-select", entry.id);
+        selectBtn.setAttribute("aria-pressed",
+          selected ? "true" : "false");
+        if (state === "locked") {
+          selectBtn.disabled = true;
+          selectBtn.textContent = "未参戦のため選択できません";
+        } else if (selected) {
+          selectBtn.disabled = true;
+          selectBtn.textContent = "✓ 選択中 ・ ステージで踊ります";
+        } else {
+          selectBtn.textContent = entry.name + "を選ぶ";
+          selectBtn.addEventListener("click", function () {
+            if (selectCharacter(entry.id)) {
+              renderZukanDetail(entry.id);
+            }
+          });
+        }
+        selectWrap.appendChild(selectBtn);
+        if (state === "joined") {
+          var clears = document.createElement("div");
+          clears.className = "zukan-select-clears";
+          var clearsLabel = document.createElement("span");
+          clearsLabel.textContent = "クリアマーク";
+          clears.appendChild(clearsLabel);
+          clears.appendChild(characterClearDots(data, entry.id));
+          selectWrap.appendChild(clears);
+        }
+        detail.appendChild(selectWrap);
         var pager = document.createElement("div");
         pager.className = "zukan-pager";
         pager.appendChild(zukanPageButton(
@@ -12931,10 +12878,20 @@
         var screen2 = document.getElementById("zukanScreen");
         if (screen2) screen2.scrollTop = 0;
       }
+      /* Re-render the book in place (dev toggles, progress
+         reset): the open profile page stays open. */
+      function refreshZukan() {
+        var detail = document.getElementById("zukanDetail");
+        if (detail && !detail.hidden && ZUKAN[zukanPageIndex]) {
+          renderZukanDetail(ZUKAN[zukanPageIndex].id);
+        } else {
+          renderZukan();
+        }
+      }
       /* The same play-character choice, as face pills on song
          select: tapping one goes through selectCharacter(), so
-         the title's character screen, the stage dancers and the
-         saved choice all stay in step. A locked character shows
+         the character book, the stage dancers and the saved
+         choice all stay in step. A locked character shows
          as a silhouette with the join condition under the row. */
       function renderSelectCharacters() {
         var row = document.getElementById("selectCharRow");
@@ -12989,7 +12946,7 @@
         data.selected = id;
         saveCharacterData(data);
         applyDancerCharacter();
-        renderCharacterScreen();
+        renderSelectCharacters();
         return true;
       }
       function openRoomCharPicker() {
@@ -13556,7 +13513,8 @@
         saveCharacterData(data);
         applyDancerCharacter();
         applyRoomCharacter();
-        renderCharacterScreen();
+        renderSelectCharacters();
+        if (menuScreen === "zukan") refreshZukan();
         syncClearMarks();
       }
       function setDevBass(on) {
@@ -13572,7 +13530,8 @@
         saveCharacterData(data);
         applyDancerCharacter();
         applyRoomCharacter();
-        renderCharacterScreen();
+        renderSelectCharacters();
+        if (menuScreen === "zukan") refreshZukan();
         syncClearMarks();
       }
       function setDevDrum(on) {
@@ -13588,7 +13547,8 @@
         saveCharacterData(data);
         applyDancerCharacter();
         applyRoomCharacter();
-        renderCharacterScreen();
+        renderSelectCharacters();
+        if (menuScreen === "zukan") refreshZukan();
         syncClearMarks();
       }
 
@@ -16624,7 +16584,6 @@
         }
         var wasTitle = menuScreen === "title" && state === "title";
         if (name === "collection") renderCollection();
-        if (name === "character") renderCharacterScreen();
         if (name === "zukan") renderZukan();
         if (name === "scores") syncEquippedTitleDisplays();
         else closeArtworkViewer();
@@ -16634,8 +16593,8 @@
         if (name !== "result") { hideArtworkGet(); hideHellUnlock(); }
         if (name === "title" || name === "select" ||
             name === "scores" || name === "manual" ||
-            name === "collection" || name === "character" ||
-            name === "zukan" || name === "versus") {
+            name === "collection" || name === "zukan" ||
+            name === "versus") {
           setBgmPhase("menu");
           menuScreen = name;
           /* Menus are title-BGM territory only: the clear BGM
@@ -16658,7 +16617,6 @@
         el.scores.classList.toggle("open", name === "scores");
         el.manual.classList.toggle("open", name === "manual");
         el.collection.classList.toggle("open", name === "collection");
-        el.character.classList.toggle("open", name === "character");
         el.zukan.classList.toggle("open", name === "zukan");
         el.versus.classList.toggle("open", name === "versus");
         el.pause.classList.toggle("open", name === "pause");
@@ -24153,9 +24111,6 @@
         showScreen("collection");
       });
       document.getElementById("menuCharacterBtn").addEventListener("click", function () {
-        showScreen("character");
-      });
-      document.getElementById("menuZukanBtn").addEventListener("click", function () {
         showScreen("zukan");
       });
       document.getElementById("roomCharBtn").addEventListener("click", function (e) {
@@ -24193,7 +24148,7 @@
          old records (three songs cleared, 100 plays behind
          them) meets the joins here, in queue order. */
       settleTitleJoins();
-      ["selectBackBtn", "scoresBackBtn", "manualBackBtn", "collectionBackBtn", "characterBackBtn", "zukanBackBtn"].forEach(function (id) {
+      ["selectBackBtn", "scoresBackBtn", "manualBackBtn", "collectionBackBtn", "zukanBackBtn"].forEach(function (id) {
         document.getElementById(id).addEventListener("click", function () {
           showScreen("title");
         });
@@ -24541,8 +24496,8 @@
         applyDancerCharacter();
         applyRoomCharacter();
         syncClearMarks();
-        if (menuScreen === "character") renderCharacterScreen();
-        if (menuScreen === "zukan") renderZukan();
+        if (menuScreen === "zukan") refreshZukan();
+        renderSelectCharacters();
         if (state === "title" || state === "result") applySelection();
         if (menuScreen === "collection") renderCollection();
         var confirm = devEl("devResetConfirm");
@@ -28191,26 +28146,26 @@
           "『ギター』参戦！": "GUITAR JOINS!",
           "黒いフードとペストマスクでギターを抱えたギター":
             "Guitar, in a black hood and plague mask, holding a guitar",
-          "3曲クリア達成！ タイトルの「キャラクター」で選べます":
-            "All 3 songs cleared! Choose Guitar under CHARACTER on the title screen",
-          "3曲クリア達成！ タイトルの「キャラクター」で選べるようになりました":
-            "All 3 songs cleared! Guitar can now be chosen under CHARACTER on the title screen",
+          "3曲クリア達成！ タイトルの「キャラクター図鑑」で選べます":
+            "All 3 songs cleared! Choose Guitar under CHARACTER BOOK on the title screen",
+          "3曲クリア達成！ タイトルの「キャラクター図鑑」で選べるようになりました":
+            "All 3 songs cleared! Guitar can now be chosen under CHARACTER BOOK on the title screen",
           "新キャラクター、ベースが参戦しました": "A new character, Bass, has joined",
           "『ベース』参戦！": "BASS JOINS!",
           "黒いフードとペストマスクでベースを抱えたベース":
             "Bass, in a black hood and plague mask, holding a bass",
-          "通算100回プレイ達成！ タイトルの「キャラクター」で選べます":
-            "100 total plays! Choose Bass under CHARACTER on the title screen",
-          "通算100回プレイ達成！ タイトルの「キャラクター」で選べるようになりました":
-            "100 total plays! Bass can now be chosen under CHARACTER on the title screen",
+          "通算100回プレイ達成！ タイトルの「キャラクター図鑑」で選べます":
+            "100 total plays! Choose Bass under CHARACTER BOOK on the title screen",
+          "通算100回プレイ達成！ タイトルの「キャラクター図鑑」で選べるようになりました":
+            "100 total plays! Bass can now be chosen under CHARACTER BOOK on the title screen",
           "新キャラクター、ドラムが参戦しました": "A new character, Drum, has joined",
           "『ドラム』参戦！": "DRUM JOINS!",
           "黒いフードとペストマスクで両腕を力こぶに構えたドラム":
             "Drum, in a black hood and plague mask, flexing both arms",
-          "HARD20回クリア達成！ タイトルの「キャラクター」で選べます":
-            "20 HARD clears! Choose Drum under CHARACTER on the title screen",
-          "HARD20回クリア達成！ タイトルの「キャラクター」で選べるようになりました":
-            "20 HARD clears! Drum can now be chosen under CHARACTER on the title screen",
+          "HARD20回クリア達成！ タイトルの「キャラクター図鑑」で選べます":
+            "20 HARD clears! Choose Drum under CHARACTER BOOK on the title screen",
+          "HARD20回クリア達成！ タイトルの「キャラクター図鑑」で選べるようになりました":
+            "20 HARD clears! Drum can now be chosen under CHARACTER BOOK on the title screen",
           "新曲『とおりゃんせ』が追加されました": "A new song, とおりゃんせ, has been added",
           "新曲追加！": "NEW SONG!",
           "新曲追加！『とおりゃんせ』": "NEW SONG! とおりゃんせ",
@@ -28421,14 +28376,19 @@
           "キャラクター": "CHARACTER",
           /* Character book */
           "キャラクター図鑑": "CHARACTER BOOK",
-          "バンド「DEATH LULLABY」の4人の記録。タップでプロフィールが見られます。プロフィールは横フリックや左右のボタンでめくれます。":
-            "A record of the four members of DEATH LULLABY. Tap a card for their profile, then flick sideways or use the side buttons to turn the page.",
+          "バンド「DEATH LULLABY」の4人の記録。タップでプロフィールが見られ、プロフィールからステージで踊るキャラを選べます。プロフィールは横フリックや左右のボタンでめくれます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。":
+            "A record of the four members of DEATH LULLABY. Tap a card for their profile, and pick who dances on stage from that profile. Flick sideways or use the side buttons to turn the page. Clearing a song stamps that character's face on its song card.",
           "参戦中": "IN THE BAND", "未参戦": "NOT YET",
-          "タップでプロフィール": "Tap for profile",
+          "選択中": "SELECTED",
+          "タップでプロフィール・選択": "Tap for profile & select",
+          "未参戦のため選択できません": "Can't select until they join",
+          "✓ 選択中 ・ ステージで踊ります":
+            "✓ Selected · dances on stage",
+          "クリアマーク": "Clear marks",
           "前へ": "PREV", "次へ": "NEXT",
           "一覧へ戻る": "BACK TO LIST",
-          "参戦するとプロフィールが開きます。":
-            "Their profile opens once they join.",
+          "参戦するとプロフィールが開き、ステージのキャラに選べるようになります。":
+            "Once they join, their profile opens and they can be picked as the stage character.",
           "ボーカル": "VOCALS",
           "黒フードでピンクのクッションを抱えて座るキルミー":
             "Kill Me in a black hood, sitting and hugging a pink cushion",
@@ -28529,8 +28489,8 @@
             "HELL: starts at 2 lanes — 3 at 25 combo, 4 at 50, up to 5 at 75. A miss folds you back to 2 lanes. Far more notes (16ths, offbeats, simultaneous notes), four-hit left-right alternations and wide lane-jumping bursts, eighth-note short holds and more triple-time phrases and triplets, faster and stricter than HARD (on PC, 5 lanes are S/D/F/J/K).",
           "節目ごとにステージで踊るキャラも増えます。ミスすると1人に戻ります":
             "The dancers on stage multiply at every milestone, too. A miss sends everyone but one home.",
-          "3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』、HARDを20回クリアすると新キャラ『ドラム』が参戦。タイトルの「キャラクター」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます":
-            "Clear all 3 songs with rank C or better and a new character, Guitar, joins; play 100 times in total and another, Bass, joins; clear HARD 20 times and Drum joins. Choose under CHARACTER on the title screen. The collection-room character is changed separately, by tapping in the room.",
+          "3曲すべてCランク以上でクリアすると新キャラ『ギター』、通算100回以上プレイすると新キャラ『ベース』、HARDを20回クリアすると新キャラ『ドラム』が参戦。タイトルの「キャラクター図鑑」で選べます。コレクションルームのキャラは部屋でタップして別に変えられます":
+            "Clear all 3 songs with rank C or better and a new character, Guitar, joins; play 100 times in total and another, Bass, joins; clear HARD 20 times and Drum joins. Choose from their profile under CHARACTER BOOK on the title screen. The collection-room character is changed separately, by tapping in the room.",
           "10コンボごとにスコア倍率が2倍になります（10コンボで×2、20コンボで×4、30コンボで×8…）。ミスでコンボが切れると×1に戻ります":
             "Every 10 combo doubles your score multiplier (×2 at 10 combo, ×4 at 20, ×8 at 30…). A miss breaks the combo and drops it back to ×1.",
           "HELLモード": "HELL mode",
@@ -28582,8 +28542,6 @@
             "The more you play, the more band gear fills the room.",
           "キャラをタッチすると、部屋のキャラを変更できます。":
             "Touch the character to change who lives in the room.",
-          "ステージで踊るキャラを選べます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。":
-            "Choose who dances on stage. Clearing a song stamps that character's face on its song card.",
           "再開する": "RESUME", "最初から": "RESTART",
           "キルミー": "Kill Me",
           "未解放のキャラクター": "Locked character",
@@ -29026,6 +28984,10 @@
             }],
           [/^発見 (\d+) \/ (\d+)$/,
             function (m, a, b) { return "Found " + a + " / " + b; }],
+          [/^(.+)のプロフィール（選択中）$/,
+            function (m, a) {
+              return T(a) + "'s profile (selected)";
+            }],
           [/^(.+)のプロフィール$/,
             function (m, a) { return T(a) + "'s profile"; }],
           [/^前のページ：(.+)$/,
@@ -29093,8 +29055,8 @@
               return "Short of the " + n + "-hit target…";
             }],
           [/^ボーナス \+(.+)$/, function (m, a) { return "BONUS +" + a; }],
-          [/^CHARACTER ・ (.+)$/,
-            function (m, a) { return "CHARACTER · " + T(a); }],
+          [/^CHARACTER BOOK ・ (.+)$/,
+            function (m, a) { return "CHARACTER BOOK · " + T(a); }],
           [/^現在(\d+)人（最大(\d+)人）。全員そろったら「準備OK！」で開始（2人からOK）$/,
             function (m, n, max) {
               return n + " / " + max + " in the room. When " +

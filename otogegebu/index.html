@@ -6310,6 +6310,79 @@
     <audio id="titleBgm" preload="auto" loop></audio>
 
     <script>
+      /* Title-menu safety net, registered before the main script.
+         The main script is one large block and the menu handlers
+         sit near its end: if anything in its start-up throws on a
+         given phone / browser (an iPhone 14 player reported the
+         title rendering but GAME START doing nothing), the title
+         would otherwise be a dead picture. This tiny script binds
+         the menu first; once the main script has registered its
+         own handlers it sets __otogegeReady and this net never
+         acts again. If the main script never gets there, the menu
+         still moves between screens and the start button becomes
+         a page reload, which re-fetches a consistent bundle
+         instead of leaving the player stuck on the title. */
+      (function () {
+        var screens = ["titleScreen", "selectScreen", "scoresScreen",
+          "manualScreen", "collectionScreen", "zukanScreen",
+          "versusScreen", "pauseScreen", "resultScreen"];
+        function showOnly(id) {
+          screens.forEach(function (sid) {
+            var el = document.getElementById(sid);
+            if (el) el.classList.toggle("open", sid === id);
+          });
+          var open = document.getElementById(id);
+          if (open) open.scrollTop = 0;
+        }
+        function armReloadStart() {
+          var btn = document.getElementById("startBtn");
+          if (!btn || btn.getAttribute("data-fallback-reload")) return;
+          btn.setAttribute("data-fallback-reload", "1");
+          btn.disabled = false;
+          btn.textContent = "タップで再読み込み";
+          btn.classList.remove("loading");
+          btn.addEventListener("click", function () {
+            if (!window.__otogegeReady) {
+              try { window.location.reload(); } catch (e) {}
+            }
+          });
+        }
+        var menu = {
+          menuStartBtn: "selectScreen",
+          menuVersusBtn: "versusScreen",
+          menuCollectionBtn: "collectionScreen",
+          menuCharacterBtn: "zukanScreen",
+          menuScoresBtn: "scoresScreen",
+          menuManualBtn: "manualScreen"
+        };
+        Object.keys(menu).forEach(function (btnId) {
+          var btn = document.getElementById(btnId);
+          if (!btn) return;
+          btn.addEventListener("click", function () {
+            if (window.__otogegeReady) return;
+            showOnly(menu[btnId]);
+            if (menu[btnId] === "selectScreen") armReloadStart();
+          });
+        });
+        ["selectBackBtn", "scoresBackBtn", "manualBackBtn",
+         "collectionBackBtn", "zukanBackBtn"].forEach(function (btnId) {
+          var btn = document.getElementById(btnId);
+          if (!btn) return;
+          btn.addEventListener("click", function () {
+            if (window.__otogegeReady) return;
+            showOnly("titleScreen");
+          });
+        });
+        /* The main script runs synchronously right after this one,
+           so a few seconds without the ready flag means it died
+           during start-up: arm the reload start button (it only
+           shows on the select screen) as the way out. */
+        setTimeout(function () {
+          if (!window.__otogegeReady) armReloadStart();
+        }, 4000);
+      })();
+    </script>
+    <script>
       "use strict";
 
       /* ---------- media sources: data URI -> Blob URL ----------
@@ -16553,65 +16626,19 @@
       }
 
       function showScreen(name) {
-        if (name !== "select") closeSongStartConfirm(false);
-        titleVideoWanted = name === "title";
-        syncTitleVideo();
-        if (name === "select") {
-          /* Entering song select: the chosen song loads first,
-             everything else waits for idle. A missing source
-             never enters LOADING…: the reload button shows. */
-          if (typeof currentSong().audio !== "string" ||
-              !currentSong().audio) {
-            setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
-          } else if (!loadedAudio[currentSong().audio]) {
-            audio.preload = "auto";
-            if (audio.readyState < 2 &&
-                (audio.networkState === 0 || audio.networkState === 3)) {
-              setMediaSource(audio, currentSong().audio);
-              try { audio.load(); } catch (e) {}
-            }
-            if (el.startBtn.disabled && !startBtnRetry) {
-              watchSongLoad(currentSong().audio);
-            }
-          } else {
-            scheduleIdlePrefetch();
-          }
-        }
-        if (name === "select") {
-          renderSelectCharacters();
-          /* Centre the chosen card once the sheet is laid out. */
-          requestAnimationFrame(function () { centerSongCarousel(false); });
-        }
+        /* Navigation first, side effects after -- and every side
+           effect guarded. This used to load the song, render the
+           character row and start the title BGM before toggling
+           the screens, so one throw in any of those on a given
+           phone left the player staring at the title with GAME
+           START doing nothing. The screen the player asked for
+           now opens no matter what the audio / render steps do. */
         var wasTitle = menuScreen === "title" && state === "title";
-        if (name === "collection") renderCollection();
-        if (name === "zukan") renderZukan();
-        if (name === "scores") syncEquippedTitleDisplays();
-        else closeArtworkViewer();
-        if (name !== "result" && name !== "title") {
-          hideGuitarJoin(); hideNewSong(); hideBassJoin();
-        }
-        if (name !== "result") { hideArtworkGet(); hideHellUnlock(); }
-        if (name === "title" || name === "select" ||
-            name === "scores" || name === "manual" ||
-            name === "collection" || name === "zukan" ||
-            name === "versus") {
-          setBgmPhase("menu");
-          menuScreen = name;
-          /* Menus are title-BGM territory only: the clear BGM
-             never follows the player back here. */
-          if (clearBgmWanted || !clearBgm.paused) {
-            stopClearBgm(0, "show-" + name);
-          }
-          startTitleBgm();
-        } else if (name === "result") {
-          setBgmPhase("result");
-          stopTitleBgm(0, "result");
-        } else if (name === "game" || name === "pause") {
-          setBgmPhase("game");
-          /* Play and pause are song-only: both BGMs cut dead,
-             however this screen was reached. */
-          stopAllNonSongAudio("show-" + name);
-        }
+        var isMenu = name === "title" || name === "select" ||
+          name === "scores" || name === "manual" ||
+          name === "collection" || name === "zukan" ||
+          name === "versus";
+        if (isMenu) menuScreen = name;
         el.title.classList.toggle("open", name === "title");
         el.select.classList.toggle("open", name === "select");
         el.scores.classList.toggle("open", name === "scores");
@@ -16624,18 +16651,80 @@
         stage.classList.toggle("in-game", name === "game" || name === "pause");
         stage.classList.toggle("playing", name === "game" || name === "pause");
         stage.classList.toggle("is-paused", name === "pause");
+        var safely = function (fn) { try { fn(); } catch (e) {} };
+        if (name !== "select") safely(function () {
+          closeSongStartConfirm(false);
+        });
+        titleVideoWanted = name === "title";
+        safely(syncTitleVideo);
+        if (isMenu) {
+          safely(function () { setBgmPhase("menu"); });
+          /* Menus are title-BGM territory only: the clear BGM
+             never follows the player back here. */
+          if (clearBgmWanted || !clearBgm.paused) {
+            safely(function () { stopClearBgm(0, "show-" + name); });
+          }
+          safely(startTitleBgm);
+        } else if (name === "result") {
+          safely(function () { setBgmPhase("result"); });
+          safely(function () { stopTitleBgm(0, "result"); });
+        } else if (name === "game" || name === "pause") {
+          safely(function () { setBgmPhase("game"); });
+          /* Play and pause are song-only: both BGMs cut dead,
+             however this screen was reached. */
+          safely(function () { stopAllNonSongAudio("show-" + name); });
+        }
+        if (name === "select") {
+          /* Entering song select: the chosen song loads first,
+             everything else waits for idle. A missing source
+             never enters LOADING…: the reload button shows. */
+          safely(function () {
+            if (typeof currentSong().audio !== "string" ||
+                !currentSong().audio) {
+              setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
+            } else if (!loadedAudio[currentSong().audio]) {
+              audio.preload = "auto";
+              if (audio.readyState < 2 &&
+                  (audio.networkState === 0 || audio.networkState === 3)) {
+                setMediaSource(audio, currentSong().audio);
+                try { audio.load(); } catch (e) {}
+              }
+              if (el.startBtn.disabled && !startBtnRetry) {
+                watchSongLoad(currentSong().audio);
+              }
+            } else {
+              scheduleIdlePrefetch();
+            }
+          });
+          safely(renderSelectCharacters);
+          /* Centre the chosen card once the sheet is laid out. */
+          requestAnimationFrame(function () {
+            try { centerSongCarousel(false); } catch (e) {}
+          });
+        }
+        if (name === "collection") safely(renderCollection);
+        if (name === "zukan") safely(renderZukan);
+        if (name === "scores") safely(syncEquippedTitleDisplays);
+        else safely(closeArtworkViewer);
+        if (name !== "result" && name !== "title") {
+          safely(hideGuitarJoin); safely(hideNewSong);
+          safely(hideBassJoin); safely(hideDrumJoin);
+        }
+        if (name !== "result") {
+          safely(hideArtworkGet); safely(hideHellUnlock);
+        }
         /* Coming back to the title -- from a menu screen, the
            pause quit, or the result -- Kill Me says the title
            line once over the returning BGM. Arriving from the
            title itself (a redundant show) stays silent; the
            very first arrival waits for the first tap above. */
         if (name === "title" && !wasTitle) {
-          triggerTitleVoice("title-return");
+          safely(function () { triggerTitleVoice("title-return"); });
         }
         /* A player whose old records already qualify meets
            Guitar, the new song and Bass at the title, in
            that order. */
-        if (name === "title") settleTitleJoins();
+        if (name === "title") safely(settleTitleJoins);
       }
 
       /* ---------- 3・2・1・GO! countdown ----------
@@ -16717,12 +16806,20 @@
         if (startPending || state === "countin" || state === "playing" ||
             state === "finale") return;
         startPending = true;
+        /* Every synchronous step below is guarded: a throw here
+           used to leave startPending set forever, so the first
+           START tap looked dead and every later tap returned
+           early -- the game could never start on that visit.
+           Cosmetic / audio steps may fail without stopping the
+           start; only reset() failing aborts, and it hands the
+           player the reload button instead of a dead tap. */
+        var safelyStart = function (fn) { try { fn(); } catch (e) {} };
         /* q3: a menu prefetch still in flight does not ride into
            the song, downloading and buffering under the notes.
            The item stays queued for the next menu visit. */
-        if (lightestQuality()) cancelPrefetch();
-        cancelFinale();
-        hideThankYou();
+        if (lightestQuality()) safelyStart(cancelPrefetch);
+        safelyStart(cancelFinale);
+        safelyStart(hideThankYou);
         /* The instant START (or retry) is pressed -- synchronously,
            before the async song unlock below, while state is still
            "title"/"result"/"paused" -- the phase flips to "game"
@@ -16733,11 +16830,21 @@
            again, and the frame watchdog re-stops anything found
            playing. Only the chosen song + touch sounds + voices
            sound from here to the result screen. */
-        setBgmPhase("game");
-        stopAllNonSongAudio("start-press");
-        if (activeVoice && activeVoice.id === "title") stopActiveVoice();
-        initTouchAudio();
-        reset();
+        safelyStart(function () { setBgmPhase("game"); });
+        safelyStart(function () { stopAllNonSongAudio("start-press"); });
+        if (activeVoice && activeVoice.id === "title") {
+          safelyStart(stopActiveVoice);
+        }
+        safelyStart(initTouchAudio);
+        try {
+          reset();
+        } catch (e) {
+          startPending = false;
+          state = "title";
+          showScreen("select");
+          setStartRetry("音源を再生できませんでした。もう一度タップしてみてください。");
+          return;
+        }
         el.audioError.classList.remove("show");
         /* Unlock the audio element inside the user gesture (muted blip),
            pause and rewind it to 0, then run the 3・2・1 countdown
@@ -16746,9 +16853,13 @@
            is re-asserted first (cached Blob URL; a no-op when the
            element already holds it) so the tap that forces a
            still-loading song always plays the converted source. */
-        setMediaSource(audio, currentSong().audio);
+        safelyStart(function () {
+          setMediaSource(audio, currentSong().audio);
+        });
         audio.muted = true;
-        var p = audio.play();
+        var p = null;
+        var playThrew = false;
+        try { p = audio.play(); } catch (e) { playThrew = true; }
         /* play() on a still-buffering element can leave its
            promise unsettled indefinitely on a stalled line:
            without a ceiling the tap looks dead (startPending
@@ -16771,36 +16882,43 @@
           countinHiddenAt = 0;
           /* Countdown begins: every non-song element stopped
              again, in case anything restarted since the press. */
-          setBgmPhase("game");
-          stopAllNonSongAudio("countdown-start");
-          audio.pause();
+          safelyStart(function () { setBgmPhase("game"); });
+          safelyStart(function () {
+            stopAllNonSongAudio("countdown-start");
+          });
+          try { audio.pause(); } catch (e) {}
           try { audio.currentTime = 0; } catch (e) {}
           audio.muted = false;
           el.progress.style.transform = "scaleX(0)";
           drawnNoteCount = 0;
-          applyDancerCharacter(true);
+          safelyStart(function () { applyDancerCharacter(true); });
           showScreen("game");
           state = "countin";
           countinStart = performance.now();
-          updateCountdown(songTime());
+          safelyStart(function () { updateCountdown(songTime()); });
         };
-        if (p && p.then) {
-          var failStart = function () {
-            if (startSettled) return;
-            startSettled = true;
-            clearTimeout(startWatchdog);
-            startPending = false;
-            hideCountdown();
-            try { audio.pause(); } catch (e) {}
-            audio.muted = false;
-            state = "title";
-            showScreen("select");
-            /* Not a ready button that fails the same way on
-               every tap: the reload button, whose tap
-               re-resolves the source (or reloads the page
-               when the source is missing outright). */
-            setStartRetry("音源を再生できませんでした。もう一度タップしてみてください。");
-          };
+        var failStart = function () {
+          if (startSettled) return;
+          startSettled = true;
+          clearTimeout(startWatchdog);
+          startPending = false;
+          safelyStart(hideCountdown);
+          try { audio.pause(); } catch (e) {}
+          audio.muted = false;
+          state = "title";
+          showScreen("select");
+          /* Not a ready button that fails the same way on
+             every tap: the reload button, whose tap
+             re-resolves the source (or reloads the page
+             when the source is missing outright). */
+          setStartRetry("音源を再生できませんでした。もう一度タップしてみてください。");
+        };
+        if (playThrew) {
+          /* play() itself threw synchronously (some iOS webviews
+             do this instead of rejecting): same recovery as a
+             rejected play, never a permanently pending start. */
+          failStart();
+        } else if (p && p.then) {
           startWatchdog = setTimeout(failStart, 8000);
           p.then(begin).catch(failStart);
         } else { begin(); }
@@ -23965,7 +24083,11 @@
           applySelection();
         });
       });
-      applySelection();
+      /* Guarded: if the first selection sync throws on a given
+         phone, the START / menu handlers below must still
+         register -- an unguarded throw here left the title
+         rendered but completely unresponsive. */
+      try { applySelection(); } catch (e) {}
       el.startBtn.addEventListener("click", startGame);
       document.getElementById("retryBtn").addEventListener("click", startGame);
       document.getElementById("restartBtn").addEventListener("click", startGame);
@@ -24141,18 +24263,24 @@
       document.getElementById("newSongBurst").addEventListener("click", hideNewSong);
       document.getElementById("bassJoinBurst").addEventListener("click", hideBassJoin);
       document.getElementById("drumJoinBurst").addEventListener("click", hideDrumJoin);
-      applyDancerCharacter();
-      applyRoomCharacter();
-      syncClearMarks();
+      /* Guarded for the same reason as applySelection above:
+         none of these may keep the back buttons (or anything
+         registered after them) from being wired up. */
+      try { applyDancerCharacter(); } catch (e) {}
+      try { applyRoomCharacter(); } catch (e) {}
+      try { syncClearMarks(); } catch (e) {}
       /* First load lands on the title: a player seeded from
          old records (three songs cleared, 100 plays behind
          them) meets the joins here, in queue order. */
-      settleTitleJoins();
+      try { settleTitleJoins(); } catch (e) {}
       ["selectBackBtn", "scoresBackBtn", "manualBackBtn", "collectionBackBtn", "zukanBackBtn"].forEach(function (id) {
         document.getElementById(id).addEventListener("click", function () {
           showScreen("title");
         });
       });
+      /* Menu + start handlers are live: retire the title-menu
+         safety net registered before this script. */
+      window.__otogegeReady = true;
       function syncScoreSwitchers() {
         document.querySelectorAll("[data-score-song]").forEach(function (btn) {
           var on = btn.getAttribute("data-score-song") === scoreSong;

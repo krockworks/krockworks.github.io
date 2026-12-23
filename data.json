@@ -1,18 +1,39 @@
 {
   "videos": [
     {
+      "id": "gw433YnvUFk",
+      "title": "krockworks人気RANKING20261223",
+      "url": "https://www.youtube.com/watch?v=gw433YnvUFk",
+      "published": "2026-12-23T10:00:31+00:00",
+      "thumbnail": "https://i4.ytimg.com/vi/gw433YnvUFk/hqdefault.jpg"
+    },
+    {
+      "id": "7P_gSvo58q0",
+      "title": "夢 / THE MORTAL cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=7P_gSvo58q0",
+      "published": "2026-12-23T09:00:09+00:00",
+      "thumbnail": "https://i4.ytimg.com/vi/7P_gSvo58q0/hqdefault.jpg"
+    },
+    {
+      "id": "F9BfStnQRsY",
+      "title": "【24/7】Krockworks Non-stop Radio",
+      "url": "https://www.youtube.com/watch?v=F9BfStnQRsY",
+      "published": "2026-12-23T08:06:16+00:00",
+      "thumbnail": "https://i3.ytimg.com/vi/F9BfStnQRsY/hqdefault.jpg"
+    },
+    {
+      "id": "dmH_kVG5iFw",
+      "title": "『オトゲゲ部』配信開始！",
+      "url": "https://www.youtube.com/watch?v=dmH_kVG5iFw",
+      "published": "2026-12-23T00:34:00+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/dmH_kVG5iFw/hqdefault.jpg"
+    },
+    {
       "id": "e4TlTqsiPoE",
       "title": "Brain, Whisper, Head, Hate is noise / BUCK-TICK cover Re-mix",
       "url": "https://www.youtube.com/watch?v=e4TlTqsiPoE",
       "published": "2026-12-22T09:00:38+00:00",
       "thumbnail": "https://i2.ytimg.com/vi/e4TlTqsiPoE/hqdefault.jpg"
-    },
-    {
-      "id": "YLikGPMYnOE",
-      "title": "【24/7】Krockworks Non-stop Radio",
-      "url": "https://www.youtube.com/watch?v=YLikGPMYnOE",
-      "published": "2026-12-22T07:48:58+00:00",
-      "thumbnail": "https://i2.ytimg.com/vi/YLikGPMYnOE/hqdefault.jpg"
     },
     {
       "id": "vG6vkndmero",
@@ -41,30 +62,14 @@
       "url": "https://www.youtube.com/watch?v=Lb_L17xPiHw",
       "published": "2026-12-18T09:00:30+00:00",
       "thumbnail": "https://i1.ytimg.com/vi/Lb_L17xPiHw/hqdefault.jpg"
-    },
-    {
-      "id": "jW6aQySV4b8",
-      "title": "SMASHING THE SUN / SOFT BALLET cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=jW6aQySV4b8",
-      "published": "2026-12-17T09:00:38+00:00",
-      "thumbnail": "https://i3.ytimg.com/vi/jW6aQySV4b8/hqdefault.jpg"
-    },
-    {
-      "id": "yioydZnY5sY",
-      "title": "krockworks人気ランキング20261216",
-      "url": "https://www.youtube.com/watch?v=yioydZnY5sY",
-      "published": "2026-12-16T10:00:14+00:00",
-      "thumbnail": "https://i2.ytimg.com/vi/yioydZnY5sY/hqdefault.jpg"
-    },
-    {
-      "id": "8Hkm96ORf78",
-      "title": "ハーメルン / BUCK-TICK cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=8Hkm96ORf78",
-      "published": "2026-12-16T09:00:01+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/8Hkm96ORf78/hqdefault.jpg"
     }
   ],
   "articles": [
+    {
+      "title": "音ゲーを企画しました。『オトゲゲ部』正式公開です",
+      "url": "https://note.com/krockworks/n/n7f58de99bdac",
+      "published": "Wed, 23 Dec 2026 15:56:01 +0900"
+    },
     {
       "title": "Sloth(8)",
       "url": "https://note.com/krockworks/n/n8e3458945aff",
@@ -89,12 +94,7 @@
       "title": "Sloth(4)",
       "url": "https://note.com/krockworks/n/n6a8ec358ebd1",
       "published": "Mon, 07 Dec 2026 11:54:33 +0900"
-    },
-    {
-      "title": "Sloth(3)",
-      "url": "https://note.com/krockworks/n/ncba8df4d4e30",
-      "published": "Fri, 04 Dec 2026 11:33:42 +0900"
     }
   ],
-  "updated_at": "2026-12-22T13:56:04.332588+00:00"
+  "updated_at": "2026-12-23T13:42:08.971829+00:00"
 }

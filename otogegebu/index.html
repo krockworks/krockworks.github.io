@@ -4360,6 +4360,258 @@
         box-shadow: 0 0 12px rgba(255, 200, 60, 0.85);
       }
 
+      /* Character book (キャラクター図鑑): the four playable
+         members (Kill Me / Guitar / Bass / Drum) as a roster
+         of cards; a tap opens the profile page inside the
+         same screen, and the page turns with a sideways
+         flick or the prev/next buttons under it. Members
+         follow the same unlocks as character select
+         (locked = silhouette, ？？？ and the join condition
+         with its progress). */
+      #zukanScreen .sheet { width: min(100%, 760px); }
+      .zukan-note {
+        margin: 0; text-align: center;
+        font-size: 12.5px; font-weight: 700; line-height: 1.75;
+        color: var(--pink-soft);
+      }
+      .zukan-progress {
+        display: flex; align-items: center; gap: 12px;
+        width: min(100%, 560px); margin: 0 auto;
+      }
+      .zukan-progress-text {
+        flex: none; font-size: 13px; font-weight: 900;
+        letter-spacing: 0.12em; color: var(--gold);
+        font-variant-numeric: tabular-nums;
+      }
+      .zukan-progress-bar {
+        flex: 1; height: 10px; border-radius: 999px; overflow: hidden;
+        border: 1px solid rgba(255, 217, 77, 0.45);
+        background: rgba(14, 8, 26, 0.85);
+      }
+      .zukan-progress-fill {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, #ff2f96, #c026d3 55%, var(--gold));
+        transition: width 0.45s ease;
+      }
+      .zukan-grid {
+        display: grid; gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: min(100%, 560px); margin: 0 auto;
+      }
+      @media (min-width: 640px) {
+        .zukan-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          width: min(100%, 700px);
+        }
+      }
+      .zukan-grid[hidden], .zukan-detail[hidden] { display: none; }
+      .zukan-card {
+        position: relative; appearance: none; cursor: pointer;
+        min-width: 0;
+        display: flex; flex-direction: column; align-items: center;
+        gap: 4px; padding: 12px 8px 12px; border-radius: 16px;
+        border: 1.5px solid rgba(167, 120, 255, 0.4);
+        background: linear-gradient(160deg, rgba(52, 28, 88, 0.72), rgba(18, 9, 34, 0.88));
+        color: #fff; font: inherit; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.1s ease;
+      }
+      .zukan-card:active { transform: scale(0.98); }
+      .zukan-card.joined {
+        border-color: rgba(255, 217, 77, 0.65);
+      }
+      .zukan-no {
+        position: absolute; top: 8px; left: 10px; z-index: 1;
+        font-family: Oswald, sans-serif; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.14em; color: var(--cyan);
+      }
+      .zukan-badge {
+        position: absolute; top: 8px; right: 8px; z-index: 1;
+        font-size: 10px; font-weight: 900; letter-spacing: 0.08em;
+        border-radius: 999px; padding: 3px 9px;
+        color: #2a1802;
+        background: linear-gradient(120deg, #ffe98a, var(--gold));
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.55);
+      }
+      .zukan-card.locked .zukan-badge {
+        color: var(--muted); background: rgba(20, 12, 36, 0.9);
+        border: 1px solid rgba(167, 120, 255, 0.45);
+        box-shadow: none;
+      }
+      .zukan-img-wrap {
+        height: 148px; width: 100%;
+        display: flex; align-items: flex-end; justify-content: center;
+        overflow: hidden; pointer-events: none; border-radius: 12px;
+        background:
+          radial-gradient(42% 7% at 50% 97%, rgba(0, 0, 0, 0.55), transparent 72%),
+          radial-gradient(70% 62% at 50% 42%, rgba(124, 58, 237, 0.34), transparent 74%);
+      }
+      .zukan-img {
+        height: auto; max-height: 148px;
+        width: auto; max-width: 100%;
+        object-fit: contain; pointer-events: none;
+        background: transparent;
+      }
+      .zukan-card.locked .zukan-img,
+      .zukan-detail-art.locked .zukan-img {
+        filter: brightness(0) opacity(0.55);
+      }
+      .zukan-name {
+        font-size: 16.5px; font-weight: 900; letter-spacing: 0.1em;
+        text-align: center; line-height: 1.35;
+        text-shadow: 0 0 14px rgba(255, 79, 216, 0.6);
+      }
+      .zukan-role {
+        font-size: 11px; font-weight: 900; letter-spacing: 0.14em;
+        color: var(--cyan); text-align: center;
+      }
+      .zukan-status {
+        font-size: 10.5px; font-weight: 900; letter-spacing: 0.04em;
+        line-height: 1.55; color: var(--gold); text-align: center;
+      }
+      .zukan-card.locked .zukan-status { color: var(--muted); }
+      /* Profile page */
+      .zukan-detail {
+        width: min(100%, 640px); margin: 0 auto;
+        display: flex; flex-direction: column; gap: 12px;
+        touch-action: pan-y; overflow-x: clip;
+        -webkit-user-select: none; user-select: none;
+      }
+      .zukan-detail-main.page-next { animation: zukanPageNext 0.28s ease; }
+      .zukan-detail-main.page-prev { animation: zukanPagePrev 0.28s ease; }
+      @keyframes zukanPageNext {
+        from { opacity: 0; transform: translateX(36px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      @keyframes zukanPagePrev {
+        from { opacity: 0; transform: translateX(-36px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .zukan-detail-main.page-next,
+        .zukan-detail-main.page-prev { animation: none; }
+      }
+      .zukan-detail-main {
+        display: grid; gap: 14px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      @media (min-width: 600px) {
+        .zukan-detail-main {
+          grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+          align-items: start;
+        }
+      }
+      .zukan-detail-art {
+        position: relative; overflow: hidden; border-radius: 18px;
+        border: 1.5px solid rgba(255, 217, 77, 0.5);
+        background:
+          radial-gradient(46% 6% at 50% 96%, rgba(0, 0, 0, 0.6), transparent 72%),
+          radial-gradient(78% 58% at 50% 38%, rgba(255, 47, 150, 0.3), transparent 72%),
+          radial-gradient(90% 70% at 50% 90%, rgba(56, 140, 255, 0.22), transparent 74%),
+          linear-gradient(165deg, rgba(52, 28, 88, 0.85), rgba(14, 7, 28, 0.95));
+        display: flex; align-items: flex-end; justify-content: center;
+        min-height: 300px; max-height: 52dvh;
+      }
+      .zukan-detail-art .zukan-img { max-height: 52dvh; }
+      .zukan-detail-art .zukan-no {
+        left: 8px; padding: 2px 9px; border-radius: 999px;
+        background: rgba(14, 8, 26, 0.68);
+      }
+      .zukan-detail-head { text-align: center; }
+      @media (min-width: 600px) {
+        .zukan-detail-head { text-align: left; }
+      }
+      .zukan-detail-no {
+        font-family: Oswald, sans-serif; font-size: 12px; font-weight: 700;
+        letter-spacing: 0.3em; color: var(--cyan);
+      }
+      .zukan-detail-name {
+        margin: 2px 0 0; font-size: 30px; font-weight: 900;
+        letter-spacing: 0.12em; line-height: 1.25;
+        text-shadow: 0 0 18px rgba(255, 79, 216, 0.65);
+      }
+      .zukan-detail-role {
+        margin-top: 4px; font-size: 13px; font-weight: 900;
+        letter-spacing: 0.16em; color: var(--gold);
+      }
+      .zukan-quote {
+        margin: 12px 0 0; padding: 10px 14px; border-radius: 14px;
+        border: 1px solid rgba(255, 143, 192, 0.45);
+        background: rgba(255, 47, 150, 0.12);
+        font-size: 16px; font-weight: 900; letter-spacing: 0.06em;
+        color: #fff; text-align: center;
+      }
+      .zukan-rows { margin: 12px 0 0; display: flex; flex-direction: column; }
+      .zukan-row {
+        display: grid; grid-template-columns: 104px minmax(0, 1fr);
+        gap: 10px; padding: 8px 2px; align-items: baseline;
+      }
+      .zukan-row + .zukan-row {
+        border-top: 1px solid rgba(255, 143, 192, 0.14);
+      }
+      .zukan-row dt {
+        font-size: 11.5px; font-weight: 900; letter-spacing: 0.1em;
+        color: var(--pink);
+      }
+      .zukan-row dd {
+        margin: 0; font-size: 13.5px; font-weight: 700;
+        line-height: 1.65; color: var(--ink);
+      }
+      .zukan-text {
+        margin: 12px 0 0; font-size: 13.5px; font-weight: 700;
+        line-height: 1.85; color: var(--pink-soft);
+      }
+      .zukan-condition {
+        margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+        border: 1.5px dashed rgba(167, 120, 255, 0.6);
+        background: rgba(20, 12, 36, 0.72);
+        text-align: center;
+      }
+      .zukan-condition-main {
+        font-size: 14.5px; font-weight: 900; letter-spacing: 0.06em;
+        color: #fff;
+      }
+      .zukan-condition-sub {
+        margin-top: 3px; font-size: 11.5px; font-weight: 700;
+        line-height: 1.65; color: var(--muted);
+      }
+      .zukan-pager {
+        display: flex; align-items: center; gap: 10px;
+      }
+      .zukan-page-btn {
+        flex: 1; min-height: 54px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; padding: 10px 12px; border-radius: 999px;
+        border: 1.5px solid rgba(255, 143, 192, 0.55);
+        background: linear-gradient(160deg, rgba(88, 28, 110, 0.72), rgba(24, 10, 44, 0.9));
+        color: #fff; font: inherit; font-size: 15px; font-weight: 900;
+        letter-spacing: 0.14em; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.1s ease;
+      }
+      .zukan-page-btn:active { transform: scale(0.97); }
+      .zukan-page-arrow { font-size: 17px; color: var(--cyan); }
+      .zukan-page-ind {
+        flex: none; min-width: 64px;
+        display: flex; flex-direction: column; align-items: center; gap: 6px;
+      }
+      .zukan-page-count {
+        font-family: Oswald, sans-serif; font-size: 13px; font-weight: 700;
+        letter-spacing: 0.18em; color: var(--gold);
+        font-variant-numeric: tabular-nums;
+      }
+      .zukan-dots { display: flex; gap: 6px; }
+      .zukan-dot {
+        width: 8px; height: 8px; border-radius: 999px;
+        background: rgba(167, 120, 255, 0.35);
+        transition: width 0.25s ease, background 0.25s ease;
+      }
+      .zukan-dot.on {
+        width: 20px; background: var(--gold);
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.65);
+      }
+      .zukan-list-btn { min-height: 50px; }
+
       /* The collection room: Kill Me's own room, from the
          illustration she chose -- a flat purple-grey wall with
          pink and blue neon at the edges, Kill Me sitting on the
@@ -5421,6 +5673,7 @@
             <button id="menuVersusBtn" class="menu-btn" type="button"><span class="menu-main">対バン</span><span class="menu-sub">オンライン対戦・最大8人</span></button>
             <button id="menuCollectionBtn" class="menu-btn" type="button"><span class="menu-main">コレクション</span><span class="menu-sub" id="menuCollectionSub">COLLECTION ROOM</span></button>
             <button id="menuCharacterBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター</span><span class="menu-sub" id="menuCharacterSub">CHARACTER ・ キルミー</span></button>
+            <button id="menuZukanBtn" class="menu-btn" type="button"><span class="menu-main">キャラクター図鑑</span><span class="menu-sub">CHARACTER BOOK</span></button>
             <button id="menuScoresBtn" class="menu-btn" type="button"><span class="menu-main">ハイスコア</span><span class="menu-sub">ONLINE TOP 10</span></button>
             <button id="menuManualBtn" class="menu-btn" type="button"><span class="menu-main">操作説明書</span><span class="menu-sub" data-en="MANUAL">HOW TO PLAY</span></button>
           </nav>
@@ -5786,6 +6039,31 @@
             <p class="character-note">ステージで踊るキャラを選べます。曲をクリアすると、そのキャラの顔マークが選曲カードに付きます。</p>
             <div class="character-grid" id="characterGrid"></div>
             <button id="characterBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Character book: the four playable members of
+           DEATH LULLABY as a roster with profiles. Members
+           follow the character unlocks; locked ones stay
+           silhouettes with their join condition. The profile
+           page turns with a sideways flick or the prev/next
+           buttons. -->
+      <section id="zukanScreen" class="overlay">
+        <div class="sheet">
+          <div class="screen-head">
+            <p class="kicker">CHARACTER BOOK</p>
+            <h2 class="screen-title">キャラクター図鑑</h2>
+          </div>
+          <div class="title-body">
+            <p class="zukan-note">バンド「DEATH LULLABY」の4人の記録。タップでプロフィールが見られます。プロフィールは横フリックや左右のボタンでめくれます。</p>
+            <div class="zukan-progress">
+              <span class="zukan-progress-text" id="zukanProgressText">発見 0 / 4</span>
+              <span class="zukan-progress-bar" aria-hidden="true"><span class="zukan-progress-fill" id="zukanProgressFill" style="display:block"></span></span>
+            </div>
+            <div class="zukan-grid" id="zukanGrid"></div>
+            <div class="zukan-detail" id="zukanDetail" hidden></div>
+            <button id="zukanBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
           </div>
         </div>
       </section>
@@ -11779,6 +12057,7 @@
         manual: document.getElementById("manualScreen"),
         collection: document.getElementById("collectionScreen"),
         character: document.getElementById("characterScreen"),
+        zukan: document.getElementById("zukanScreen"),
         versus: document.getElementById("versusScreen"),
         pause: document.getElementById("pauseScreen"),
         result: document.getElementById("resultScreen"),
@@ -12338,6 +12617,319 @@
           grid.appendChild(card);
         });
         renderSelectCharacters();
+      }
+      /* ---------- character book (キャラクター図鑑) ----------
+         The four playable members with profiles, reusing
+         CHARACTERS and their unlocks, so a locked Guitar /
+         Bass / Drum is a silhouette with the join condition
+         and its progress, exactly like character select.
+         The profile page turns with a sideways flick or the
+         prev/next buttons, wrapping around at both ends.
+         Every asset path is a full literal, like the
+         character stills, so the public export inlines them. */
+      var ZUKAN = [
+        { id: "killme", no: "No.01", name: "キルミー", role: "ボーカル",
+          img: window.__A["f20d2790c9"],
+          alt: "黒フードでピンクのクッションを抱えて座るキルミー",
+          quote: "ヤミに堕ちる歌を聴け！！",
+          rows: [["担当", "ボーカル（DEATH LULLABY）"],
+                 ["口癖・決め台詞", "さぁ！！／もう一回！！"],
+                 ["好物", "ダークチョコ"]],
+          text: "普段は半目・無表情で、濃い周囲へのツッコミ担当。興奮・感動・食欲で目が星型に光る（きゅぴーん）。黒パーカー＋黒チョーカーが定番。" },
+        { id: "guitar", no: "No.02", name: "ギター", role: "ギター",
+          img: window.__A["f6f601d222"],
+          alt: "黒いフードとペストマスクでギターを抱えたギター",
+          quote: "イエー！",
+          rows: [["担当", "ギター（DEATH LULLABY）"],
+                 ["口癖", "イエー！"],
+                 ["教え方", "擬音（ギュイーンからのズバーン）"]],
+          text: "ライブを煽るムードメーカー。自撮り写真を見せたがるナルシスト寄り。ペストマスク＋黒フードで、メンバー同士見分けがつかない。" },
+        { id: "bass", no: "No.03", name: "ベース", role: "ベース",
+          img: window.__A["f3273b2e1e"],
+          alt: "黒いフードとペストマスクでベースを抱えたベース",
+          quote: null,
+          rows: [["担当", "ベース（DEATH LULLABY）"],
+                 ["ライブでは", "爆音・ドヤ顔"],
+                 ["物販では", "ファンに照れて固まる"]],
+          text: "負けず嫌い。ステージのドヤ顔と、物販で固まる照れ屋ぶりの落差が持ち味。" },
+        { id: "drum", no: "No.04", name: "ドラム", role: "ドラム",
+          img: window.__A["3bf885f39b"],
+          alt: "黒いフードとペストマスクで両腕を力こぶに構えたドラム",
+          quote: "フンッ！！",
+          rows: [["担当", "ドラム（DEATH LULLABY）"],
+                 ["口癖", "フンッ！！"],
+                 ["自慢", "筋肉（店長と意気投合）"]],
+          text: "筋肉自慢ギャグ担当。マッチョポーズで観客を沸かせる。" }
+      ];
+      /* joined = playable and unlocked, locked = not yet. */
+      function zukanState(entry, data) {
+        return characterUnlocked(entry.id, data) ? "joined" : "locked";
+      }
+      function zukanBadge(state) {
+        return state === "joined" ? "参戦中" : "未参戦";
+      }
+      function zukanStatus(entry, state, data) {
+        if (state === "locked") return lockedStatusText(entry.id, data);
+        return "タップでプロフィール";
+      }
+      function zukanImg(entry, state) {
+        var img = document.createElement("img");
+        img.className = "zukan-img";
+        img.src = entry.img;
+        img.alt = state === "locked" ? "未解放のキャラクター" : entry.alt;
+        img.draggable = false;
+        return img;
+      }
+      function renderZukan() {
+        var data = loadCharacterData();
+        var grid = document.getElementById("zukanGrid");
+        var detail = document.getElementById("zukanDetail");
+        if (!grid || !detail) return;
+        grid.hidden = false;
+        detail.hidden = true;
+        detail.innerHTML = "";
+        grid.innerHTML = "";
+        var found = 0;
+        ZUKAN.forEach(function (entry) {
+          var state = zukanState(entry, data);
+          if (state === "joined") found++;
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "zukan-card " + state;
+          card.setAttribute("data-zukan", entry.id);
+          card.setAttribute("aria-label", state === "locked"
+            ? "未解放のキャラクター" : entry.name + "のプロフィール");
+          var no = document.createElement("span");
+          no.className = "zukan-no";
+          no.textContent = entry.no;
+          card.appendChild(no);
+          var badge = document.createElement("span");
+          badge.className = "zukan-badge";
+          badge.textContent = zukanBadge(state);
+          card.appendChild(badge);
+          var wrap = document.createElement("span");
+          wrap.className = "zukan-img-wrap";
+          wrap.appendChild(zukanImg(entry, state));
+          card.appendChild(wrap);
+          var name = document.createElement("span");
+          name.className = "zukan-name";
+          name.textContent = state === "locked" ? "？？？" : entry.name;
+          card.appendChild(name);
+          var role = document.createElement("span");
+          role.className = "zukan-role";
+          role.textContent = state === "locked" ? "？？？" : entry.role;
+          card.appendChild(role);
+          var status = document.createElement("span");
+          status.className = "zukan-status";
+          status.textContent = zukanStatus(entry, state, data);
+          card.appendChild(status);
+          card.addEventListener("click", function () {
+            renderZukanDetail(entry.id);
+          });
+          grid.appendChild(card);
+        });
+        var progress = document.getElementById("zukanProgressText");
+        if (progress) {
+          progress.textContent = "発見 " + found + " / " + ZUKAN.length;
+        }
+        var fill = document.getElementById("zukanProgressFill");
+        if (fill) {
+          fill.style.width =
+            Math.round(found / ZUKAN.length * 100) + "%";
+        }
+      }
+      var zukanPageIndex = 0;
+      var zukanSwipeSuppressUntil = 0;
+      function turnZukanPage(dir) {
+        var next = (zukanPageIndex + dir + ZUKAN.length) % ZUKAN.length;
+        renderZukanDetail(ZUKAN[next].id, dir);
+      }
+      function zukanPageButton(entry, dir, data) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "zukan-page-btn";
+        var locked = zukanState(entry, data) === "locked";
+        btn.setAttribute("aria-label",
+          (dir < 0 ? "前のページ：" : "次のページ：") +
+          (locked ? "未解放のキャラクター" : entry.name));
+        var arrow = document.createElement("span");
+        arrow.className = "zukan-page-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = dir < 0 ? "◀" : "▶";
+        var label = document.createElement("span");
+        label.textContent = dir < 0 ? "前へ" : "次へ";
+        if (dir < 0) { btn.appendChild(arrow); btn.appendChild(label); }
+        else { btn.appendChild(label); btn.appendChild(arrow); }
+        btn.addEventListener("click", function () {
+          playSelectClick(dir < 0 ? "zukan-prev" : "zukan-next");
+          turnZukanPage(dir);
+        });
+        return btn;
+      }
+      /* Sideways flick on the profile page turns it: swipe
+         left for the next member, right for the previous.
+         touch-action: pan-y on the page keeps vertical
+         scrolling native (the browser cancels the pointer
+         when a scroll takes over), so only a mostly
+         horizontal drag or a quick flick counts. The click
+         a flick leaves behind is swallowed so it cannot
+         also press the button it started on. Bound once:
+         the detail element itself is never replaced. */
+      function bindZukanSwipe(detail) {
+        if (detail.dataset.zukanSwipe) return;
+        detail.dataset.zukanSwipe = "1";
+        var startX = 0, startY = 0, startT = 0, tracking = false;
+        detail.addEventListener("pointerdown", function (e) {
+          if (!e.isPrimary ||
+              (e.pointerType === "mouse" && e.button !== 0)) return;
+          tracking = true;
+          startX = e.clientX; startY = e.clientY; startT = Date.now();
+        });
+        detail.addEventListener("pointercancel", function () {
+          tracking = false;
+        });
+        detail.addEventListener("pointerup", function (e) {
+          if (!tracking || !e.isPrimary) return;
+          tracking = false;
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          var flick = Math.abs(dx) >= 28 && Date.now() - startT <= 300;
+          if ((Math.abs(dx) >= 56 || flick) &&
+              Math.abs(dx) > Math.abs(dy) * 1.4) {
+            zukanSwipeSuppressUntil = Date.now() + 400;
+            playSelectClick(dx < 0 ? "zukan-next" : "zukan-prev");
+            turnZukanPage(dx < 0 ? 1 : -1);
+          }
+        });
+        detail.addEventListener("click", function (e) {
+          if (Date.now() < zukanSwipeSuppressUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+      }
+      function renderZukanDetail(id, dir) {
+        var data = loadCharacterData();
+        var entry = null;
+        ZUKAN.forEach(function (e) { if (e.id === id) entry = e; });
+        if (!entry) return;
+        zukanPageIndex = ZUKAN.indexOf(entry);
+        var state = zukanState(entry, data);
+        var grid = document.getElementById("zukanGrid");
+        var detail = document.getElementById("zukanDetail");
+        if (!grid || !detail) return;
+        detail.innerHTML = "";
+        var main = document.createElement("div");
+        main.className = "zukan-detail-main" +
+          (dir > 0 ? " page-next" : dir < 0 ? " page-prev" : "");
+        var art = document.createElement("div");
+        art.className = "zukan-detail-art " + state;
+        var no = document.createElement("span");
+        no.className = "zukan-no";
+        no.textContent = entry.no;
+        art.appendChild(no);
+        var badge = document.createElement("span");
+        badge.className = "zukan-badge";
+        badge.textContent = zukanBadge(state);
+        art.appendChild(badge);
+        art.appendChild(zukanImg(entry, state));
+        main.appendChild(art);
+        var info = document.createElement("div");
+        var head = document.createElement("div");
+        head.className = "zukan-detail-head";
+        var dno = document.createElement("div");
+        dno.className = "zukan-detail-no";
+        dno.textContent = entry.no;
+        head.appendChild(dno);
+        var name = document.createElement("h3");
+        name.className = "zukan-detail-name";
+        name.textContent = state === "locked" ? "？？？" : entry.name;
+        head.appendChild(name);
+        var role = document.createElement("div");
+        role.className = "zukan-detail-role";
+        role.textContent = state === "locked" ? "？？？" : entry.role;
+        head.appendChild(role);
+        info.appendChild(head);
+        if (state === "locked") {
+          var cond = document.createElement("div");
+          cond.className = "zukan-condition";
+          var condMain = document.createElement("div");
+          condMain.className = "zukan-condition-main";
+          condMain.textContent = lockedStatusText(entry.id, data);
+          cond.appendChild(condMain);
+          var condSub = document.createElement("div");
+          condSub.className = "zukan-condition-sub";
+          condSub.textContent = "参戦するとプロフィールが開きます。";
+          cond.appendChild(condSub);
+          info.appendChild(cond);
+        } else {
+          if (entry.quote) {
+            var quote = document.createElement("p");
+            quote.className = "zukan-quote";
+            quote.textContent = "「" + entry.quote + "」";
+            info.appendChild(quote);
+          }
+          var rows = document.createElement("dl");
+          rows.className = "zukan-rows";
+          entry.rows.forEach(function (row) {
+            var wrap = document.createElement("div");
+            wrap.className = "zukan-row";
+            var dt = document.createElement("dt");
+            dt.textContent = row[0];
+            var dd = document.createElement("dd");
+            dd.textContent = row[1];
+            wrap.appendChild(dt);
+            wrap.appendChild(dd);
+            rows.appendChild(wrap);
+          });
+          info.appendChild(rows);
+          var text = document.createElement("p");
+          text.className = "zukan-text";
+          text.textContent = entry.text;
+          info.appendChild(text);
+        }
+        main.appendChild(info);
+        detail.appendChild(main);
+        var pager = document.createElement("div");
+        pager.className = "zukan-pager";
+        pager.appendChild(zukanPageButton(
+          ZUKAN[(zukanPageIndex + ZUKAN.length - 1) % ZUKAN.length],
+          -1, data));
+        var ind = document.createElement("div");
+        ind.className = "zukan-page-ind";
+        ind.setAttribute("aria-hidden", "true");
+        var count = document.createElement("span");
+        count.className = "zukan-page-count";
+        count.textContent =
+          (zukanPageIndex + 1) + " / " + ZUKAN.length;
+        ind.appendChild(count);
+        var dots = document.createElement("span");
+        dots.className = "zukan-dots";
+        ZUKAN.forEach(function (e, i) {
+          var dot = document.createElement("span");
+          dot.className = "zukan-dot" + (i === zukanPageIndex ? " on" : "");
+          dots.appendChild(dot);
+        });
+        ind.appendChild(dots);
+        pager.appendChild(ind);
+        pager.appendChild(zukanPageButton(
+          ZUKAN[(zukanPageIndex + 1) % ZUKAN.length], 1, data));
+        detail.appendChild(pager);
+        var back = document.createElement("button");
+        back.type = "button";
+        back.className = "ghost-btn zukan-list-btn";
+        back.textContent = "一覧へ戻る";
+        back.addEventListener("click", function () {
+          renderZukan();
+          var screen = document.getElementById("zukanScreen");
+          if (screen) screen.scrollTop = 0;
+        });
+        detail.appendChild(back);
+        grid.hidden = true;
+        detail.hidden = false;
+        bindZukanSwipe(detail);
+        var screen2 = document.getElementById("zukanScreen");
+        if (screen2) screen2.scrollTop = 0;
       }
       /* The same play-character choice, as face pills on song
          select: tapping one goes through selectCharacter(), so
@@ -16033,6 +16625,7 @@
         var wasTitle = menuScreen === "title" && state === "title";
         if (name === "collection") renderCollection();
         if (name === "character") renderCharacterScreen();
+        if (name === "zukan") renderZukan();
         if (name === "scores") syncEquippedTitleDisplays();
         else closeArtworkViewer();
         if (name !== "result" && name !== "title") {
@@ -16042,7 +16635,7 @@
         if (name === "title" || name === "select" ||
             name === "scores" || name === "manual" ||
             name === "collection" || name === "character" ||
-            name === "versus") {
+            name === "zukan" || name === "versus") {
           setBgmPhase("menu");
           menuScreen = name;
           /* Menus are title-BGM territory only: the clear BGM
@@ -16066,6 +16659,7 @@
         el.manual.classList.toggle("open", name === "manual");
         el.collection.classList.toggle("open", name === "collection");
         el.character.classList.toggle("open", name === "character");
+        el.zukan.classList.toggle("open", name === "zukan");
         el.versus.classList.toggle("open", name === "versus");
         el.pause.classList.toggle("open", name === "pause");
         el.result.classList.toggle("open", name === "result");
@@ -20659,6 +21253,13 @@
               e.code !== "ArrowUp" && !songStartConfirmOpen()) {
             /* Song select: ←/→ walk the carousel. */
             if (!e.repeat) stepSongCarousel(e.code === "ArrowLeft" ? -1 : 1);
+          } else if (state === "title" && menuScreen === "zukan" &&
+                     e.code !== "ArrowUp" &&
+                     !document.getElementById("zukanDetail").hidden) {
+            /* Character book profile: ←/→ turn the page. */
+            if (!e.repeat) {
+              turnZukanPage(e.code === "ArrowLeft" ? -1 : 1);
+            }
           } else if (!e.repeat) {
             var arrowDir = e.code === "ArrowLeft" ? "left"
               : e.code === "ArrowRight" ? "right" : "up";
@@ -23554,6 +24155,9 @@
       document.getElementById("menuCharacterBtn").addEventListener("click", function () {
         showScreen("character");
       });
+      document.getElementById("menuZukanBtn").addEventListener("click", function () {
+        showScreen("zukan");
+      });
       document.getElementById("roomCharBtn").addEventListener("click", function (e) {
         /* The character now draws in front of the drum set and
            keyboard, so their visible pixels inside her box land
@@ -23589,7 +24193,7 @@
          old records (three songs cleared, 100 plays behind
          them) meets the joins here, in queue order. */
       settleTitleJoins();
-      ["selectBackBtn", "scoresBackBtn", "manualBackBtn", "collectionBackBtn", "characterBackBtn"].forEach(function (id) {
+      ["selectBackBtn", "scoresBackBtn", "manualBackBtn", "collectionBackBtn", "characterBackBtn", "zukanBackBtn"].forEach(function (id) {
         document.getElementById(id).addEventListener("click", function () {
           showScreen("title");
         });
@@ -23938,6 +24542,7 @@
         applyRoomCharacter();
         syncClearMarks();
         if (menuScreen === "character") renderCharacterScreen();
+        if (menuScreen === "zukan") renderZukan();
         if (state === "title" || state === "result") applySelection();
         if (menuScreen === "collection") renderCollection();
         var confirm = devEl("devResetConfirm");
@@ -27814,6 +28419,46 @@
 
           "コレクション": "COLLECTION",
           "キャラクター": "CHARACTER",
+          /* Character book */
+          "キャラクター図鑑": "CHARACTER BOOK",
+          "バンド「DEATH LULLABY」の4人の記録。タップでプロフィールが見られます。プロフィールは横フリックや左右のボタンでめくれます。":
+            "A record of the four members of DEATH LULLABY. Tap a card for their profile, then flick sideways or use the side buttons to turn the page.",
+          "参戦中": "IN THE BAND", "未参戦": "NOT YET",
+          "タップでプロフィール": "Tap for profile",
+          "前へ": "PREV", "次へ": "NEXT",
+          "一覧へ戻る": "BACK TO LIST",
+          "参戦するとプロフィールが開きます。":
+            "Their profile opens once they join.",
+          "ボーカル": "VOCALS",
+          "黒フードでピンクのクッションを抱えて座るキルミー":
+            "Kill Me in a black hood, sitting and hugging a pink cushion",
+          "「ヤミに堕ちる歌を聴け！！」":
+            "\u201cHear my song of falling into darkness!!\u201d",
+          "「イエー！」": "\u201cYeah!\u201d",
+          "「フンッ！！」": "\u201cHmph!!\u201d",
+          "担当": "Role", "口癖・決め台詞": "Catchphrases",
+          "口癖": "Catchphrase", "好物": "Favorites",
+          "教え方": "Teaching style", "ライブでは": "On stage",
+          "物販では": "At the merch table", "自慢": "Pride",
+          "ボーカル（DEATH LULLABY）": "Vocals (DEATH LULLABY)",
+          "さぁ！！／もう一回！！": "Saa!! / One more time!!",
+          "ダークチョコ": "Dark chocolate",
+          "普段は半目・無表情で、濃い周囲へのツッコミ担当。興奮・感動・食欲で目が星型に光る（きゅぴーん）。黒パーカー＋黒チョーカーが定番。":
+            "Half-lidded and expressionless, she is the straight man to everyone around her. Excitement, emotion or appetite makes her eyes sparkle into stars. A black hoodie and black choker are her uniform.",
+          "ギター（DEATH LULLABY）": "Guitar (DEATH LULLABY)",
+          "擬音（ギュイーンからのズバーン）":
+            "Sound effects (gyuiiin, then zubaan)",
+          "ライブを煽るムードメーカー。自撮り写真を見せたがるナルシスト寄り。ペストマスク＋黒フードで、メンバー同士見分けがつかない。":
+            "The mood-maker who hypes the crowd, with a narcissistic streak — he loves showing off his selfies. Plague mask and black hood, indistinguishable from the rest of the band.",
+          "ベース（DEATH LULLABY）": "Bass (DEATH LULLABY)",
+          "爆音・ドヤ顔": "Deafening volume, smug face",
+          "ファンに照れて固まる": "Freezes up, embarrassed by fans",
+          "負けず嫌い。ステージのドヤ顔と、物販で固まる照れ屋ぶりの落差が持ち味。":
+            "Hates to lose. The gap between his smug stage face and freezing up shyly at the merch table is his charm.",
+          "ドラム（DEATH LULLABY）": "Drums (DEATH LULLABY)",
+          "筋肉（店長と意気投合）": "His muscles (bonds with the manager)",
+          "筋肉自慢ギャグ担当。マッチョポーズで観客を沸かせる。":
+            "In charge of muscle-flexing gags. His macho poses fire up the crowd.",
           "ハイスコア": "HIGH SCORES",
           "操作説明書": "HOW TO PLAY",
           "音が出ます。イヤホン推奨。": "Sound on — headphones recommended.",
@@ -28379,6 +29024,14 @@
             function (m, n) {
               return "Joins after 20 HARD clears (" + n + "/20)";
             }],
+          [/^発見 (\d+) \/ (\d+)$/,
+            function (m, a, b) { return "Found " + a + " / " + b; }],
+          [/^(.+)のプロフィール$/,
+            function (m, a) { return T(a) + "'s profile"; }],
+          [/^前のページ：(.+)$/,
+            function (m, a) { return "Previous page: " + T(a); }],
+          [/^次のページ：(.+)$/,
+            function (m, a) { return "Next page: " + T(a); }],
           [/^？？？（(\d+)\/3曲）$/,
             function (m, n) { return "??? (" + n + "/3 songs)"; }],
           [/^？？？（(\d+)\/100回）$/,

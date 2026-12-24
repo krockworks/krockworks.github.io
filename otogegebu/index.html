@@ -2749,9 +2749,14 @@
          HELL (that song's HELL cleared first). The hold fills a
          violet bar along HELL's foot; once revealed, GEHENNA sits
          as a full-width bar under the difficulty row. */
+      /* touch-action: none is load-bearing here: the 10-second
+         GEHENNA hold sits inside the scrolling select sheet, and
+         with pan-y allowed the browser steals the gesture for
+         scrolling at the first finger drift (pointercancel),
+         so the hold could never complete on a phone. */
       .pick-btn.hell { position: relative; overflow: hidden;
         -webkit-touch-callout: none; user-select: none;
-        -webkit-user-select: none; }
+        -webkit-user-select: none; touch-action: none; }
       .pick-btn.hell .hell-hold-fill {
         position: absolute; left: 0; bottom: 0; height: 4px;
         width: calc(var(--hell-hold, 0) * 100%);
@@ -3814,7 +3819,34 @@
         .carousel-dot i { transition: none; }
         .song-shuffle-btn.shuffling svg { animation: none; }
       }
-      #selectScreen .back-to-title { margin-top: 4px; }
+      /* Select footer: START and back-to-title share one bar
+         pinned to the bottom of the scrolling sheet. The sheet
+         is taller than a phone viewport (taller still once the
+         GEHENNA bar appears), and with only the back button
+         pinned, "Are you ready?" sat below the fold behind it
+         -- the game looked unstartable. Now the start button
+         is always in reach, whatever is picked above it. */
+      #selectScreen .select-footer {
+        position: sticky; z-index: 6; flex: none;
+        bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex; gap: 10px; align-items: stretch;
+        margin-top: 4px;
+      }
+      #selectScreen .start-wrap { flex: 1 1 auto; min-width: 0; }
+      #selectScreen #startBtn {
+        height: 100%; min-height: 64px;
+        letter-spacing: 0.08em; text-indent: 0.08em;
+      }
+      #selectScreen #startBtn.ready {
+        font-size: clamp(19px, 6vw, 26px);
+        letter-spacing: 0.1em; text-indent: 0.1em;
+      }
+      #selectScreen .back-to-title {
+        position: static; flex: 0 0 31%; width: auto;
+        margin-top: 0; min-height: 64px; padding: 6px 4px;
+        font-size: 14px; letter-spacing: 0.08em;
+        text-indent: 0.08em; line-height: 1.35;
+      }
       /* Start confirmation cushion: tapping the centred,
          selected artwork card does not launch the game -- it
          raises this sheet (jacket, title, difficulty) and only
@@ -5860,6 +5892,11 @@
               </div>
             </div>
             <p id="audioError" class="error-note"></p>
+            <div class="sound-row">
+              <p class="sub-note">音が出ます。イヤホン推奨。</p>
+              <button class="sound-toggle" type="button" aria-pressed="true" aria-label="タッチ音の切り替え">タッチ音<span class="state">ON</span></button>
+            </div>
+            <div class="select-footer">
             <div id="startWrap" class="start-wrap">
               <button id="startBtn" class="start-btn loading" type="button" disabled aria-label="音源を読み込み中">LOADING…</button>
               <i class="ready-spark" aria-hidden="true" style="--x:2%;--y:-11px;--s:16px;--c:#ffe93c;--d:0s"></i>
@@ -5873,11 +5910,8 @@
               <i class="ready-spark" aria-hidden="true" style="--x:9%;--y:calc(100% - 4px);--s:11px;--c:#9fd8ff;--d:0.9s"></i>
               <i class="ready-spark" aria-hidden="true" style="--x:82%;--y:calc(100% - 5px);--s:14px;--c:#ffe93c;--d:0.42s"></i>
             </div>
-            <div class="sound-row">
-              <p class="sub-note">音が出ます。イヤホン推奨。</p>
-              <button class="sound-toggle" type="button" aria-pressed="true" aria-label="タッチ音の切り替え">タッチ音<span class="state">ON</span></button>
-            </div>
             <button id="selectBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
+            </div>
           </div>
         </div>
       </section>
@@ -24697,9 +24731,14 @@
         if (btn.getAttribute("data-diff") === "HELL") {
           btn.addEventListener("pointerdown", function (e) {
             if (e.button !== undefined && e.button !== 0) return;
+            /* Capture the pointer (with touch-action: none in
+               CSS) so a finger drifting during the 10 seconds
+               neither scrolls the sheet nor leaves the button:
+               only lifting the finger cancels the hold. */
+            try { btn.setPointerCapture(e.pointerId); } catch (err) {}
             startHellHold(btn);
           });
-          ["pointerup", "pointercancel", "pointerleave"]
+          ["pointerup", "pointercancel"]
             .forEach(function (type) {
               btn.addEventListener(type, function () {
                 if (!hellHold.done) cancelHellHold(btn);

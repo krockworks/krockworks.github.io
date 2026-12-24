@@ -1,6 +1,13 @@
 {
   "videos": [
     {
+      "id": "KIf-3jgHIRo",
+      "title": "MY EYES & YOUR EYES -2007Ver.- / BUC﻿K-TICK cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=KIf-3jgHIRo",
+      "published": "2026-12-24T09:00:24+00:00",
+      "thumbnail": "https://i4.ytimg.com/vi/KIf-3jgHIRo/hqdefault.jpg"
+    },
+    {
       "id": "gw433YnvUFk",
       "title": "krockworks人気RANKING20261223",
       "url": "https://www.youtube.com/watch?v=gw433YnvUFk",
@@ -55,13 +62,6 @@
       "url": "https://www.youtube.com/watch?v=T5T8luj-UHA",
       "published": "2026-12-19T09:00:24+00:00",
       "thumbnail": "https://i1.ytimg.com/vi/T5T8luj-UHA/hqdefault.jpg"
-    },
-    {
-      "id": "Lb_L17xPiHw",
-      "title": "Hippy Hippy Shake / GARI cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=Lb_L17xPiHw",
-      "published": "2026-12-18T09:00:30+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/Lb_L17xPiHw/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Mon, 07 Dec 2026 11:54:33 +0900"
     }
   ],
-  "updated_at": "2026-12-23T13:42:08.971829+00:00"
+  "updated_at": "2026-12-24T13:47:27.500711+00:00"
 }

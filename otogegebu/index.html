@@ -12570,6 +12570,7 @@
         } catch (e) {}
       }
       var startPending = false;     // a START tap is already unlocking audio
+      var lastStartDiag = "";       // last start failure, for the dev panel
       var effects = [];   // {x,y,color,born}
       var particles = []; // {x,y,vx,vy,born,life,color,size}
       /* Particle objects are pooled: dense sections spawn 13-22
@@ -17302,10 +17303,11 @@
            start; only reset() failing aborts, and it hands the
            player the reload button instead of a dead tap. */
         var safelyStart = function (fn) { try { fn(); } catch (e) {} };
-        /* q3: a menu prefetch still in flight does not ride into
-           the song, downloading and buffering under the notes.
-           The item stays queued for the next menu visit. */
-        if (lightestQuality()) safelyStart(cancelPrefetch);
+        /* A menu prefetch still in flight does not ride into
+           the song, downloading and buffering under the notes
+           (or competing with the unlock play() below on a slow
+           line). The item stays queued for the next menu visit. */
+        safelyStart(cancelPrefetch);
         safelyStart(cancelFinale);
         safelyStart(hideThankYou);
         /* The instant START (or retry) is pressed -- synchronously,
@@ -17323,14 +17325,18 @@
         if (activeVoice && activeVoice.id === "title") {
           safelyStart(stopActiveVoice);
         }
-        safelyStart(initTouchAudio);
         try {
           reset();
         } catch (e) {
+          /* Not an audio failure: say so (and keep the cause
+             for the dev panel) instead of sending the player
+             round the audio-reload loop for a chart error. */
+          lastStartDiag = "reset: " + ((e && e.name) || "error") +
+            (e && e.message ? " " + e.message : "");
           startPending = false;
           state = "title";
           showScreen("select");
-          setStartRetry("音源を再生できませんでした。もう一度タップしてみてください。");
+          setStartRetry("開始できませんでした。もう一度タップしてみてください。");
           return;
         }
         el.audioError.classList.remove("show");
@@ -17344,22 +17350,36 @@
         safelyStart(function () {
           setMediaSource(audio, currentSong().audio);
         });
-        audio.muted = true;
-        var p = null;
-        var playThrew = false;
-        try { p = audio.play(); } catch (e) { playThrew = true; }
-        /* play() on a still-buffering element can leave its
-           promise unsettled indefinitely on a stalled line:
-           without a ceiling the tap looks dead (startPending
-           blocks every retry). Eight seconds is far past a
-           healthy unlock; past it, fail like a rejected play()
-           and ignore the promise if it ever lands. */
+        /* The unlock play() goes first, before the touch-audio
+           context and its sample fetches (initTouchAudio runs
+           right after the first attempt below, still inside
+           this tap): on a phone the song element is the one
+           thing that must win the gesture and the line.
+           A refused or stalled unlock is no longer fatal by
+           itself -- iPhone reported 「音源を再生できません
+           でした」 on a song that was already loaded, and the
+           old code turned that one rejection into the reload
+           button, whose tap reloaded the same song into the
+           same rejection. Now: an AbortError / NotAllowedError
+           is retried once at once; if the element already
+           holds playable data the countdown starts anyway
+           (GO! plays the element again, and beginSong's
+           wall-clock fallback plus its lane-tap retries cover
+           a refusal there); only a source with no data, or a
+           NotSupportedError, goes through one fresh-source
+           reload and a second attempt before the reload
+           button is offered. */
         var startSettled = false;
         var startWatchdog = 0;
+        var startPoll = 0;
+        var startAttempt = 0;
+        var startReloaded = false;
+        var startBeganAt = performance.now();
         var begin = function () {
           if (startSettled) return;
           startSettled = true;
           clearTimeout(startWatchdog);
+          clearInterval(startPoll);
           startPending = false;
           countinBeat = currentSong().countinBeat || 60 / BPM;
           countinDuration = 3 * countinBeat;
@@ -17389,6 +17409,7 @@
           if (startSettled) return;
           startSettled = true;
           clearTimeout(startWatchdog);
+          clearInterval(startPoll);
           startPending = false;
           safelyStart(hideCountdown);
           try { audio.pause(); } catch (e) {}
@@ -17401,15 +17422,98 @@
              when the source is missing outright). */
           setStartRetry("音源を再生できませんでした。もう一度タップしてみてください。");
         };
-        if (playThrew) {
-          /* play() itself threw synchronously (some iOS webviews
-             do this instead of rejecting): same recovery as a
-             rejected play, never a permanently pending start. */
+        var songHasData = function () {
+          return !audio.error &&
+            (audio.readyState >= 2 || bufferedAhead() >= 1 ||
+             !!loadedAudio[currentSong().audio]);
+        };
+        var attemptPlay = function () {
+          if (startSettled) return;
+          var attempt = ++startAttempt;
+          audio.muted = true;
+          var p = null;
+          try { p = audio.play(); }
+          catch (e) { recoverStart(e, attempt); return; }
+          if (!p || !p.then) { begin(); return; }
+          /* play() on a still-buffering element can leave its
+             promise unsettled indefinitely on a stalled line:
+             without a ceiling the tap looks dead (startPending
+             blocks every retry). Poll instead: once a few
+             seconds in the element holds enough to play, the
+             countdown starts without waiting for the promise
+             (begin() pauses the element, so that promise then
+             rejects AbortError -- settled, and ignored). The
+             eight-second ceiling remains for a truly stalled
+             element, and routes through the same recovery as
+             a rejection rather than straight to the error. */
+          clearTimeout(startWatchdog);
+          clearInterval(startPoll);
+          startPoll = setInterval(function () {
+            if (startSettled || attempt !== startAttempt) return;
+            if (performance.now() - startBeganAt >= 2500 &&
+                !audio.error &&
+                (audio.readyState >= 3 || bufferedAhead() >= 3)) {
+              begin();
+            }
+          }, 300);
+          startWatchdog = setTimeout(function () {
+            recoverStart(new Error("play timeout"), attempt);
+          }, 8000);
+          p.then(function () {
+            if (attempt === startAttempt) begin();
+          }).catch(function (e) { recoverStart(e, attempt); });
+        };
+        var recoverStart = function (e, attempt) {
+          if (startSettled || attempt !== startAttempt) return;
+          clearTimeout(startWatchdog);
+          clearInterval(startPoll);
+          var name = (e && e.name) || "";
+          lastStartDiag = "play attempt " + attempt + ": " +
+            (name || (e && e.message) || "error") +
+            " readyState " + audio.readyState +
+            " buffered " + bufferedAhead().toFixed(1) + "s" +
+            (audio.error ? " mediaError " + audio.error.code : "");
+          /* One immediate retry for the transient refusals
+             (a pause() landing on a pending play(), a webview
+             wanting the gesture re-asserted), still muted and
+             still inside the tap's activation window. */
+          if (attempt === 1 &&
+              (name === "AbortError" || name === "NotAllowedError")) {
+            attemptPlay();
+            return;
+          }
+          /* The song is in the element: a refused unlock must
+             not block the game. GO! replays the element and
+             the wall-clock fallback covers a refusal there. */
+          if (name !== "NotSupportedError" && songHasData()) {
+            begin();
+            return;
+          }
+          /* No data (or an unsupported source): one reload
+             through a fresh source, then play again as soon
+             as metadata lands -- or after a short wait, since
+             iOS may not fire the event for a muted element. */
+          if (!startReloaded) {
+            startReloaded = true;
+            reloadMediaSource(audio, currentSong().audio);
+            var retried = false;
+            var retryOnce = function () {
+              if (retried || startSettled) return;
+              retried = true;
+              audio.removeEventListener("loadeddata", retryOnce);
+              audio.removeEventListener("canplay", retryOnce);
+              attemptPlay();
+            };
+            audio.addEventListener("loadeddata", retryOnce);
+            audio.addEventListener("canplay", retryOnce);
+            setTimeout(retryOnce, 2500);
+            return;
+          }
+          if (songHasData()) { begin(); return; }
           failStart();
-        } else if (p && p.then) {
-          startWatchdog = setTimeout(failStart, 8000);
-          p.then(begin).catch(failStart);
-        } else { begin(); }
+        };
+        attemptPlay();
+        safelyStart(initTouchAudio);
       }
 
       function beginSong() {
@@ -25154,6 +25258,10 @@
             (titleBgm.muted ? "（ミュート）" : "") +
             " ・ 音声ctx：" + (actx ? actx.state : "未生成") +
             " ・ ボイス：" + (lastVoice ? lastVoice.id : "なし"),
+          "曲音源：readyState " + audio.readyState +
+            " / buffered " + bufferedAhead().toFixed(1) + "秒" +
+            (audio.error ? " / mediaError " + audio.error.code : "") +
+            (lastStartDiag ? " / 開始失敗 " + lastStartDiag : ""),
           "FPS：" + fpsValue + "（平均 " + fpsFrameMs.toFixed(1) +
             "ms / 最悪 " + Math.round(fpsWorstMs) + "ms）" +
             " ・ 表示 " + (lightMode() ? "軽量" : "通常") +

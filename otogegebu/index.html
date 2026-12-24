@@ -6128,7 +6128,7 @@
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★ GET</div></div>
-                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。「楽屋」タブでは、キルミーを使うと女の子寄り、ギター・ベース・ドラムを使うと男の子寄りの小物が解放され、ミックスして飾れます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
+                <div>アートワーク・コレクション<small>NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。「楽屋」タブでは、キルミーを使うと女の子寄り、ギター・ベース・ドラムを使うと男の子寄りの小物が解放され、ミックスして飾れます。プレイスタイルや、同じキャラを使い続けること（10回・30回・50回で各キャラ3種）でも称号をゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます</small></div>
               </div>
             </div>
             <button id="manualBackBtn" class="ghost-btn back-to-title" type="button">タイトルへ戻る</button>
@@ -10158,6 +10158,61 @@
           hint: "ベースの隣に百回立てば、照れもほどける",
           cond: "ベースを100回使用",
           test: function (c) { return c.stats.charPlays.bass >= 100; } },
+        /* The part lines: three role titles per character, at
+           10 / 30 / 50 finished runs danced by that character,
+           on the same charPlays counters -- so uses banked
+           before these titles existed count too, and they
+           unlock at the next finished run. The 100-use
+           personality titles above stay as the capstone past
+           the top of each line. */
+        { id: "killme-charisma", name: "カリスマボーカリスト",
+          hint: "キルミーの歌声に、十の夜を捧げよ",
+          cond: "キルミーを10回使用",
+          test: function (c) { return c.stats.charPlays.killme >= 10; } },
+        { id: "killme-yami-utahime", name: "闇の歌姫",
+          hint: "三十の夜を越えれば、歌声は闇を纏う",
+          cond: "キルミーを30回使用",
+          test: function (c) { return c.stats.charPlays.killme >= 30; } },
+        { id: "killme-stage-ruler", name: "ステージの支配者",
+          hint: "五十のステージを統べた者は、支配者を名乗れる",
+          cond: "キルミーを50回使用",
+          test: function (c) { return c.stats.charPlays.killme >= 50; } },
+        { id: "guitar-shinsoku", name: "神速ギタリスト",
+          hint: "ギターの速弾きに、十回ついていけ",
+          cond: "ギターを10回使用",
+          test: function (c) { return c.stats.charPlays.guitar >= 10; } },
+        { id: "guitar-aori", name: "煽りの天才",
+          hint: "三十回煽られれば、煽り返す天才になる",
+          cond: "ギターを30回使用",
+          test: function (c) { return c.stats.charPlays.guitar >= 30; } },
+        { id: "guitar-rokugen", name: "六弦の魔術師",
+          hint: "五十のステージで、六弦の魔法を見せよ",
+          cond: "ギターを50回使用",
+          test: function (c) { return c.stats.charPlays.guitar >= 50; } },
+        { id: "bass-teion", name: "低音の守護者",
+          hint: "ベースの低音に、十回守られよ",
+          cond: "ベースを10回使用",
+          test: function (c) { return c.stats.charPlays.bass >= 10; } },
+        { id: "bass-groove", name: "グルーヴ職人",
+          hint: "三十回のグルーヴで、職人の域に達する",
+          cond: "ベースを30回使用",
+          test: function (c) { return c.stats.charPlays.bass >= 30; } },
+        { id: "bass-shizuka", name: "静かなる重低音",
+          hint: "五十の夜、静かに重低音を響かせよ",
+          cond: "ベースを50回使用",
+          test: function (c) { return c.stats.charPlays.bass >= 50; } },
+        { id: "drum-teppeki", name: "鉄壁ドラマー",
+          hint: "ドラムの鉄壁に、十回支えられよ",
+          cond: "ドラムを10回使用",
+          test: function (c) { return c.stats.charPlays.drum >= 10; } },
+        { id: "drum-kinniku", name: "筋肉ビート",
+          hint: "三十回のビートで、筋肉が目覚める",
+          cond: "ドラムを30回使用",
+          test: function (c) { return c.stats.charPlays.drum >= 30; } },
+        { id: "drum-bakuretsu-macho", name: "爆裂マッチョドラマー",
+          hint: "五十のステージを、爆裂マッチョで叩き切れ",
+          cond: "ドラムを50回使用",
+          test: function (c) { return c.stats.charPlays.drum >= 50; } },
         /* The versus line: online battles, up to eight players,
            counted in stats.vs when a verdict lands (never for a
            dev-assisted run). A win is a sole first place; a
@@ -29789,8 +29844,8 @@
           "判定は PERFECT／GREAT／GOOD／MISS の4段階。ランクはスコア基準で、理論最大スコア（全ノーツPERFECTでフルコンボした時のスコア）に対する割合で決まります。70%以上でS、25%以上でA、2%以上でB、0.03%以上でC。フルコンボすれば最低でもAランクで、それ未満はD。コンボ倍率が大きいので、途中でコンボが切れると割合はぐっと下がります。Cランク以上でクリア（歓声とTHANK YOU！）、Dランクはクリア失敗でブーイングと『どんまい』。クリアマーク・ギター参戦・アートワークなどの解放はCランク以上で数えます（ベース参戦の通算プレイ回数はDでも数えます。Dでもスコア登録はできます）。MISSなしで FULL COMBO。結果画面で名前を登録すると、オンラインランキング（曲・難易度ごとのTOP10）に参加できます":
             "Four judgments: PERFECT / GREAT / GOOD / MISS. Rank is score-based: your score as a share of the theoretical maximum (an all-PERFECT full combo). 70%+ is S, 25%+ A, 2%+ B, 0.03%+ C. A full combo always earns at least an A; below that is D. The combo multiplier is huge, so breaking your combo mid-song drops the share sharply. Rank C or better clears the song (cheers and THANK YOU!); D is a failed clear, with booing. Unlocks — clear marks, Guitar, artwork — count from rank C (Bass's 100 total plays count D runs too, and you can still register a D score). No misses is a FULL COMBO. Register your name on the result screen to join the online ranking (TOP 10 per song and difficulty).",
           "アートワーク・コレクション": "Artwork & collection",
-          "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。「楽屋」タブでは、キルミーを使うと女の子寄り、ギター・ベース・ドラムを使うと男の子寄りの小物が解放され、ミックスして飾れます。プレイスタイルで称号もゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
-            "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room — touch gear or frames to choose colors and patterns. In the DRESSING ROOM tab, playing as Kill Me unlocks girly pieces and playing as Guitar, Bass or Drum unlocks boyish ones, and you can mix the two sides freely. Your play style also earns titles; equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",
+          "NORMAL以上でフルコンボ（ミス0で完走）かつCランク以上でクリアすると、その曲のアートワークをゲット。タイトルの「コレクション」の部屋の壁に額縁で飾られ、額縁をタッチすると種類を選んだり壁紙としてダウンロードできます。EASYのフルコンボでは解放されません。遊ぶほど部屋にバンド機材が増えていき、機材や額縁をタッチすると色・模様の種類を選べます。「楽屋」タブでは、キルミーを使うと女の子寄り、ギター・ベース・ドラムを使うと男の子寄りの小物が解放され、ミックスして飾れます。プレイスタイルや、同じキャラを使い続けること（10回・30回・50回で各キャラ3種）でも称号をゲットでき、コレクションの「称号」タブや、結果画面のスコア登録フォームで装備すると結果画面とハイスコアに付きます":
+            "Full-combo a song on NORMAL or above (0 misses) with rank C or better to get its artwork. It hangs framed in the COLLECTION room; touch a frame to pick its style or download it as wallpaper. EASY full combos don't unlock it. The more you play, the more band gear fills the room — touch gear or frames to choose colors and patterns. In the DRESSING ROOM tab, playing as Kill Me unlocks girly pieces and playing as Guitar, Bass or Drum unlocks boyish ones, and you can mix the two sides freely. Your play style also earns titles, and so does sticking with one character (three titles per character at 10, 30 and 50 uses); equip one in the collection's TITLES tab or the result screen's score form and it shows on results and high scores.",
           /* Collection / characters / pause */
           "部屋と称号の切替": "Switch between room and titles",
           "部屋": "ROOM", "称号": "TITLE",
@@ -30019,6 +30074,18 @@
           "キルミーを100回使用": "Use Kill Me 100 times",
           "ギターを100回使用": "Use Guitar 100 times",
           "ベースを100回使用": "Use Bass 100 times",
+          "キルミーを10回使用": "Use Kill Me 10 times",
+          "キルミーを30回使用": "Use Kill Me 30 times",
+          "キルミーを50回使用": "Use Kill Me 50 times",
+          "ギターを10回使用": "Use Guitar 10 times",
+          "ギターを30回使用": "Use Guitar 30 times",
+          "ギターを50回使用": "Use Guitar 50 times",
+          "ベースを10回使用": "Use Bass 10 times",
+          "ベースを30回使用": "Use Bass 30 times",
+          "ベースを50回使用": "Use Bass 50 times",
+          "ドラムを10回使用": "Use Drum 10 times",
+          "ドラムを30回使用": "Use Drum 30 times",
+          "ドラムを50回使用": "Use Drum 50 times",
           "対バンで初勝利": "Win your first online battle",
           "対バンで10勝": "Win 10 online battles",
           "対バンで50勝": "Win 50 online battles",
@@ -30126,6 +30193,30 @@
             "Ride Guitar's groove a hundred times",
           "ベースの隣に百回立てば、照れもほどける":
             "Stand beside Bass a hundred times, and even shyness melts away",
+          "キルミーの歌声に、十の夜を捧げよ":
+            "Give ten nights to Kill Me's singing voice",
+          "三十の夜を越えれば、歌声は闇を纏う":
+            "Past thirty nights, the voice wears the darkness",
+          "五十のステージを統べた者は、支配者を名乗れる":
+            "Rule fifty stages and you may call yourself the ruler",
+          "ギターの速弾きに、十回ついていけ":
+            "Keep up with Guitar's fast picking ten times",
+          "三十回煽られれば、煽り返す天才になる":
+            "Get hyped up thirty times and you become a genius at hyping back",
+          "五十のステージで、六弦の魔法を見せよ":
+            "Show the magic of six strings across fifty stages",
+          "ベースの低音に、十回守られよ":
+            "Let Bass's low end guard you ten times",
+          "三十回のグルーヴで、職人の域に達する":
+            "Thirty grooves take you into craftsman territory",
+          "五十の夜、静かに重低音を響かせよ":
+            "Fifty nights of quiet, heavy low end",
+          "ドラムの鉄壁に、十回支えられよ":
+            "Let Drum's iron wall hold you up ten times",
+          "三十回のビートで、筋肉が目覚める":
+            "Thirty beats and the muscles awaken",
+          "五十のステージを、爆裂マッチョで叩き切れ":
+            "Pound through fifty stages, explosively macho",
           "対バンの舞台で、初めての勝利を掴む":
             "Seize your first victory on the taiban stage",
           "勝ち続ける者は、対バンに愛されている":

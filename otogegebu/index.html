@@ -2438,6 +2438,101 @@
       .vs-leave-yes:active { transform: scale(0.98); }
       #vsResultNote { text-align: center; margin: 6px 0 10px;
         font-size: 12.5px; font-weight: 700; color: var(--pink-soft); }
+      /* Quick chat: eight fixed live-house phrases as stamp-like
+         pills under the lobby player list and inside the result
+         panel. A sent phrase pops as a speech bubble over the
+         sender's row (lobby or result) for 2.5s -- white-pink
+         for rivals, gold for me -- then fades on its own; the
+         pills grey out for the 1.5s send cooldown. */
+      .vs-player, .vs-result-row { position: relative; }
+      .vs-chat { margin: 12px 0 14px; }
+      .vs-chat-result { margin: 2px 0 12px; padding-top: 11px;
+        border-top: 1px dashed rgba(255, 143, 192, 0.35); }
+      .vs-chat-row { display: flex; flex-wrap: wrap; gap: 7px;
+        justify-content: center; margin-top: 8px; }
+      .vs-chat-btn {
+        appearance: none; cursor: pointer; min-height: 40px;
+        padding: 8px 13px; border-radius: 999px;
+        border: 1px solid rgba(255, 92, 216, 0.65);
+        background: linear-gradient(140deg, rgba(88, 24, 96, 0.88),
+          rgba(20, 8, 40, 0.88));
+        color: #fff; font-family: inherit; font-size: 13px;
+        font-weight: 900; letter-spacing: 0.02em; line-height: 1.25;
+        box-shadow: 0 0 12px rgba(255, 79, 216, 0.25);
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.08s ease, opacity 0.15s ease,
+          background 0.15s ease;
+      }
+      .vs-chat-btn:nth-child(even) {
+        border-color: rgba(56, 200, 245, 0.6);
+        background: linear-gradient(140deg, rgba(10, 42, 72, 0.88),
+          rgba(14, 7, 28, 0.88));
+        box-shadow: 0 0 12px rgba(56, 200, 245, 0.22);
+      }
+      .vs-chat-btn:active { transform: scale(0.94);
+        background: linear-gradient(120deg, rgba(255, 47, 150, 0.75),
+          rgba(124, 58, 237, 0.75)); }
+      .vs-chat-btn:disabled { opacity: 0.38; cursor: default;
+        box-shadow: none; }
+      .vs-chat-btn:focus-visible {
+        outline: 2px solid rgba(255, 92, 216, 0.95);
+        outline-offset: 2px;
+      }
+      .vs-chat-bubble {
+        position: absolute; z-index: 8; right: 8px;
+        bottom: calc(100% - 5px);
+        max-width: min(260px, 72vw); box-sizing: border-box;
+        padding: 7px 12px 8px; border-radius: 14px;
+        border: 1.5px solid rgba(255, 92, 216, 0.9);
+        background: linear-gradient(180deg, #ffffff, #ffe3f4);
+        color: #3a0a33; font-size: 13.5px; font-weight: 900;
+        letter-spacing: 0.02em; line-height: 1.25;
+        white-space: nowrap; pointer-events: none;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55),
+          0 0 16px rgba(255, 79, 216, 0.45);
+        transform-origin: calc(100% - 26px) 100%;
+        animation: vsChatBubble 2.5s ease forwards;
+      }
+      .vs-chat-bubble::after {
+        content: ""; position: absolute; right: 20px; bottom: -6px;
+        width: 11px; height: 11px; background: #ffe3f4;
+        border-right: 1.5px solid rgba(255, 92, 216, 0.9);
+        border-bottom: 1.5px solid rgba(255, 92, 216, 0.9);
+        border-bottom-right-radius: 3px;
+        transform: rotate(45deg);
+      }
+      .vs-chat-bubble.me {
+        border-color: rgba(255, 217, 77, 0.95);
+        background: linear-gradient(180deg, #fffbe0, #ffe93c);
+        color: #4a2b00;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55),
+          0 0 16px rgba(255, 201, 61, 0.55);
+      }
+      .vs-chat-bubble.me::after { background: #ffe93c;
+        border-color: rgba(255, 217, 77, 0.95); }
+      .vs-players.many .vs-chat-bubble { right: 4px;
+        font-size: 12.5px; padding: 6px 10px 7px; }
+      #vsResultPanel .vs-chat-bubble { right: 4px; }
+      @keyframes vsChatBubble {
+        0% { opacity: 0; transform: translateY(6px) scale(0.55); }
+        8% { opacity: 1; transform: translateY(0) scale(1.08); }
+        14% { transform: translateY(0) scale(1); }
+        86% { opacity: 1; transform: translateY(0) scale(1); }
+        100% { opacity: 0; visibility: hidden;
+          transform: translateY(-4px) scale(0.96); }
+      }
+      @keyframes vsChatBubbleCalm {
+        0% { opacity: 0; }
+        8% { opacity: 1; }
+        86% { opacity: 1; }
+        100% { opacity: 0; visibility: hidden; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .vs-chat-bubble { animation-name: vsChatBubbleCalm; }
+        .vs-chat-btn { transition: none; }
+        .vs-chat-btn:active { transform: none; }
+      }
       .overlay {
         position: absolute; inset: 0; z-index: 10;
         display: none;
@@ -5773,6 +5868,13 @@
               <p class="vs-code-label" id="vsCodeLabel">部屋コード</p>
               <div id="vsCodeBig">------</div>
               <div class="vs-players" id="vsPlayers"></div>
+              <div class="vs-chat" id="vsLobbyChat">
+                <div class="picker-label-row">
+                  <span class="picker-label">簡易チャット</span>
+                  <span class="picker-hint">タップで送信</span>
+                </div>
+                <div class="vs-chat-row" id="vsLobbyChatRow" role="group" aria-label="定型文チャット"></div>
+              </div>
               <div class="picker">
                 <div class="picker-label-row">
                   <span class="picker-label">曲</span>
@@ -6101,6 +6203,13 @@
             <p id="vsVerdict">勝敗判定中…</p>
             <div id="vsResultRows"></div>
             <p id="vsResultNote"></p>
+            <div class="vs-chat vs-chat-result" id="vsResultChat">
+              <div class="picker-label-row">
+                <span class="picker-label">簡易チャット</span>
+                <span class="picker-hint">タップで送信</span>
+              </div>
+              <div class="vs-chat-row" id="vsResultChatRow" role="group" aria-label="定型文チャット"></div>
+            </div>
             <div class="btn-row">
               <button id="vsRematchBtn" class="start-btn" type="button">再戦</button>
               <button id="vsExitBtn" class="ghost-btn" type="button">退出</button>
@@ -25709,6 +25818,20 @@
          2-player rooms included. An id without the tail is an
          older client / items OFF.
 
+         Quick chat (lobby and result panel): eight fixed
+         live-house phrases, no free text and no friend list.
+         The latest phrase rides at the very end of the sender's
+         *Id tail ("c" + 3-digit sequence + phrase index), after
+         the item/song tails, so older clients parse their tails
+         as before and simply never see the bubble; no new room
+         fields or Firestore rule change. Receivers prime the
+         sequence on first sight of a slot (a phrase sent before
+         they joined never pops up), then show each new sequence
+         as a bubble over that player's row for 2.5s; sending is
+         throttled to one phrase per 1.5s. A phrase that lands
+         while the receiver is still playing waits and pops on
+         their result panel instead of expiring unseen.
+
          Rooms made before the 4-player rules are pasted into
          Firestore (or by an older client) carry only the host
          and guest fields; those stay playable as 2-player
@@ -25721,6 +25844,11 @@
       var VS_ROLE_LABELS = { host: "ホスト", guest: "2P",
         guest2: "3P", guest3: "4P", guest4: "5P", guest5: "6P",
         guest6: "7P", guest7: "8P" };
+      var VS_CHAT_PHRASES = ["対バンよろしく！", "音出しOK",
+        "開演！", "ちょっと待って", "いい音！", "燃えた！",
+        "アンコール！", "おつかれさま！"];
+      var VS_CHAT_BUBBLE_MS = 2500;
+      var VS_CHAT_COOLDOWN_MS = 1500;
       var VS_SLOT_SUFFIXES = ["Id", "Name", "Char", "Ready",
         "Score", "Combo", "MaxCombo", "Done", "Seen", "Rank",
         "BestRank"];
@@ -25765,7 +25893,8 @@
        "vsCharRow", "vsCharNote", "vsLeaveConfirm", "vsLeaveTitle",
        "vsLeaveSub",
        "vsLeaveBackdrop", "vsLeaveCancelBtn",
-       "vsLeaveYesBtn", "vsItemBanner", "vsItemNote"].forEach(function (id) {
+       "vsLeaveYesBtn", "vsItemBanner", "vsItemNote",
+       "vsLobbyChatRow", "vsResultChatRow"].forEach(function (id) {
         vsEl[id] = document.getElementById(id);
       });
 
@@ -25997,16 +26126,17 @@
       }
       function vsIsHost() { return VS && VS.role === "host"; }
       function vsPrefix() { return VS.role; }
-      /* Item setting / attacks encoded in the *Id tail (see the
-         versus header comment). */
+      /* Item setting / attacks / quick chat encoded in the *Id
+         tail (see the versus header comment). */
       function vsIdBase(id) {
         return String(id || "").split("~")[0];
       }
       function vsIdParts(id) {
-        var m = /~i([01])(?:a(\d)([0-9a-z])([0-2])([01])(?:t([0-7]))?)?(?:s(\d))?/
+        var m = /~i([01])(?:a(\d)([0-9a-z])([0-2])([01])(?:t([0-7]))?)?(?:s(\d))?(?:c(\d\d\d)([0-7]))?/
           .exec(String(id || ""));
         if (!m) return { items: null, seq: 0, type: "", tier: 0,
-          late: false, target: -1, song: "" };
+          late: false, target: -1, song: "",
+          chatSeq: 0, chatIdx: -1 };
         var typeIdx = m[3] === undefined ? -1
           : m[3] >= "a" ? 9 + (m[3].charCodeAt(0) - 97)
           : Number(m[3]);
@@ -26019,10 +26149,12 @@
           late: m[5] === "1",
           target: m[6] !== undefined ? Number(m[6]) : -1,
           song: m[7] !== undefined
-            ? (VS_SONGS[Number(m[7])] || "") : ""
+            ? (VS_SONGS[Number(m[7])] || "") : "",
+          chatSeq: m[8] !== undefined ? Number(m[8]) : 0,
+          chatIdx: m[9] !== undefined ? Number(m[9]) : -1
         };
       }
-      function vsMakeId(base, items, attack, song) {
+      function vsMakeId(base, items, attack, song, chat) {
         var id = vsIdBase(base) + "~i" + (items ? "1" : "0");
         if (attack) {
           var typeIdx = VS_ITEM_TYPES.indexOf(attack.type);
@@ -26043,6 +26175,12 @@
            takes over once the rules catch up. */
         var songIdx = VS_SONGS.indexOf(song);
         if (songIdx >= 0) id += "s" + songIdx;
+        /* Quick chat last ("c" + 3-digit sequence + phrase
+           index), so an older client's tail parser stops before
+           it and keeps reading items / attacks / song as before. */
+        if (chat && chat.seq > 0 && chat.idx >= 0) {
+          id += "c" + ("00" + chat.seq).slice(-3) + chat.idx;
+        }
         return id;
       }
       function vsSongOverride(room) {
@@ -26350,7 +26488,9 @@
           itemSeq: 0, itemSent: 0, itemLastAt: 0, itemLastType: "",
           itemTarget: "",
           itemSeen: {}, itemPending: null, itemImmuneUntil: 0,
-          chestNextAt: 0, matching: false
+          chestNextAt: 0, matching: false,
+          chatSeq: 0, chatIdx: -1, chatLastSentAt: 0,
+          chatCooldownTimer: 0, chatSeen: {}, chatBubbles: {}
         };
         VS.myIdBase = vsIdBase(VS.myId);
         vsNormalizeRoomSong(VS.room);
@@ -26375,6 +26515,7 @@
         VS.charSig = "";
         VS.songShown = null;
         VS.charShown = null;
+        vsChatActivatePending();
         vsRenderLobby();
       }
       function vsShowEntry() {
@@ -26455,6 +26596,10 @@
             row.appendChild(face);
             row.appendChild(name);
             row.appendChild(badge);
+            if (present) {
+              var bubble = vsChatBubbleEl(p);
+              if (bubble) row.appendChild(bubble);
+            }
             if (present && vsIsHost() && p !== "host" &&
                 !r[p + "Ready"] && r.phase === "lobby" &&
                 VS.phase === "lobby") {
@@ -26550,6 +26695,7 @@
             ? "強制スタート（準備OKがあと1人必要）"
             : "準備OKの" + readyN + "人だけで強制スタート";
         }
+        vsChatSyncButtons();
       }
       /* My character, picked in the lobby: the same saved play
          character as song select (selectCharacter), written to
@@ -26639,6 +26785,228 @@
         vsRenderLobby();
         vsPatch(fields).catch(function () {});
       }
+      /* ---------- quick chat ----------
+         Eight fixed phrases, sent from the lobby or the result
+         panel and shown as a 2.5s bubble over the sender's row
+         on every screen in the room (see the versus header
+         comment for how the phrase rides in the *Id tail).
+         One send per 1.5s, enforced here and by greying the
+         pills out; the sender's own bubble pops immediately,
+         rivals' bubbles land on their next poll. */
+      function vsMyChat() {
+        return VS && VS.chatSeq > 0
+          ? { seq: VS.chatSeq, idx: VS.chatIdx } : null;
+      }
+      function vsChatSyncButtons() {
+        var enabled = !!VS &&
+          (VS.phase === "lobby" || VS.phase === "result") &&
+          Date.now() - VS.chatLastSentAt >= VS_CHAT_COOLDOWN_MS;
+        document.querySelectorAll("[data-vs-chat]")
+          .forEach(function (btn) { btn.disabled = !enabled; });
+      }
+      function vsBuildChatRows() {
+        [vsEl.vsLobbyChatRow, vsEl.vsResultChatRow]
+          .forEach(function (row) {
+            if (!row) return;
+            row.innerHTML = "";
+            VS_CHAT_PHRASES.forEach(function (phrase, idx) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "vs-chat-btn";
+              btn.setAttribute("data-vs-chat", String(idx));
+              btn.textContent = phrase;
+              btn.addEventListener("click", function () {
+                playSelectClick("vs-chat-" + idx);
+                vsSendChat(idx);
+              });
+              row.appendChild(btn);
+            });
+          });
+        vsChatSyncButtons();
+      }
+      /* The live bubble for one slot, or null. The CSS
+         animation runs the full 2.5s; a negative delay keeps a
+         row rebuilt mid-bubble (ready toggle, standings poll)
+         on the original timeline instead of restarting it. */
+      function vsChatBubbleEl(prefix) {
+        if (!VS) return null;
+        var bubble = VS.chatBubbles[prefix];
+        if (!bubble || !bubble.shownAt) return null;
+        var age = Date.now() - bubble.shownAt;
+        if (age >= VS_CHAT_BUBBLE_MS) return null;
+        var el = document.createElement("span");
+        el.className = "vs-chat-bubble" +
+          (prefix === VS.role ? " me" : "");
+        el.textContent = VS_CHAT_PHRASES[bubble.idx] || "";
+        el.style.animationDelay = (-age) + "ms";
+        el.setAttribute("role", "status");
+        return el;
+      }
+      function vsChatRender() {
+        if (!VS) return;
+        if (VS.phase === "lobby" || VS.phase === "starting") {
+          VS.lobbySig = "";
+          vsRenderLobby();
+        } else if (VS.phase === "result") {
+          vsRenderResultRows();
+        }
+      }
+      function vsChatArmExpiry(prefix, bubble, session) {
+        bubble.timer = setTimeout(function () {
+          if (VS !== session ||
+              VS.chatBubbles[prefix] !== bubble) return;
+          delete VS.chatBubbles[prefix];
+          vsChatRender();
+        }, VS_CHAT_BUBBLE_MS);
+      }
+      function vsChatShow(prefix, idx, base) {
+        if (!VS || idx < 0 || idx >= VS_CHAT_PHRASES.length) return;
+        var old = VS.chatBubbles[prefix];
+        if (old && old.timer) clearTimeout(old.timer);
+        var bubble = { idx: idx, base: base || "",
+          shownAt: 0, pendingAt: 0, timer: 0 };
+        VS.chatBubbles[prefix] = bubble;
+        /* Still playing: hold the phrase for the result panel
+           (vsChatActivatePending) rather than expiring unseen
+           behind the lanes. */
+        if (VS.phase === "playing") {
+          bubble.pendingAt = Date.now();
+          return;
+        }
+        bubble.shownAt = Date.now();
+        vsChatArmExpiry(prefix, bubble, VS);
+        vsChatRender();
+      }
+      /* Held phrases pop when the lobby or the result panel
+         comes up, unless they have waited so long they would
+         read as stale (a battle is 75s; 12s covers a finale). */
+      function vsChatActivatePending() {
+        if (!VS) return;
+        var now = Date.now();
+        Object.keys(VS.chatBubbles).forEach(function (prefix) {
+          var bubble = VS.chatBubbles[prefix];
+          if (!bubble.pendingAt) return;
+          if (now - bubble.pendingAt > 12000) {
+            delete VS.chatBubbles[prefix];
+            return;
+          }
+          bubble.pendingAt = 0;
+          bubble.shownAt = now;
+          vsChatArmExpiry(prefix, bubble, VS);
+        });
+      }
+      /* New phrases in the room data. The first sight of a slot
+         only primes its sequence, so a phrase sent before I
+         joined (or before a slot changed hands) never pops;
+         after that, each new sequence is one bubble. */
+      function vsChatObserve(room) {
+        if (!VS || !room) return;
+        var dirty = false;
+        VS_PREFIXES.forEach(function (p) {
+          var id = room[p + "Id"];
+          if (!id) {
+            if (VS.chatBubbles[p]) {
+              clearTimeout(VS.chatBubbles[p].timer);
+              delete VS.chatBubbles[p];
+              dirty = true;
+            }
+            delete VS.chatSeen[p];
+            return;
+          }
+          var base = vsIdBase(id);
+          var parts = vsIdParts(id);
+          var seen = VS.chatSeen[p];
+          if (!seen || seen.base !== base) {
+            if (VS.chatBubbles[p] &&
+                VS.chatBubbles[p].base !== base) {
+              clearTimeout(VS.chatBubbles[p].timer);
+              delete VS.chatBubbles[p];
+              dirty = true;
+            }
+            VS.chatSeen[p] = { base: base, seq: parts.chatSeq };
+            return;
+          }
+          if (parts.chatSeq === seen.seq) return;
+          /* A backwards step is a stale poll read, not a new
+             phrase (the sequence only wraps after 999 sends,
+             one per 1.5s at the fastest). */
+          var diff = (parts.chatSeq - seen.seq + 999) % 999;
+          if (diff > 500) return;
+          seen.seq = parts.chatSeq;
+          if (p !== VS.role && parts.chatSeq > 0 &&
+              parts.chatIdx >= 0) {
+            vsChatShow(p, parts.chatIdx, base);
+          }
+        });
+        if (dirty) vsChatRender();
+      }
+      function vsSendChat(idx) {
+        if (!VS || (VS.phase !== "lobby" &&
+            VS.phase !== "result")) return false;
+        if (idx < 0 || idx >= VS_CHAT_PHRASES.length) return false;
+        var now = Date.now();
+        if (now - VS.chatLastSentAt < VS_CHAT_COOLDOWN_MS) {
+          return false;
+        }
+        var session = VS;
+        VS.chatLastSentAt = now;
+        VS.chatSeq = VS.chatSeq % 999 + 1;
+        VS.chatIdx = idx;
+        var seq = VS.chatSeq;
+        var prefix = vsPrefix();
+        /* Keep whatever else my id tail carries -- the item
+           setting, a just-fired attack a still-playing rival
+           has not polled yet, the host's hidden-song pick --
+           and append the phrase after it. */
+        var parts = vsIdParts(VS.room[prefix + "Id"]);
+        var attack = parts.type
+          ? { seq: parts.seq, type: parts.type,
+              tier: parts.tier, late: parts.late,
+              target: parts.target }
+          : null;
+        var fields = {};
+        fields[prefix + "Id"] = vsMakeId(VS.myIdBase,
+          parts.items === true, attack, parts.song,
+          { seq: seq, idx: idx });
+        fields[prefix + "Seen"] = now;
+        VS.myId = fields[prefix + "Id"];
+        Object.assign(VS.room, fields);
+        VS.chatSeen[prefix] = { base: VS.myIdBase, seq: seq };
+        vsChatShow(prefix, idx, VS.myIdBase);
+        vsChatSyncButtons();
+        clearTimeout(VS.chatCooldownTimer);
+        VS.chatCooldownTimer = setTimeout(function () {
+          if (VS === session) vsChatSyncButtons();
+        }, VS_CHAT_COOLDOWN_MS);
+        /* One quiet retry if the write is refused or lost, so
+           a phrase that popped on my screen is not silently
+           missing on everyone else's. A newer phrase (sent
+           after the cooldown) supersedes the retry. */
+        var send = function (attempt) {
+          vsPatch(fields).then(function (res) {
+            if (VS !== session || VS.chatSeq !== seq) return;
+            if ((!res || !res.ok) && attempt < 1) {
+              setTimeout(function () {
+                if (VS === session && VS.chatSeq === seq) {
+                  send(attempt + 1);
+                }
+              }, 600);
+            }
+          }).catch(function () {
+            if (VS !== session || VS.chatSeq !== seq ||
+                attempt >= 1) return;
+            setTimeout(function () {
+              if (VS === session && VS.chatSeq === seq) {
+                send(attempt + 1);
+              }
+            }, 600);
+          });
+        };
+        send(0);
+        return true;
+      }
+      vsBuildChatRows();
+
       /* Leaving asks first, from the lobby and from the result
          panel alike. The pending destination is remembered so
          退出 still lands on the title and 部屋を出る on the
@@ -27180,7 +27548,12 @@
         if (!VS) { vsShowEntry(); return; }
         clearTimeout(VS.pollTimer);
         clearTimeout(VS.startTimer);
+        clearTimeout(VS.chatCooldownTimer);
+        Object.keys(VS.chatBubbles).forEach(function (p) {
+          clearTimeout(VS.chatBubbles[p].timer);
+        });
         VS = null;
+        vsChatSyncButtons();
         /* A host-picked hidden song does not follow a player who
            has not unlocked it back into solo select. */
         if (isSecretSong(songId) && !toryanseUnlocked()) {
@@ -27411,7 +27784,8 @@
            it survives Firestore rules that refuse the song
            field (see vsMakeId); a plain song clears the tail. */
         fields.hostId = vsMakeId(VS.myIdBase, vsItemsOn(VS.room),
-          null, isSecretSong(fields.song) ? fields.song : "");
+          null, isSecretSong(fields.song) ? fields.song : "",
+          vsMyChat());
         VS.myId = fields.hostId;
         /* A new pick un-readies everyone, so nobody is dragged
            into a song they did not agree to. */
@@ -27462,7 +27836,7 @@
         });
         var fields = {
           hostId: vsMakeId(VS.myIdBase, on, null,
-            vsSongOverride(VS.room)),
+            vsSongOverride(VS.room), vsMyChat()),
           hostSeen: Date.now()
         };
         VS_PREFIXES.forEach(function (pfx) {
@@ -27591,7 +27965,7 @@
           vsIsHost() ? VS.itemsOnRound : false,
           { seq: VS.itemSeq, type: type, tier: tl.tier,
             late: tl.late, target: VS_PREFIXES.indexOf(target) },
-          vsIsHost() ? vsSongOverride(VS.room) : "");
+          vsIsHost() ? vsSongOverride(VS.room) : "", vsMyChat());
         VS.myId = fields[vsPrefix() + "Id"];
         Object.assign(VS.room, fields);
         vsPatch(fields).catch(function () {});
@@ -27854,6 +28228,8 @@
           row.appendChild(name);
           row.appendChild(meta);
           row.appendChild(sc);
+          var bubble = vsChatBubbleEl(e.prefix);
+          if (bubble) row.appendChild(bubble);
           vsEl.vsResultRows.appendChild(row);
         });
         return entries;
@@ -27862,7 +28238,9 @@
         vsEl.vsResultPanel.hidden = false;
         vsEl.vsVerdict.textContent = "勝敗判定中…";
         vsEl.vsVerdict.className = "";
+        vsChatActivatePending();
         vsRenderResultRows();
+        vsChatSyncButtons();
         vsEl.vsResultNote.textContent = "全員の終了を待っています…";
         document.getElementById("retryBtn").hidden = true;
         document.getElementById("toSelectBtn").hidden = true;
@@ -27935,6 +28313,7 @@
         VS.room = vsNormalizeRoomSong(
           Object.assign(vsRoomDefaults(), room));
         var r = VS.room;
+        vsChatObserve(r);
         /* Host closed the room under us. */
         if (!vsIsHost() && (r.phase === "closed" || !r.hostId)) {
           if (VS.phase === "playing") {
@@ -28117,7 +28496,7 @@
         fields[prefix + "Seen"] = Date.now();
         fields[prefix + "Id"] = vsMakeId(VS.myIdBase,
           vsIsHost() ? vsItemsOn(VS.room) : false, null,
-          vsIsHost() ? vsSongOverride(VS.room) : "");
+          vsIsHost() ? vsSongOverride(VS.room) : "", vsMyChat());
         VS.myId = fields[prefix + "Id"];
         if (vsIsHost()) {
           /* Reopen the lobby for everyone: stale ready/done
@@ -28317,6 +28696,21 @@
           pickCharacter: vsPickCharacter,
           hostPick: vsHostPick,
           setItems: vsHostSetItems,
+          chatPhrases: VS_CHAT_PHRASES.slice(),
+          sendChat: vsSendChat,
+          chatState: function () {
+            return VS ? {
+              seq: VS.chatSeq, idx: VS.chatIdx,
+              lastSentAt: VS.chatLastSentAt,
+              bubbles: Object.keys(VS.chatBubbles).map(function (p) {
+                var b = VS.chatBubbles[p];
+                return { prefix: p, idx: b.idx,
+                  phrase: VS_CHAT_PHRASES[b.idx],
+                  shownAt: b.shownAt, pendingAt: b.pendingAt };
+              }),
+              seen: Object.assign({}, VS.chatSeen)
+            } : null;
+          },
           itemsOn: function () { return VS ? vsItemsOn(VS.room) : false; },
           idParts: vsIdParts,
           makeId: vsMakeId,
@@ -28552,6 +28946,17 @@
           "勝敗判定中…": "JUDGING…",
           "再戦": "REMATCH",
           "退出": "EXIT",
+          "簡易チャット": "QUICK CHAT",
+          "タップで送信": "Tap to send",
+          "定型文チャット": "Quick chat phrases",
+          "対バンよろしく！": "Let's rock this taiban!",
+          "音出しOK": "Sound check OK",
+          "開演！": "Showtime!",
+          "ちょっと待って": "Wait a sec",
+          "いい音！": "Great sound!",
+          "燃えた！": "That was fire!",
+          "アンコール！": "Encore!",
+          "おつかれさま！": "Great set!",
           "勝ち！": "YOU WIN!",
           "負け…": "YOU LOSE…",
           "引き分け": "DRAW",

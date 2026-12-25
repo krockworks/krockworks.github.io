@@ -1,6 +1,13 @@
 {
   "videos": [
     {
+      "id": "9iiHIRFG9PU",
+      "title": "SILENT NIGHT / BUCK-TICK cover Re-mini",
+      "url": "https://www.youtube.com/watch?v=9iiHIRFG9PU",
+      "published": "2026-12-25T09:00:36+00:00",
+      "thumbnail": "https://i2.ytimg.com/vi/9iiHIRFG9PU/hqdefault.jpg"
+    },
+    {
       "id": "KIf-3jgHIRo",
       "title": "MY EYES & YOUR EYES -2007Ver.- / BUC﻿K-TICK cover Re-mix",
       "url": "https://www.youtube.com/watch?v=KIf-3jgHIRo",
@@ -55,13 +62,6 @@
       "url": "https://www.youtube.com/watch?v=2xHLTsXSROg",
       "published": "2026-12-20T09:00:07+00:00",
       "thumbnail": "https://i3.ytimg.com/vi/2xHLTsXSROg/hqdefault.jpg"
-    },
-    {
-      "id": "T5T8luj-UHA",
-      "title": "JEWEL SNAKE / SOFT BALLET cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=T5T8luj-UHA",
-      "published": "2026-12-19T09:00:24+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/T5T8luj-UHA/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Mon, 07 Dec 2026 11:54:33 +0900"
     }
   ],
-  "updated_at": "2026-12-24T13:47:27.500711+00:00"
+  "updated_at": "2026-12-25T13:40:44.730166+00:00"
 }

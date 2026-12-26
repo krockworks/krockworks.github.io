@@ -1,6 +1,13 @@
 {
   "videos": [
     {
+      "id": "lVUFGueNMYM",
+      "title": "ILLUSION - 2022“THE PARADE”Ver. - / BUCK-TICK cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=lVUFGueNMYM",
+      "published": "2026-12-26T09:00:20+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/lVUFGueNMYM/hqdefault.jpg"
+    },
+    {
       "id": "9iiHIRFG9PU",
       "title": "SILENT NIGHT / BUCK-TICK cover Re-mini",
       "url": "https://www.youtube.com/watch?v=9iiHIRFG9PU",
@@ -55,13 +62,6 @@
       "url": "https://www.youtube.com/watch?v=vG6vkndmero",
       "published": "2026-12-21T09:00:10+00:00",
       "thumbnail": "https://i3.ytimg.com/vi/vG6vkndmero/hqdefault.jpg"
-    },
-    {
-      "id": "2xHLTsXSROg",
-      "title": "謝肉祭-カーニバル- / BUCK-TICK cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=2xHLTsXSROg",
-      "published": "2026-12-20T09:00:07+00:00",
-      "thumbnail": "https://i3.ytimg.com/vi/2xHLTsXSROg/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Mon, 07 Dec 2026 11:54:33 +0900"
     }
   ],
-  "updated_at": "2026-12-25T13:40:44.730166+00:00"
+  "updated_at": "2026-12-26T12:57:00.533496+00:00"
 }

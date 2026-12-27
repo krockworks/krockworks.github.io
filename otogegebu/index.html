@@ -1573,6 +1573,18 @@
         }
       }
       .demo-mash { display: flex; gap: 4px; }
+      .demo-spin {
+        width: 40px; height: 40px; border-radius: 50%;
+        border: 3px dashed rgba(255,255,255,0.75);
+        display: grid; place-items: center;
+        color: #ff2a3c; font-size: 24px; font-weight: 900;
+        text-shadow: 0 0 10px rgba(255,42,60,0.9);
+        animation: demoSpin 1.54s linear infinite;
+      }
+      @keyframes demoSpin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .demo-spin { animation: none; }
+      }
       .demo-cymbal {
         width: 36px; height: 36px; border-radius: 50%;
         background:
@@ -5638,7 +5650,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=cd6e140b"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=4a8a767c"></script><script src="assets8.js?v=fbad3b41"></script><script src="assets9.js?v=c4437a44"></script><script src="assets10.js?v=5037412b"></script><script src="assets11.js?v=bf1c219f"></script></head>
+  <script src="assets1.js?v=cd6e140b"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=4a8a767c"></script><script src="assets8.js?v=fbad3b41"></script><script src="assets9.js?v=96d9a8da"></script><script src="assets10.js?v=11978099"></script><script src="assets11.js?v=c5da4d48"></script><script src="assets12.js?v=36f49267"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -5860,6 +5872,8 @@
 141ノーツ</span></button>
                       <button class="pick-btn" type="button" data-song="nightswimmer" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="nightswimmer" aria-hidden="true"></span><span class="pick-name">Night Swimmer</span><span class="pick-sub" id="songSubNightswimmer">BPM 138・1:15
 164ノーツ</span></button>
+                      <button class="pick-btn" type="button" data-song="pendulum" aria-pressed="false" hidden><span class="clear-marks" data-clear-marks="pendulum" aria-hidden="true"></span><span class="pick-name">Chaotic Pendulum</span><span class="pick-sub" id="songSubPendulum">BPM 156・1:15
+167ノーツ</span></button>
                     </div>
                   </div>
                   <button class="carousel-arrow next" id="songNextBtn" type="button" aria-label="次の曲">›</button>
@@ -6043,6 +6057,7 @@
                   <button class="pick-btn" type="button" data-score-song="gozu" aria-pressed="false" hidden><span class="pick-name">go.zu.メ.zu</span><span class="pick-sub">krockworks・BPM 164</span></button>
                   <button class="pick-btn" type="button" data-score-song="succubus" aria-pressed="false" hidden><span class="pick-name">サキュバス</span><span class="pick-sub">krockworks・BPM 114</span></button>
                   <button class="pick-btn" type="button" data-score-song="nightswimmer" aria-pressed="false" hidden><span class="pick-name">Night Swimmer</span><span class="pick-sub">krockworks・BPM 138</span></button>
+                  <button class="pick-btn" type="button" data-score-song="pendulum" aria-pressed="false" hidden><span class="pick-name">Chaotic Pendulum</span><span class="pick-sub">krockworks・BPM 156</span></button>
                 </div>
               </div>
               <div class="picker">
@@ -6109,6 +6124,10 @@
               <div class="howto-row">
                 <div class="demo"><div class="demo-cymbal"></div></div>
                 <div>シンバル（ZETAのキメ）<small>右上に金色のシンバルが出たら、リングが消える前にタップ（PCはSpace）。シンバルはこの金色ノーツだけ。シンバル音と高ボーナスで、逃してもコンボは切れません</small></div>
+              </div>
+              <div class="howto-row">
+                <div class="demo"><div class="demo-spin">↻</div></div>
+                <div>回転ノーツ（Chaotic Pendulumのサビ）<small>サビの『揺れるたびに』から、回転8拍→普通のノーツ8拍→回転8拍→普通のノーツと切り替わります。開始2拍前から黄色い輪とカウントで予告が出て、輪が赤くなって『回して！』が出たら回し始め、中心の『のこり』が減って『おわり！』が出たら普通ノーツに戻ります。回転中は、タオルを回すみたいに、輪の中心のまわりを右回りに回します。どこから回し始めてもOKで、一拍のあいだに一回転ぶん回れば判定OKです。矢印と同じ速さで回すのが目安で、少し速く回したぶんは次の拍に持ち越されます。中心に近すぎると数えません。逆向きに回すとその拍の進みが戻ります。一拍ごとに判定が出て、回転中は他のノーツは出ません。回転の前は一拍、終わった後は二拍空き、終了2拍前から次の普通ノーツが薄く見えて近づいてくるので、終わったらそのまま構えられます。戻りの最初は単発のタップで、指を離さなくても受け付けます。成功するたびに『チュイーン』と音が上がりながら輪の下のゲージが溜まっていき、満タンになると気持ちよく決まって金色に光って弾けます。ミスするとゲージが少し減ります（PCは→キーを押しっぱなし）</small></div>
               </div>
               <div class="howto-row">
                 <div class="demo"><div class="demo-stars">★★★</div></div>
@@ -6462,7 +6481,7 @@
             <button class="dev-toggle" type="button" data-dev="guitar" aria-pressed="false"><span>ギター解放<small>新キャラ『ギター』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <button class="dev-toggle" type="button" data-dev="bass" aria-pressed="false"><span>ベース解放<small>新キャラ『ベース』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <button class="dev-toggle" type="button" data-dev="drum" aria-pressed="false"><span>ドラム解放<small>新キャラ『ドラム』の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
-            <button class="dev-toggle" type="button" data-dev="toryanse" aria-pressed="false"><span>新曲解放（とおりゃんせ／ヒメゴト／go.zu.メ.zu／サキュバス／Night Swimmer）<small>初期3曲クリアで現れる新曲の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
+            <button class="dev-toggle" type="button" data-dev="toryanse" aria-pressed="false"><span>新曲解放（とおりゃんせ／ヒメゴト／go.zu.メ.zu／サキュバス／Night Swimmer／Chaotic Pendulum）<small>初期3曲クリアで現れる新曲の解放ON/OFF。OFFで未解放状態の確認もできます</small></span><span class="dev-state">OFF</span></button>
             <div class="dev-btn-row">
               <button class="dev-btn" type="button" id="devUnlockTitlesBtn">全称号解放</button>
               <button class="dev-btn" type="button" id="devUnlockArtworkBtn">全アートワーク解放</button>
@@ -7261,6 +7280,100 @@
       var NIGHTSWIMMER_LANES_4_TO = "------2--------1-------2-2-------1--------1---1-------------1------------------------2-------2----------------1-------212------------1------------------1-----------1-------";
       var NIGHTSWIMMER_LANES_5 = "0101031130414103004031410104044103414044031134334113414044014134040404040430404104004101414101030041410140430440430130131130404113410104414134040404040444410440431341430431";
       var NIGHTSWIMMER_LANES_5_TO = "------2--------2-------2-2-------2--------1---2-------------2------------------------2-------2----------------2-------222------------1------------------2-----------2-------";
+      /* Chaotic Pendulum / krockworks — 75s chart (BPM 156
+         measured by onset autocorrelation + 16th-grid fit, beat
+         phase -0.015s; 183 notes: 138 taps, 5 trace holds,
+         24 slides of which 2 point up and 7 are trace
+         checkpoints, and 16 spin notes; roles drum 138 /
+         vocal 45). The audio is pendulum_75s.mp3, the intro
+         segment (0-75s of the original, +2dB, 1.2s fade-out):
+         intro chant, verse, pre-chorus, the chorus and the
+         chant section after it. The chorus head -- the
+         『揺れるたびに』 vocal at 36.908s -- alternates
+         eight beats of towel-spin notes, eight beats of
+         ordinary notes, eight more spin beats, then ordinary
+         notes for good (see spin in SONGS): one clockwise
+         rotation per spin beat, judged beat by beat, with no
+         other note inside a spin span, in the beat before it
+         or in the two beats after it, the same standing rule
+         as a trace tube widened by that blank
+         (withoutTraceOverlaps enforces it at every difficulty,
+         dropping the taps charted on the spans' end beats and
+         any density-layer note that lands inside the blank).
+         The two-beat blank after a span is the hand's way
+         back to the lanes: the return notes already show
+         faintly from two beats before the span ends (see
+         spinPreviewAlpha), so nothing pops into view at the
+         exit, and the first note back is a lone tap with a
+         beat of room after it. Eighth streams and a slide
+         fill each ordinary block, whose last tap sits a beat
+         before the next spin. A rainbow zigzag
+         trace runs through the pre-chorus build and ends
+         exactly where the spin begins, so the holding finger
+         rolls straight into the towel spin. Triplet groups
+         ride the ordinary taps (triplet: true, five groups),
+         one alternating 16th burst rolls through the chant
+         section (burst: true; NORMAL keeps its first four),
+         and a golden finish cymbal waits after the last note
+         (see cymbals in SONGS). No tap falls inside any trace
+         tube or a spin span. Hidden until the three
+         starting songs are all cleared, like とおりゃんせ /
+         ヒメゴト / go.zu.メ.zu / サキュバス / Night Swimmer
+         (see isSecretSong). */
+      var PENDULUM_CHART = [
+        {"t":0.37,"l":1,"k":"tap","role":"drum","s":1.266},{"t":1.139,"l":1,"k":"tap","role":"drum","s":0.62},{"t":1.523,"l":0,"k":"tap","role":"drum","s":0.571},{"t":2.293,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.1},
+        {"t":2.677,"l":1,"k":"tap","role":"drum","s":0.756},{"t":3.062,"l":0,"k":"tap","role":"drum","s":0.466},{"t":3.447,"l":1,"k":"tap","role":"drum","s":0.781},{"t":4.216,"l":1,"k":"tap","role":"drum","s":0.545},
+        {"t":4.6,"l":0,"k":"tap","role":"drum","s":0.518},{"t":4.985,"l":1,"k":"tap","role":"drum","s":0.933},{"t":5.37,"l":0,"k":"slide","to":1,"dir":"right","role":"vocal","s":1.1},{"t":5.754,"l":1,"k":"tap","role":"drum","s":0.618},
+        {"t":6.523,"l":1,"k":"tap","role":"drum","s":0.923},{"t":7.293,"l":1,"k":"tap","role":"drum","s":1.316},{"t":7.87,"l":0,"k":"tap","role":"drum","s":0.997},{"t":8.062,"l":1,"k":"tap","role":"drum","s":1.121},
+        {"t":8.447,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.1},{"t":9.216,"l":0,"k":"tap","role":"drum","s":0.454},{"t":9.6,"l":1,"k":"tap","role":"drum","s":0.881},{"t":9.985,"l":0,"k":"hold","d":1.154,"chainId":"trace-1","chainColor":"rainbow","trace":true,"traceEnd":12.293,"role":"vocal"},
+        {"t":11.139,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-1","chainColor":"rainbow","trace":true,"role":"vocal"},{"t":12.293,"l":1,"k":"tap","role":"drum","s":0.9},{"t":12.677,"l":1,"k":"tap","role":"drum","s":0.993},{"t":13.062,"l":0,"k":"tap","role":"drum","s":1.116},
+        {"t":13.831,"l":0,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":13.959,"l":1,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":14.087,"l":0,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":14.6,"l":0,"k":"slide","to":1,"dir":"right","role":"vocal","s":1.1},
+        {"t":14.985,"l":1,"k":"tap","role":"drum","s":0.962},{"t":15.177,"l":0,"k":"tap","role":"drum","s":0.644},{"t":15.37,"l":0,"k":"tap","role":"drum","s":1.15},{"t":16.523,"l":1,"k":"tap","role":"drum","s":1.05},
+        {"t":16.908,"l":1,"k":"slide","to":1,"dir":"up","role":"vocal","s":1.05},{"t":17.293,"l":1,"k":"tap","role":"drum","s":1.039},{"t":17.677,"l":0,"k":"tap","role":"drum","s":1.4},{"t":18.447,"l":0,"k":"tap","role":"drum","s":1.163},
+        {"t":19.216,"l":0,"k":"tap","role":"drum","s":1.315},{"t":19.985,"l":0,"k":"tap","role":"drum","s":1.26},{"t":20.754,"l":0,"k":"slide","to":1,"dir":"right","role":"vocal","s":1.1},{"t":21.139,"l":1,"k":"tap","role":"drum","s":0.82},
+        {"t":21.523,"l":0,"k":"tap","role":"drum","s":1.277},{"t":21.523,"l":1,"k":"tap","role":"drum","s":1.277},{"t":21.908,"l":1,"k":"tap","role":"drum","s":0.915},{"t":22.293,"l":1,"k":"hold","d":1.154,"chainId":"trace-2","chainColor":"rainbow","trace":true,"traceEnd":24.6,"role":"vocal"},
+        {"t":23.447,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-2","chainColor":"rainbow","trace":true,"role":"vocal"},{"t":24.6,"l":0,"k":"tap","role":"drum","s":1.242},{"t":25.37,"l":0,"k":"tap","role":"drum","s":1.172},{"t":26.139,"l":1,"k":"tap","triplet":true,"role":"drum","s":1.2},
+        {"t":26.267,"l":0,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":26.395,"l":1,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":26.908,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.1},{"t":27.1,"l":0,"k":"tap","role":"drum","s":0.85},
+        {"t":27.293,"l":1,"k":"tap","role":"drum","s":0.726},{"t":27.677,"l":0,"k":"tap","role":"drum","s":1.4},{"t":27.677,"l":1,"k":"tap","role":"drum","s":1.4},{"t":28.447,"l":0,"k":"tap","role":"drum","s":1.4},
+        {"t":29.216,"l":0,"k":"tap","role":"drum","s":1.15},{"t":29.985,"l":0,"k":"slide","to":1,"dir":"right","role":"vocal","s":1.1},{"t":30.37,"l":1,"k":"tap","role":"drum","s":1.033},{"t":30.754,"l":0,"k":"tap","role":"drum","s":1.297},
+        {"t":30.754,"l":1,"k":"tap","role":"drum","s":1.297},{"t":31.139,"l":1,"k":"tap","role":"drum","s":0.883},{"t":32.293,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.1},{"t":32.677,"l":1,"k":"tap","role":"drum","s":0.69},
+        {"t":33.062,"l":0,"k":"tap","role":"drum","s":0.691},{"t":33.831,"l":0,"k":"hold","d":0.769,"chainId":"trace-3","chainColor":"rainbow","trace":true,"traceEnd":36.908,"rainbow":true,"role":"vocal"},{"t":34.6,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":35.37,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},
+        {"t":36.139,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-3","chainColor":"rainbow","trace":true,"rainbow":true,"zigzag":true,"role":"vocal"},{"t":36.908,"l":0,"k":"spin","d":0.385,"spin":true,"spinIdx":0,"role":"vocal","s":1},{"t":37.293,"l":1,"k":"spin","d":0.385,"spin":true,"spinIdx":1,"role":"vocal","s":1},{"t":37.677,"l":0,"k":"spin","d":0.385,"spin":true,"spinIdx":2,"role":"vocal","s":1},
+        {"t":38.062,"l":1,"k":"spin","d":0.385,"spin":true,"spinIdx":3,"role":"vocal","s":1},{"t":38.447,"l":0,"k":"spin","d":0.385,"spin":true,"spinIdx":4,"role":"vocal","s":1},{"t":38.831,"l":1,"k":"spin","d":0.385,"spin":true,"spinIdx":5,"role":"vocal","s":1},{"t":39.216,"l":0,"k":"spin","d":0.385,"spin":true,"spinIdx":6,"role":"vocal","s":1},
+        {"t":39.6,"l":1,"k":"spin","d":0.385,"spin":true,"spinIdx":7,"role":"vocal","s":1},{"t":39.985,"l":0,"k":"tap","role":"drum","s":1.25},{"t":40.37,"l":1,"k":"tap","role":"drum","s":1.0},{"t":40.562,"l":0,"k":"tap","role":"drum","s":0.8},
+        {"t":40.754,"l":1,"k":"tap","role":"drum","s":1.15},{"t":40.947,"l":0,"k":"tap","role":"drum","s":0.85},{"t":41.139,"l":1,"k":"tap","role":"drum","s":1.0},{"t":41.523,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.1},
+        {"t":41.908,"l":0,"k":"tap","role":"drum","s":1.05},{"t":42.1,"l":1,"k":"tap","role":"drum","s":0.8},{"t":42.293,"l":0,"k":"tap","role":"drum","s":1.15},{"t":42.485,"l":1,"k":"tap","role":"drum","s":0.85},
+        {"t":42.677,"l":0,"k":"tap","role":"drum","s":1.2},{"t":43.062,"l":0,"k":"spin","d":0.385,"spin":true,"spinIdx":8,"role":"vocal","s":1},{"t":43.447,"l":1,"k":"spin","d":0.385,"spin":true,"spinIdx":9,"role":"vocal","s":1},{"t":43.831,"l":0,"k":"spin","d":0.385,"spin":true,"spinIdx":10,"role":"vocal","s":1},
+        {"t":44.216,"l":1,"k":"spin","d":0.385,"spin":true,"spinIdx":11,"role":"vocal","s":1},{"t":44.6,"l":0,"k":"spin","d":0.385,"spin":true,"spinIdx":12,"role":"vocal","s":1},{"t":44.985,"l":1,"k":"spin","d":0.385,"spin":true,"spinIdx":13,"role":"vocal","s":1},{"t":45.37,"l":0,"k":"spin","d":0.385,"spin":true,"spinIdx":14,"role":"vocal","s":1},
+        {"t":45.754,"l":1,"k":"spin","d":0.385,"spin":true,"spinIdx":15,"role":"vocal","s":1},{"t":46.139,"l":1,"k":"tap","role":"drum","s":1.25},{"t":46.524,"l":0,"k":"tap","role":"drum","s":1.0},{"t":46.716,"l":1,"k":"tap","role":"drum","s":0.8},
+        {"t":46.908,"l":0,"k":"tap","role":"drum","s":1.15},{"t":47.101,"l":1,"k":"tap","role":"drum","s":0.85},{"t":47.293,"l":0,"k":"slide","to":1,"dir":"right","role":"vocal","s":1.1},{"t":47.677,"l":1,"k":"tap","role":"drum","s":1.05},
+        {"t":47.87,"l":0,"k":"tap","role":"drum","s":0.8},{"t":48.062,"l":1,"k":"tap","role":"drum","s":1.0},{"t":48.254,"l":0,"k":"tap","role":"drum","s":0.85},{"t":48.447,"l":1,"k":"tap","role":"drum","s":1.15},
+        {"t":48.639,"l":0,"k":"tap","role":"drum","s":0.8},{"t":48.831,"l":1,"k":"tap","role":"drum","s":1.0},{"t":49.024,"l":0,"k":"tap","role":"drum","s":0.9},{"t":49.216,"l":0,"k":"tap","role":"drum","s":1.2},
+        {"t":49.216,"l":1,"k":"tap","role":"drum","s":1.2},{"t":49.6,"l":1,"k":"tap","role":"drum","s":1.007},{"t":49.985,"l":0,"k":"tap","role":"drum","s":0.776},{"t":50.754,"l":0,"k":"slide","to":1,"dir":"right","role":"vocal","s":1.1},
+        {"t":51.139,"l":1,"k":"tap","role":"drum","s":0.747},{"t":51.523,"l":0,"k":"tap","role":"drum","s":1.316},{"t":51.908,"l":1,"k":"tap","role":"drum","s":0.71},{"t":52.293,"l":0,"k":"tap","triplet":true,"role":"drum","s":1.2},
+        {"t":52.421,"l":1,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":52.549,"l":0,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":53.062,"l":0,"k":"tap","role":"drum","s":0.718},{"t":53.254,"l":1,"k":"tap","role":"drum","s":0.51},
+        {"t":53.447,"l":1,"k":"tap","role":"drum","s":0.568},{"t":53.831,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.1},{"t":54.216,"l":1,"k":"tap","role":"drum","s":0.88},{"t":54.6,"l":0,"k":"tap","role":"drum","s":1.01},
+        {"t":54.985,"l":1,"k":"tap","role":"drum","s":0.699},{"t":55.37,"l":0,"k":"tap","role":"drum","s":0.852},{"t":55.754,"l":1,"k":"tap","role":"drum","s":0.902},{"t":56.139,"l":0,"k":"tap","role":"drum","s":0.738},
+        {"t":56.908,"l":0,"k":"slide","to":1,"dir":"right","role":"vocal","s":1.1},{"t":57.677,"l":0,"k":"tap","role":"drum","s":1.138},{"t":57.87,"l":0,"k":"tap","role":"drum","s":0.84},{"t":58.062,"l":1,"k":"tap","role":"drum","s":0.942},
+        {"t":58.447,"l":0,"k":"tap","role":"drum","s":1.264},{"t":58.831,"l":1,"k":"tap","role":"drum","s":0.771},{"t":59.408,"l":1,"k":"tap","role":"drum","s":1.4},{"t":59.6,"l":1,"k":"hold","d":1.154,"chainId":"trace-4","chainColor":"rainbow","trace":true,"traceEnd":61.908,"role":"vocal"},
+        {"t":60.754,"l":1,"k":"slide","to":0,"dir":"left","chainId":"trace-4","chainColor":"rainbow","trace":true,"role":"vocal"},{"t":61.908,"l":0,"k":"tap","role":"drum","s":0.9},{"t":61.908,"l":1,"k":"tap","role":"drum","s":0.925},{"t":62.485,"l":1,"k":"tap","role":"drum","s":1.008},
+        {"t":62.677,"l":1,"k":"tap","role":"drum","s":0.991},{"t":63.062,"l":0,"k":"tap","role":"drum","s":0.978},{"t":63.447,"l":1,"k":"tap","role":"drum","s":1.054},{"t":63.639,"l":0,"k":"tap","role":"drum","s":1.145},
+        {"t":63.831,"l":1,"k":"slide","to":1,"dir":"up","role":"vocal","s":1.05},{"t":64.6,"l":1,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":64.728,"l":0,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":64.856,"l":1,"k":"tap","triplet":true,"role":"drum","s":1.2},
+        {"t":65.37,"l":0,"k":"tap","role":"drum","s":1.197},{"t":65.562,"l":1,"k":"tap","role":"drum","s":1.042},{"t":65.754,"l":1,"k":"tap","role":"drum","s":1.038},{"t":66.139,"l":0,"k":"tap","role":"drum","s":1.4},
+        {"t":66.139,"l":1,"k":"tap","role":"drum","s":1.4},{"t":66.523,"l":1,"k":"tap","role":"drum","s":1.07},{"t":66.716,"l":0,"k":"tap","role":"drum","s":0.847},{"t":66.908,"l":0,"k":"slide","to":1,"dir":"right","role":"vocal","s":1.1},
+        {"t":67.677,"l":0,"k":"tap","role":"drum","s":0.968},{"t":68.062,"l":1,"k":"tap","role":"drum","s":0.807},{"t":68.447,"l":1,"k":"slide","to":0,"dir":"left","role":"vocal","s":1.1},{"t":68.831,"l":1,"k":"tap","role":"drum","s":0.889},
+        {"t":69.216,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":69.312,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":69.408,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":69.504,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},
+        {"t":69.601,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":69.697,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":69.793,"l":0,"k":"tap","burst":true,"role":"drum","s":1.0},{"t":69.889,"l":1,"k":"tap","burst":true,"role":"drum","s":1.0},
+        {"t":69.985,"l":0,"k":"tap","role":"drum","s":1.239},{"t":70.177,"l":0,"k":"tap","role":"drum","s":0.857},{"t":70.37,"l":1,"k":"tap","role":"drum","s":0.875},{"t":70.754,"l":0,"k":"tap","triplet":true,"role":"drum","s":1.2},
+        {"t":70.882,"l":1,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":71.01,"l":0,"k":"tap","triplet":true,"role":"drum","s":1.2},{"t":71.523,"l":0,"k":"hold","d":1.154,"chainId":"trace-5","chainColor":"rainbow","trace":true,"traceEnd":73.831,"role":"vocal"},{"t":72.677,"l":0,"k":"slide","to":1,"dir":"right","chainId":"trace-5","chainColor":"rainbow","trace":true,"role":"vocal"},
+        {"t":73.831,"l":0,"k":"tap","role":"drum","s":0.854},{"t":73.831,"l":1,"k":"tap","role":"drum","s":0.9},{"t":74.023,"l":1,"k":"tap","role":"drum","s":0.815}
+      ];
+      var PENDULUM_LANES_3 = "210221220102220120200221020010022201000202122012022020100020222110020111111110202122020101111111120201020212020022002020200122212010001202222021202022021210120002220202020201102000022";
+      var PENDULUM_LANES_3_TO = "---1------1-----1---1------1----2-----1-----1-----1------1----1---111--------------1------------------1------------1---------1------1-------1-------2----------1--1----------------1---";
+      var PENDULUM_LANES_4 = "320331230203231230311231030020133201010303222013033031310020233211121121212120312133021201212121230212031213021033002130300233213021001302322032312033031321330012330303030301203011023";
+      var PENDULUM_LANES_4_TO = "---1------2-----1---2------2----3-----2-----1-----1------2----1---212--------------1------------------2------------2---------1------2-------1-------3----------2--1----------------2---";
+      var PENDULUM_LANES_5 = "430441341304340340411341040031044301100404333014044141400030344311131222222220413134130302222222240313041314130044103040400344314130001413433043403044041431441003440404040401304011034";
+      var PENDULUM_LANES_5_TO = "---2------2-----2---2------2----4-----2-----2-----2------2----2---222--------------2------------------2------------2---------2------2-------2-------4----------2--2----------------2---";
       /* HARD / HELL density: extra taps layered over the base
          chart, [time, lane@2, lane@3, lane@4, lane@5] -- one lane
          per lane stage, since a note freezes its stage at spawn
@@ -7468,8 +7581,65 @@
           [54.755,0,0,0,0],[59.972,0,0,0,0],[62.146,1,2,3,4],[63.45,0,0,0,0],[64.32,0,0,0,0],[65.19,0,0,0,0],
           [69.537,0,0,0,0],[70.407,0,0,0,0],[73.016,0,0,0,0],[74.103,0,1,1,1]
           ]
+        }        ,
+        /* Chaotic Pendulum: simultaneous partners and offbeat
+           fills over the base chart, HELL adding more of both;
+           nothing inside a trace tube or a spin span, on
+           a slide's moment, in the two beats before a trace,
+           or inside the burst / triplet sections. */
+        pendulum: {
+          hard: [
+          [1.139,0,0,0,0],[3.447,0,0,0,1],[4.985,0,0,0,0],[7.293,0,0,1,0],[8.062,0,0,0,0],[12.677,0,0,1,2],
+          [13.062,1,0,3,3],[14.985,0,2,0,1],[15.37,1,2,3,4],[16.139,1,2,2,3],[16.523,0,0,0,1],[17.677,1,2,3,4],
+          [18.447,1,0,3,3],[19.216,1,2,3,4],[19.985,1,2,3,4],[25.37,1,2,3,4],[28.447,1,2,3,3],[29.216,1,2,3,4],
+          [31.139,0,0,0,0],[40.754,0,0,0,0],[41.331,0,1,1,1],[42.293,1,2,3,4],[42.869,1,2,2,3],[46.908,1,2,3,4],
+          [47.485,0,0,0,1],[48.062,0,0,1,0],[51.523,1,2,3,3],[54.6,1,0,3,3],[55.37,1,2,3,4],[55.754,0,0,0,0],[57.677,1,2,3,4],
+          [58.447,1,2,2,3],[62.485,0,2,0,1],[62.677,0,0,0,2],[65.37,1,2,3,4],[65.754,0,0,0,0],[66.523,0,0,1,2]
+          ],
+          hell: [
+          [1.139,0,0,0,0],[2.677,0,0,1,1],[3.447,0,0,0,0],[4.216,0,0,1,0],[4.985,0,0,0,0],[5.273,1,2,2,3],
+          [6.043,0,0,0,2],[6.523,0,0,0,1],[7.293,0,0,0,2],[7.581,1,2,2,3],[7.87,1,2,3,3],[8.062,0,2,0,1],
+          [8.35,0,0,0,0],[12.677,0,0,1,1],[13.062,1,0,3,3],[13.447,1,2,2,3],[14.985,0,0,0,0],[15.37,1,2,3,4],
+          [16.139,0,0,0,2],[16.523,0,0,1,1],[17.293,0,0,0,0],[17.677,1,2,3,2],[18.447,1,0,3,3],[19.216,1,2,3,4],
+          [19.6,0,0,0,0],[19.985,1,2,3,3],[21.139,0,0,0,2],[25.37,1,2,3,4],[27.1,1,2,2,3],[28.062,1,2,2,3],
+          [28.447,1,2,3,2],[29.216,1,2,3,3],[30.37,0,0,0,0],[31.139,0,0,1,0],[32.485,0,1,0,2],[32.677,0,2,0,1],[40.177,1,2,3,3],[40.754,0,0,0,0],[41.331,0,1,1,1],[41.716,1,2,3,4],
+          [42.293,1,2,3,4],[42.869,1,2,2,3],[46.331,0,0,0,0],[46.908,1,2,3,4],[47.485,0,0,0,1],[48.062,0,0,1,0],
+          [48.831,0,0,0,0],[49.12,1,2,3,4],
+          [49.985,1,2,2,3],[51.139,0,0,0,1],[51.523,1,2,3,4],[53.062,1,2,3,2],[54.216,0,0,0,0],[54.6,1,2,3,4],
+          [55.37,1,2,2,3],[55.754,0,2,0,1],[56.139,1,2,3,4],[57.677,1,2,3,2],[58.062,0,0,0,1],[58.447,1,2,3,4],
+          [58.831,0,0,0,0],[62.485,0,2,0,1],[62.677,0,0,0,2],[63.062,1,2,3,2],[63.447,0,0,0,0],[63.639,1,2,3,4],
+          [65.37,1,0,3,3],[65.562,0,0,1,1],[65.754,0,0,0,0],[66.523,0,0,1,0],[67.677,1,2,3,3],[68.831,0,0,1,2]
+          ]
         }
       };
+      /* Spin sections (回転ノーツ) may come in several spans
+         (Chaotic Pendulum alternates spin / ordinary blocks
+         through its chorus): a song's spin def carries spans
+         [{from,to},...] and every builder, item spawn and the
+         ring itself asks these helpers instead of reading one
+         from/to pair, so no note, burst or item can land
+         inside any span. */
+      function spinSpans(def) {
+        return def && def.spans ? def.spans : def ? [def] : [];
+      }
+      function spinSpanAt(def, t) {
+        var spans = spinSpans(def);
+        for (var i = 0; i < spans.length; i++) {
+          if (t >= spans[i].from && t < spans[i].to) return spans[i];
+        }
+        return null;
+      }
+      function spinOverlaps(def, start, end, pad) {
+        pad = pad || 0;
+        return spinSpans(def).some(function (sp) {
+          return end > sp.from - pad && start < sp.to + pad;
+        });
+      }
+      function spinWindowHit(def, t, before, after) {
+        return spinSpans(def).some(function (sp) {
+          return t > sp.from - before && t < sp.to + after;
+        });
+      }
       /* ---------- songs and difficulties ----------
          CHART / LANES_* / BPM / APPROACH / WIN above are the live
          values the whole game reads; applySelection() points them
@@ -7693,6 +7863,46 @@
           lanes4: NIGHTSWIMMER_LANES_4, lanes4To: NIGHTSWIMMER_LANES_4_TO,
           lanes5: NIGHTSWIMMER_LANES_5, lanes5To: NIGHTSWIMMER_LANES_5_TO,
           guide: { from: 13.37, head: 14.32, next: 15.624, until: 16.07, color: "#2ee66b" }
+        },
+        pendulum: {
+          id: "pendulum", title: "Chaotic Pendulum", bpm: 156, audio: window.__A["dcbe9bb64e"],
+          /* Jacket art (pendulum bobs swinging over red and
+             navy cosmic clock rings, no face): the bobs sit in
+             the middle band, so the card crop stays centred.
+             Hidden from song select until the starting three
+             are all cleared, like とおりゃんせ / ヒメゴト /
+             go.zu.メ.zu / サキュバス / Night Swimmer. */
+          artwork: window.__A["f99773330a"],
+          artworkBlur: window.__A["4ee85501e9"],
+          artworkScreen: window.__A["f99773330a"],
+          wallpaper: window.__A["524fa88626"],
+          wallpaperSize: "1080 × 1920",
+          artworkAlt: "Chaotic Pendulumのアートワーク（赤と紺の宇宙の時計の輪の上で揺れる振り子）",
+          artworkPosition: "50% 50%",
+          artworkScreenPosition: "50% 42%",
+          artworkBrightness: 1.0,
+          mark: "🌀",
+          /* Spin sections (回転ノーツ): the chorus head
+             『揺れるたびに』 at 36.908s alternates eight beats
+             of towel-spin notes, eight beats of ordinary notes,
+             eight more spin beats, then ordinary notes for
+             good -- one clockwise rotation per spin beat, each
+             beat judged on how far the finger circled the ring
+             centre (see the spin notes in PENDULUM_CHART and
+             drawSpinRing). No other note is charted inside a
+             spin span; the chart filter keeps a beat of blank
+             before each span and two after it at every
+             difficulty, with a lone tap first back, and the
+             versus item spawns keep clear too. */
+          spin: { dir: "cw", spans: [
+            { from: 36.908, to: 39.985 },
+            { from: 43.062, to: 46.139 }
+          ] },
+          cymbals: [{ t: 74.3, dur: 1.0, finish: true }],
+          chart: PENDULUM_CHART, lanes3: PENDULUM_LANES_3, lanes3To: PENDULUM_LANES_3_TO,
+          lanes4: PENDULUM_LANES_4, lanes4To: PENDULUM_LANES_4_TO,
+          lanes5: PENDULUM_LANES_5, lanes5To: PENDULUM_LANES_5_TO,
+          guide: { from: 9.1, head: 9.985, next: 11.139, until: 10.4, color: "#ff2a3c" }
         }
       };
       /* srcIdx keeps a note's place in its song's lane strings even
@@ -7990,6 +8200,56 @@
           [2.381,2,0.96],[2.908,2,0.95],[2.908,1,1.51],[3.171,0,1.3],[3.302,1,1.51],[3.829,1,1.47],[4.487,0,0.96],[4.487,2,1.0],[5.802,1,1.36],[6.065,0,0.97],[6.592,0,1.08],[6.855,0,1.27],[7.118,1,1.34],[8.434,4,1.27],[8.434,1,1.51],[8.697,2,1.41],[9.223,1,1.4],[9.355,2,1.51],[9.487,0,1.0],[9.881,1,1.51],[10.276,2,1.32],[10.276,1,1.51],[10.802,1,1.39],[11.329,2,0.99],[11.329,1,1.4],[11.592,0,1.08],[11.592,2,0.96],[11.855,0,0.97],[12.381,2,1.13],[12.381,1,1.37],[13.434,0,1.07],[14.487,2,1.3],[14.487,3,1.23],[14.75,0,1.06],[15.013,0,1.51],[15.539,2,1.24],[15.802,0,1.04],[16.065,3,1.2],[16.329,0,1.16],[16.592,0,0.95],[16.592,2,1.51],[18.171,1,1.51],[18.96,4,1.37],[19.223,2,1.51],[19.223,1,1.51],[19.75,2,1.41],[19.75,1,1.47],[20.276,2,0.93],[20.539,0,1.23],[20.802,2,1.47],[20.802,3,1.3],[21.329,1,1.42],[21.46,2,1.38],[21.855,1,1.5],[22.118,0,1.07],[22.381,2,1.51],[22.644,0,1.33],[22.908,2,0.92],[22.908,1,1.38],[23.171,4,1.13],[23.565,2,1.05],[23.697,0,0.95],[23.96,1,1.51],[24.092,2,1.4],[24.223,0,1.11],[24.487,3,1.19],[24.618,2,1.18],[24.75,0,1.24],[25.013,2,0.99],[25.013,1,1.51],[25.276,0,1.28],[25.539,2,1.02],[25.539,1,1.34],[26.065,1,1.51],[26.592,2,1.04],[27.118,0,1.36],[27.381,0,1.0],[27.644,1,1.51],[27.776,2,1.28],[27.908,0,1.02],[28.171,1,1.43],[28.434,2,0.93],[28.697,1,1.45],[28.829,2,1.38],[28.96,0,1.18],[29.223,1,1.51],[29.355,2,1.14],[29.487,4,1.23],[29.75,1,1.4],[30.276,2,1.26],[30.276,1,1.51],[30.539,0,1.26],[30.802,1,1.5],[30.934,2,1.41],[31.065,0,1.19],[31.329,1,1.39],[31.46,2,1.51],[31.592,0,1.04],[31.855,2,1.19],[31.855,1,1.4],[32.118,0,1.2],[32.381,1,1.36],[32.644,0,1.28],[32.908,2,1.27],[32.908,1,1.41],[33.434,2,1.09],[33.434,1,1.51],[33.697,0,1.06],[33.96,2,1.05],[34.487,1,1.41],[34.618,2,1.08],[35.013,2,1.06],[36.065,2,1.06],[36.065,1,1.33],[36.329,0,1.11],[36.592,1,1.51],[36.855,0,1.1],[37.118,2,1.06],[37.381,0,1.21],[37.644,2,0.96],[37.644,1,1.42],[37.908,4,1.32],[38.171,1,1.5],[38.697,0,1.32],[38.829,2,1.51],[39.223,1,1.51],[39.618,3,1.41],[39.75,2,1.39],[39.881,1,1.46],[40.013,2,0.95],[40.408,2,1.21],[40.802,1,1.37],[41.329,2,1.17],[41.329,1,1.49],[41.592,0,1.25],[41.855,0,1.08],[41.855,2,1.51],[42.381,2,1.14],[42.381,1,1.39],[42.908,2,1.03],[42.908,1,1.51],[43.171,0,1.3],[43.434,0,1.06],[43.697,0,1.12],[43.96,1,1.33],[44.223,0,1.14],[44.487,2,1.04],[44.487,1,1.41],[44.75,0,1.09],[45.013,1,1.36],[45.144,2,1.15],[45.276,0,1.51],[45.539,0,1.13],[45.671,2,1.12],[46.065,2,0.97],[46.065,1,1.51],[46.329,0,1.21],[46.592,1,1.38],[47.118,2,0.93],[47.644,2,0.95],[48.302,2,1.08],[48.829,2,1.07],[49.75,3,1.1],[50.013,0,1.11],[50.276,1,1.46],[50.539,0,1.1],[50.802,1,1.34],[51.329,0,1.15],[51.987,2,1.19],[52.381,1,1.42],[53.829,2,1.19],[53.829,1,1.51],[54.487,0,1.34],[54.75,4,1.4],[54.75,1,1.51],[55.144,2,1.33],[55.276,0,1.47],[55.539,1,1.48],[56.592,2,1.51],[57.118,2,0.91],[57.118,1,1.51],[57.644,1,1.38],[57.908,0,1.01],[57.908,2,0.93],[58.171,3,1.38],[58.302,2,1.39],[58.565,3,0.98],[58.697,2,1.06],[58.697,1,1.5],[59.75,2,1.13],[60.013,0,1.06],[60.013,2,0.93],[60.276,2,1.0],[60.802,2,0.97],[60.802,3,1.37],[61.855,2,0.93],[61.855,1,1.51],[62.118,0,1.17],[62.381,1,1.35],[62.644,0,1.07],[62.908,2,1.45],[62.908,1,1.5],[63.171,0,1.21],[63.434,1,1.48],[63.96,2,1.32],[63.96,1,1.36],[64.223,0,1.06],[64.618,2,1.16],[65.013,2,0.96],[65.539,2,1.08],[66.065,2,1.11],[66.065,1,1.51],[66.329,0,1.12],[66.592,3,1.16],[66.987,3,0.99],[67.118,2,0.98],[67.118,1,1.51],[67.381,2,1.08],[67.644,2,1.0],[68.171,1,1.51],[68.434,0,1.17],[68.697,2,1.14],[68.96,0,1.25],[69.223,0,1.14],[69.223,2,1.25],[69.487,4,1.14],[69.75,1,1.51],[69.881,2,1.19],[70.013,0,1.04],[70.276,1,1.51],[70.539,0,1.22],[70.802,0,1.1],[70.802,2,1.02],[71.065,0,1.17],[71.329,2,1.06],[71.329,1,1.42],[71.592,0,1.15],[71.855,2,1.51],[72.644,0,1.12],[72.776,1,1.46],[72.908,2,1.1],[73.171,1,1.42],[73.434,0,1.09],[73.697,0,1.26],[73.96,2,1.51],[73.96,1,1.51]],
         nightswimmer: [
           [2.037,0,0.9],[3.668,2,1.51],[3.885,2,1.51],[4.211,0,0.83],[5.081,0,0.8],[5.081,2,1.02],[5.19,1,1.36],[5.298,0,0.85],[5.516,2,1.12],[5.516,1,1.29],[5.733,2,0.94],[6.059,2,1.33],[6.059,1,1.5],[6.385,1,1.41],[6.82,0,1.01],[6.929,1,1.41],[7.037,0,0.91],[7.472,2,1.02],[7.907,0,0.86],[8.342,2,0.95],[8.559,0,1.01],[8.777,0,0.86],[8.777,2,0.99],[8.994,0,0.98],[9.211,0,1.01],[9.211,2,1.1],[9.429,0,0.82],[9.537,2,1.33],[9.537,1,1.51],[9.864,0,1.02],[10.298,0,0.83],[10.298,2,0.96],[10.407,1,1.4],[10.516,2,0.97],[11.277,1,1.38],[11.385,0,0.82],[11.385,2,1.28],[11.82,2,1.1],[12.255,0,0.85],[12.255,2,1.02],[12.472,0,0.92],[12.69,0,0.96],[13.016,1,1.47],[13.124,2,1.15],[13.342,0,1.06],[13.45,2,1.36],[13.559,0,0.85],[13.777,2,1.0],[14.32,2,1.4],[14.646,0,1.01],[14.864,0,0.9],[15.081,0,1.05],[15.516,0,0.84],[16.385,0,0.89],[17.037,0,0.94],[17.69,0,1.18],[19.429,0,1.51],[20.624,2,1.34],[20.624,1,1.51],[20.733,0,0.89],[20.95,1,1.28],[21.168,0,0.85],[21.385,0,0.88],[21.385,2,1.51],[22.037,0,1.25],[22.69,0,1.27],[23.342,1,1.27],[24.211,0,0.92],[24.646,0,0.82],[25.081,0,1.43],[25.298,0,1.26],[25.516,0,1.11],[25.733,0,0.94],[26.603,1,1.35],[26.82,2,1.09],[26.929,1,1.48],[27.255,2,1.01],[27.255,1,1.51],[27.472,0,1.51],[27.581,2,1.06],[27.581,1,1.51],[27.907,0,0.8],[28.124,1,1.36],[28.342,0,0.85],[28.342,2,1.1],[28.668,1,1.46],[28.777,2,1.13],[29.103,1,1.41],[29.211,2,1.19],[29.429,0,0.85],[29.429,2,0.95],[29.537,1,1.4],[29.864,0,0.79],[30.081,2,1.18],[30.298,0,0.8],[30.407,1,1.51],[30.733,0,0.86],[30.842,1,1.37],[30.95,2,1.26],[31.277,1,1.47],[31.603,0,1.51],[31.711,1,1.38],[32.037,0,1.17],[32.146,2,1.27],[32.255,0,0.8],[32.364,1,1.36],[32.472,0,1.49],[32.581,2,1.27],[32.69,0,0.81],[32.907,1,1.29],[33.124,4,1.12],[33.124,2,0.94],[33.342,0,0.8],[33.885,1,1.51],[34.537,3,0.95],[34.755,1,1.51],[34.864,0,0.99],[34.864,2,1.18],[35.081,0,0.94],[35.298,2,0.93],[35.516,0,1.01],[35.624,2,1.12],[35.95,0,0.96],[36.168,0,0.87],[36.494,1,1.51],[36.929,2,1.51],[37.364,2,1.11],[37.364,1,1.51],[37.472,0,0.8],[37.69,0,1.05],[37.798,2,1.47],[37.798,1,1.42],[37.907,0,0.88],[38.233,1,1.41],[38.342,2,1.05],[38.559,0,0.79],[39.103,1,1.45],[39.211,2,1.04],[39.646,0,0.87],[39.646,2,1.01],[39.864,2,1.29],[39.972,1,1.51],[40.298,0,0.82],[40.516,2,1.04],[40.842,1,1.51],[40.95,2,1.17],[41.168,0,0.9],[41.385,0,1.13],[41.385,2,1.51],[41.711,3,1.14],[41.82,0,1.17],[42.037,0,0.84],[42.146,2,1.18],[42.472,0,0.94],[43.124,0,0.97],[43.777,0,1.05],[43.885,1,1.44],[43.994,0,0.95],[44.429,0,1.25],[44.864,0,0.94],[45.516,0,1.01],[45.733,1,1.23],[46.385,0,0.86],[46.603,2,1.19],[46.82,0,0.83],[47.037,2,1.03],[47.255,0,1.2],[47.69,2,1.51],[47.69,1,1.51],[47.907,0,0.83],[48.016,2,1.5],[48.016,1,1.45],[48.559,0,0.91],[48.668,2,1.06],[48.668,3,1.3],[48.994,0,0.83],[49.646,0,0.85],[49.646,2,0.93],[49.864,0,0.85],[50.298,0,0.85],[50.516,0,0.86],[50.516,2,1.29],[50.733,0,0.89],[50.95,0,1.42],[50.95,2,1.05],[51.168,0,1.06],[51.277,1,1.4],[51.385,2,0.98],[51.603,0,0.97],[51.82,0,0.95],[51.82,2,1.09],[52.146,1,1.37],[52.255,0,0.78],[52.255,2,0.99],[52.472,0,1.04],[52.69,0,0.9],[52.69,2,0.95],[52.907,1,1.28],[53.124,0,0.87],[53.124,2,1.22],[53.342,0,0.97],[53.559,2,1.43],[53.777,0,1.4],[53.777,2,0.96],[53.994,0,1.18],[53.994,2,0.94],[54.211,0,0.97],[54.32,2,1.5],[54.429,0,0.94],[54.646,0,0.82],[54.755,1,1.4],[54.864,0,0.82],[55.081,0,1.45],[55.298,2,1.39],[55.298,3,1.29],[55.516,0,0.89],[55.624,3,0.94],[55.733,4,1.16],[55.95,0,0.93],[56.168,2,1.35],[56.385,0,0.9],[56.603,0,0.83],[56.603,2,0.96],[56.82,0,0.83],[57.037,2,1.06],[57.364,3,1.21],[57.472,0,0.85],[57.472,2,0.98],[57.69,0,0.86],[57.907,2,1.39],[57.907,1,1.28],[58.124,0,1.06],[58.233,1,1.46],[58.342,2,1.09],[59.103,1,1.51],[59.211,0,1.06],[59.211,2,1.15],[59.429,0,1.02],[59.646,0,1.14],[59.646,2,1.39],[59.972,1,1.51],[60.081,0,0.9],[60.298,0,0.79],[60.516,2,0.96],[60.733,0,0.82],[60.842,1,1.41],[60.95,0,0.77],[61.168,0,1.51],[61.385,0,0.81],[61.385,2,1.39],[61.603,0,1.15],[61.82,0,0.97],[62.037,2,0.93],[62.146,1,1.4],[62.472,0,0.82],[62.581,3,1.37],[62.907,0,0.96],[63.124,0,0.94],[63.124,2,1.23],[63.45,1,1.35],[63.559,2,1.51],[63.994,2,1.16],[64.32,1,1.42],[64.429,2,1.43],[64.646,0,0.94],[64.864,2,1.4],[65.19,2,1.33],[65.19,1,1.51],[65.516,0,0.9],[65.624,2,1.51],[65.624,1,1.51],[65.733,0,0.79],[65.95,0,0.86],[66.059,1,1.49],[66.385,0,0.87],[66.929,1,1.51],[67.037,2,0.93],[67.255,0,0.88],[67.364,2,1.29],[67.69,0,0.84],[67.798,1,1.41],[68.124,0,0.91],[68.233,2,1.51],[68.342,0,0.92],[68.559,0,0.84],[68.668,1,1.51],[68.777,2,1.18],[68.994,0,0.97],[69.211,2,1.51],[69.211,1,1.38],[69.32,3,1.01],[69.429,0,0.8],[69.537,2,1.18],[69.537,1,1.45],[69.646,0,0.8],[69.864,0,0.87],[70.081,2,1.25],[70.298,0,0.83],[70.407,2,1.14],[70.407,1,1.36],[70.516,0,0.8],[70.733,0,1.32],[70.842,2,1.22],[70.95,0,0.87],[71.168,0,0.78],[71.277,1,1.51],[71.603,0,0.92],[71.711,2,1.48],[71.711,1,1.45],[71.82,0,0.89],[72.037,0,0.78],[72.146,1,1.51],[72.255,2,1.1],[72.69,2,1.04],[72.907,0,0.85],[73.016,1,1.48],[73.124,2,1.0],[73.342,0,0.95],[73.559,0,0.96],[73.559,2,1.47],[73.777,0,0.85],[73.885,1,1.48]]
+,
+        /* Chaotic Pendulum drum chart: snare backbeats and
+           accents, kick on 1 / 3 with syncopation, hat offbeat
+           eighths, tom fills at phrase ends, crash at section
+           heads (the chorus head included -- GEHENNA plays the
+           drums straight through the spin spans). */
+        pendulum: [
+          [0.37,1,1.47],[0.754,2,1.0],[1.139,1,1.23],[1.523,2,0.88],[1.908,1,1.14],[2.293,2,0.91],[2.677,1,1.22],[2.87,0,1.51],
+          [3.062,2,0.85],[3.447,1,1.28],[3.831,2,1.28],[4.216,1,1.23],[4.6,2,0.87],[4.985,1,1.31],[5.37,2,0.9],[5.754,1,1.22],
+          [6.139,2,0.9],[6.523,1,1.36],[6.908,2,1.51],[7.1,0,1.16],[7.293,1,1.49],[7.677,2,0.94],[7.87,0,1.28],[8.062,1,1.34],
+          [8.447,2,1.01],[8.639,0,1.16],[8.831,1,1.23],[9.023,0,1.51],[9.216,2,0.91],[9.6,1,1.33],[9.985,2,1.37],[10.37,1,1.25],
+          [10.562,0,1.17],[10.754,2,1.12],[11.139,1,1.16],[11.523,2,1.06],[11.908,3,1.51],[12.004,3,0.96],[12.1,3,1.51],[12.197,3,1.27],
+          [12.293,2,1.03],[12.293,4,1.07],[12.485,0,1.17],[12.677,1,1.31],[13.062,2,1.12],[13.447,1,1.42],[13.639,0,1.22],[13.831,2,1.3],
+          [14.023,0,1.33],[14.216,1,1.33],[14.408,0,1.15],[14.6,2,1.43],[14.985,1,1.37],[15.177,0,1.21],[15.37,2,1.14],[15.562,0,1.31],
+          [15.754,1,1.22],[15.947,0,1.15],[16.139,2,1.33],[16.523,1,1.45],[16.716,0,1.18],[16.908,0,1.51],[16.908,2,1.2],[17.293,1,1.48],
+          [17.485,0,1.2],[17.677,0,1.51],[17.677,2,1.05],[17.87,0,1.28],[18.062,1,1.34],[18.254,0,1.22],[18.447,2,0.97],[18.639,0,1.17],
+          [18.831,1,1.3],[19.023,0,1.34],[19.216,0,1.51],[19.216,2,1.14],[19.6,1,1.5],[19.793,0,1.27],[19.985,0,1.46],[19.985,2,1.16],
+          [20.37,1,1.32],[20.562,0,1.17],[20.754,0,1.49],[20.754,2,1.23],[21.139,1,1.22],[21.331,0,1.34],[21.523,2,0.97],[21.716,0,1.16],
+          [21.908,1,1.46],[22.1,0,1.22],[22.293,0,1.51],[22.293,2,1.51],[22.677,1,1.51],[23.062,2,1.27],[23.254,0,1.25],[23.447,1,1.21],
+          [23.639,0,1.17],[23.831,0,1.51],[23.831,2,1.14],[24.216,3,1.13],[24.312,3,1.41],[24.408,3,1.34],[24.504,3,1.5],[24.6,2,1.39],
+          [24.6,4,1.32],[24.985,1,1.23],[25.37,2,1.16],[25.754,1,1.2],[26.139,2,1.35],[26.523,1,1.3],[26.716,0,1.29],[26.908,2,1.23],
+          [27.1,0,1.38],[27.293,1,1.24],[27.485,0,1.3],[27.677,2,1.31],[27.87,0,1.51],[28.062,1,1.51],[28.447,0,1.51],[28.447,2,1.2],
+          [28.831,1,1.49],[28.927,0,1.51],[29.023,0,1.38],[29.216,2,1.42],[29.408,0,1.27],[29.6,1,1.28],[29.793,0,1.24],[29.985,2,1.13],
+          [30.177,0,1.34],[30.37,1,1.34],[30.562,0,1.23],[30.754,0,1.47],[30.754,2,1.13],[30.947,0,1.35],[31.139,1,1.27],[31.523,2,1.24],
+          [31.716,0,1.17],[31.908,1,1.16],[32.1,0,1.25],[32.293,0,1.51],[32.293,2,1.51],[32.485,0,1.17],[32.677,1,1.2],[33.062,2,1.11],
+          [33.254,0,1.19],[33.447,1,1.04],[33.639,0,1.22],[33.831,2,1.27],[34.023,0,1.24],[34.216,1,1.27],[34.408,0,1.19],[34.6,2,0.89],
+          [34.793,0,1.22],[34.985,1,1.46],[35.177,2,1.51],[35.37,2,1.24],[35.562,0,1.19],[35.754,1,1.33],[35.947,0,1.25],[35.947,2,1.51],
+          [36.139,2,1.43],[36.523,3,1.43],[36.62,3,1.25],[36.716,3,0.86],[36.812,3,0.99],[36.908,2,0.85],[36.908,4,1.07],[37.1,0,1.47],
+          [37.293,1,1.51],[37.677,2,1.0],[38.062,1,1.24],[38.447,2,1.4],[38.831,1,1.1],[39.216,2,1.47],[39.6,1,1.09],[39.793,0,1.21],
+          [39.985,2,1.35],[40.37,1,1.13],[40.754,2,1.51],[41.139,1,1.15],[41.523,2,1.19],[41.716,0,1.17],[41.908,1,1.15],[42.293,2,1.05],
+          [42.677,1,1.14],[43.062,2,1.1],[43.254,0,1.43],[43.447,1,1.11],[43.831,2,1.51],[44.216,1,1.11],[44.408,0,1.15],[44.6,2,1.36],
+          [44.793,0,1.23],[44.985,1,1.3],[45.37,0,1.51],[45.37,2,1.28],[45.562,0,1.26],[45.754,1,1.16],[45.947,0,1.4],[46.139,2,1.19],
+          [46.523,1,1.31],[46.716,0,1.15],[46.908,2,1.35],[47.1,0,1.16],[47.293,1,1.15],[47.677,2,1.02],[47.87,0,1.21],[48.062,1,1.17],
+          [48.447,2,1.0],[48.831,3,1.0],[48.927,3,0.94],[49.023,3,1.3],[49.12,3,1.43],[49.216,2,1.14],[49.216,4,1.41],[49.6,1,1.26],
+          [49.985,2,1.51],[50.177,0,1.16],[50.37,1,1.12],[50.562,0,1.45],[50.754,2,1.51],[50.947,0,1.43],[51.139,1,1.22],[51.331,0,1.15],
+          [51.523,0,1.51],[51.523,2,1.51],[51.716,0,1.36],[51.908,1,1.13],[52.1,0,1.37],[52.293,2,1.25],[52.677,1,1.25],[53.062,2,1.24],
+          [53.254,0,1.23],[53.447,1,1.19],[53.831,2,1.35],[54.023,0,1.44],[54.216,1,1.2],[54.408,0,1.15],[54.6,2,1.03],[54.793,0,1.25],
+          [54.985,1,1.2],[55.37,2,1.18],[55.562,0,1.16],[55.754,1,1.3],[56.139,2,1.21],[56.523,1,1.21],[56.908,2,1.35],[57.1,0,1.16],
+          [57.293,1,1.15],[57.677,2,1.51],[57.87,0,1.25],[58.062,1,1.31],[58.254,0,1.51],[58.447,0,1.48],[58.447,2,1.18],[58.639,0,1.15],
+          [58.831,1,1.3],[59.216,2,1.02],[59.408,1,1.51],[59.408,2,1.51],[59.6,1,1.1],[59.793,0,1.15],[59.985,2,0.98],[60.177,0,1.2],
+          [60.177,2,0.97],[60.37,1,1.02],[60.754,2,0.87],[61.139,3,1.04],[61.235,3,1.12],[61.331,3,1.51],[61.427,3,1.08],[61.523,2,0.85],
+          [61.523,4,1.13],[61.908,1,1.31],[62.1,0,1.19],[62.293,2,1.3],[62.485,0,1.33],[62.677,1,1.36],[62.87,0,1.41],[63.062,2,1.08],
+          [63.254,0,1.22],[63.447,1,1.4],[63.639,0,1.44],[63.831,2,1.51],[64.023,0,1.28],[64.216,1,1.24],[64.408,0,1.51],[64.6,2,1.11],
+          [64.985,1,1.2],[65.177,0,1.19],[65.37,0,1.51],[65.37,2,1.51],[65.562,0,1.29],[65.754,1,1.39],[65.947,0,1.26],[66.139,2,1.51],
+          [66.331,0,1.24],[66.523,1,1.4],[66.716,0,1.2],[66.908,2,1.34],[67.293,1,1.2],[67.485,0,1.17],[67.677,2,1.12],[68.062,1,1.28],
+          [68.254,0,1.2],[68.447,2,1.27],[68.639,0,1.2],[68.831,1,1.39],[69.023,0,1.19],[69.216,2,1.51],[69.408,0,1.4],[69.6,1,1.28],
+          [69.793,0,1.34],[69.985,2,1.51],[70.177,0,1.19],[70.37,1,1.36],[70.562,0,1.51],[70.754,2,1.13],[70.947,0,1.25],[71.139,1,1.28],
+          [71.523,2,1.1],[71.716,0,1.25],[71.908,1,1.37],[72.1,0,1.3],[72.293,2,1.29],[72.485,0,1.39],[72.677,1,1.39],[73.062,2,1.2],
+          [73.254,0,1.34],[73.447,3,1.51],[73.543,3,1.28],[73.639,3,1.37],[73.735,3,1.51],[73.831,2,1.33],[73.831,4,1.26],[74.023,0,1.15]
+        ]
       };
       var gehennaChartCache = {};
       function gehennaChart(id) {
@@ -8357,6 +8617,7 @@
           })) continue;
           if (song.mash && end > song.mash.from - 0.3 &&
               start < song.mash.to + 0.3) continue;
+          if (spinOverlaps(song.spin, start, end, 0.3)) continue;
           if (song.cymbals && song.cymbals.some(function (c) {
             return Math.abs(c.t - start) < 1.2 || Math.abs(c.t - end) < 1.2;
           })) continue;
@@ -8475,6 +8736,7 @@
           })) return true;
           if (song.mash && end > song.mash.from - 0.3 &&
               start < song.mash.to + 0.3) return true;
+          if (spinOverlaps(song.spin, start, end, 0.3)) return true;
           if (song.cymbals && song.cymbals.some(function (c) {
             return c.t > start - 0.3 && c.t < end + 0.3;
           })) return true;
@@ -8503,6 +8765,7 @@
             })) continue;
             if (song.mash && bEv.t > song.mash.from - 0.3 &&
                 aEv.t < song.mash.to + 0.3) continue;
+            if (spinOverlaps(song.spin, aEv.t, bEv.t, 0.3)) continue;
             if (song.cymbals && song.cymbals.some(function (c) {
               return Math.abs(c.t - aEv.t) < 1.2 ||
                 Math.abs(c.t - bEv.t) < 1.2;
@@ -8598,7 +8861,7 @@
             if (m === n) continue;
             if (m.t > n.t + 0.001 && m.t < end - 0.001) {
               during++;
-              if (m.k === "hold") return -1;
+              if (m.k === "hold" || m.k === "spin") return -1;
               if (m.k === "slide" && diff !== "HELL") return -1;
               if (m.burst && diff === "NORMAL") return -1;
               if (counts[m.t.toFixed(3)] > 1) return -1;
@@ -8889,14 +9152,71 @@
          notes in the middle of the band. The chart builders
          already honour this; this last filter keeps the rule
          true whatever a future density layer adds. */
-      function withoutTraceOverlaps(chart) {
+      function withoutTraceOverlaps(chart, id) {
         var tubes = chart.filter(function (n) {
           return n.k === "hold" && n.trace && n.traceEnd;
         });
-        if (!tubes.length) return chart;
+        /* The spin spans (Chaotic Pendulum) carry the same
+           rule, widened by a beat of blank before each span
+           and two beats after it: the towel spin is the only
+           thing to play while one runs, no ordinary note
+           falls in the beat before it starts, and none falls
+           in the two beats after it ends either, so the hand
+           gets a full beat to settle into the circle and two
+           full beats to come back to the lanes while the
+           return notes approach faintly in preview (see
+           spinPreviewAlpha -- hiding them until the exit made
+           the first one pop into view a beat from the line,
+           too late to read). A note exactly two beats clear
+           of the span's end stays -- those two beats are the
+           blank -- and it comes back alone: the first plain
+           tap past the blank is kept by itself, with any
+           simultaneous partner, offbeat or slide inside the
+           following beat dropped, so the return is one clear
+           tap and a beat of room before the stream resumes.
+           The trace that ends exactly where a span begins
+           stays: its finger rolls straight into the spin.
+           This last filter is what keeps the blank and the
+           lone return true at every difficulty, whatever the
+           density layers (extras, cross bursts, short holds)
+           added near a span. GEHENNA passes no id: its drum
+           chart plays straight through. */
+        var spin = id && SONGS[id] ? SONGS[id].spin : null;
+        var spinBeat = spin ? 60 / SONGS[id].bpm : 0;
+        if (!tubes.length && !spin) return chart;
+        var spans = spinSpans(spin);
+        var spinReturns = spans.map(function (sp, si) {
+          var fromT = sp.to + spinBeat * 2 - 0.002;
+          var limitT = Math.min(sp.to + spinBeat * 5,
+            si + 1 < spans.length
+              ? spans[si + 1].from - spinBeat : Infinity);
+          var cands = chart.filter(function (n) {
+            return !n.trace && n.k !== "spin" &&
+              n.t >= fromT && n.t < limitT;
+          }).sort(function (a, b) {
+            return a.t - b.t ||
+              ((b.srcIdx >= 0 ? 1 : 0) - (a.srcIdx >= 0 ? 1 : 0));
+          });
+          var pick = null;
+          for (var ci = 0; ci < cands.length; ci++) {
+            if (cands[ci].k === "tap" && !cands[ci].triplet &&
+                !cands[ci].burst) { pick = cands[ci]; break; }
+          }
+          if (!pick) pick = cands[0] || null;
+          return pick ? { fromT: fromT, pick: pick,
+            untilT: pick.t + spinBeat - 0.002 } : null;
+        }).filter(Boolean);
         return chart.filter(function (n) {
-          if (n.trace) return true;
+          if (n.trace || n.k === "spin") return true;
           var end = n.shortHold ? n.t + (n.d || 0) : n.t;
+          if (spans.some(function (sp) {
+            return end > sp.from - spinBeat + 0.002 &&
+              n.t < sp.to + spinBeat * 2 - 0.002;
+          })) return false;
+          if (spinReturns.some(function (r) {
+            return n !== r.pick && n.t >= r.fromT &&
+              n.t < r.untilT;
+          })) return false;
           return !tubes.some(function (h) {
             return end > h.t + 0.001 && n.t < h.traceEnd - 0.001;
           });
@@ -8916,7 +9236,8 @@
         } else {
           chart = normalChart(id);
         }
-        return withoutTraceOverlaps(chart);
+        return withoutTraceOverlaps(chart,
+          diff === "GEHENNA" ? null : id);
       }
       /* Combo milestones (burst each; one more dancer each up to
          the seven-dancer cap at 125, then burst + lighting only),
@@ -10346,7 +10667,7 @@
            and replaying the same song keeps it alive. The
            surviving score rows cannot prove two clears were
            consecutive, so this one counts from now on. */
-        { id: "wafu-kiwami", name: "和風の極み",
+        { id: "wafu-kiwami", name: "和の極み",
           hint: "和風に身を任せてみると‥",
           cond: "とおりゃんせとヒメゴトを、NORMAL以上で続けてクリア",
           test: function (c) { return !!(c.stats && c.stats.wafuPair); } }
@@ -10730,7 +11051,7 @@
           }
           stats.lastClearAt = Math.max(stats.lastClearAt, now);
         }
-        /* 和風の極み: the two Japanese-style songs cleared back
+        /* 和の極み: the two Japanese-style songs cleared back
            to back on NORMAL or above (either order). A
            qualifying clear of the other song completes the
            pair; the same song again keeps the streak; any
@@ -11655,6 +11976,8 @@
           "BPM " + SONGS.succubus.bpm + "・1:15\n" + chartFor("succubus", difficulty).length + "ノーツ";
         document.getElementById("songSubNightswimmer").textContent =
           "BPM " + SONGS.nightswimmer.bpm + "・1:15\n" + chartFor("nightswimmer", difficulty).length + "ノーツ";
+        document.getElementById("songSubPendulum").textContent =
+          "BPM " + SONGS.pendulum.bpm + "・1:15\n" + chartFor("pendulum", difficulty).length + "ノーツ";
         document.getElementById("chipBpm").textContent = BPM;
         document.getElementById("chipNotes").textContent = CHART.length;
         document.getElementById("chipLanes").textContent = d.lanesLabel;
@@ -11826,7 +12149,7 @@
          so it can cut in without a loading gap. */
       function vsFakeSongPick() {
         var order = ["alpha", "killme", "zeta", "toryanse",
-          "himegoto", "gozu", "succubus", "nightswimmer"];
+          "himegoto", "gozu", "succubus", "nightswimmer", "pendulum"];
         var i = order.indexOf(songId);
         return order[(i + 1) % order.length] === songId
           ? "alpha" : order[(i + 1) % order.length];
@@ -12015,6 +12338,7 @@
             if (cand > SONG_LENGTH - 2.5) break;
             if (mashDef && cand > mashDef.from - 0.4 &&
                 cand < mashDef.to + 0.4) continue;
+            if (spinOverlaps(spinDef, cand, cand, 0.8)) continue;
             var lane = Math.floor(Math.random() * laneStage);
             var frac = (lane + 0.5) / laneStage;
             var clash = false;
@@ -12058,6 +12382,7 @@
           if (end > SONG_LENGTH - 2) break;
           if (mashDef && end > mashDef.from - 0.4 &&
               start < mashDef.to + 0.4) continue;
+          if (spinOverlaps(spinDef, start, end, 0.8)) continue;
           var lane = Math.floor(Math.random() * laneStage);
           var frac = (lane + 0.5) / laneStage;
           var clash = false;
@@ -12258,6 +12583,11 @@
         if (type === "doka" && (mashActive || (mashDef &&
             songTime() > mashDef.from - 1.2 &&
             songTime() < mashDef.to + 0.6))) return 0;
+        /* Same for a spin span: presses there mean circling
+           only, so the item mash fizzles instead of demanding
+           taps the span cannot take. */
+        if (type === "doka" &&
+            spinWindowHit(spinDef, songTime(), 1.2, 0.6)) return 0;
         vsFxClear();
         if (type === "skull") {
           dur = vsSpawnSkulls(tier, late);
@@ -12473,7 +12803,9 @@
       }
       /* The colour a note is drawn in: rainbow for trace members,
          else the slide / lane colour. */
+      var SPIN_COLOR = { main: "#ff2a3c", light: "#ffb3ba", deep: "#c40f22", glow: "rgba(255,42,60," };
       function noteColor(n) {
+        if (n.kind === "spin") return SPIN_COLOR;
         if (n.shortHold) return SHORT_HOLD_COLOR;
         if (n.trace) return RAINBOW_COLOR;
         if (n.kind === "slide") return n.dir === "up" ? UP_COLOR : SLIDE_COLOR;
@@ -12627,6 +12959,137 @@
       /* ZETA trial features: both-hands mash section and cymbal
          bonus notes (defs in SONGS; other songs have neither). */
       var mashDef = null, mashActive = false, mashDone = false;
+      /* Spin section (回転ノーツ, Chaotic Pendulum's chorus):
+         one spin note per beat, judged at the beat's end by how
+         far the finger circled the ring centre during that beat
+         (clockwise one full turn = PERFECT; circling back the
+         other way unwinds the beat's progress). spinDef mirrors
+         mashDef -- the current song's spin spans, null on
+         GEHENNA, whose drum chart plays straight through. The
+         first finger down inside the section owns the spin;
+         other fingers are ignored for it, and no lane press,
+         drum sound or empty-tap count happens while it runs. */
+      var spinDef = null, spinPointerId = null, spinLastAngle = null;
+      var spinTrail = [], spinKeyHeld = false, spinLastT = null;
+      var spinPrevT = null; // last update() time, for span-end crossing
+      /* Spin gauge: every successful spin beat fills the bar
+         under the ring (PERFECT most, then GREAT, then GOOD),
+         a miss drains a little, and a full gauge turns gold
+         and bursts. Six PERFECT beats fill it inside an
+         eight-beat span, so a clean run reaches MAX with
+         beats to spare and glows through the rest; all-GREAT
+         fills it on the seventh beat. The gauge belongs to
+         one span: the next span starts empty again. Changes
+         animate from spinGaugeFrom to spinGauge over just
+         under half a beat, timed on the song clock so a pause
+         freezes the fill mid-sweep. */
+      var spinGauge = 0, spinGaugeFrom = 0, spinGaugeAt = -1e9;
+      var spinGaugeSpanFrom = null, spinGaugeFullAt = null;
+      var spinGaugeMissAt = -1e9;
+      function spinGaugeShownAt(t) {
+        var p = (t - spinGaugeAt) / (spinBeatDur() * 0.45);
+        if (p <= 0) return spinGaugeFrom;
+        if (p >= 1) return spinGauge;
+        var e = 1 - Math.pow(1 - p, 3);
+        return spinGaugeFrom + (spinGauge - spinGaugeFrom) * e;
+      }
+      function spinGaugeJudge(n, judge) {
+        var span = spinSpanAt(spinDef, n.time);
+        var from = span ? span.from : n.time;
+        if (spinGaugeSpanFrom === null ||
+            Math.abs(spinGaugeSpanFrom - from) > 0.001) {
+          spinGauge = 0; spinGaugeFrom = 0;
+          spinGaugeFullAt = null; spinGaugeSpanFrom = from;
+        }
+        spinGaugeFrom = spinGaugeShownAt(n.end);
+        var wasFull = spinGauge >= 1;
+        var delta = judge === "PERFECT" ? 1 / 6
+          : judge === "GREAT" ? 0.15
+          : judge === "GOOD" ? 0.11 : -0.12;
+        spinGauge = Math.max(0, Math.min(1, spinGauge + delta));
+        if (spinGauge > 0.999) spinGauge = 1; // 6 x 1/6 float dust
+        spinGaugeAt = n.end;
+        if (judge === "MISS") spinGaugeMissAt = n.end;
+        if (spinGauge >= 1 && spinGaugeFullAt === null) {
+          spinGaugeFullAt = n.end;
+        }
+        if (spinGauge < 1) spinGaugeFullAt = null;
+        /* The gauge charging sounds like 「チュイーン」: one
+           rising chirp per successful beat, pitched higher the
+           fuller the gauge, with a bright payoff the beat it
+           fills. A miss stays silent. */
+        if (judge !== "MISS") {
+          playSpinCharge(spinGauge, judge,
+            spinGauge >= 1 && !wasFull);
+        }
+      }
+      function spinActiveAt(t) {
+        return !!spinSpanAt(spinDef, t);
+      }
+      /* Ordinary notes around a spin span fade rather than
+         pop. While a span runs its presses mean circling, so
+         the next block's notes must not read as notes to hit
+         yet -- but hiding them outright made the first one
+         appear from nowhere at the exit, already most of the
+         way down the lane. Instead the return notes show as
+         a faint preview from two beats before the span ends
+         (earlier still at the horizon on the slower
+         difficulties, where their spawn fade is already
+         near zero, so the entry never pops either), growing
+         to full strength a beat past the end -- a full beat
+         before the first return tap, which sits two beats
+         past the end (see withoutTraceOverlaps). The same
+         fade runs in reverse over the two warning beats
+         before a span, so nothing scheduled past the start
+         vanishes the moment the spin begins. Notes from
+         before the span (still to hit, or a missed tap
+         fading past the line) always draw at full strength;
+         the trace that ends on the span's first beat is
+         exempt, as in the chart filter. Judgment is
+         untouched: preview notes are simply not due yet. */
+      function spinPreviewAlpha(n, t) {
+        if (!spinDef || n.kind === "spin" || n.trace) return 1;
+        var beat = spinBeatDur();
+        var spans = spinSpans(spinDef);
+        for (var i = 0; i < spans.length; i++) {
+          var sp = spans[i];
+          if (n.time >= sp.from - 0.001 && n.time < sp.to - 0.001) {
+            return 0; // inside a span: never charted, never shown
+          }
+          if (n.time < sp.to - 0.001) continue;
+          /* A return note of this span (or a later block's):
+             only the span whose warning / run / exit window
+             contains t can dim it. */
+          if (t >= sp.from - beat * 2 && t < sp.from) {
+            return 1 - 0.68 * (t - (sp.from - beat * 2)) / (beat * 2);
+          }
+          if (t >= sp.from && t < sp.to + beat) {
+            var p = (t - (sp.to - beat * 2)) / (beat * 3);
+            return 0.32 + 0.68 * Math.max(0, Math.min(1, p));
+          }
+        }
+        return 1;
+      }
+      function spinBeatDur() { return 60 / (BPM || 156); }
+      function currentSpinNote(t) {
+        for (var i = 0; i < notes.length; i++) {
+          var n = notes[i];
+          if (n.kind === "spin" && t >= n.time && t < n.end) return n;
+          if (n.time > t) break;
+        }
+        return null;
+      }
+      function spinGeom() {
+        var cy = laneTop + (judgeY - laneTop) * 0.52;
+        var r = Math.min(playW * 0.36, (judgeY - laneTop) * 0.34);
+        return { cx: x0 + playW / 2, cy: cy, r: Math.max(70, r) };
+      }
+      function spinRelease(id) {
+        if (spinPointerId === id) {
+          spinPointerId = null;
+          spinLastAngle = null;
+        }
+      }
       var mashCount = 0, mashLastSide = -1, mashBonus = 0, mashResultUntil = 0;
       var mashFinishTier = -1; // tier of the last finish burst, -1 = none yet
       var cymbalDefs = [], activeCymbal = null;
@@ -13119,9 +13582,9 @@
       function characterClearDots(data, id) {
         var wrap = document.createElement("span");
         wrap.className = "character-clears";
-        var marks = { alpha: "α", killme: "♥", zeta: "ζ", toryanse: "⛩", himegoto: "🌸", gozu: "🐂", succubus: "🦇", nightswimmer: "🌊" };
+        var marks = { alpha: "α", killme: "♥", zeta: "ζ", toryanse: "⛩", himegoto: "🌸", gozu: "🐂", succubus: "🦇", nightswimmer: "🌊", pendulum: "🌀" };
         var dotSongs = toryanseUnlocked()
-          ? GUITAR_SONGS.concat(["toryanse", "himegoto", "gozu", "succubus", "nightswimmer"]) : GUITAR_SONGS;
+          ? GUITAR_SONGS.concat(["toryanse", "himegoto", "gozu", "succubus", "nightswimmer", "pendulum"]) : GUITAR_SONGS;
         dotSongs.forEach(function (song) {
           var dot = document.createElement("span");
           dot.className = "character-clear-dot" +
@@ -13910,7 +14373,7 @@
          (locked wins over the records) for checking. */
       var SONG_UNLOCK_KEY = "otogegebu.songUnlock.v1";
       function loadSongUnlock() {
-        var data = { unlocked: false, announced: false, announcedHimegoto: false, announcedGozu: false, announcedSuccubus: false, announcedNightswimmer: false, locked: false };
+        var data = { unlocked: false, announced: false, announcedHimegoto: false, announcedGozu: false, announcedSuccubus: false, announcedNightswimmer: false, announcedPendulum: false, locked: false };
         try {
           var raw = window.localStorage &&
             window.localStorage.getItem(SONG_UNLOCK_KEY);
@@ -13922,6 +14385,7 @@
             data.announcedGozu = !!saved.announcedGozu;
             data.announcedSuccubus = !!saved.announcedSuccubus;
             data.announcedNightswimmer = !!saved.announcedNightswimmer;
+            data.announcedPendulum = !!saved.announcedPendulum;
             data.locked = !!saved.locked;
           }
         } catch (e) {}
@@ -13955,12 +14419,12 @@
         });
       }
       /* The hidden songs (とおりゃんせ / ヒメゴト / go.zu.メ.zu /
-         サキュバス / Night Swimmer) share one unlock: clearing
-         the three starting songs. */
+         サキュバス / Night Swimmer / Chaotic Pendulum) share
+         one unlock: clearing the three starting songs. */
       function isSecretSong(id) {
         return id === "toryanse" || id === "himegoto" ||
           id === "gozu" || id === "succubus" ||
-          id === "nightswimmer";
+          id === "nightswimmer" || id === "pendulum";
       }
       function toryanseUnlocked() {
         var data = loadSongUnlock();
@@ -13983,7 +14447,8 @@
           ' [data-song="himegoto"], [data-score-song="himegoto"],' +
           ' [data-song="gozu"], [data-score-song="gozu"],' +
           ' [data-song="succubus"], [data-score-song="succubus"],' +
-          ' [data-song="nightswimmer"], [data-score-song="nightswimmer"]')
+          ' [data-song="nightswimmer"], [data-score-song="nightswimmer"],' +
+          ' [data-song="pendulum"], [data-score-song="pendulum"]')
           .forEach(function (btn) { btn.hidden = !unlocked; });
         if (!unlocked && isSecretSong(scoreSong)) {
           scoreSong = "alpha";
@@ -14070,12 +14535,14 @@
         if (!data.announcedGozu) pending.push("gozu");
         if (!data.announcedSuccubus) pending.push("succubus");
         if (!data.announcedNightswimmer) pending.push("nightswimmer");
+        if (!data.announcedPendulum) pending.push("pendulum");
         if (!pending.length) return null;
         data.announced = true;
         data.announcedHimegoto = true;
         data.announcedGozu = true;
         data.announcedSuccubus = true;
         data.announcedNightswimmer = true;
+        data.announcedPendulum = true;
         saveSongUnlock(data);
         newSongPending = pending;
         syncSongVisibility();
@@ -14108,14 +14575,15 @@
         data.announcedGozu = !!on;
         data.announcedSuccubus = !!on;
         data.announcedNightswimmer = !!on;
+        data.announcedPendulum = !!on;
         saveSongUnlock(data);
         if (!on && isSecretSong(songId)) songId = "alpha";
         syncSongVisibility();
         if (state === "title" || state === "result") applySelection();
         syncDevUi();
         renderDevStatus();
-        devFlash(on ? "新曲（とおりゃんせ／ヒメゴト／go.zu.メ.zu／サキュバス／Night Swimmer）を解放しました"
-          : "新曲（とおりゃんせ／ヒメゴト／go.zu.メ.zu／サキュバス／Night Swimmer）をロックしました");
+        devFlash(on ? "新曲（とおりゃんせ／ヒメゴト／go.zu.メ.zu／サキュバス／Night Swimmer／Chaotic Pendulum）を解放しました"
+          : "新曲（とおりゃんせ／ヒメゴト／go.zu.メ.zu／サキュバス／Night Swimmer／Chaotic Pendulum）をロックしました");
       }
       function setDevGuitar(on) {
         var data = loadCharacterData();
@@ -15389,6 +15857,88 @@
         });
       }
 
+      /* Spin gauge charging: a 「チュイーン」 per successful
+         beat. A quick band-passed noise chirp (the チュ) hands
+         over to a metallic glissando that sweeps up and rings
+         (the イーン); the landing pitch climbs with the gauge
+         level, so consecutive beats step higher and higher --
+         チュイーン、チュイーン、チュイーン -- until the beat
+         that fills the gauge lands on the top pitch with a
+         sparkle arpeggio and a crash sheen. Kept well under
+         the slide scratch so the song stays on top, and the
+         tail is spent inside one spin beat (0.385 s), so the
+         chirps never pile up. A miss never calls this. */
+      function playSpinCharge(level, judge, justFull) {
+        if (!touchSoundOn || !actx) return false;
+        if (actx.state !== "running") { actx.resume(); return false; }
+        var t = actx.currentTime;
+        var v = judge === "PERFECT" ? 1
+          : judge === "GREAT" ? 0.85 : 0.7;
+        var lvl = Math.max(0, Math.min(1, level));
+        /* Landing pitch: ~1,050 Hz on the first PERFECT beat,
+           climbing about an octave and a half to ~2,490 Hz at
+           a full gauge. */
+        var top = 880 * Math.pow(2, lvl * 1.5);
+        var from = top / 2.2;
+        /* チュ: the noise chirp racing up into the tone. */
+        var noise = noiseSource();
+        var bp = actx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = 2.6;
+        bp.frequency.setValueAtTime(900, t);
+        bp.frequency.exponentialRampToValueAtTime(6600, t + 0.09);
+        noise.connect(bp);
+        bp.connect(envGain(0.09 * v, t, 0.004, 0.13));
+        noise.start(t, Math.random() * 0.05);
+        noise.stop(t + 0.15);
+        /* イーン: the glissando core, a detuned twin for
+           shimmer, and two inharmonic partials for the
+           metallic ring. The sweep lands in ~0.16 s and the
+           ring decays inside the beat. */
+        [
+          ["triangle", from, top, 0.13, 0.36, 0],
+          ["triangle", from * 1.004, top * 1.005, 0.055, 0.32, 0],
+          ["sine", top * 1.5, top * 2, 0.042, 0.28, 0.02],
+          ["sine", top * 2.2, top * 3.01, 0.018, 0.2, 0.04]
+        ].forEach(function (layer) {
+          var at = t + layer[5];
+          var osc = actx.createOscillator();
+          osc.type = layer[0];
+          osc.frequency.setValueAtTime(layer[1], at);
+          osc.frequency.exponentialRampToValueAtTime(
+            layer[2], at + 0.16);
+          osc.connect(envGain(layer[3] * v, at, 0.005, layer[4]));
+          osc.start(at);
+          osc.stop(at + layer[4] + 0.02);
+        });
+        if (justFull) {
+          /* MAX: the payoff -- sparkle notes stepping up off
+             the top pitch with a crash sheen over them, the
+             one chirp allowed to ring a little past the beat. */
+          [1, 1.25, 1.5, 2].forEach(function (mul, i) {
+            var at = t + 0.14 + i * 0.045;
+            var osc = actx.createOscillator();
+            osc.type = "triangle";
+            osc.frequency.value = top * mul;
+            osc.connect(envGain(0.055 * v, at, 0.004, 0.46));
+            osc.start(at);
+            osc.stop(at + 0.5);
+          });
+          var sheen = noiseSource();
+          var hp = actx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 6800;
+          sheen.connect(hp);
+          hp.connect(envGain(0.1 * v, t + 0.14, 0.004, 0.34));
+          sheen.start(t + 0.14, Math.random() * 0.05);
+          sheen.stop(t + 0.52);
+        }
+        logSound({ type: "spin-charge", lane: -1, source: "spin",
+          judge: judge, level: lvl, top: Math.round(top),
+          full: !!justFull });
+        return true;
+      }
+
 
       /* Menu / selection switch: a short mechanical "カチャッ" --
          two high clicks 35ms apart, each a high-passed noise tick
@@ -16352,6 +16902,8 @@
                change mid-spawn never splits a 4連打 into two
                columns of 2, or a 3連打 into a 2連 plus a stray. */
             burst: !!n.burst,
+            spin: !!n.spin, spinIdx: n.spinIdx, spinRot: 0,
+            spinCarryIn: 0, spinArcFrom: null,
             hellCross: !!n.hellCross,
             shortHold: !!n.shortHold,
             noteValue: n.noteValue || null,
@@ -16432,10 +16984,10 @@
         /* Simultaneous notes (same time, different lanes in every
            stage mapping) are accents when both land. Slides never pair. */
         notes.forEach(function (n, i) {
-          if (n.kind === "slide") return;
+          if (n.kind === "slide" || n.kind === "spin") return;
           for (var j = 0; j < notes.length; j++) {
             var m = notes[j];
-            if (j !== i && m.kind !== "slide" && Math.abs(m.time - n.time) < 0.001) {
+            if (j !== i && m.kind !== "slide" && m.kind !== "spin" && Math.abs(m.time - n.time) < 0.001) {
               n.chord = true;
               n.partnerIdx = j;
               break;
@@ -18484,7 +19036,7 @@
       var ONLINE_CHAR_KEY = "otogegebu.onlineChars.v1";
       var FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/otogegebu-198df/databases/(default)/documents";
       var FIRESTORE_KEY = "AIzaSyDGn-BUBmE-qmoYqUtViMF6z_IbSCmkqRY";
-      var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta", toryanse: "toryanse", himegoto: "himegoto", gozu: "gozu", succubus: "succubus", nightswimmer: "nightswimmer" };
+      var ONLINE_SONG = { alpha: "alpha", killme: "kill-me-baby", zeta: "zeta", toryanse: "toryanse", himegoto: "himegoto", gozu: "gozu", succubus: "succubus", nightswimmer: "nightswimmer", pendulum: "chaotic-pendulum" };
       var ONLINE_DIFF = { EASY: "easy", NORMAL: "normal", HARD: "hard", HELL: "hell" };
       /* No client-side score ceiling: the combo multiplier
          carries a strong run far past the old 100M rules cap
@@ -19991,6 +20543,14 @@
       function resetMashCymbal() {
         mashDef = difficulty === "GEHENNA"
           ? null : (currentSong().mash || null);
+        spinDef = difficulty === "GEHENNA"
+          ? null : (currentSong().spin || null);
+        spinPointerId = null; spinLastAngle = null;
+        spinTrail = []; spinKeyHeld = false; spinLastT = null;
+        spinPrevT = null;
+        spinGauge = 0; spinGaugeFrom = 0; spinGaugeAt = -1e9;
+        spinGaugeSpanFrom = null; spinGaugeFullAt = null;
+        spinGaugeMissAt = -1e9;
         mashActive = false; mashDone = false;
         mashCount = 0; mashLastSide = -1; mashBonus = 0; mashResultUntil = 0;
         mashFinishTier = -1;
@@ -20707,7 +21267,8 @@
            start the scan at the window instead of note zero. */
         for (var i = lowerBoundNote(t - WIN.GOOD); i < notes.length; i++) {
           var n = notes[i];
-          if (n.state !== "pending" || n.kind === "slide") continue;
+          if (n.state !== "pending" || n.kind === "slide" ||
+              n.kind === "spin") continue;
           if (vsNoteConverted(n)) continue;
           if (interp[n.stage || 2] !== n.lane) continue;
           var d = Math.abs(n.time - t);
@@ -21559,7 +22120,12 @@
           var tapFrac = (n.lane + 0.5) / stage;
           var p = pointers.get(slideLanding.inputId);
           var fingerFrac = p ? p.x / W : slideLanding.frac;
-          var sameSide = Math.abs(tapFrac - 0.5) < 0.01 ||
+          /* A spin exit lands between the lanes, so its first
+             tap counts on either side; chained taps after it
+             follow the usual same-side rule. */
+          var sameSide = (slideLanding.anySide &&
+              !slideLanding.chain) ||
+            Math.abs(tapFrac - 0.5) < 0.01 ||
             (tapFrac < 0.5) === (fingerFrac < 0.5);
           var chain = (slideLanding.chain || 0) + 1;
           var landing = slideLanding;
@@ -21647,6 +22213,56 @@
         updateMashCymbal(t);
         assignStages(t);
         devAutoplayStep(t);
+        /* PC spin fallback: holding ArrowRight turns the towel
+           at exactly one rotation per beat. Accumulated from
+           song time, so pausing mid-beat adds nothing. */
+        if (spinDef) {
+          if (spinKeyHeld && spinLastT !== null &&
+              spinActiveAt(t) && t > spinLastT) {
+            var spinNoteNow = currentSpinNote(t);
+            if (spinNoteNow) {
+              if (spinNoteNow.spinArcFrom === null) {
+                spinNoteNow.spinArcFrom = -Math.PI / 2;
+              }
+              spinNoteNow.spinRot +=
+                Math.min(t - spinLastT, spinBeatDur()) /
+                spinBeatDur();
+            }
+          }
+          spinLastT = t;
+        }
+        /* Spin exit: the circling finger is still down when the
+           span ends, so it never makes the fresh press the next
+           ordinary tap would need. Arm the landing grace for it
+           (see checkSlideLanding): keeping the finger down
+           counts as that tap's press, whichever side it falls
+           on -- wherever on the ring the finger ends up --
+           while a proper lift and
+           re-press still grades on its own timing. */
+        if (spinDef && spinPrevT !== null && t > spinPrevT) {
+          var exitSpans = spinSpans(spinDef);
+          for (var exi = 0; exi < exitSpans.length; exi++) {
+            var exSp = exitSpans[exi];
+            if (spinPrevT < exSp.to && t >= exSp.to &&
+                spinPointerId !== null &&
+                heldInputs.has(spinPointerId)) {
+              var exP = pointers.get(spinPointerId);
+              var exInfo = inputInfo.get(spinPointerId);
+              slideLanding = {
+                inputId: spinPointerId, afterTime: exSp.to,
+                /* The first return tap now sits two beats past
+                   the exit; the grace reaches the same distance
+                   past it as it did past the old one-beat tap. */
+                until: exSp.to + spinBeatDur() * 2 + 0.65,
+                orphaned: false, anySide: true, chain: 0,
+                frac: exP ? exP.x / W
+                  : exInfo ? exInfo.frac : 0.5
+              };
+              if (exP) { exP.anchorX = exP.x; exP.anchorY = exP.y; }
+            }
+          }
+        }
+        spinPrevT = t;
         expireReleasedTraces(t);
         if (slideIntent) {
           var sn = notes[slideIntent.idx];
@@ -21700,6 +22316,46 @@
                 } else {
                   if (root) root.traceBroken = true;
                   applyJudgment(n, "MISS");
+                }
+              }
+            } else if (n.kind === "spin") {
+              /* Spin beat: judged at the beat's end by the
+                 rotation gathered inside it -- a full clockwise
+                 turn is PERFECT, most of a turn GREAT, about
+                 half GOOD, anything less (or a finger that never
+                 circled) MISS. Where on the ring the finger
+                 started never matters, only how far it turned
+                 within the beat, so circling at one turn per
+                 beat passes from any starting point. A little
+                 extra turning carries into the next spin beat
+                 (capped), so a turn finished a touch early or
+                 late across the beat line still reads as the
+                 right rhythm. The thresholds leave room for a
+                 human circle that is not a perfect ring. */
+              if (t >= n.end) {
+                var rot = (n.spinRot || 0) + (n.spinCarryIn || 0);
+                for (var sj = i + 1; sj < notes.length; sj++) {
+                  if (notes[sj].time > n.end + 0.01) break;
+                  if (notes[sj].kind === "spin" &&
+                      Math.abs(notes[sj].time - n.end) < 0.01) {
+                    notes[sj].spinCarryIn =
+                      Math.max(0, Math.min(0.3, rot - 1));
+                    break;
+                  }
+                }
+                var spinJudge = rot >= 0.88 ? "PERFECT"
+                  : rot >= 0.68 ? "GREAT"
+                  : rot >= 0.45 ? "GOOD" : "MISS";
+                laneFlash[0] = performance.now();
+                laneFlash[laneStage - 1] = performance.now();
+                if (applyJudgment(n, spinJudge)) {
+                  /* The beat feeds the spin gauge under the ring:
+                     success fills it, a miss drains a little,
+                     and filling it right up bursts gold. */
+                  spinGaugeJudge(n, spinJudge);
+                  if (spinJudge === "PERFECT" && navigator.vibrate) {
+                    try { navigator.vibrate(10); } catch (e) {}
+                  }
                 }
               }
             } else if (n.kind === "hold") {
@@ -21804,6 +22460,26 @@
           mashHit(frac !== undefined ? (frac < 0.5 ? 0 : 1) : (interp[2] === 0 ? 0 : 1));
           return null;
         }
+        /* Spin section: the press only registers the finger for
+           circling -- no lane drum, no tap judgment, no
+           empty-tap count, and the item mash does not feed on
+           it either. The first finger down owns the spin. */
+        if (state === "playing" && spinActiveAt(songTime())) {
+          if (!heldInputs.has(id)) {
+            heldInputs.set(id, interp);
+            inputInfo.set(id, {
+              frac: frac === undefined
+                ? (interp[laneStage] + 0.5) / laneStage : frac,
+              py: py === undefined ? judgeY : py,
+              downT: songTime()
+            });
+          }
+          if (spinPointerId === null) {
+            spinPointerId = id;
+            spinLastAngle = null;
+          }
+          return null;
+        }
         /* ドカッ連打 (item): the press feeds the mash count
            AND goes on to judge its note below -- mashing
            blindly can grade a note early, which is the trap. */
@@ -21854,6 +22530,7 @@
         return hit;
       }
       function inputUp(id) {
+        spinRelease(id);
         var interp = heldInputs.get(id);
         if (!interp) return;
         heldInputs.delete(id);
@@ -21873,6 +22550,7 @@
          exactly where the finishing lift belonged, so it counts
          as that lift instead of stranding the tube. */
       function inputCancel(id) {
+        spinRelease(id);
         if (slideLanding && slideLanding.inputId === id) {
           slideLanding.orphaned = true;
         }
@@ -21947,6 +22625,54 @@
            grabs that head (e.g. into the zigzag tube). */
         updateInterp(p.interp, px / W);
         if (heldInputs.has(id)) heldInputs.set(id, p.interp);
+        /* Spin section: circling the ring centre gathers this
+           beat's rotation. A finger already down when the
+           section opens (rolling off the trace that ends on
+           the chorus head) claims the spin on its first move,
+           no lift needed. Inside the dead zone around the
+           centre nothing counts and the angle resets, so
+           crossing the middle cannot fake a turn; circling
+           back unwinds. Under the mirror item the picture is
+           flipped but the ring is not, so the sign flips back
+           and a visual clockwise circle still counts. */
+        if (state === "playing" && spinActiveAt(songTime())) {
+          if (spinPointerId === null) {
+            spinPointerId = id;
+            spinLastAngle = null;
+          }
+          if (id === spinPointerId) {
+            var geom = spinGeom();
+            var sdx = px - geom.cx, sdy = py - geom.cy;
+            var sr = Math.hypot(sdx, sdy);
+            if (sr <= geom.r * 0.42) {
+              spinLastAngle = null;
+            } else {
+              var ang = Math.atan2(sdy, sdx);
+              var curSpin = currentSpinNote(songTime());
+              if (curSpin && curSpin.spinArcFrom === null) {
+                /* The progress arc starts wherever the finger
+                   is when this beat's circling begins -- any
+                   point on the ring is a valid start. */
+                curSpin.spinArcFrom =
+                  vsFxMirror ? Math.PI - ang : ang;
+              }
+              if (spinLastAngle !== null) {
+                var delta = ang - spinLastAngle;
+                while (delta > Math.PI) delta -= Math.PI * 2;
+                while (delta < -Math.PI) delta += Math.PI * 2;
+                if (curSpin) {
+                  curSpin.spinRot += delta / (Math.PI * 2) *
+                    (vsFxMirror ? -1 : 1);
+                }
+              }
+              spinLastAngle = ang;
+            }
+            spinTrail.push({ x: px, y: py, at: performance.now() });
+            if (spinTrail.length > 42) spinTrail.shift();
+          }
+          p.anchorX = px; p.anchorY = py;
+          return;
+        }
         var sess = traceSessions.get(id);
         if (sess) {
           /* The tracing finger: never lift, just follow the tube.
@@ -22127,6 +22853,11 @@
             if (!e.repeat) {
               turnZukanPage(e.code === "ArrowLeft" ? -1 : 1);
             }
+          } else if (state === "playing" &&
+                     spinActiveAt(songTime())) {
+            /* Spin section: holding ArrowRight turns the towel
+               (see update); arrows flick nothing here. */
+            if (e.code === "ArrowRight") spinKeyHeld = true;
           } else if (!e.repeat) {
             var arrowDir = e.code === "ArrowLeft" ? "left"
               : e.code === "ArrowRight" ? "right" : "up";
@@ -22188,6 +22919,7 @@
         }
       });
       document.addEventListener("keyup", function (e) {
+        if (e.code === "ArrowRight") spinKeyHeld = false;
         if (e.code in KEY_LANES) inputUp("k" + e.code);
       });
 
@@ -23421,12 +24153,14 @@
         for (var shi = 0; shi < (waitingForGo ? 0 : holdNotes.length); shi++) {
           var sh = holdNotes[shi];
           if (!sh.shortHold) continue;
+          var shPreview = spinPreviewAlpha(sh, t);
+          if (shPreview <= 0.02) continue;
           if (sh.end - t < -0.45 || sh.time - t > APPROACH + 0.3) continue;
           if (sh.state === "done" && sh.holdSuccess) continue;
           var shMiss = sh.state === "done";
-          var shAlpha = sh.state === "holding" ? 1
+          var shAlpha = (sh.state === "holding" ? 1
             : shMiss ? Math.max(0, 0.72 - (t - sh.time) * 0.25)
-            : spawnAlpha(sh.time - t);
+            : spawnAlpha(sh.time - t)) * shPreview;
           if (shAlpha <= 0.02) continue;
           drawnNoteCount++;
           var shStage = sh.stage || 2;
@@ -23535,11 +24269,13 @@
           n = notes[i];
           if (notesSorted && n.time - t > APPROACH + 0.3) break;
           if (n.kind !== "slide" || n.trace) continue;
+          var sPreview = spinPreviewAlpha(n, t);
+          if (sPreview <= 0.02) continue;
           var sdt = n.time - t;
           if (sdt > APPROACH + 0.3 || sdt < -0.5) continue;
           if (n.state === "done" && n.judgment !== "MISS") continue;
           var sMiss = n.state === "done";
-          var sAlpha = sMiss ? Math.max(0, 0.6 + sdt * 1.4) : spawnAlpha(sdt);
+          var sAlpha = (sMiss ? Math.max(0, 0.6 + sdt * 1.4) : spawnAlpha(sdt)) * sPreview;
           var sp = projectInto(sdt, noteScratch);
           var sy = sp.y;
           var scx = laneXAt(n.lane, n.stage || 2, sp.scale);
@@ -23704,11 +24440,13 @@
           n = notes[i];
           if (notesSorted && n.time - t > APPROACH + 0.3) break;
           if (n.kind !== "tap") continue;
+          var tapPreview = spinPreviewAlpha(n, t);
+          if (tapPreview <= 0.02) continue;
           var dt = n.time - t;
           if (dt > APPROACH + 0.3 || dt < -0.5) continue;
           if (n.state === "done" && n.judgment !== "MISS") continue;
           var isMiss = n.state === "done";
-          var alpha = isMiss ? Math.max(0, 0.6 + dt * 1.4) : spawnAlpha(dt);
+          var alpha = (isMiss ? Math.max(0, 0.6 + dt * 1.4) : spawnAlpha(dt)) * tapPreview;
           if (alpha > 0.02) drawnNoteCount++;
           var tp = projectInto(dt, noteScratch);
           var tapX = laneXAt(n.lane, n.stage || 2, tp.scale);
@@ -24025,11 +24763,515 @@
             drawnNoteCount++;
           }
         }
+        if (!waitingForGo) drawSpinRing(t, now);
         ctx.restore(); // note clip (below the horizon)
         ctx.restore();
         drawSpecialFx(now);
       }
 
+      /* Spin ring (回転ノーツ): the towel-spin guide over the
+         lanes, staged so its start and end read at a glance.
+         Two beats before a span an amber ring converges onto a
+         dashed target ring while the centre counts 2, 1 under
+         a 「まもなく回転」 banner; on the start beat the ring
+         turns solid red, flashes, and the banner shouts
+         「回して！」. While it runs the centre shows the beats
+         left big （のこり N 拍）, eight segment pips around the
+         ring fill beat by beat, and the banner keeps the
+         remaining count. The last beat turns gold with a
+         「ラスト1拍！」 warning, then 「おわり！」 opens the
+         ring outward and fades it as ordinary notes return.
+         There is no fixed start point: circling may begin
+         anywhere on the ring, and only the rotation gathered
+         within each beat is judged. Four identical chevrons
+         orbit clockwise at exactly one rotation per beat, so
+         matching their speed is matching the beat without any
+         one point reading as the start; the white arc is this
+         beat's gathered rotation, drawn from wherever the
+         finger began this beat, and the ribbon trails the
+         circling finger. A label under the ring says so, and
+         under that the spin gauge fills beat by beat with
+         each success (a miss drains a little); full, it and
+         the ring turn gold and burst with sparkles.
+         Drawn inside the note clip, so the versus dark /
+         half-cover overlays still cover it like any other note. */
+      function drawSpinRing(t, now) {
+        if (!spinDef) return;
+        var beat = spinBeatDur();
+        var lead = beat * 2, endDur = beat * 1.6;
+        var spans = spinSpans(spinDef), span = null;
+        for (var si = 0; si < spans.length; si++) {
+          if (t >= spans[si].from - lead &&
+              t <= spans[si].to + endDur) {
+            span = spans[si]; break;
+          }
+        }
+        if (!span) return;
+        var en = window.__otogegeLang === "en";
+        var pre = t < span.from, ended = t >= span.to;
+        var totalBeats = Math.max(1,
+          Math.round((span.to - span.from) / beat));
+        var beatIdx = pre ? -1 : Math.min(totalBeats - 1,
+          Math.floor((t - span.from) / beat));
+        var remain = pre ? totalBeats : ended ? 0
+          : totalBeats - beatIdx;
+        var countIn = pre ? Math.max(1,
+          Math.ceil((span.from - t) / beat)) : 0;
+        var firstBeat = !pre && !ended && beatIdx === 0;
+        var lastBeat = !pre && !ended &&
+          beatIdx === totalBeats - 1;
+        var ringColor = pre || lastBeat ? "#ffd23f"
+          : ended ? "#ffffff" : SPIN_COLOR.main;
+        var ringLight = pre || lastBeat ? "#fff3c4"
+          : SPIN_COLOR.light;
+        var alpha = pre
+          ? Math.min(1, (t - (span.from - lead)) / 0.16)
+          : ended ? Math.max(0, 1 - (t - span.to) / endDur) : 1;
+        if (alpha <= 0.02 && !ended) return;
+        drawnNoteCount++;
+        var geom = spinGeom();
+        var phase = ((t - span.from) / beat) % 1;
+        if (phase < 0) phase += 1;
+        var preProg = pre ? 1 - (span.from - t) / lead : 1;
+        var endProg = ended
+          ? Math.min(1, (t - span.to) / endDur) : 0;
+        var ease = function (p) { return 1 - Math.pow(1 - p, 3); };
+        var pulse = !pre && !ended
+          ? 1 + (lastBeat ? 0.055 : 0.03) * Math.exp(-phase * 6)
+          : 1;
+        /* The ring converges onto its target over the two
+           warning beats, sits at full size while spinning, and
+           opens outward past it once the span ends. */
+        var R = geom.r * pulse * (pre
+          ? 1.5 - 0.5 * ease(preProg)
+          : ended ? 1 + 0.38 * ease(endProg) : 1);
+        var cur = currentSpinNote(t);
+        var rot = cur ? Math.max(0, Math.min(1,
+          (cur.spinRot || 0) + (cur.spinCarryIn || 0))) : 0;
+        /* This span's gauge (an earlier span's fill never
+           leaks into the next span's warning or run). */
+        var gaugeForSpan = spinGaugeSpanFrom !== null &&
+          Math.abs(spinGaugeSpanFrom - span.from) < 0.001;
+        var gShown = gaugeForSpan ? spinGaugeShownAt(t) : 0;
+        var gFull = gShown >= 0.999;
+        var fullAge = gaugeForSpan && spinGaugeFullAt !== null
+          ? t - spinGaugeFullAt : 1e9;
+        if (gFull && !pre && !ended) {
+          ringColor = "#ffd23f"; ringLight = "#fff3c4";
+        }
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        /* Target ring the amber warning ring lands on. */
+        if (pre) {
+          ctx.beginPath();
+          ctx.arc(geom.cx, geom.cy, geom.r, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,210,63,0.75)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 8]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        /* Start flash: a white ring bursting outward over the
+           first beat, so the exact start beat cannot be missed. */
+        if (firstBeat) {
+          ctx.beginPath();
+          ctx.arc(geom.cx, geom.cy, R * (1 + phase * 0.32),
+            0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255," +
+            (0.85 * (1 - phase)).toFixed(3) + ")";
+          ctx.lineWidth = 5;
+          ctx.stroke();
+        }
+        /* Guide ring: amber while approaching, solid red while
+           spinning, gold on the last beat, and opening outward
+           and fading as a whole once it ends. */
+        ctx.beginPath();
+        ctx.arc(geom.cx, geom.cy, R, 0, Math.PI * 2);
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = ended ? 6 - 3 * endProg
+          : firstBeat || lastBeat ? 8 : 6;
+        ctx.lineCap = "round";
+        ctx.shadowColor = pre || lastBeat || gFull
+          ? "rgba(255,210,63,0.9)" : SPIN_COLOR.glow + "0.9)";
+        ctx.shadowBlur = lightestQuality() ? 0
+          : 14 + gShown * 20 +
+            (gFull ? 8 + 5 * Math.sin(now / 90) : 0);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        /* Beat pips: one segment per beat around the ring,
+           filled as beats pass, so the end is always in sight. */
+        if (!pre && !ended) {
+          var pipR = R + 14;
+          for (var pi = 0; pi < totalBeats; pi++) {
+            var a0 = -Math.PI / 2 +
+              (pi / totalBeats) * Math.PI * 2 + 0.045;
+            var a1 = -Math.PI / 2 +
+              ((pi + 1) / totalBeats) * Math.PI * 2 - 0.045;
+            ctx.beginPath();
+            ctx.arc(geom.cx, geom.cy, pipR, a0, a1);
+            ctx.strokeStyle = pi < beatIdx
+              ? "rgba(255,255,255,0.28)"
+              : "rgba(255,255,255,0.45)";
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            if (pi === beatIdx && phase > 0.01) {
+              ctx.beginPath();
+              ctx.arc(geom.cx, geom.cy, pipR, a0,
+                a0 + (a1 - a0) * phase);
+              ctx.strokeStyle = ringColor;
+              ctx.stroke();
+            }
+          }
+        }
+        /* This beat's gathered rotation, swept from wherever
+           the finger began this beat. */
+        if (rot > 0.005 && !ended) {
+          var arcFrom = cur && cur.spinArcFrom !== null &&
+              cur.spinArcFrom !== undefined
+            ? cur.spinArcFrom : -Math.PI / 2;
+          ctx.beginPath();
+          ctx.arc(geom.cx, geom.cy, R, arcFrom,
+            arcFrom + rot * Math.PI * 2);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 10;
+          ctx.lineCap = "round";
+          ctx.shadowColor = SPIN_COLOR.glow + "0.9)";
+          ctx.shadowBlur = lightestQuality() ? 0 : 16;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+        /* Orbiting chevrons, one turn per beat: four identical
+           arrows showing direction and speed, none of them a
+           start marker. They fade with the opening ring. */
+        for (var ci = 0; ci < 4; ci++) {
+          var ca = -Math.PI / 2 +
+            (phase + ci / 4) * Math.PI * 2;
+          var chx = geom.cx + Math.cos(ca) * R;
+          var chy = geom.cy + Math.sin(ca) * R;
+          ctx.save();
+          ctx.translate(chx, chy);
+          ctx.rotate(ca + Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(11, 0);
+          ctx.lineTo(-7, -9);
+          ctx.lineTo(-3, 0);
+          ctx.lineTo(-7, 9);
+          ctx.closePath();
+          ctx.fillStyle = gFull ? "#ffd23f" : "#ffffff";
+          ctx.globalAlpha = alpha * 0.9 *
+            (ended ? 1 - endProg : 1);
+          ctx.fill();
+          ctx.restore();
+        }
+        /* Label under the ring: the start point is free, only
+           the rhythm counts -- direction and speed, no marker
+           to aim for. Gone once the span ends. */
+        if (!ended) {
+          var spinLabel = pre
+            ? (en ? "START ANYWHERE ON THE RING"
+                  : "どこから回し始めてもOK")
+            : (en ? "↻ CLOCKWISE · 1 TURN PER BEAT"
+                  : "↻ 右回り・一拍一回転");
+          ctx.globalAlpha = alpha;
+          ctx.font = "900 13px 'Zen Kaku Gothic New', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          var lw = ctx.measureText(spinLabel).width + 24;
+          var ly = geom.cy + geom.r + 24;
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(geom.cx - lw / 2, ly - 12, lw, 24, 12);
+          } else {
+            ctx.rect(geom.cx - lw / 2, ly - 12, lw, 24);
+          }
+          ctx.fillStyle = "rgba(10,6,14,0.85)";
+          ctx.fill();
+          ctx.strokeStyle = ringColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(spinLabel, geom.cx, ly + 1);
+        }
+        /* Spin gauge bar under the label: fills with each
+           successful beat, drains a little on a miss (with a
+           shake), flashes as it gains, and at MAX turns gold
+           while the ring bursts with sparkles. It shows from
+           the warning beats (empty) through the end cue, so
+           the fill is always in the same place. */
+        var gw = Math.min(playW * 0.74, geom.r * 2.0);
+        var gh = 16;
+        var missAge = gaugeForSpan ? t - spinGaugeMissAt : 1e9;
+        var shake = missAge >= 0 && missAge < beat * 0.5
+          ? Math.sin(missAge / beat * 40) * 4 *
+            (1 - missAge / (beat * 0.5)) : 0;
+        var gx = geom.cx - gw / 2 + shake;
+        var gy = geom.cy + geom.r + 42;
+        var gainAge = gaugeForSpan ? t - spinGaugeAt : 1e9;
+        var gainPop = gainAge >= 0 && gainAge < beat * 0.5
+          ? Math.exp(-gainAge / (beat * 0.16)) : 0;
+        function gaugePath() {
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(gx, gy, gw, gh, gh / 2);
+          } else {
+            ctx.rect(gx, gy, gw, gh);
+          }
+        }
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        gaugePath();
+        ctx.fillStyle = "rgba(10,6,14,0.85)";
+        ctx.shadowColor = gFull ? "rgba(255,210,63,0.95)"
+          : "rgba(255,42,60,0.8)";
+        ctx.shadowBlur = lightestQuality() ? 0
+          : gFull ? 16 + 7 * Math.sin(now / 90)
+          : gainPop * 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        if (gShown > 0.003) {
+          ctx.save();
+          gaugePath();
+          ctx.clip();
+          var grad = ctx.createLinearGradient(gx, 0, gx + gw, 0);
+          grad.addColorStop(0, "#ff2a3c");
+          grad.addColorStop(0.55, "#ff7a1a");
+          grad.addColorStop(1, "#ffd23f");
+          ctx.fillStyle = grad;
+          ctx.fillRect(gx, gy, gw * gShown, gh);
+          ctx.fillStyle = "rgba(255,255,255," +
+            (0.16 + gainPop * 0.4).toFixed(3) + ")";
+          ctx.fillRect(gx, gy, gw * gShown, gh * 0.45);
+          ctx.restore();
+        }
+        /* One tick per beat of the span, so each success
+           visibly claims its stretch of the bar. */
+        ctx.strokeStyle = "rgba(10,6,14,0.55)";
+        ctx.lineWidth = 2;
+        for (var gi = 1; gi < totalBeats; gi++) {
+          var tx = gx + gw * gi / totalBeats;
+          ctx.beginPath();
+          ctx.moveTo(tx, gy + 2);
+          ctx.lineTo(tx, gy + gh - 2);
+          ctx.stroke();
+        }
+        gaugePath();
+        ctx.strokeStyle = gFull ? "#ffd23f"
+          : "rgba(255,255,255,0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        var gText = gFull ? (en ? "GAUGE MAX!!" : "ゲージ MAX!!")
+          : (en ? "GAUGE " : "ゲージ ") +
+            Math.round(gShown * 100) + "%";
+        ctx.save();
+        ctx.translate(geom.cx + shake, gy + gh / 2);
+        var gPop = gFull && fullAge < beat
+          ? 1 + 0.45 * Math.exp(-fullAge / (beat * 0.18)) : 1;
+        ctx.scale(gPop, gPop);
+        ctx.font = "900 " + (gFull ? 13 : 11) +
+          "px 'Zen Kaku Gothic New', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0,0,0,0.85)";
+        ctx.shadowBlur = 4;
+        ctx.fillStyle = gFull ? "#fff3c4" : "#ffffff";
+        ctx.fillText(gText, 0, 1);
+        ctx.restore();
+        ctx.restore();
+        /* MAX burst: expanding gold rings and sparkles flying
+           off the ring the moment the gauge fills, then a
+           gentle twinkle for as long as it stays full. */
+        function spark(x, y, size, color, a) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, a);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(x, y - size);
+          ctx.lineTo(x + size * 0.45, y);
+          ctx.lineTo(x, y + size);
+          ctx.lineTo(x - size * 0.45, y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        if (fullAge >= 0 && fullAge < beat * 1.8) {
+          var bp = fullAge / (beat * 1.8);
+          var be = 1 - Math.pow(1 - bp, 3);
+          for (var ri = 0; ri < 2; ri++) {
+            var rp = Math.max(0, bp - ri * 0.14);
+            if (rp <= 0) continue;
+            ctx.save();
+            ctx.globalAlpha = alpha * 0.85 * (1 - rp);
+            ctx.beginPath();
+            ctx.arc(geom.cx, geom.cy,
+              R * (1.04 + 0.34 * (1 - Math.pow(1 - rp, 3))),
+              0, Math.PI * 2);
+            ctx.strokeStyle = ri ? "#ffffff" : "#ffd23f";
+            ctx.lineWidth = 5 - ri * 2;
+            ctx.stroke();
+            ctx.restore();
+          }
+          for (var spi = 0; spi < 28; spi++) {
+            var sa = spi * 2.39996 + 0.7;
+            var sd = R * (1.0 + 0.4 * be) + (spi % 5) * 5;
+            spark(geom.cx + Math.cos(sa) * sd,
+              geom.cy + Math.sin(sa) * sd,
+              (1 - bp) * (4 + (spi % 3) * 3) + 1,
+              spi % 3 ? "#ffd23f" : "#ffffff",
+              alpha * (1 - bp));
+          }
+        } else if (gFull && !ended) {
+          for (var twi = 0; twi < 10; twi++) {
+            var ta = twi / 10 * Math.PI * 2 + now / 1500;
+            var td = R + 18 + Math.sin(now / 170 + twi) * 4;
+            spark(geom.cx + Math.cos(ta) * td,
+              geom.cy + Math.sin(ta) * td, 5, "#ffd23f",
+              alpha * (0.3 + 0.3 *
+                Math.sin(now / 130 + twi * 1.7)));
+          }
+        }
+        ctx.globalAlpha = alpha;
+        /* Towel ribbon behind the circling finger. */
+        spinTrail = spinTrail.filter(function (pt) {
+          return now - pt.at < 260;
+        });
+        if (spinTrail.length > 1 && !ended) {
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (var ti = 1; ti < spinTrail.length; ti++) {
+            var tp = ti / spinTrail.length;
+            ctx.beginPath();
+            ctx.moveTo(spinTrail[ti - 1].x, spinTrail[ti - 1].y);
+            ctx.lineTo(spinTrail[ti].x, spinTrail[ti].y);
+            ctx.strokeStyle = ti % 2
+              ? "rgba(255,42,60,0.75)" : "rgba(255,255,255,0.8)";
+            ctx.lineWidth = 3 + tp * 9;
+            ctx.globalAlpha = alpha * tp * 0.85;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = alpha;
+        }
+        /* Centre disc: the count that matters, big — beats
+           until the spin while approaching, beats left while
+           spinning, a tick once it is over. It pops on every
+           count change so the eye catches the new number. */
+        var pop = 1 + 0.16 * Math.exp(-phase * 7);
+        var discR = Math.max(38, geom.r * 0.37) *
+          (ended ? 1 - 0.45 * ease(endProg) : pop);
+        ctx.beginPath();
+        ctx.arc(geom.cx, geom.cy, discR, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(10,6,14,0.78)";
+        ctx.fill();
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = firstBeat || lastBeat || pre ? 4.5 : 3;
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        var discTop = pre ? (en ? "SPIN IN" : "まもなく")
+          : ended ? "" : (en ? "LEFT" : "のこり");
+        var discNum = pre ? String(countIn)
+          : ended ? "✓" : String(remain);
+        var discBot = pre ? (en ? "BEATS" : "拍で回転")
+          : ended ? (en ? "DONE" : "おわり")
+          : (en ? "BEATS ↻" : "拍 ↻");
+        ctx.fillStyle = ringLight;
+        ctx.font = "800 " + Math.max(11, Math.round(discR * 0.34)) +
+          "px 'Zen Kaku Gothic New', sans-serif";
+        if (discTop) {
+          ctx.fillText(discTop, geom.cx, geom.cy - discR * 0.58);
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 " + Math.round(discR * 1.05) +
+          "px 'Zen Kaku Gothic New', sans-serif";
+        ctx.fillText(discNum, geom.cx,
+          geom.cy + (discTop ? -discR * 0.02 : -discR * 0.18));
+        ctx.fillStyle = ringLight;
+        ctx.font = "800 " + Math.max(11, Math.round(discR * 0.34)) +
+          "px 'Zen Kaku Gothic New', sans-serif";
+        ctx.fillText(discBot, geom.cx, geom.cy + discR * 0.6);
+        /* Banner over the ring naming the current stage, so
+           start, middle and end never blur together. It pops
+           when the stage changes and holds through the end
+           cue while ordinary notes come back underneath. */
+        var banner, bannerSize, bannerFill, bannerText;
+        if (pre) {
+          banner = en ? "SPIN COMING! IN " + countIn
+            : "まもなく回転！ あと" + countIn + "拍";
+          bannerSize = 20;
+          bannerFill = "#ffd23f"; bannerText = "#241a00";
+        } else if (firstBeat) {
+          banner = en ? "SPIN! START ANYWHERE"
+            : "回して！ どこからでもOK";
+          bannerSize = 26;
+          bannerFill = SPIN_COLOR.main; bannerText = "#ffffff";
+        } else if (remain === 2) {
+          banner = en ? "2 LEFT — NEXT NOTES INCOMING"
+            : "あと2拍！ 次のノーツ予告中";
+          bannerSize = 20;
+          bannerFill = "#ffd23f"; bannerText = "#241a00";
+        } else if (lastBeat) {
+          banner = en ? "LAST BEAT!" : "ラスト1拍！ 次でおわり";
+          bannerSize = 24;
+          bannerFill = "#ffd23f"; bannerText = "#241a00";
+        } else if (ended) {
+          banner = en ? "DONE! ↓ BACK TO NOTES"
+            : "おわり！ ↓ 普通ノーツへ";
+          bannerSize = 23;
+          bannerFill = "#ffffff"; bannerText = "#1a0d12";
+        } else {
+          banner = en ? "↻ 1 TURN/BEAT — " + remain + " LEFT"
+            : "↻ 一拍一回転 あと" + remain + "拍";
+          bannerSize = 17;
+          bannerFill = "rgba(10,6,14,0.82)";
+          bannerText = "#ffffff";
+        }
+        var bannerAge = pre
+          ? (lead - (span.from - t)) % beat
+          : ended ? t - span.to : (t - span.from) % beat;
+        var bannerPop = (pre || firstBeat || lastBeat || ended)
+          ? 1 + 0.22 * Math.exp(-bannerAge * 9) : 1;
+        var bannerAlpha = ended
+          ? Math.max(0, 1 - Math.max(0, endProg - 0.55) / 0.45)
+          : alpha;
+        if (bannerAlpha > 0.02) {
+          ctx.globalAlpha = bannerAlpha;
+          ctx.font = "900 " + bannerSize +
+            "px 'Zen Kaku Gothic New', sans-serif";
+          var bw = ctx.measureText(banner).width + 34;
+          var maxW = playW * 0.96;
+          if (bw > maxW) {
+            bannerSize = Math.max(12,
+              Math.floor(bannerSize * maxW / bw));
+            ctx.font = "900 " + bannerSize +
+              "px 'Zen Kaku Gothic New', sans-serif";
+            bw = ctx.measureText(banner).width + 34;
+          }
+          var bh = bannerSize + 18;
+          var bx = geom.cx - bw / 2;
+          var by = Math.max(laneTop + 2,
+            geom.cy - geom.r - bh - 26);
+          ctx.save();
+          ctx.translate(geom.cx, by + bh / 2);
+          ctx.scale(bannerPop, bannerPop);
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2);
+          } else {
+            ctx.rect(-bw / 2, -bh / 2, bw, bh);
+          }
+          ctx.fillStyle = bannerFill;
+          ctx.shadowColor = "rgba(0,0,0,0.45)";
+          ctx.shadowBlur = lightestQuality() ? 0 : 10;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = ringColor;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = bannerText;
+          ctx.fillText(banner, 0, 1);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
       /* Set pieces, drawn unclipped so a flick pillar can reach the
          truss over the dancers or the far wall. Everything is additive light, hollow
          rings and glyphs: bright, but never a solid cover. */
@@ -25692,7 +26934,14 @@
             if (n.time - t > APPROACH + 1 && n.kind !== "hold") break;
             continue;
           }
-          if (n.kind === "slide" && n.trace) {
+          if (n.kind === "spin") {
+            /* Autoplay spins a full turn: show the arc filling
+               through the beat, judged PERFECT at its end by
+               the ordinary spin path in update. */
+            if (n.spinArcFrom === null) n.spinArcFrom = -Math.PI / 2;
+            n.spinRot = Math.min(1,
+              Math.max(0, (t - n.time) / spinBeatDur()));
+          } else if (n.kind === "slide" && n.trace) {
             completeCheckpoint(n, t, n.time);
           } else if (n.kind === "slide") {
             completeSlide(n, "PERFECT", undefined);
@@ -25932,6 +27181,24 @@
           return out;
         },
         update: function (t) { update(t); },
+        spin: function () {
+          var t = songTime();
+          var cur = currentSpinNote(t);
+          return {
+            def: spinDef, active: spinActiveAt(t), time: t,
+            pointer: spinPointerId, keyHeld: spinKeyHeld,
+            gauge: spinGauge, gaugeShown: spinGaugeShownAt(t),
+            gaugeFullAt: spinGaugeFullAt,
+            current: cur ? { idx: cur.spinIdx, rot: cur.spinRot,
+              carryIn: cur.spinCarryIn, arcFrom: cur.spinArcFrom } : null,
+            judged: notes.filter(function (n) {
+              return n.kind === "spin" && n.state === "done";
+            }).map(function (n) {
+              return { idx: n.spinIdx, rot: n.spinRot,
+                       judgment: n.judgment };
+            })
+          };
+        },
         notesState: function () {
           return notes.map(function (n) {
             return { idx: n.idx, t: n.time, end: n.end, lane: n.lane, kind: n.kind, dir: n.dir, toLane: n.toLane, chain: n.chain, chainId: n.chainId, chainColor: n.chainColorHex, trace: n.trace, rainbow: n.rainbow, zigzag: n.zigzag, zigzagGuide: n.zigzagGuide, role: n.role, traceEnd: n.traceEnd, traceRootIdx: n.traceRootIdx, chainPos: n.chainPos, chainPrevIdx: n.chainPrevIdx, chainNextIdx: n.chainNextIdx, chainBroken: chainBroken(n), color: noteColor(n).main, prevHoldIdx: n.prevHoldIdx, nextHoldIdx: n.nextHoldIdx, holdSuccess: n.holdSuccess, stage: n.stage, state: n.state, judgment: n.judgment };
@@ -26508,7 +27775,7 @@
          and guest fields; those stay playable as 2-player
          rooms -- writes are filtered down to the old field set
          (VS.legacy) so the old rules accept them. */
-      var VS_SONGS = ["alpha", "killme", "zeta", "toryanse", "himegoto", "gozu", "succubus", "nightswimmer"];
+      var VS_SONGS = ["alpha", "killme", "zeta", "toryanse", "himegoto", "gozu", "succubus", "nightswimmer", "pendulum"];
       var VS_DIFFS = ["EASY", "NORMAL", "HARD"];
       var VS_PREFIXES = ["host", "guest", "guest2", "guest3",
         "guest4", "guest5", "guest6", "guest7"];
@@ -28573,6 +29840,7 @@
           if (cand > SONG_LENGTH - 3) { VS.chestNextAt = Infinity; return; }
           if (mashDef && cand > mashDef.from - 0.4 &&
               cand < mashDef.to + 0.4) continue;
+          if (spinOverlaps(spinDef, cand, cand, 0.8)) continue;
           var lane = Math.floor(Math.random() * laneStage);
           var frac = (lane + 0.5) / laneStage;
           var clash = false;
@@ -29815,6 +31083,15 @@
           "「連打！」が出たら画面の左半分・右半分を交互に叩きまくれ。交互の分だけカウントされ、20・40・60回でボーナス。PCはF/J（D/Kも可）":
             "When MASH! appears, hammer the left and right halves of the screen alternately. Only alternating hits count, with bonuses at 20 / 40 / 60. On PC: F/J (D/K also work).",
           "シンバル（ZETAのキメ）": "Cymbal (ZETA's accents)",
+          "回転ノーツ（Chaotic Pendulumのサビ）":
+            "Spin notes (Chaotic Pendulum's chorus)",
+          "サビの『揺れるたびに』から、回転8拍→普通のノーツ8拍→回転8拍→普通のノーツと切り替わります。開始2拍前から黄色い輪とカウントで予告が出て、輪が赤くなって『回して！』が出たら回し始め、中心の『のこり』が減って『おわり！』が出たら普通ノーツに戻ります。回転中は、タオルを回すみたいに、輪の中心のまわりを右回りに回します。どこから回し始めてもOKで、一拍のあいだに一回転ぶん回れば判定OKです。矢印と同じ速さで回すのが目安で、少し速く回したぶんは次の拍に持ち越されます。中心に近すぎると数えません。逆向きに回すとその拍の進みが戻ります。一拍ごとに判定が出て、回転中は他のノーツは出ません。回転の前は一拍、終わった後は二拍空き、終了2拍前から次の普通ノーツが薄く見えて近づいてくるので、終わったらそのまま構えられます。戻りの最初は単発のタップで、指を離さなくても受け付けます。成功するたびに『チュイーン』と音が上がりながら輪の下のゲージが溜まっていき、満タンになると気持ちよく決まって金色に光って弾けます。ミスするとゲージが少し減ります（PCは→キーを押しっぱなし）":
+            "The chorus alternates eight beats of spinning, eight beats of ordinary notes, eight more spinning, then ordinary notes again. Two beats before it starts a yellow ring counts you in; when the ring turns red and says SPIN!, start circling, and when the big beats-left count in the centre runs out and DONE! appears, ordinary notes are back. While you spin, like spinning a towel, circle clockwise around the ring's centre — you can start anywhere on the ring: what counts is turning one full turn within each beat, matching the orbiting arrows' speed, and turning a little extra carries over to the next beat. Too close to the centre does not count, and circling back unwinds that beat's progress. Every beat is judged, and no other notes fall while you spin — there is a beat of blank before each spin and two beats after it, and from two beats before it ends the next ordinary notes already show faintly, approaching, so you can get ready as it finishes. The first note back is a lone tap, and keeping your finger down as the spin ends still counts as its press. Each successful beat charges the gauge under the ring with a rising 'chuiin' chirp, pitched higher the fuller it gets; fill it right up and it lands with a bright payoff, turns gold and bursts with light, while a miss drains it a little. (On PC, hold the → key.)",
+          "Chaotic Pendulumのアートワーク（赤と紺の宇宙の時計の輪の上で揺れる振り子）":
+            "Chaotic Pendulum artwork (pendulum bobs swinging over red and navy cosmic clock rings)",
+          "新曲『Chaotic Pendulum』が追加されました":
+            "A new song, Chaotic Pendulum, has been added",
+          "新曲追加！『Chaotic Pendulum』": "NEW SONG! Chaotic Pendulum",
           "右上に金色のシンバルが出たら、リングが消える前にタップ（PCはSpace）。シンバルはこの金色ノーツだけ。シンバル音と高ボーナスで、逃してもコンボは切れません":
             "When a golden cymbal appears at the top right, tap it before its ring runs out (Space on PC). This golden note is the only cymbal: a cymbal crash and a big bonus, and missing it never breaks your combo.",
           "コンボでレーンとキャラが増加": "Combos grow lanes and dancers",

@@ -1,6 +1,20 @@
 {
   "videos": [
     {
+      "id": "RfcfpYRZfNk",
+      "title": "krockworks人気ランキングBEST40→31",
+      "url": "https://www.youtube.com/watch?v=RfcfpYRZfNk",
+      "published": "2026-12-28T10:00:07+00:00",
+      "thumbnail": "https://i3.ytimg.com/vi/RfcfpYRZfNk/hqdefault.jpg"
+    },
+    {
+      "id": "PCkxKbdTIkQ",
+      "title": "OUT / SOFT BALLET cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=PCkxKbdTIkQ",
+      "published": "2026-12-28T09:00:05+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/PCkxKbdTIkQ/hqdefault.jpg"
+    },
+    {
       "id": "FQuvU13YCEw",
       "title": "【24/7】Krockworks Non-stop Radio",
       "url": "https://www.youtube.com/watch?v=FQuvU13YCEw",
@@ -48,20 +62,6 @@
       "url": "https://www.youtube.com/watch?v=gw433YnvUFk",
       "published": "2026-12-23T10:00:31+00:00",
       "thumbnail": "https://i4.ytimg.com/vi/gw433YnvUFk/hqdefault.jpg"
-    },
-    {
-      "id": "7P_gSvo58q0",
-      "title": "夢 / THE MORTAL cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=7P_gSvo58q0",
-      "published": "2026-12-23T09:00:09+00:00",
-      "thumbnail": "https://i4.ytimg.com/vi/7P_gSvo58q0/hqdefault.jpg"
-    },
-    {
-      "id": "dmH_kVG5iFw",
-      "title": "『オトゲゲ部』配信開始！",
-      "url": "https://www.youtube.com/watch?v=dmH_kVG5iFw",
-      "published": "2026-12-23T00:34:00+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/dmH_kVG5iFw/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Mon, 07 Dec 2026 11:54:33 +0900"
     }
   ],
-  "updated_at": "2026-12-27T22:13:22.863472+00:00"
+  "updated_at": "2026-12-28T22:23:49.637124+00:00"
 }

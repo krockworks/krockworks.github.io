@@ -1,8 +1,29 @@
 {
   "videos": [
     {
+      "id": "d4jwq33RnR8",
+      "title": "ANGELIC CONVERSATION / BUCK-TICK cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=d4jwq33RnR8",
+      "published": "2026-12-30T12:21:58+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/d4jwq33RnR8/hqdefault.jpg"
+    },
+    {
+      "id": "DYS2o_VBIYw",
+      "title": "krockworks人気RANKING20261230",
+      "url": "https://www.youtube.com/watch?v=DYS2o_VBIYw",
+      "published": "2026-12-30T10:00:11+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/DYS2o_VBIYw/hqdefault.jpg"
+    },
+    {
+      "id": "LRP5A_0otlU",
+      "title": "krockworks人気ランキング2026BEST20→11",
+      "url": "https://www.youtube.com/watch?v=LRP5A_0otlU",
+      "published": "2026-12-30T09:30:05+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/LRP5A_0otlU/hqdefault.jpg"
+    },
+    {
       "id": "tTa_Nh8HMoQ",
-      "title": "krockworks人気ランキングBEST30→21",
+      "title": "krockworks人気ランキング2026BEST30→21",
       "url": "https://www.youtube.com/watch?v=tTa_Nh8HMoQ",
       "published": "2026-12-29T10:00:35+00:00",
       "thumbnail": "https://i1.ytimg.com/vi/tTa_Nh8HMoQ/hqdefault.jpg"
@@ -16,7 +37,7 @@
     },
     {
       "id": "RfcfpYRZfNk",
-      "title": "krockworks人気ランキングBEST40→31",
+      "title": "krockworks人気ランキング2026BEST40→31",
       "url": "https://www.youtube.com/watch?v=RfcfpYRZfNk",
       "published": "2026-12-28T10:00:07+00:00",
       "thumbnail": "https://i3.ytimg.com/vi/RfcfpYRZfNk/hqdefault.jpg"
@@ -41,27 +62,6 @@
       "url": "https://www.youtube.com/watch?v=BjK122Ry8uY",
       "published": "2026-12-27T10:00:38+00:00",
       "thumbnail": "https://i3.ytimg.com/vi/BjK122Ry8uY/hqdefault.jpg"
-    },
-    {
-      "id": "Kdiedz98QNE",
-      "title": "TWIST OF LOVE / SOFT BALLET cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=Kdiedz98QNE",
-      "published": "2026-12-27T09:00:06+00:00",
-      "thumbnail": "https://i4.ytimg.com/vi/Kdiedz98QNE/hqdefault.jpg"
-    },
-    {
-      "id": "lVUFGueNMYM",
-      "title": "ILLUSION - 2022“THE PARADE”Ver. - / BUCK-TICK cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=lVUFGueNMYM",
-      "published": "2026-12-26T09:00:20+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/lVUFGueNMYM/hqdefault.jpg"
-    },
-    {
-      "id": "9iiHIRFG9PU",
-      "title": "SILENT NIGHT / BUCK-TICK cover Re-mini",
-      "url": "https://www.youtube.com/watch?v=9iiHIRFG9PU",
-      "published": "2026-12-25T09:00:36+00:00",
-      "thumbnail": "https://i2.ytimg.com/vi/9iiHIRFG9PU/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Mon, 07 Dec 2026 11:54:33 +0900"
     }
   ],
-  "updated_at": "2026-12-29T19:54:50.480005+00:00"
+  "updated_at": "2026-12-30T14:21:00.418287+00:00"
 }

@@ -5650,7 +5650,7 @@
       html[lang="en"] #mashSub { letter-spacing: 0.02em; }
       html[lang="en"] .song-info-line { font-size: clamp(10px, 3.05vw, 12.5px); letter-spacing: 0; }
     </style>
-  <script src="assets1.js?v=cd6e140b"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=4a8a767c"></script><script src="assets8.js?v=fbad3b41"></script><script src="assets9.js?v=96d9a8da"></script><script src="assets10.js?v=11978099"></script><script src="assets11.js?v=c5da4d48"></script><script src="assets12.js?v=36f49267"></script></head>
+  <script src="assets1.js?v=cd6e140b"></script><script src="assets2.js?v=615f2e36"></script><script src="assets3.js?v=ef263c32"></script><script src="assets4.js?v=e56ad4fc"></script><script src="assets5.js?v=61698ab6"></script><script src="assets6.js?v=1fb6b302"></script><script src="assets7.js?v=4a8a767c"></script><script src="assets8.js?v=fbad3b41"></script><script src="assets9.js?v=96d9a8da"></script><script src="assets10.js?v=ec116554"></script><script src="assets11.js?v=9693d7aa"></script><script src="assets12.js?v=baecc63a"></script></head>
   <body>
     <div id="stage">
       <div id="liveHouse" aria-hidden="true">
@@ -6640,6 +6640,29 @@
         });
         if (isBase64) {
           var binary = atob(payload.replace(/\s/g, ""));
+          /* The published bundle labels every MP3 payload
+             application/octet-stream. A Blob typed that way can
+             leave Safari's media engine sniffing instead of
+             knowing it holds an MP3, which degrades exactly the
+             things play depends on (position reporting, seeking,
+             duration), so sniff the head bytes and type the Blob
+             properly. */
+          if (!mime || mime === "application/octet-stream") {
+            var head = binary.slice(0, 12);
+            if (head.slice(0, 3) === "ID3" ||
+                (binary.charCodeAt(0) === 0xff &&
+                 (binary.charCodeAt(1) & 0xe0) === 0xe0)) {
+              mime = "audio/mpeg";
+            } else if (head.slice(4, 8) === "ftyp") {
+              mime = "video/mp4";
+            } else if (head.slice(0, 4) === "RIFF" &&
+                       head.slice(8, 12) === "WEBP") {
+              mime = "image/webp";
+            } else if (binary.charCodeAt(0) === 0x89 &&
+                       head.slice(1, 4) === "PNG") {
+              mime = "image/png";
+            }
+          }
           var chunks = [];
           for (var i = 0; i < binary.length; i += 32768) {
             var slice = binary.slice(i, i + 32768);
@@ -9814,20 +9837,28 @@
             pos: [0,3.5,100,16.34] },
           boy: { src: window.__A["ffed2f0e60"],
             pos: [0,3.5,100,12.98] } },
-        /* The flower sprites carry a _v3 name: earlier
+        /* The flower sprites carry a _v4 name: earlier
            published copies had an opaque black ground baked
            in, and phones kept serving that cached file under
            the old names (_v2 included -- the black rectangle
            was still showing behind the bouquet on
            2026-12-23 even though the _v2 files on disk are
-           keyed clean). Renaming busts the cache; the _v3
-           sprites are the same keyed-clean art -- flowers,
-           stand and sign only, ground transparent. */
+           keyed clean). The _v3 rename fixed it once, but the
+           2026-12-30 public bundle again carried opaque
+           447x960 / 449x960 copies: the publish transform had
+           resized the 500x1073 / 492x1052 sprites to a 960px
+           height and flattened their alpha onto black (every
+           other dressing-room sprite shipped untouched).
+           The _v4 sprites are the same keyed-clean art --
+           flowers, stand and sign only, ground transparent --
+           pre-resized to that 960px height with the alpha
+           kept, so the transform has nothing left to flatten,
+           and the new name busts any cached _v3 copy. */
         { id: "gk-flower", name: "祝い花", need: 6, z: 3, gk: true,
           shadow: true,
-          girl: { src: window.__A["5e25bfeaa0"],
+          girl: { src: window.__A["85ff7de434"],
             pos: [22.5,41.54,23,27.76] },
-          boy: { src: window.__A["60b6f03317"],
+          boy: { src: window.__A["5b3f816653"],
             pos: [22.5,41.64,23,27.66] } },
         { id: "gk-console", name: "コンソールテーブル", need: 8,
           z: 4, gk: true, shadow: true,
@@ -13111,13 +13142,21 @@
          flow) froze the whole chart at t=0. If the position stops
          advancing while playing, songTime() switches to a wall
          clock anchored where the audio stopped, so the notes keep
-         flowing, and keeps retrying the element (seeked to the
-         wall time) until it runs in step again and hands back. */
+         flowing, until the element is seen advancing at real-time
+         rate again and the clock hands back to it. The element
+         itself is never seeked while it is playing (see
+         retrySongAudio): the old seek-to-the-wall-time retry is
+         what made the song stutter and repeat its head on
+         iPhone 11. */
       var songClockFallback = false;
       var songClockAnchorMs = 0, songClockAnchorT = 0;
       var songClockFrozenT = 0; // fallback time held across a pause
       var audioClockLastT = 0, audioClockLastAdvanceMs = 0;
       var audioClockRetryMs = 0;
+      /* First forward reading seen while the fallback runs, for
+         confirming the element advances at real-time rate before
+         handing the clock back to it. */
+      var audioClockAdvanceBaseT = -1, audioClockAdvanceBaseMs = 0;
       var frameErrorCount = 0; // update/draw throws swallowed per frame
       function resetSongClock(nowMs) {
         songClockFallback = false;
@@ -13127,8 +13166,25 @@
         audioClockLastT = 0;
         audioClockLastAdvanceMs = nowMs || 0;
         audioClockRetryMs = 0;
+        audioClockAdvanceBaseT = -1;
+        audioClockAdvanceBaseMs = 0;
       }
       function retrySongAudio(t) {
+        /* Never seek -- or re-play -- an element that is already
+           playing. Safari answers a seek with an audible gap and
+           lands offset from the target, so the old retry (seek
+           to the wall time every 2s, and again on every lane tap
+           while the fallback ran) made the song itself cut out
+           and repeat its head from the first bars, on both songs
+           tried on iPhone 11, and it never converged: each seek
+           landed more than the 0.25s hand-back window from the
+           wall time, arming the next seek. A playing element is
+           left alone; songTime() hands the clock back once it
+           advances at real-time rate. Only a paused / ended
+           element (GO! play() refused, a resume, an early end)
+           is seeked to the note time and played, where the tap
+           or timer behind this call can unlock it. */
+        if (!audio.paused && !audio.ended) return;
         var nowMs = performance.now();
         if (nowMs - audioClockRetryMs < 400) return;
         audioClockRetryMs = nowMs;
@@ -14943,16 +14999,44 @@
           var wallT = songClockAnchorT + (now - songClockAnchorMs) / 1000;
           if (at > audioClockLastT + 0.02 ||
               at < audioClockLastT - 0.5) {
-            /* The element is moving (or was seeked): trust it,
-               and hand the clock back once it runs in step with
-               the wall time the notes have been following. */
+            /* The element is moving (or was seeked). While the
+               fallback runs, hand the clock back as soon as the
+               element is in step with the wall time -- or, when
+               it started late and sits a fixed offset behind /
+               ahead of the notes, once it is seen advancing at
+               real-time rate: the element is the truth the notes
+               must sync to, so the note clock moves to it in one
+               step instead of seeking the audible song to the
+               notes over and over (the iPhone 11 head-repeat). */
+            var forward = at > audioClockLastT + 0.02;
             audioClockLastT = at;
             audioClockLastAdvanceMs = now;
-            if (songClockFallback && Math.abs(at - wallT) >= 0.25) {
-              if (now - audioClockRetryMs > 2000) retrySongAudio(wallT);
+            if (songClockFallback) {
+              if (Math.abs(at - wallT) < 0.25) {
+                songClockFallback = false;
+                audioClockAdvanceBaseT = -1;
+                return at;
+              }
+              if (forward && !audio.paused) {
+                if (audioClockAdvanceBaseT < 0 ||
+                    at < audioClockAdvanceBaseT) {
+                  audioClockAdvanceBaseT = at;
+                  audioClockAdvanceBaseMs = now;
+                } else if (at - audioClockAdvanceBaseT >= 0.25 &&
+                           now - audioClockAdvanceBaseMs >= 200) {
+                  var rate = (at - audioClockAdvanceBaseT) /
+                    ((now - audioClockAdvanceBaseMs) / 1000);
+                  if (rate > 0.6 && rate < 1.6) {
+                    songClockFallback = false;
+                    audioClockAdvanceBaseT = -1;
+                    return at;
+                  }
+                  audioClockAdvanceBaseT = at;
+                  audioClockAdvanceBaseMs = now;
+                }
+              }
               return wallT;
             }
-            songClockFallback = false;
             return at;
           }
           if (songClockFallback) {
@@ -14969,6 +15053,7 @@
             songClockFallback = true;
             songClockAnchorMs = now;
             songClockAnchorT = Math.max(at, audioClockLastT);
+            audioClockAdvanceBaseT = -1;
             retrySongAudio(songClockAnchorT);
             return songClockAnchorT;
           }
@@ -18201,9 +18286,19 @@
         /* GO! and the song start in the same instant; GO! then
            bursts and fades over the first beat of play. */
         showCountdownStep(0);
-        /* The song starts from 0 at GO!, never from wherever the
-           unlock blip or a previous run left it. */
-        if (audio.currentTime > 0.1) {
+        /* The song element never loops (only the two BGMs do);
+           assert it here so no earlier state can repeat the head. */
+        audio.loop = false;
+        /* The countdown already paused and rewound the element,
+           so at GO! it sits at 0 -- or a fraction in, if that
+           rewind is still landing. Seeking again in this instant
+           only stalls the first bars on Safari (an audible gap,
+           a frozen position, then the fallback), and a small
+           offset needs no seek at all: songTime() reads the
+           element, so the notes sync to wherever it truly is.
+           Only a position seconds in -- a previous run the
+           rewind never reached -- is seeked back to 0. */
+        if (audio.currentTime > 2) {
           try { audio.currentTime = 0; } catch (e) {}
         }
         var gen = countdownGen;
@@ -18223,6 +18318,7 @@
           songClockAnchorMs = performance.now();
           songClockAnchorT = Math.max(0, audio.currentTime || 0);
           audioClockLastAdvanceMs = songClockAnchorMs;
+          audioClockAdvanceBaseT = -1;
         });
       }
 
@@ -18298,6 +18394,7 @@
           songClockAnchorMs = performance.now();
           songClockAnchorT = songClockFrozenT;
           audioClockRetryMs = 0;
+          audioClockAdvanceBaseT = -1;
           retrySongAudio(songClockFrozenT);
         } else {
           audio.play();

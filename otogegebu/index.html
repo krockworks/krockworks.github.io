@@ -2,6 +2,7 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8" />
+    <meta name="otogege-build" content="20261230-songbuffer1" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
@@ -6522,7 +6523,7 @@
          which are converted to Blob URLs before an element sees
          them (some Android in-app browsers cannot load a song
          straight from a multi-megabyte data URI). -->
-    <audio id="song" preload="auto"></audio>
+    <audio id="song" preload="none"></audio>
     <audio id="clearBgm" preload="none" loop></audio>
     <audio id="titleBgm" preload="auto" loop></audio>
 
@@ -6620,6 +6621,7 @@
          forces a fresh Blob. A conversion failure falls back to
          the original data URI, and ordinary asset paths (the
          multi-file build) pass through untouched. */
+      var BUILD_ID = "20261230-songbuffer1";
       var TITLE_BGM_SRC = window.__A["155cbd1bae"];
       var CLEAR_BGM_SRC = window.__A["63a3ebefbb"];
       var TITLE_VIDEO_SRC = window.__A["9d67acef05"];
@@ -11748,7 +11750,10 @@
             stop();
             if (currentSong().audio === src && state === "title" &&
                 el.startBtn.disabled && !startBtnRetry) {
-              if (loadedAudio[src]) audioReady(true);
+              if (songBufferReady(src) ||
+                  (loadedAudio[src] && !canUseSongBuffer(src))) {
+                audioReady(true);
+              }
               else if (audio.error &&
                   canonicalMediaSrc(audio) !== src) {
                 setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
@@ -11767,7 +11772,9 @@
             }
             return;
           }
-          if (loadedAudio[src] || songPlayable()) {
+          if (songBufferReady(src) ||
+              (!canUseSongBuffer(src) &&
+               (loadedAudio[src] || songPlayable()))) {
             audioReady(true);
             return;
           }
@@ -12030,16 +12037,49 @@
              bundle (see startGame's retry branch). */
           cancelPrefetch();
           setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
-        } else if (canonicalMediaSrc(audio) !== song.audio) {
+        } else if (canonicalMediaSrc(audio) !== song.audio ||
+            (canUseSongBuffer(song.audio) &&
+             !songBufferReady(song.audio))) {
           el.audioError.classList.remove("show");
           startBtnRetry = false;
           audio._loadRetried = null;
-          audio.preload = "auto";
-          /* Blob URL in the single-file build (cached after the
-             first pick), the asset path otherwise. */
-          setMediaSource(audio, song.audio);
-          audio.load();
-          if (loadedAudio[song.audio]) {
+          if (canonicalMediaSrc(audio) !== song.audio) {
+            /* The element is only the fallback now (see the song
+               buffer engine below): point it at the song for
+               identity, but do not make it load / decode the
+               same 75 seconds a second time unless the buffer
+               path is unavailable or fails. */
+            audio.preload = canUseSongBuffer(song.audio)
+              ? "none" : "auto";
+            setMediaSource(audio, song.audio);
+            if (!canUseSongBuffer(song.audio)) audio.load();
+          }
+          if (songBufferReady(song.audio)) {
+            loadedAudio[song.audio] = true;
+            setStartReady(false);
+          } else if (canUseSongBuffer(song.audio)) {
+            cancelPrefetch();
+            setStartLoading();
+            watchSongLoad(song.audio);
+            loadSongBuffer(song.audio).then(function (ok) {
+              if (currentSong().audio !== song.audio ||
+                  state === "playing" || state === "countin") return;
+              if (ok) {
+                loadedAudio[song.audio] = true;
+                audioReady(true);
+              } else {
+                /* Decode refused: the element path, exactly as
+                   before, becomes the song. */
+                audio.preload = "auto";
+                try { audio.load(); } catch (e) {}
+                if (loadedAudio[song.audio]) setStartReady(false);
+                else {
+                  setStartLoading();
+                  watchSongLoad(song.audio);
+                }
+              }
+            });
+          } else if (loadedAudio[song.audio]) {
             /* Cached (played or idle-prefetched): instant ready. */
             setStartReady(false);
           } else {
@@ -12213,9 +12253,7 @@
           try { vsFakeAudio.pause(); } catch (e) {}
           vsFakeAudio.volume = 0;
         }
-        if (typeof audio !== "undefined" && audio) {
-          audio.volume = 1;
-        }
+        if (typeof setSongVolume === "function") setSongVolume(1);
       }
       /* The gauge ticks read 20/40/60 for ZETA's section;
          the item mash fills to its own target, so hide them. */
@@ -12681,9 +12719,7 @@
            the real element never stops, so judgment timing
            is untouched. */
         if (vsFx.type === "song") {
-          if (typeof audio !== "undefined" && audio) {
-            audio.volume = Math.max(0, 1 - env);
-          }
+          setSongVolume(Math.max(0, 1 - env));
           if (vsFakeAudio) vsFakeAudio.volume = 0.95 * env;
         }
         /* 爆弾: count + ring readout. */
@@ -12901,7 +12937,9 @@
       setMediaSource(audio, SONGS.alpha.audio);
       setMediaSource(clearBgm, CLEAR_BGM_SRC);
       setMediaSource(titleBgm, TITLE_BGM_SRC);
-      try { audio.load(); } catch (e) {}
+      /* No audio.load(): the song is decoded into a WebAudio
+         buffer by applySelection; the element stays an unloaded
+         fallback so the phone never decodes the song twice. */
       try { titleBgm.load(); } catch (e) {}
       var el = {
         score: document.getElementById("score"),
@@ -13169,30 +13207,210 @@
         audioClockAdvanceBaseT = -1;
         audioClockAdvanceBaseMs = 0;
       }
+      /* ---------- song buffer engine ----------
+         The song no longer plays through the <audio> element.
+         On iPhone 11 the element path kept cutting the song at
+         its head and repeating the intro -- first through the
+         seek-to-the-wall-time retry (removed), then still,
+         with no seek left while playing: the element itself
+         (Blob-URL MP3, coarse / frozen currentTime reporting,
+         pause and seek landing wherever Safari pleases) is
+         the unreliable part, and every recovery built on it
+         can rewind the audible song. So the chosen song is
+         decoded once into a WebAudio buffer (the bytes are
+         already on the page in the published build) and
+         played from a BufferSourceNode: one start, at offset
+         0, on the same context as the touch sounds and
+         voices. There is nothing to seek, nothing to reload,
+         no second element, and the note clock reads
+         actx.currentTime, which neither freezes nor jumps.
+         Pause freezes the offset and stops the source; resume
+         starts a fresh source at that offset. The element
+         remains only as a fallback for a browser without
+         WebAudio or a decode that fails, and even there the
+         retry below never seeks any more. At most two decoded
+         songs are kept (the pick and the previous one, so a
+         retry / re-pick is instant); the rest are dropped. */
+      var songBuffers = {}, songBufferOrder = [];
+      var songBufferPromises = {}, songBufferFailed = {};
+      var songUseBuffer = false;   // this run plays from the buffer
+      var songSource = null, songGain = null, songSourceGen = 0;
+      var songOffset = 0, songStartCtx = 0;
+      var songPlaying = false, songEnded = false;
+      var songVolumeLevel = 1;
+      var beginSongLatch = false;  // GO! fires exactly once per run
+      function ensureAudioContext() {
+        if (typeof actx !== "undefined" && actx) return true;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        try { actx = new AC({ latencyHint: "interactive" }); }
+        catch (e) {
+          try { actx = new AC(); } catch (e2) { return false; }
+        }
+        /* Playback session: the song (and the voices / touch
+           sounds sharing this context) must not be silenced by
+           the iPhone silent switch the way a plain WebAudio
+           context is; a media element would not have been. */
+        try {
+          if (navigator.audioSession) {
+            navigator.audioSession.type = "playback";
+          }
+        } catch (e) {}
+        return true;
+      }
+      function canUseSongBuffer(src) {
+        return typeof src === "string" && !!src &&
+          !!(window.AudioContext || window.webkitAudioContext) &&
+          !!window.fetch &&
+          !(typeof songBufferFailed !== "undefined" &&
+            songBufferFailed[src]);
+      }
+      function songBufferReady(src) {
+        return typeof songBuffers !== "undefined" &&
+          !!songBuffers[src];
+      }
+      function loadSongBuffer(src) {
+        if (songBufferReady(src)) return Promise.resolve(true);
+        if (songBufferPromises[src]) return songBufferPromises[src];
+        if (!canUseSongBuffer(src) || !ensureAudioContext()) {
+          return Promise.resolve(false);
+        }
+        var promise = fetchMediaArrayBuffer(src).then(function (buf) {
+          return new Promise(function (resolve, reject) {
+            var done = false;
+            var ok = function (buffer) {
+              if (!done) { done = true; resolve(buffer); }
+            };
+            var ng = function (e) {
+              if (!done) { done = true; reject(e); }
+            };
+            var p;
+            try { p = actx.decodeAudioData(buf, ok, ng); }
+            catch (e) { ng(e); return; }
+            if (p && p.then) p.then(ok, ng);
+          });
+        }).then(function (buffer) {
+          songBuffers[src] = buffer;
+          if (songBufferOrder.indexOf(src) < 0) {
+            songBufferOrder.push(src);
+          }
+          while (songBufferOrder.length > 2) {
+            var old = songBufferOrder[0];
+            if (old === src ||
+                (songUseBuffer && songPlaying &&
+                 currentSong().audio === old)) break;
+            songBufferOrder.shift();
+            delete songBuffers[old];
+          }
+          loadedAudio[src] = true;
+          delete songBufferPromises[src];
+          return true;
+        }).catch(function () {
+          songBufferFailed[src] = true;
+          delete songBufferPromises[src];
+          return false;
+        });
+        songBufferPromises[src] = promise;
+        return promise;
+      }
+      function songLatency() {
+        if (typeof actx === "undefined" || !actx) return 0;
+        var l = actx.outputLatency || actx.baseLatency || 0;
+        return Math.max(0, Math.min(0.04, l));
+      }
+      function songBufferPosition() {
+        if (songPlaying && typeof actx !== "undefined" && actx) {
+          return Math.max(0, Math.min(SONG_LENGTH,
+            songOffset + (actx.currentTime - songStartCtx) -
+            songLatency()));
+        }
+        return songOffset;
+      }
+      function songPosition() {
+        return songUseBuffer ? songBufferPosition()
+          : (audio.currentTime || 0);
+      }
+      function songPausedNow() {
+        return songUseBuffer ? !songPlaying : audio.paused;
+      }
+      function setSongVolume(v) {
+        songVolumeLevel = v;
+        if (songGain) songGain.gain.value = v;
+        try { audio.volume = v; } catch (e) {}
+      }
+      function stopSongSource() {
+        songSourceGen++;
+        if (songSource) {
+          var node = songSource;
+          songSource = null;
+          node.onended = null;
+          try { node.stop(); } catch (e) {}
+          try { node.disconnect(); } catch (e) {}
+        }
+        songPlaying = false;
+      }
+      function startSongSource(offset) {
+        var buffer = songBuffers[currentSong().audio];
+        if (!buffer || !ensureAudioContext()) return false;
+        stopSongSource();
+        if (!songGain) {
+          songGain = actx.createGain();
+          songGain.connect(actx.destination);
+        }
+        songGain.gain.value = songVolumeLevel;
+        var node = actx.createBufferSource();
+        node.buffer = buffer;
+        node.connect(songGain);
+        var gen = ++songSourceGen;
+        songSource = node;
+        songOffset = Math.max(0,
+          Math.min(offset || 0, SONG_LENGTH - 0.05));
+        songStartCtx = actx.currentTime;
+        songPlaying = true;
+        songEnded = false;
+        node.onended = function () {
+          if (gen !== songSourceGen) return;
+          songSource = null;
+          songPlaying = false;
+          songEnded = true;
+          songOffset = SONG_LENGTH;
+          if (state === "playing") finishGame();
+        };
+        try { node.start(0, songOffset); }
+        catch (e) { songPlaying = false; songSource = null; return false; }
+        if (actx.state === "suspended") {
+          var rp = actx.resume();
+          if (rp && rp.catch) rp.catch(function () {});
+        }
+        return true;
+      }
+      function pauseSongPlayback() {
+        if (songUseBuffer) {
+          songOffset = songBufferPosition();
+          stopSongSource();
+        }
+        try { audio.pause(); } catch (e) {}
+      }
       function retrySongAudio(t) {
-        /* Never seek -- or re-play -- an element that is already
-           playing. Safari answers a seek with an audible gap and
-           lands offset from the target, so the old retry (seek
-           to the wall time every 2s, and again on every lane tap
-           while the fallback ran) made the song itself cut out
-           and repeat its head from the first bars, on both songs
-           tried on iPhone 11, and it never converged: each seek
-           landed more than the 0.25s hand-back window from the
-           wall time, arming the next seek. A playing element is
-           left alone; songTime() hands the clock back once it
-           advances at real-time rate. Only a paused / ended
-           element (GO! play() refused, a resume, an early end)
-           is seeked to the note time and played, where the tap
-           or timer behind this call can unlock it. */
-        if (!audio.paused && !audio.ended) return;
+        /* Fallback element only, and it never seeks: a seek is
+           what audibly rewound the song to its head on iPhone
+           (Safari lands a Blob-MP3 seek offset, or at 0, with
+           a gap). A paused element is simply played from
+           wherever it sits; songTime() then hands the note
+           clock back to the element once it advances at
+           real-time rate, so notes and song re-sync without
+           the song ever jumping. An ended element is left
+           ended -- play() on it would restart the intro. */
+        if (songUseBuffer) {
+          if (state === "playing" && !songPlaying && !songEnded) {
+            startSongSource(songOffset);
+          }
+          return;
+        }
+        if (!audio.paused || audio.ended) return;
         var nowMs = performance.now();
         if (nowMs - audioClockRetryMs < 400) return;
         audioClockRetryMs = nowMs;
-        try {
-          if (Math.abs(audio.currentTime - t) > 0.35) {
-            audio.currentTime = Math.max(0, Math.min(t, SONG_LENGTH - 0.1));
-          }
-        } catch (e) {}
         try {
           var p = audio.play();
           if (p && p.catch) p.catch(function () {});
@@ -14993,6 +15211,7 @@
             (nowMs - countinStart - countinPausedMs) / 1000;
         }
         if (state === "playing") {
+          if (songUseBuffer) return songBufferPosition();
           var now = performance.now();
           var at = audio.currentTime;
           if (!isFinite(at) || at < 0) at = 0;
@@ -15060,9 +15279,11 @@
           return at;
         }
         if (state === "paused") {
+          if (songUseBuffer) return songOffset;
           return songClockFallback ? songClockFrozenT : audio.currentTime;
         }
         if (state === "finale" || state === "result") {
+          if (songUseBuffer) return songBufferPosition();
           if (!songClockFallback) return audio.currentTime;
           var wallEnd = songClockAnchorMs
             ? songClockAnchorT +
@@ -15097,11 +15318,8 @@
       var activeHoldVoices = new Set(); // live riser voices, one per held note
 
       function initTouchAudio() {
-        if (!actx) {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          try { actx = new AC({ latencyHint: "interactive" }); }
-          catch (e) { try { actx = new AC(); } catch (e2) { return; } }
+        if (!ensureAudioContext()) return;
+        if (!touchMaster) {
           /* Limiter-style master: fast attack and a high ratio catch
              simultaneous pads + accent + milestone stacks, while the
              modest master gain leaves the song on top. */
@@ -16321,7 +16539,7 @@
       function resumeHoldRisers() {
         notes.forEach(function (n) {
           if (n.state === "holding" && inputHeldFor(n)) {
-            startHoldRiser(n, audio.currentTime);
+            startHoldRiser(n, songTime());
           }
         });
       }
@@ -17922,12 +18140,25 @@
             if (typeof currentSong().audio !== "string" ||
                 !currentSong().audio) {
               setStartRetry("音源を読み込めませんでした。通信環境を確認して、ボタンをタップしてもう一度読み込んでください。");
-            } else if (!loadedAudio[currentSong().audio]) {
-              audio.preload = "auto";
-              if (audio.readyState < 2 &&
-                  (audio.networkState === 0 || audio.networkState === 3)) {
-                setMediaSource(audio, currentSong().audio);
-                try { audio.load(); } catch (e) {}
+            } else if (!loadedAudio[currentSong().audio] ||
+                (canUseSongBuffer(currentSong().audio) &&
+                 !songBufferReady(currentSong().audio))) {
+              if (canUseSongBuffer(currentSong().audio)) {
+                /* Decode the pick; the element stays unloaded. */
+                loadSongBuffer(currentSong().audio).then(function (ok) {
+                  if (ok && state === "title" &&
+                      el.startBtn.disabled && !startBtnRetry) {
+                    audioReady(true);
+                  }
+                });
+              } else {
+                audio.preload = "auto";
+                if (audio.readyState < 2 &&
+                    (audio.networkState === 0 ||
+                     audio.networkState === 3)) {
+                  setMediaSource(audio, currentSong().audio);
+                  try { audio.load(); } catch (e) {}
+                }
               }
               if (el.startBtn.disabled && !startBtnRetry) {
                 watchSongLoad(currentSong().audio);
@@ -18036,6 +18267,15 @@
           startBtnRetry = false;
           el.audioError.classList.remove("show");
           setStartLoading();
+          /* Retry the decode first (a transient fetch / decode
+             failure must not banish the song to the element
+             path for the whole visit); the element reload runs
+             alongside as the fallback. */
+          delete songBufferFailed[currentSong().audio];
+          initTouchAudio();
+          loadSongBuffer(currentSong().audio).then(function (ok) {
+            if (ok && state === "title") audioReady(true);
+          });
           reloadMediaSource(audio, currentSong().audio);
           watchSongLoad(currentSong().audio);
           return;
@@ -18145,9 +18385,31 @@
           safelyStart(function () {
             stopAllNonSongAudio("countdown-start");
           });
+          /* This run's engine: the decoded buffer when it is
+             ready (the normal path), the element only as the
+             fallback. In buffer mode the element is paused and
+             muted and never seeked -- it must not sound at all,
+             so a late unlock blip can never double the song.
+             In fallback mode a small unlock-blip offset is left
+             alone (notes sync to the element); only a previous
+             run's leftover position is rewound, here in the
+             countdown, never at GO!. */
+          songUseBuffer = songBufferReady(currentSong().audio);
+          beginSongLatch = false;
+          stopSongSource();
+          songOffset = 0;
+          songEnded = false;
+          setSongVolume(1);
           try { audio.pause(); } catch (e) {}
-          try { audio.currentTime = 0; } catch (e) {}
-          audio.muted = false;
+          if (songUseBuffer) {
+            audio.muted = true;
+          } else {
+            if (audio.currentTime > 0.35) {
+              try { audio.currentTime = 0; } catch (e) {}
+            }
+            audio.muted = false;
+          }
+          if (el.startBtn.disabled) setStartReady(false);
           el.progress.style.transform = "scaleX(0)";
           drawnNoteCount = 0;
           safelyStart(function () { applyDancerCharacter(true); });
@@ -18163,6 +18425,7 @@
           clearInterval(startPoll);
           startPending = false;
           safelyStart(hideCountdown);
+          stopSongSource();
           try { audio.pause(); } catch (e) {}
           audio.muted = false;
           state = "title";
@@ -18263,11 +18526,57 @@
           if (songHasData()) { begin(); return; }
           failStart();
         };
-        attemptPlay();
-        safelyStart(initTouchAudio);
+        /* Buffer first: the tap resumes the context (the
+           gesture), and GO! then starts the decoded song with
+           no element unlock blip, no pause-and-rewind, and no
+           second play() to land late. If the decode is still
+           running (a fast tap on the ceiling-enabled button),
+           wait for it here -- LOADING… on the button -- with
+           the element unlock as the ceiling fallback. */
+        var elementAttemptStarted = false;
+        var attemptElement = function () {
+          if (elementAttemptStarted || startSettled) return;
+          elementAttemptStarted = true;
+          attemptPlay();
+          safelyStart(initTouchAudio);
+        };
+        if (songBufferReady(currentSong().audio)) {
+          safelyStart(initTouchAudio);
+          begin();
+        } else if (canUseSongBuffer(currentSong().audio)) {
+          safelyStart(initTouchAudio);
+          setStartLoading();
+          var bufferWaitDone = false;
+          loadSongBuffer(currentSong().audio).then(function (ok) {
+            if (bufferWaitDone) return;
+            bufferWaitDone = true;
+            if (startSettled) return;
+            if (ok) begin(); else attemptElement();
+          });
+          setTimeout(function () {
+            if (!bufferWaitDone && !startSettled &&
+                !songBufferReady(currentSong().audio)) {
+              bufferWaitDone = true;
+              attemptElement();
+            }
+          }, 6000);
+        } else {
+          attemptElement();
+        }
       }
 
       function beginSong() {
+        /* GO! exactly once per run, however many frame / timer
+           paths ask for it. In fallback mode a rewind still
+           landing at GO! defers the start a frame at a time
+           (the countdown holds) instead of play() racing the
+           seek -- that race is one way the intro repeated. */
+        if (beginSongLatch) return;
+        if (!songUseBuffer && audio.seeking &&
+            audio.currentTime > 2 &&
+            performance.now() - countinStart <
+              countinDuration * 1000 + 2000) return;
+        beginSongLatch = true;
         state = "playing";
         resetSongClock(performance.now());
         /* Anonymous counter: GO! is a play (versus runs count
@@ -18298,13 +18607,25 @@
            element, so the notes sync to wherever it truly is.
            Only a position seconds in -- a previous run the
            rewind never reached -- is seeked back to 0. */
-        if (audio.currentTime > 2) {
-          try { audio.currentTime = 0; } catch (e) {}
-        }
         var gen = countdownGen;
         countdownHideTimer = setTimeout(function () {
           if (gen === countdownGen) hideCountdown();
         }, 740);
+        if (songUseBuffer) {
+          /* The one and only song start: a fresh buffer source
+             at offset 0 on the touch-sound context. The element
+             stays paused and muted underneath. */
+          try { audio.pause(); } catch (e) {}
+          audio.muted = true;
+          if (startSongSource(0)) return;
+          /* Buffer vanished / context refused: fall through to
+             the element path below rather than a silent chart. */
+          songUseBuffer = false;
+          audio.muted = false;
+        }
+        if (audio.currentTime > 2) {
+          try { audio.currentTime = 0; } catch (e) {}
+        }
         var p = null;
         try { p = audio.play(); } catch (e) { p = null; }
         if (p && p.catch) p.catch(function () {
@@ -18348,7 +18669,7 @@
           vsBomb.pauseRemaining = Math.max(0,
             vsBomb.expiresAt - performance.now());
         }
-        audio.pause();
+        pauseSongPlayback();
         if (vsFx.type === "song" && vsFakeAudio) {
           try { vsFakeAudio.pause(); } catch (e) {}
         }
@@ -18387,10 +18708,15 @@
         ownerless.forEach(function (id) { orphanTraceSession(id); });
         audioClockLastAdvanceMs = performance.now();
         audioClockLastT = audio.currentTime || 0;
-        if (songClockFallback) {
+        if (songUseBuffer) {
+          /* Fresh source at the frozen offset; no seek exists
+             to land wrong. */
+          startSongSource(songOffset);
+        } else if (songClockFallback) {
           /* Re-anchor the wall clock at the frozen time and use
              this resume tap -- a real gesture -- to restart the
-             song seeked to where the notes are. */
+             song. No seek: the element plays from where it sits
+             and the note clock hands back to it. */
           songClockAnchorMs = performance.now();
           songClockAnchorT = songClockFrozenT;
           audioClockRetryMs = 0;
@@ -18410,8 +18736,13 @@
         stopClearBgm(0, screen === "select" ? "to-select" : "to-title");
         stopAllHoldRisers();
         stopCrowdCheer(0.1, screen === "select" ? "to-select" : "to-title");
-        audio.pause();
-        try { audio.currentTime = 0; } catch (e) {}
+        pauseSongPlayback();
+        songOffset = 0;
+        if (!songUseBuffer && audio.currentTime > 0.35) {
+          try { audio.currentTime = 0; } catch (e) {}
+        }
+        songUseBuffer = false;
+        beginSongLatch = false;
         vsFxClear();
         resetSongClock(0);
         state = "title";
@@ -18613,7 +18944,7 @@
            instead of freezing where the audio stopped. */
         return finale
           ? finale.endT + (now - finale.startedAt) / 1000
-          : audio.currentTime;
+          : songPosition();
       }
       function clearFinaleTimers(f) {
         clearTimeout(f.timer);
@@ -18970,7 +19301,7 @@
         /* finishGame only runs once the song has ended (or stopped
            at its very end); pausing here keeps the clear BGM from
            ever overlapping it. */
-        audio.pause();
+        pauseSongPlayback();
         var total = CHART.length;
         var acc = 0;
         Object.keys(counts).forEach(function (k) { acc += counts[k] * WEIGHT[k]; });
@@ -19076,13 +19407,12 @@
         });
       }
       audio.addEventListener("ended", function () {
-        if (state !== "playing") return;
-        /* On the wall clock the element can end out of step
-           (seeked near the end by a retry): only finish when
-           the chart itself is at the end, else restart it. */
+        if (state !== "playing" || songUseBuffer) return;
+        /* Fallback element ended out of step with the chart:
+           never restart it -- play() on an ended element
+           replays the intro from the head. The wall clock
+           finishes the chart; a true end finishes now. */
         if (songClockFallback && songTime() < SONG_LENGTH - 1) {
-          audioClockRetryMs = 0;
-          retrySongAudio(songTime());
           return;
         }
         finishGame();
@@ -25768,7 +26098,8 @@
           }
           try { draw(ct, now); } catch (e) { frameErrorCount++; }
           if (ct >= SONG_LENGTH - 0.05 &&
-              (audio.paused || songClockFallback)) finishGame();
+              (songUseBuffer ? (songEnded || !songPlaying)
+                : (audio.paused || songClockFallback))) finishGame();
           return;
         }
         if (state === "finale") { draw(finaleStageTime(now), now); return; }
@@ -26517,6 +26848,45 @@
       /* Menu + start handlers are live: retire the title-menu
          safety net registered before this script. */
       window.__otogegeReady = true;
+      /* Stale-index self-check: the published page is cached
+         for minutes at a time, so a player can keep running
+         the previous build (and its bugs) after a fix ships --
+         exactly what the first intro-repeat fix looked like.
+         Once, a few seconds in and only in the menus, read
+         just the head of this page fresh (a Range request;
+         anything but a 206 is abandoned unread) and compare
+         build markers. A newer marker reloads once, cache-
+         busting, guarded per marker in sessionStorage so it
+         can never loop. Any failure is silent. */
+      (function checkForNewerBuild() {
+        if (!window.fetch || !window.AbortController) return;
+        if (location.protocol !== "http:" &&
+            location.protocol !== "https:") return;
+        setTimeout(function () {
+          if (state !== "title") return;
+          var ctrl = new AbortController();
+          fetch(location.pathname, {
+            headers: { Range: "bytes=0-8191" },
+            cache: "no-store",
+            signal: ctrl.signal
+          }).then(function (res) {
+            if (res.status !== 206) { ctrl.abort(); return null; }
+            return res.text();
+          }).then(function (text) {
+            if (!text || state !== "title") return;
+            var m = text.match(
+              /name="otogege-build" content="([^"]+)"/);
+            if (!m || m[1] === BUILD_ID) return;
+            var key = "otogegebu.buildReload." + m[1];
+            try {
+              if (sessionStorage.getItem(key)) return;
+              sessionStorage.setItem(key, "1");
+            } catch (e) { return; }
+            location.replace(location.pathname +
+              "?v=" + encodeURIComponent(m[1]));
+          }).catch(function () {});
+        }, 4000);
+      })();
       function syncScoreSwitchers() {
         document.querySelectorAll("[data-score-song]").forEach(function (btn) {
           var on = btn.getAttribute("data-score-song") === scoreSong;
@@ -26559,7 +26929,9 @@
       });
 
       function audioReady(force) {
-        var src = canonicalMediaSrc(audio);
+        var bufferReady = songBufferReady(currentSong().audio);
+        var src = bufferReady ? currentSong().audio
+          : canonicalMediaSrc(audio);
         /* A canplay for a song already switched away from (or the
            canplaythrough echo of a canplay) changes nothing: the
            src must still be the chosen song, and a real event
@@ -26570,7 +26942,8 @@
            A cached re-pick is already ready and stays ready:
            nothing in here ever disables the button. */
         if (!src || src !== currentSong().audio) return;
-        if (force !== true && !songPlayable()) return;
+        if (force !== true && !bufferReady && !songPlayable()) return;
+        if (canUseSongBuffer(src) && !bufferReady) return;
         loadedAudio[src] = true;
         audio._loadRetried = null;
         if (el.startBtn.classList.contains("ready") && !el.startBtn.disabled) {
@@ -26724,7 +27097,12 @@
             (titleBgm.muted ? "（ミュート）" : "") +
             " ・ 音声ctx：" + (actx ? actx.state : "未生成") +
             " ・ ボイス：" + (lastVoice ? lastVoice.id : "なし"),
-          "曲音源：readyState " + audio.readyState +
+          "曲音源：" + (songUseBuffer ? "バッファ再生" :
+              songBufferReady(currentSong().audio)
+                ? "バッファ準備OK" : "要素フォールバック") +
+            " / " + songPosition().toFixed(1) + "秒" +
+            " / build " + BUILD_ID +
+            " / readyState " + audio.readyState +
             " / buffered " + bufferedAhead().toFixed(1) + "秒" +
             (audio.error ? " / mediaError " + audio.error.code : "") +
             (lastStartDiag ? " / 開始失敗 " + lastStartDiag : ""),
@@ -26910,7 +27288,7 @@
           devFlash("スキップはプレイ中（ポーズ画面）に使えます");
           return false;
         }
-        var from = audio.currentTime;
+        var from = songPosition();
         var target = Math.min(74.5, from + seconds);
         if (target <= from + 0.01) {
           devFlash("これ以上進めません");
@@ -26976,7 +27354,18 @@
         slideIntent = null;
         slideLanding = null;
         devMashNextAt = 0;
-        try { audio.currentTime = target; } catch (e) {}
+        if (songUseBuffer) {
+          if (state === "playing") startSongSource(target);
+          else songOffset = target;
+        } else {
+          try { audio.currentTime = target; } catch (e) {}
+          audioClockLastT = target;
+          audioClockLastAdvanceMs = performance.now();
+          if (songClockFallback) {
+            songClockAnchorMs = performance.now();
+            songClockAnchorT = target;
+          }
+        }
         assignStages(target);
         syncLanes();
         syncTroupe(false);
@@ -27233,7 +27622,9 @@
             showing: el.countdown.classList.contains("show"),
             bpm: BPM, beat: countinBeat, duration: countinDuration,
             time: songTime(),
-            audioTime: audio.currentTime, audioPaused: audio.paused,
+            audioTime: songPosition(), audioPaused: songPausedNow(),
+            songEngine: songUseBuffer ? "buffer" : "element",
+            build: BUILD_ID,
             notesVisible: drawnNoteCount,
             notesSpawned: notes.filter(function (n) { return n.stage !== null; }).length,
             firstNoteTime: notes.length ? notes[0].time : null,
@@ -27441,6 +27832,21 @@
           };
         },
         comboVoice: function (c) { return maybePlayComboVoice(c); },
+        songEngine: function () {
+          return {
+            build: BUILD_ID,
+            engine: songUseBuffer ? "buffer" : "element",
+            bufferReady: songBufferReady(currentSong().audio),
+            bufferFailed: !!songBufferFailed[currentSong().audio],
+            playing: songPlaying, ended: songEnded,
+            position: songPosition(), offset: songOffset,
+            elementPaused: audio.paused,
+            elementMuted: audio.muted,
+            elementTime: audio.currentTime,
+            contextState: actx ? actx.state : null,
+            beginLatch: beginSongLatch
+          };
+        },
         bgm: function () {
           return {
             state: state, screen: menuScreen,
@@ -29642,12 +30048,19 @@
          without another tap (iOS included, once unlocked). */
       function vsUnlockAudio() {
         initTouchAudio();
+        /* The ready tap also finishes the song decode, so the
+           scheduled start plays from the buffer; the element
+           blip below is only the fallback unlock. */
+        loadSongBuffer(currentSong().audio);
+        if (songBufferReady(currentSong().audio)) return;
         setMediaSource(audio, currentSong().audio);
         audio.muted = true;
         var p = audio.play();
         var settle = function () {
           audio.pause();
-          try { audio.currentTime = 0; } catch (e) {}
+          if (audio.currentTime > 0.35) {
+            try { audio.currentTime = 0; } catch (e) {}
+          }
           audio.muted = false;
         };
         if (p && p.then) p.then(settle).catch(function () {
@@ -30692,7 +31105,7 @@
               fakeSong: vsFakeSongId,
               fakePlaying: !!(vsFakeAudio && !vsFakeAudio.paused),
               fakeVolume: vsFakeAudio ? vsFakeAudio.volume : 0,
-              songVolume: audio.volume,
+              songVolume: songVolumeLevel,
               skulls: vsSkulls.length,
               bursts: vsBursts.length,
               chests: vsChests.length,
@@ -30768,8 +31181,8 @@
               fakePlaying: !!(vsFakeAudio && !vsFakeAudio.paused),
               fakeVolume: vsFakeAudio ? vsFakeAudio.volume : 0,
               fakeTime: vsFakeAudio ? vsFakeAudio.currentTime : 0,
-              songVolume: audio.volume,
-              songTime: audio.currentTime,
+              songVolume: songVolumeLevel,
+              songTime: songPosition(),
               banner: vsEl.vsItemBanner.textContent
             };
           },

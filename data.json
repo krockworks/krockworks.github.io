@@ -1,6 +1,20 @@
 {
   "videos": [
     {
+      "id": "LOVE1fBBWN0",
+      "title": "悪の華 -殺しの調べVer.- / BUCK-TICK cover Re-mix",
+      "url": "https://www.youtube.com/watch?v=LOVE1fBBWN0",
+      "published": "2027-01-01T09:00:07+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/LOVE1fBBWN0/hqdefault.jpg"
+    },
+    {
+      "id": "4kDD9N1W8_Q",
+      "title": "新年のご挨拶 (春の海 2027Re-mix / krockworks)",
+      "url": "https://www.youtube.com/watch?v=4kDD9N1W8_Q",
+      "published": "2027-01-01T02:51:26+00:00",
+      "thumbnail": "https://i1.ytimg.com/vi/4kDD9N1W8_Q/hqdefault.jpg"
+    },
+    {
       "id": "_gcZhIYbyjg",
       "title": "krockworks人気ランキング BEST10→1",
       "url": "https://www.youtube.com/watch?v=_gcZhIYbyjg",
@@ -48,20 +62,6 @@
       "url": "https://www.youtube.com/watch?v=Y7MsQj12Uys",
       "published": "2026-12-29T09:00:00+00:00",
       "thumbnail": "https://i2.ytimg.com/vi/Y7MsQj12Uys/hqdefault.jpg"
-    },
-    {
-      "id": "RfcfpYRZfNk",
-      "title": "krockworks人気ランキング2026BEST40→31",
-      "url": "https://www.youtube.com/watch?v=RfcfpYRZfNk",
-      "published": "2026-12-28T10:00:07+00:00",
-      "thumbnail": "https://i3.ytimg.com/vi/RfcfpYRZfNk/hqdefault.jpg"
-    },
-    {
-      "id": "PCkxKbdTIkQ",
-      "title": "OUT / SOFT BALLET cover Re-mix",
-      "url": "https://www.youtube.com/watch?v=PCkxKbdTIkQ",
-      "published": "2026-12-28T09:00:05+00:00",
-      "thumbnail": "https://i1.ytimg.com/vi/PCkxKbdTIkQ/hqdefault.jpg"
     }
   ],
   "articles": [
@@ -96,5 +96,5 @@
       "published": "Mon, 07 Dec 2026 11:54:33 +0900"
     }
   ],
-  "updated_at": "2026-12-31T14:29:51.288441+00:00"
+  "updated_at": "2027-01-01T19:48:26.908929+00:00"
 }
